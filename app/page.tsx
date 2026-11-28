@@ -11,7 +11,8 @@ const KINDS: { kind: MediaKind; label: string; accept: string }[] = [
   { kind: "logo", label: "Logo", accept: "image/*" },
   { kind: "audio", label: "Audio", accept: "audio/*" },
 ];
-type Msg = { role: "user" | "ai"; text: string };
+type Msg = { role: "user" | "ai"; text: string; card?: boolean };
+const SUGGESTIONS = ["Make a 30s SaaS promo", "Turn my screenshots into a launch reel", "9:16 Gen-Z ad for my app"];
 
 export default function Home() {
   const [media, setMedia] = useState<Media[]>([]);
@@ -21,13 +22,18 @@ export default function Home() {
   const [busy, setBusy] = useState<string | null>(null);
   const [uploading, setUploading] = useState<Record<string, { name: string; pct: number }>>({});
   const [portrait, setPortrait] = useState(false);
-  const [sheet, setSheet] = useState<"media" | "chat" | null>(null);
+  const [sheet, setSheet] = useState<"media" | "timeline" | null>(null);
+  const thread = useRef<HTMLDivElement>(null);
   const [phone, setPhone] = useState(false);
   const say = (m: Msg) => setMsgs((x) => [...x, m]);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
   }, []);
+
+  useEffect(() => {
+    thread.current?.scrollTo({ top: thread.current.scrollHeight, behavior: "smooth" });
+  }, [msgs, busy]);
 
   useEffect(() => {
     const mq = matchMedia("(max-width: 767px)");
@@ -63,11 +69,9 @@ export default function Home() {
     }
   }
 
-  async function send() {
-    const text = prompt.trim();
+  async function send(text = prompt.trim()) {
     if (!text || busy) return;
     setPrompt("");
-    setSheet("chat");
     say({ role: "user", text });
     setBusy("Planning…");
     try {
@@ -75,7 +79,7 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setPlan(data.plan);
-      say({ role: "ai", text: `“${data.plan.title}”: ${data.plan.scenes.length} scenes, ${(planFrames(data.plan) / FPS).toFixed(1)}s, Style ${data.plan.style}.` });
+      say({ role: "ai", card: true, text: `“${data.plan.title}”: ${data.plan.scenes.length} scenes, ${(planFrames(data.plan) / FPS).toFixed(1)}s, Style ${data.plan.style}.` });
     } catch (e) {
       say({ role: "ai", text: (e as Error).message });
     } finally {
@@ -109,26 +113,47 @@ export default function Home() {
     { name: "Audio", items: audio ? [{ left: 0, width: total, label: audio.name }] : [] },
   ];
 
-  // Phone: media and chat are bottom sheets; md+ keeps the 3-column grid.
-  const sheetCls = (name: "media" | "chat") =>
-    `glass fixed inset-x-0 bottom-0 z-40 flex max-h-[75dvh] flex-col !rounded-b-none p-4 pb-28 transition-transform duration-500 [transition-timing-function:cubic-bezier(0.34,1.2,0.64,1)] ${sheet === name ? "translate-y-0" : "translate-y-full"} md:static md:z-auto md:max-h-none md:translate-y-0 md:!rounded-b-[24px] md:row-span-2 md:row-start-1`;
+  // Phone: chat-first like a chat app; media and timeline are bottom sheets. md+ keeps the 3-column grid.
+  const sheetCls = (name: "media" | "timeline") =>
+    `glass fixed inset-x-0 bottom-0 z-40 flex max-h-[75dvh] flex-col !rounded-b-none p-4 pb-28 transition-transform duration-500 [transition-timing-function:cubic-bezier(0.34,1.2,0.64,1)] ${sheet === name ? "translate-y-0" : "translate-y-full"} md:static md:z-auto md:max-h-none md:translate-y-0 md:!rounded-b-[24px] md:pb-4`;
   const closeBtn = (
     <button onClick={() => setSheet(null)} aria-label="Close" className="glass spring ml-auto grid h-11 w-11 place-items-center !rounded-full md:hidden">✕</button>
   );
   const btn = "glass spring min-h-11 px-4 text-sm";
+  const ratioBtns = (
+    <>
+      <button className={`${btn} ${!portrait ? "font-semibold" : ""}`} aria-pressed={!portrait} onClick={() => setPortrait(false)}>16:9</button>
+      <button className={`${btn} ${portrait ? "font-semibold" : ""}`} aria-pressed={portrait} onClick={() => setPortrait(true)}>9:16</button>
+    </>
+  );
+  const player = plan && (
+    <Player
+      component={MotionCut}
+      inputProps={{ plan, media, portrait }}
+      durationInFrames={planFrames(plan)}
+      fps={FPS}
+      compositionWidth={portrait ? 1080 : 1920}
+      compositionHeight={portrait ? 1920 : 1080}
+      controls
+      loop
+      style={{ width: portrait ? "min(100cqw, 100cqh * 9 / 16)" : "min(100cqw, 100cqh * 16 / 9)", aspectRatio: portrait ? "9/16" : "16/9", borderRadius: 24, overflow: "hidden" }}
+      className="player-hit"
+    />
+  );
+  const lastCard = msgs.findLastIndex((m) => m.card);
 
   return (
-    <main onKeyDown={(e) => e.key === "Escape" && setSheet(null)} className="flex h-dvh flex-col gap-3 overflow-y-auto p-3 pb-24 md:grid md:overflow-visible md:grid-cols-[200px_1fr_260px] lg:grid-cols-[260px_1fr_340px] md:grid-rows-[1fr_auto] md:gap-4 md:p-4">
-      <header className="glass enter flex items-center gap-2 p-2 pl-4 md:hidden">
-        <h1 className="font-semibold tracking-tight">MotionCut</h1>
-        <button className={`${btn} ml-auto`} onClick={() => setSheet("media")}>Media</button>
-        <button className={btn} onClick={() => setSheet("chat")}>Chat</button>
+    <main onKeyDown={(e) => e.key === "Escape" && setSheet(null)} className="flex h-dvh flex-col overflow-hidden p-3 pb-24 md:grid md:overflow-visible md:grid-cols-[200px_1fr_260px] lg:grid-cols-[260px_1fr_340px] md:grid-rows-[1fr_auto] md:gap-4 md:p-4">
+      <header className="flex items-center gap-2 pb-2 pl-2 md:hidden">
+        <span className="h-7 w-7 rounded-lg bg-[linear-gradient(135deg,#6366f1,#ec4899)]" aria-hidden />
+        <h1 className="text-lg font-semibold tracking-tight">MotionCut</h1>
+        <button className={`${btn} ml-auto !rounded-full`} onClick={() => setSheet("media")}>Media{media.length ? ` · ${media.length}` : ""}</button>
       </header>
       {sheet && <div className="fixed inset-0 z-30 bg-black/30 backdrop-blur-[2px] md:hidden" onClick={() => setSheet(null)} />}
 
-      <aside className={`${sheetCls("media")} gap-3 overflow-y-auto md:col-start-1`} inert={phone && sheet !== "media"}>
+      <aside className={`${sheetCls("media")} gap-3 overflow-y-auto md:col-start-1 md:row-span-2 md:row-start-1`} inert={phone && sheet !== "media"}>
         <div className="flex items-center">
-          <h1 className="text-lg font-semibold tracking-tight">MotionCut</h1>
+          <h1 className="text-lg font-semibold tracking-tight">{phone ? "Media" : "MotionCut"}</h1>
           {closeBtn}
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -159,55 +184,71 @@ export default function Home() {
         </ul>
       </aside>
 
-      <section className="glass enter flex flex-none flex-col items-center justify-center gap-3 p-3 md:col-start-2 md:min-h-0 md:row-start-1 md:p-4">
+      <section className="glass enter hidden min-h-0 flex-col items-center justify-center gap-3 p-4 md:col-start-2 md:row-start-1 md:flex">
         <div className="flex w-full flex-wrap items-center gap-2">
-          <button className={`${btn} ${!portrait ? "font-semibold" : ""}`} aria-pressed={!portrait} onClick={() => setPortrait(false)}>16:9</button>
-          <button className={`${btn} ${portrait ? "font-semibold" : ""}`} aria-pressed={portrait} onClick={() => setPortrait(true)}>9:16</button>
+          {ratioBtns}
           <span className="ml-auto" />
           <button disabled={!plan || !!busy} className={`${btn} disabled:opacity-40`} onClick={() => exportMp4("16:9")}>Export 16:9</button>
           <button disabled={!plan || !!busy} className={`${btn} disabled:opacity-40`} onClick={() => exportMp4("9:16")}>Export 9:16</button>
         </div>
-        <div className={`flex w-full items-center justify-center [container-type:size] ${portrait ? "h-[60dvh]" : "aspect-video"} md:aspect-auto md:h-auto md:min-h-0 md:flex-1`}>
-          {plan ? (
-            <Player
-              component={MotionCut}
-              inputProps={{ plan, media, portrait }}
-              durationInFrames={planFrames(plan)}
-              fps={FPS}
-              compositionWidth={portrait ? 1080 : 1920}
-              compositionHeight={portrait ? 1920 : 1080}
-              controls
-              loop
-              style={{ width: portrait ? "min(100cqw, 100cqh * 9 / 16)" : "min(100cqw, 100cqh * 16 / 9)", aspectRatio: portrait ? "9/16" : "16/9", borderRadius: 24, overflow: "hidden" }}
-              className="player-hit"
-            />
-          ) : (
-            <p className="px-4 text-center text-[var(--muted)]">Describe your video in the chat, e.g. “make a 30s SaaS promo”.</p>
-          )}
+        <div className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]">
+          {plan ? !phone && player : <p className="px-4 text-center text-[var(--muted)]">Describe your video in the chat, e.g. “make a 30s SaaS promo”.</p>}
         </div>
       </section>
 
-      <aside className={`${sheetCls("chat")} md:col-start-3 md:pb-24`} inert={phone && sheet !== "chat"}>
-        <div className="mb-3 flex items-center">
-          <h2 className="font-semibold tracking-tight">Edit chat</h2>
-          {closeBtn}
-        </div>
-        <div className="flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto text-sm">
-          {msgs.map((m, i) => (
-            <div key={i} className={`enter max-w-[85%] rounded-2xl px-3 py-2 ${m.role === "user" ? "self-end bg-blue-500 text-white" : "glass self-start"}`}>{m.text}</div>
-          ))}
-          {msgs.length === 0 && !busy && <p className="text-[var(--muted)]">Your edit requests and replies show up here.</p>}
-          {busy && <div className="glass enter self-start px-3 py-2 text-[var(--muted)]">{busy}</div>}
+      <aside className="flex min-h-0 flex-1 flex-col md:glass md:col-start-3 md:row-span-2 md:row-start-1 md:p-4 md:pb-24">
+        <h2 className="mb-3 hidden font-semibold tracking-tight md:block">Edit chat</h2>
+        <div ref={thread} className="flex flex-1 flex-col gap-4 overflow-y-auto px-1 text-[15px] leading-relaxed md:text-sm">
+          {msgs.length === 0 && !busy && (
+            <div className="m-auto flex flex-col items-center gap-4 text-center">
+              <span className="h-12 w-12 rounded-2xl bg-[linear-gradient(135deg,#6366f1,#ec4899)] shadow-lg" aria-hidden />
+              <p className="text-2xl font-semibold tracking-tight md:text-lg">What are we making today?</p>
+              <div className="flex flex-col gap-2">
+                {SUGGESTIONS.map((t) => (
+                  <button key={t} className="glass spring min-h-11 px-4 text-sm" onClick={() => send(t)}>{t}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          {msgs.map((m, i) =>
+            m.role === "user" ? (
+              <div key={i} className="enter max-w-[85%] self-end rounded-3xl bg-blue-500 px-4 py-2.5 text-white">{m.text}</div>
+            ) : (
+              <div key={i} className="enter flex w-full gap-2.5 self-start">
+                <span className="mt-0.5 h-6 w-6 shrink-0 rounded-lg bg-[linear-gradient(135deg,#6366f1,#ec4899)]" aria-hidden />
+                <div className="flex min-w-0 flex-1 flex-col gap-3">
+                  <p>{m.text}</p>
+                  {phone && i === lastCard && player && (
+                    <div className="glass flex flex-col gap-2 p-2">
+                      <div className={`flex w-full items-center justify-center [container-type:size] ${portrait ? "h-[55dvh]" : "aspect-video"}`}>{player}</div>
+                      <div className="grid grid-cols-4 gap-1.5 [&>button]:px-0">
+                        {ratioBtns}
+                        <button className={btn} onClick={() => setSheet("timeline")}>Timeline</button>
+                        <button disabled={!!busy} className={`${btn} font-semibold disabled:opacity-40`} onClick={() => exportMp4(portrait ? "9:16" : "16:9")}>Export</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ),
+          )}
+          {busy && (
+            <div className="enter flex items-center gap-2.5 self-start text-[var(--muted)]">
+              <span className="h-6 w-6 animate-pulse rounded-lg bg-[linear-gradient(135deg,#6366f1,#ec4899)]" aria-hidden />
+              {busy}
+            </div>
+          )}
         </div>
       </aside>
 
-      <Timeline tracks={tracks} total={total} />
+      <Timeline tracks={tracks} total={total} className={`${sheetCls("timeline")} md:col-start-2 md:row-start-2`} inert={phone && sheet !== "timeline"} close={closeBtn} />
 
       <form
-        className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex items-center gap-2 !rounded-full py-1.5 pl-5 pr-1.5 md:static md:z-10 md:col-start-3 md:row-start-2 md:m-4 md:self-end"
+        className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex items-center gap-1.5 !rounded-[28px] p-1.5 md:static md:z-10 md:col-start-3 md:row-start-2 md:m-4 md:self-end md:!rounded-full md:pl-5"
         onSubmit={(e) => { e.preventDefault(); send(); }}
       >
-        <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Ask for an edit…" aria-label="Edit request" className="min-h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[var(--muted)] md:text-sm" />
+        <button type="button" aria-label="Add media" onClick={() => setSheet("media")} className="spring grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black/5 text-xl dark:bg-white/10 md:hidden">+</button>
+        <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={phone ? "Message MotionCut" : "Ask for an edit…"} aria-label="Edit request" className="min-h-11 min-w-0 flex-1 bg-transparent px-1 text-base outline-none placeholder:text-[var(--muted)] md:text-sm" />
         <button disabled={!prompt.trim() || !!busy} aria-label="Send" className="spring grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-500 text-white disabled:opacity-40">↑</button>
       </form>
     </main>
@@ -218,7 +259,7 @@ type Track = { name: string; items: { left: number; width: number; label: string
 const clampZoom = (z: number) => Math.min(10, Math.max(1, z));
 
 // Drag (one finger or mouse) pans, pinch or ctrl+wheel (trackpad pinch) zooms.
-function Timeline({ tracks, total }: { tracks: Track[]; total: number }) {
+function Timeline({ tracks, total, className, inert, close }: { tracks: Track[]; total: number; className: string; inert: boolean; close: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const pts = useRef(new Map<number, { x: number; y: number }>());
@@ -245,11 +286,12 @@ function Timeline({ tracks, total }: { tracks: Track[]; total: number }) {
   };
 
   return (
-    <section className="glass enter flex flex-col gap-2 p-3 text-xs md:col-start-2 md:row-start-2 md:p-4">
+    <section className={`gap-2 text-xs md:p-4 ${className}`} inert={inert}>
       <div className="flex items-center gap-2">
         <span className="text-[var(--muted)]">Timeline · pinch or drag</span>
         <button aria-label="Zoom out" className="glass spring ml-auto grid h-11 w-11 place-items-center !rounded-full text-base" onClick={() => setZoom((z) => clampZoom(z / 1.5))}>−</button>
         <button aria-label="Zoom in" className="glass spring grid h-11 w-11 place-items-center !rounded-full text-base" onClick={() => setZoom((z) => clampZoom(z * 1.5))}>+</button>
+        {close}
       </div>
       <div className="flex gap-3">
         <div className="flex flex-col gap-2">
