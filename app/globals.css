@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #e9ecf3;
+  --fg: #0b0c10;
+  --muted: rgba(11, 12, 16, 0.55);
+  --glass: rgba(255, 255, 255, 0.5);
+  --border: rgba(255, 255, 255, 0.7);
+  --glow: rgba(255, 255, 255, 0.6);
+  --blob1: #a5b4fc;
+  --blob2: #f9a8d4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #07080c;
+    --fg: #f5f6fa;
+    --muted: rgba(245, 246, 250, 0.55);
+    --glass: rgba(28, 30, 38, 0.45);
+    --border: rgba(255, 255, 255, 0.12);
+    --glow: rgba(255, 255, 255, 0.08);
+    --blob1: #3730a3;
+    --blob2: #831843;
+  }
+}
+
+body {
+  background: radial-gradient(40% 50% at 15% 20%, var(--blob1), transparent), radial-gradient(40% 50% at 85% 80%, var(--blob2), transparent), var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
+}
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 var(--glow), inset 0 0 24px var(--glow), 0 10px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* spring easing for hover, press and entrances */
+.spring {
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s;
+}
+.spring:hover { transform: scale(1.03); }
+.spring:active { transform: scale(0.96); }
+.enter { animation: enter 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes enter {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spring, .enter { transition: none; animation: none; }
+}

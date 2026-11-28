@@ -1,0 +1,37 @@
+{
+  "name": "motioncut",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test lib/plan.test.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/creatordecode4-cmyk/Editrack.git"
+  },
+  "bugs": {
+    "url": "https://github.com/creatordecode4-cmyk/Editrack/issues"
+  },
+  "homepage": "https://github.com/creatordecode4-cmyk/Editrack#readme",
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "@remotion/bundler": "^4.0.547",
+    "@remotion/player": "^4.0.547",
+    "@remotion/renderer": "^4.0.547",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  },
+  "private": true
+}
