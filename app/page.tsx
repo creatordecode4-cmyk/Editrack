@@ -24,6 +24,10 @@ export default function Home() {
   const say = (m: Msg) => setMsgs((x) => [...x, m]);
 
   useEffect(() => {
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+  }, []);
+
+  useEffect(() => {
     const mq = matchMedia("(max-width: 767px)");
     const on = () => setPhone(mq.matches);
     on();
