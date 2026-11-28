@@ -3,18 +3,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
-import { parsePlan, type Media } from "@/lib/plan";
+import { isBlobUrl, parsePlan, type Media } from "@/lib/plan";
 
 let bundled: Promise<string> | null = null;
 
 // shortcut: renders on this server with headless Chrome, which works locally but not in Vercel functions; switch to @remotion/lambda to export on Vercel.
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
-  const origin = new URL(req.url).origin;
-  // Only our own uploads may be loaded by the renderer.
   const media: Media[] = (Array.isArray(body?.media) ? body.media : [])
-    .filter((m: Media) => typeof m.url === "string" && /^\/uploads\/[\w.-]+$/.test(m.url))
-    .map((m: Media) => ({ id: String(m.id), name: String(m.name), kind: m.kind, url: origin + m.url }));
+    .filter((m: Media) => isBlobUrl(m?.url))
+    .map((m: Media) => ({ id: String(m.id), name: String(m.name), kind: m.kind, url: m.url }));
   let plan;
   try {
     plan = parsePlan(body?.plan, new Set(media.map((m) => m.id)));

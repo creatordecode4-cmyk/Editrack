@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Player } from "@remotion/player";
+import { upload as blobUpload } from "@vercel/blob/client";
 import { MotionCut } from "@/remotion/MotionCut";
-import { FPS, planFrames, type Media, type MediaKind, type Plan } from "@/lib/plan";
+import { FPS, UPLOAD_LIMIT, planFrames, type Media, type MediaKind, type Plan } from "@/lib/plan";
 
 const KINDS: { kind: MediaKind; label: string; accept: string }[] = [
   { kind: "video", label: "Video", accept: "video/*" },
@@ -18,6 +19,7 @@ export default function Home() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [uploading, setUploading] = useState<Record<string, { name: string; pct: number }>>({});
   const [portrait, setPortrait] = useState(false);
   const [sheet, setSheet] = useState<"media" | "chat" | null>(null);
   const [phone, setPhone] = useState(false);
@@ -37,13 +39,27 @@ export default function Home() {
 
   async function upload(kind: MediaKind, files: FileList | null) {
     for (const file of Array.from(files ?? [])) {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("kind", kind);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (res.ok) setMedia((m) => [...m, data]);
-      else say({ role: "ai", text: `Upload failed: ${data.error}` });
+      if (file.size > UPLOAD_LIMIT) {
+        say({ role: "ai", text: `${file.name} is over ${UPLOAD_LIMIT / 1024 / 1024} MB.` });
+        continue;
+      }
+      const id = crypto.randomUUID().slice(0, 8);
+      const track = (pct: number) => setUploading((u) => ({ ...u, [id]: { name: file.name, pct } }));
+      track(0);
+      try {
+        const blob = await blobUpload(`${kind}/${file.name.replace(/[^\w.-]/g, "_")}`, file, {
+          access: "public",
+          handleUploadUrl: "/api/upload",
+          clientPayload: kind,
+          multipart: file.size > 50 * 1024 * 1024,
+          onUploadProgress: ({ percentage }) => track(percentage),
+        });
+        setMedia((m) => [...m, { id, name: file.name, kind, url: blob.url }]);
+      } catch (e) {
+        say({ role: "ai", text: `Upload of ${file.name} failed: ${(e as Error).message}` });
+      } finally {
+        setUploading(({ [id]: _, ...rest }) => rest);
+      }
     }
   }
 
@@ -131,7 +147,15 @@ export default function Home() {
               <span className="ml-auto text-xs text-[var(--muted)]">{m.kind}</span>
             </li>
           ))}
-          {media.length === 0 && <li className="text-[var(--muted)]">Upload clips, screenshots, a logo or music.</li>}
+          {Object.entries(uploading).map(([id, u]) => (
+            <li key={id} className="glass enter flex flex-col gap-1.5 p-2">
+              <span className="truncate">{u.name}</span>
+              <span role="progressbar" aria-label={`Uploading ${u.name}`} aria-valuenow={Math.round(u.pct)} className="h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+                <span className="block h-full rounded-full bg-blue-500 transition-[width]" style={{ width: `${u.pct}%` }} />
+              </span>
+            </li>
+          ))}
+          {media.length === 0 && !Object.keys(uploading).length && <li className="text-[var(--muted)]">Upload clips, screenshots, a logo or music.</li>}
         </ul>
       </aside>
 

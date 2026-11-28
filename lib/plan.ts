@@ -18,6 +18,11 @@ export type Plan = { title: string; style: (typeof STYLES)[number]; scenes: Scen
 export type MediaKind = "video" | "image" | "logo" | "audio";
 export type Media = { id: string; name: string; kind: MediaKind; url: string };
 
+export const UPLOAD_LIMIT = 500 * 1024 * 1024;
+export const ACCEPT: Record<MediaKind, string> = { video: "video/*", image: "image/*", logo: "image/*", audio: "audio/*" };
+// Only files in our Vercel Blob store may be loaded by the renderer.
+export const isBlobUrl = (u: unknown) => typeof u === "string" && /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/[^\s]+$/i.test(u);
+
 // JSON schema Gemini must answer with.
 export const planSchema = {
   type: "object",
