@@ -12,7 +12,6 @@ const KINDS: { kind: MediaKind; label: string; accept: string }[] = [
   { kind: "audio", label: "Audio", accept: "audio/*" },
 ];
 type Msg = { role: "user" | "ai"; text: string; card?: boolean };
-const SUGGESTIONS = ["Make a 30s SaaS promo", "Turn my screenshots into a launch reel", "9:16 Gen-Z ad for my app"];
 
 export default function Home() {
   const [media, setMedia] = useState<Media[]>([]);
@@ -69,7 +68,8 @@ export default function Home() {
     }
   }
 
-  async function send(text = prompt.trim()) {
+  async function send() {
+    const text = prompt.trim();
     if (!text || busy) return;
     setPrompt("");
     say({ role: "user", text });
@@ -147,7 +147,6 @@ export default function Home() {
       <header className="flex items-center gap-2 pb-2 pl-2 md:hidden">
         <span className="h-7 w-7 rounded-lg bg-[linear-gradient(135deg,#6366f1,#ec4899)]" aria-hidden />
         <h1 className="text-lg font-semibold tracking-tight">MotionCut</h1>
-        <button className={`${btn} ml-auto !rounded-full`} onClick={() => setSheet("media")}>Media{media.length ? ` · ${media.length}` : ""}</button>
       </header>
       {sheet && <div className="fixed inset-0 z-30 bg-black/30 backdrop-blur-[2px] md:hidden" onClick={() => setSheet(null)} />}
 
@@ -188,8 +187,7 @@ export default function Home() {
         <div className="flex w-full flex-wrap items-center gap-2">
           {ratioBtns}
           <span className="ml-auto" />
-          <button disabled={!plan || !!busy} className={`${btn} disabled:opacity-40`} onClick={() => exportMp4("16:9")}>Export 16:9</button>
-          <button disabled={!plan || !!busy} className={`${btn} disabled:opacity-40`} onClick={() => exportMp4("9:16")}>Export 9:16</button>
+          <button disabled={!plan || !!busy} className={`${btn} font-semibold disabled:opacity-40`} onClick={() => exportMp4(portrait ? "9:16" : "16:9")}>Export</button>
         </div>
         <div className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]">
           {plan ? !phone && player : <p className="px-4 text-center text-[var(--muted)]">Describe your video in the chat, e.g. “make a 30s SaaS promo”.</p>}
@@ -203,11 +201,6 @@ export default function Home() {
             <div className="m-auto flex flex-col items-center gap-4 text-center">
               <span className="h-12 w-12 rounded-2xl bg-[linear-gradient(135deg,#6366f1,#ec4899)] shadow-lg" aria-hidden />
               <p className="text-2xl font-semibold tracking-tight md:text-lg">What are we making today?</p>
-              <div className="flex flex-col gap-2">
-                {SUGGESTIONS.map((t) => (
-                  <button key={t} className="glass spring min-h-11 px-4 text-sm" onClick={() => send(t)}>{t}</button>
-                ))}
-              </div>
             </div>
           )}
           {msgs.map((m, i) =>
@@ -288,9 +281,7 @@ function Timeline({ tracks, total, className, inert, close }: { tracks: Track[];
   return (
     <section className={`gap-2 text-xs md:p-4 ${className}`} inert={inert}>
       <div className="flex items-center gap-2">
-        <span className="text-[var(--muted)]">Timeline · pinch or drag</span>
-        <button aria-label="Zoom out" className="glass spring ml-auto grid h-11 w-11 place-items-center !rounded-full text-base" onClick={() => setZoom((z) => clampZoom(z / 1.5))}>−</button>
-        <button aria-label="Zoom in" className="glass spring grid h-11 w-11 place-items-center !rounded-full text-base" onClick={() => setZoom((z) => clampZoom(z * 1.5))}>+</button>
+        <span className="text-[var(--muted)]">Timeline</span>
         {close}
       </div>
       <div className="flex gap-3">

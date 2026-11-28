@@ -24,11 +24,10 @@ export async function POST(req: Request) {
 
   bundled ??= bundle({ entryPoint: join(process.cwd(), "remotion/index.tsx") }).catch((e) => ((bundled = null), Promise.reject(e)));
   const serveUrl = await bundled;
-  const browserExecutable = process.env.REMOTION_BROWSER || null;
-  const composition = await selectComposition({ serveUrl, id: "MotionCut", inputProps, browserExecutable });
+  const composition = await selectComposition({ serveUrl, id: "MotionCut", inputProps });
   const out = join(tmpdir(), `motioncut-${crypto.randomUUID()}.mp4`);
   try {
-    await renderMedia({ composition, serveUrl, codec: "h264", crf: 18, audioBitrate: "256k", inputProps, outputLocation: out, browserExecutable });
+    await renderMedia({ composition, serveUrl, codec: "h264", crf: 18, audioBitrate: "256k", inputProps, outputLocation: out });
     return new Response(await readFile(out), {
       headers: { "Content-Type": "video/mp4", "Content-Disposition": `attachment; filename="motioncut-${portrait ? "9x16" : "16x9"}.mp4"` },
     });
