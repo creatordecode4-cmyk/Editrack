@@ -51,3 +51,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .spring, .enter { transition: none; animation: none; }
 }
+
+/* Remotion Player controls: 44px touch targets */
+.player-hit button {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
