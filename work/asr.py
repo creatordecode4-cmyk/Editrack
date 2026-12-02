@@ -90,6 +90,8 @@ def whisper_texts(audio, segs, language='hi'):
         pad = 0.15
         a = audio[max(0, int((s - pad) * SR)):int((e + pad) * SR)]
         st = rec.create_stream()
+        # Devanagari needs many more Whisper tokens per second than English does.
+        st.set_option('max_tokens_per_second', '40')
         st.accept_waveform(SR, a)
         rec.decode_stream(st)
         texts.append(st.result.text.strip())

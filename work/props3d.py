@@ -288,8 +288,8 @@ def prop_city(M):
     tower('T1', (1.0, 1.0, 2.3), (0.35, 0.3, 0.05), M['white'])
     tower('T2', (1.1, 1.0, 1.3), (1.45, 0.1, -0.45), M['lav'])
     tower('T3', (0.8, 0.8, 3.0), (1.2, 1.3, 0.4), M['white'])
-    sphere('Tree', 0.4, (-0.2, 1.25, -0.4), M['violet'], scale=(1, 1, 1.15))
-    cyl('Trunk', 0.07, 0.55, (-0.2, 1.25, -0.88), M['navy'])
+    sphere('Tree', 0.36, (1.85, -0.95, -0.5), M['violet'], scale=(1, 1, 1.15))
+    cyl('Trunk', 0.06, 0.5, (1.85, -0.95, -0.9), M['navy'])
     box('Ground', (4.3, 3.3, 0.14), (0.1, 0.3, -1.17), M['mist'], bevel=0.3)
     return dict(target=(0.1, 0.3, 0.2), dist=11.2, elev=20, azim=-30)
 

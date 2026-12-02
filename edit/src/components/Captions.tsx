@@ -2,7 +2,7 @@ import React, {useMemo} from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
 import {clamp, easeOut} from '../anim';
 import type {CaptionGroup, Word} from '../data/types';
-import {C, FONT, FPS, GRID, W} from '../theme';
+import {FPS, GRID, SANS, W} from '../theme';
 
 const MAX_CHARS = 26;
 const MAX_WORDS = 5;
@@ -16,7 +16,7 @@ export const groupWords = (words: Word[]): CaptionGroup[] => {
     if (!cur.length) return;
     const from = cur[0].s;
     const lastEnd = cur[cur.length - 1].e;
-    const to = nextStart !== undefined && nextStart - lastEnd < 0.9 ? nextStart : lastEnd + 0.45;
+    const to = nextStart !== undefined && nextStart - lastEnd < 0.8 ? nextStart : lastEnd + 0.4;
     groups.push({from, to, words: cur, i0});
     cur = [];
   };
@@ -26,18 +26,37 @@ export const groupWords = (words: Word[]): CaptionGroup[] => {
     const next = words[i + 1];
     const chars = cur.reduce((n, x) => n + x.t.length + 1, 0);
     const gap = next ? next.s - w.e : 99;
-    const punct = /[.,!?…]$/.test(w.t);
+    const hard = /[.?!:]$/.test(w.t) || /\.\.\.$/.test(w.t);
+    const soft = /,$/.test(w.t);
     const nextChars = next ? next.t.length : 0;
-    if (!next || w.br || gap > 0.42 || (punct && cur.length >= 2) || cur.length >= MAX_WORDS || chars + nextChars > MAX_CHARS) {
+    if (!next || w.br || hard || gap > 0.5 || (soft && cur.length >= 3) || cur.length >= MAX_WORDS || chars + nextChars > MAX_CHARS) {
       flush(next?.s);
     }
   });
-  return groups;
+  // fold a lone short word into the phrase before it, so no caption is a single stray word
+  const out: CaptionGroup[] = [];
+  const len = (x: CaptionGroup) => x.words.reduce((n, w) => n + w.t.length + 1, 0);
+  for (const g of groups) {
+    const prev = out[out.length - 1];
+    if (prev && g.words.length === 1 && g.words[0].t.length <= 7 && g.from - prev.words[prev.words.length - 1].e < 0.3 && len(prev) + len(g) <= 32 && prev.words.length < 6) {
+      prev.words = [...prev.words, ...g.words];
+      prev.to = g.to;
+    } else {
+      out.push({...g});
+    }
+  }
+  return out;
 };
 
-const strip = (t: string) => t.replace(/[.,]$/g, '');
+const strip = (t: string) => t.replace(/[.,:]+$/g, '');
+const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+const INK = [27, 11, 51];
+const WHITE = [255, 255, 255];
+const HOT_DARK = [221, 168, 255];
+const HOT_LIGHT = [132, 40, 214];
 
-export const Captions: React.FC<{words: Word[]; y?: number; size?: number}> = ({words, y = GRID.captionY, size = 66}) => {
+/** Word-by-word captions on the lower third; the word being spoken turns violet. `light` (0..1) follows the canvas. */
+export const Captions: React.FC<{words: Word[]; y?: number; size?: number; light?: number}> = ({words, y = GRID.captionY, size = 60, light = 0}) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const groups = useMemo(() => groupWords(words), [words]);
@@ -45,8 +64,10 @@ export const Captions: React.FC<{words: Word[]; y?: number; size?: number}> = ({
   if (!g) return null;
   const local = (t - (g.from - 0.05)) * FPS;
   const left = (g.to - t) * FPS;
-  const inP = interpolate(local, [0, 6], [0, 1], {...clamp, easing: easeOut});
-  const outP = interpolate(left, [0, 4], [0, 1], clamp);
+  const inP = interpolate(local, [0, 5], [0, 1], {...clamp, easing: easeOut});
+  const outP = interpolate(left, [0, 3], [0, 1], clamp);
+  const base = mix(WHITE, INK, light);
+  const hot = mix(HOT_DARK, HOT_LIGHT, light);
   return (
     <div
       style={{
@@ -54,37 +75,34 @@ export const Captions: React.FC<{words: Word[]; y?: number; size?: number}> = ({
         left: (W - 900) / 2,
         width: 900,
         top: y,
-        transform: `translateY(-50%) translateY(${(1 - inP) * 14}px)`,
-        opacity: inP * (0.25 + 0.75 * outP),
+        transform: `translateY(-50%) translateY(${(1 - inP) * 10}px)`,
+        opacity: inP * (0.3 + 0.7 * outP),
         display: 'flex',
         flexWrap: 'wrap',
         justifyContent: 'center',
         alignItems: 'baseline',
-        columnGap: size * 0.3,
-        rowGap: size * 0.1,
-        fontFamily: FONT,
+        columnGap: size * 0.27,
+        rowGap: size * 0.06,
+        fontFamily: SANS,
         fontSize: size,
-        fontWeight: 800,
+        fontWeight: 500,
         letterSpacing: '-0.025em',
-        lineHeight: 1.16,
+        lineHeight: 1.14,
         textAlign: 'center',
       }}
     >
       {g.words.map((w, i) => {
-        const active = t >= w.s - 0.03 && t < (g.words[i + 1]?.s ?? w.e + 0.3) - 0.03;
+        const nextS = g.words[i + 1]?.s ?? w.e + 0.35;
+        const active = t >= w.s - 0.03 && t < nextS - 0.03;
         const spoken = t >= w.s - 0.03;
-        const since = (t - (w.s - 0.03)) * FPS;
-        const bump = active ? interpolate(since, [0, 3, 9], [0.96, 1.06, 1.0], clamp) : 1;
         return (
           <span
             key={g.i0 + i}
             style={{
               display: 'inline-block',
-              color: active ? C.violet : C.navy,
-              opacity: spoken ? 1 : 0.34,
-              transform: `scale(${bump})`,
-              transformOrigin: '50% 70%',
-              textShadow: '0 2px 18px rgba(255,255,255,0.9)',
+              color: active ? hot : base,
+              opacity: spoken ? 1 : 0.38,
+              textShadow: light < 0.5 ? `0 2px 22px rgba(6,3,14,0.85)${active ? ', 0 0 26px rgba(190,90,255,0.55)' : ''}` : '0 2px 18px rgba(255,255,255,0.9)',
             }}
           >
             {strip(w.t)}

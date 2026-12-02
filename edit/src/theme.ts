@@ -1,54 +1,78 @@
-// Brand sheet for this edit (from the creator's background brief).
-// 60% lavender/white canvas, 30% white glass cards, 10% one violet accent.
+import React from 'react';
+
+// Theme "Orchid editorial" — rebuilt from the creator's reference video:
+// talking head as the canvas, large light-weight sans + serif-italic type on top of it,
+// deep purple / magenta full-screen inserts, light lavender UI inserts.
 export const W = 1080;
 export const H = 1920;
 export const FPS = 30;
 
 export const C = {
-  bgTop: '#E3DAFF',
-  bgMid: '#EFEAFF',
-  bgBottom: '#FFFFFF',
-  navy: '#171A45',
-  navySoft: 'rgba(23,26,69,0.62)',
-  navyFaint: 'rgba(23,26,69,0.34)',
-  navyHair: 'rgba(23,26,69,0.10)',
-  violet: '#6A3DF0',
-  violetDeep: '#4F27C9',
-  violetSoft: '#B9A4FF',
-  violetMist: '#E7DEFF',
+  ink: '#07040E',
+  plum: '#1B0B33',
+  violet: '#7C3AED',
+  purple: '#7A22C9',
+  orchid: '#B44CFF',
+  magenta: '#D946EF',
+  lilac: '#E4CCFF',
   white: '#FFFFFF',
-  glass: 'rgba(255,255,255,0.62)',
-  glassStrong: 'rgba(255,255,255,0.82)',
-  glassBorder: 'rgba(255,255,255,0.95)',
+  paper: '#F4EEFF',
 };
 
-export const FONT = '"Plus Jakarta Sans Variable", "Inter", system-ui, sans-serif';
-
-// One radius system: very round.
-export const R = {card: 56, sub: 34, chip: 999, slot: 40};
-
-// Violet-tinted shadows so cards float.
-export const SHADOW = {
-  card: '0 44px 90px -34px rgba(96,58,220,0.36), 0 14px 34px -14px rgba(96,58,220,0.16)',
-  soft: '0 24px 50px -24px rgba(96,58,220,0.30), 0 6px 18px -8px rgba(96,58,220,0.12)',
-  chip: '0 10px 24px -10px rgba(96,58,220,0.30)',
-  accent: '0 22px 44px -16px rgba(106,61,240,0.55)',
+export type Theme = {
+  dark: boolean;
+  text: string; // display type
+  body: string; // UI text
+  soft: string;
+  faint: string;
+  hair: string;
+  accent: string; // accent word colour
+  panel: string;
+  panelBorder: string;
 };
 
-// Rule-of-thirds anchors (vertical frame).
-export const GRID = {
-  x1: W / 3,
-  x2: (2 * W) / 3,
-  y1: H / 3,
-  y2: (2 * H) / 3,
-  // Instagram UI safe area
-  safeTop: 230,
-  safeBottom: 1560,
-  side: 76,
-  // centre of the hero stage and of the caption block
-  stageY: 800,
-  captionY: 1335,
+export const DARK: Theme = {
+  dark: true,
+  text: '#FFFFFF',
+  body: '#FFFFFF',
+  soft: 'rgba(255,255,255,0.62)',
+  faint: 'rgba(255,255,255,0.34)',
+  hair: 'rgba(255,255,255,0.16)',
+  accent: '#D9B3FF',
+  panel: 'rgba(255,255,255,0.055)',
+  panelBorder: 'rgba(255,255,255,0.14)',
 };
+
+export const LIGHT: Theme = {
+  dark: false,
+  text: '#7A22C9',
+  body: '#1B0B33',
+  soft: 'rgba(27,11,51,0.60)',
+  faint: 'rgba(27,11,51,0.34)',
+  hair: 'rgba(122,34,201,0.16)',
+  accent: '#B44CFF',
+  panel: 'rgba(255,255,255,0.92)',
+  panelBorder: 'rgba(122,34,201,0.16)',
+};
+
+export const ThemeCtx = React.createContext<Theme>(DARK);
+export const useT = () => React.useContext(ThemeCtx);
+
+// Two fonts only: a light geometric sans for almost everything, a serif italic for the special words.
+export const SANS = '"Outfit Variable", "Inter", system-ui, sans-serif';
+export const SERIF = '"Instrument Serif", "Times New Roman", serif';
+export const FONT = SANS;
+
+export type SpeakerMode = 'hero' | 'top' | 'off';
+
+/** Graphic zone for each speaker layout (y = centre, h = usable height). Safe for Instagram UI. */
+export const STAGE: Record<SpeakerMode, {y: number; h: number}> = {
+  off: {y: 790, h: 1040},
+  top: {y: 1062, h: 520},
+  hero: {y: 800, h: 0},
+};
+
+export const GRID = {captionY: 1408, margin: 72};
 
 // One animation logic: smooth and slow.
 export const SPRING = {

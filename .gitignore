@@ -7,3 +7,7 @@ edit/public/raw*
 *.mp4
 *.wav
 __pycache__/
+*.npz
+*.npy
+work/build_log.txt
+work/asr/log*.txt
