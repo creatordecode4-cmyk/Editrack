@@ -29,7 +29,7 @@ export const OType: React.FC<SceneProps & {lines: {t: string; size?: number; cue
           const last = i === lines.length - 1;
           return (
             <div key={i} style={{position: 'relative', opacity: last && sk > 0 ? 1 - sk * 0.55 : 1}}>
-              <Big lines={[l.t]} size={(l.size ?? 150) * fit} at={at} color="#fff" accent={C.lilac} style={{textShadow: '0 4px 44px rgba(10,3,24,0.7)'}} />
+              <Big lines={[l.t]} size={(l.size ?? 150) * fit} at={at} color="#fff" accent={C.lilac} maxWidth={930} style={{textShadow: '0 4px 44px rgba(10,3,24,0.7)'}} />
               {last && strikeAt >= 0 ? <div style={{position: 'absolute', left: -8, top: '54%', height: 6, borderRadius: 3, width: `calc(${sk * 100}% + ${sk * 16}px)`, background: `linear-gradient(90deg, ${C.orchid}, ${C.magenta})`}} /> : null}
             </div>
           );
@@ -47,7 +47,7 @@ export const IType: React.FC<SceneProps & {kicker?: string; lines: string[]; siz
     <Stage dur={dur} mode={mode} align={al}>
       {prop ? <Prop3D name={prop} size={propSize ?? (big ? 640 : 260)} style={{marginBottom: big ? 10 : 0}} /> : null}
       {kicker ? <Kicker style={{marginBottom: big ? 30 : 22}}>{kicker}</Kicker> : null}
-      <Big lines={lines} size={size ?? (big ? 150 : 124)} at={cue(cues, 0, 5)} cues={cues.length > 1 ? cues : undefined} align={al} />
+      <Big lines={lines} size={size ?? (big ? 150 : 124)} at={cue(cues, 0, 5)} cues={cues.length > 1 ? cues : undefined} align={al} maxWidth={930} />
       {sub ? (
         <Pop at={cue(cues, 0, 5) + 16}>
           <Txt size={big ? 40 : 34} color={undefined} style={{marginTop: big ? 30 : 22, opacity: 0.66, textAlign: al}}>
@@ -345,7 +345,7 @@ export const ISlots: React.FC<SceneProps & {kicker?: string; slots: {id: string;
   return (
     <Stage dur={dur} mode={mode} align="left">
       {kicker ? <Kicker style={{marginBottom: 22}}>{kicker}</Kicker> : null}
-      {title ? <Big lines={title} size={big ? 118 : 84} at={3} style={{marginBottom: big ? 34 : 18}} /> : null}
+      {title ? <Big lines={title} size={big ? 118 : 84} at={3} maxWidth={930} style={{marginBottom: big ? 34 : 18}} /> : null}
       <div style={{display: 'flex', flexWrap: 'wrap', gap, width: inner}}>
         {slots.map((s, i) => {
           const at = cue(cues, i, 6 + i * 9);

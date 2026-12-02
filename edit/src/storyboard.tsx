@@ -106,8 +106,8 @@ export const BEATS: Beat[] = [
   {at: 'a7', speaker: 'top', cues: ['a7b'], render: (p) => <ISteps {...p} tick={1} kicker="Progress" />},
 
   // ───────── STEP 2
-  {at: 'b0', speaker: 'hero', sec: 'Characters', step: 2, cues: ['b0>second', 'b0>step'], render: (p) => <OType {...p} lines={[{t: 'Ab', size: 150, cue: 0}, {t: '*step 2.*', size: 220, cue: 1}]} />},
-  {at: 'b1', speaker: 'off', render: (p) => <IStep {...p} n={2} lines={['*Characters*']} prop="clay" />},
+  {at: 'b0', speaker: 'hero', cues: ['b0>toh', 'b0>second'], render: (p) => <OType {...p} lines={[{t: 'Ab', size: 150, cue: 0}, {t: '*step 2.*', size: 220, cue: 1}]} />},
+  {at: 'b1', speaker: 'off', sec: 'Characters', step: 2, render: (p) => <IStep {...p} n={2} lines={['*Characters*']} prop="clay" />},
   {at: 'b2', speaker: 'top', cues: ['b2+0.2', 'b3', 'b4'], render: (p) => <IFlow {...p} kicker="Character kaise bana" nodes={[{label: 'Story', sub: 'Claude ko kahani di'}, {label: '*Prompt*', sub: 'Claude ne likha'}, {label: 'Gemini', sub: 'Image banayi'}]} />},
   {at: 'b5', speaker: 'off', light: true, render: (p) => <ISlots {...p} title={['Pehli baar mein', '*perfect?*']} slots={[{id: 'char_final', label: 'Character image'}]} h={560} />},
   {
@@ -166,7 +166,7 @@ export const BEATS: Beat[] = [
   {at: 'c10', speaker: 'off', cues: ['c10+0.2', 'c11b'], render: (p) => <ISlots {...p} kicker="Pehla result" title={['Ekdum', '*bekar.*']} slots={[{id: 'first_build', label: 'First build', ok: false}]} h={520} />},
   {at: 'c12', speaker: 'hero', cues: ['c12>pehle', 'c13'], render: (p) => <OType {...p} lines={[{t: 'Pehle', size: 140, cue: 0}, {t: '*kathputli.*', size: 200, cue: 1}]} />},
   {at: 'c13b-0.4', speaker: 'off', render: (p) => <IProp {...p} prop="stickman" kicker="Pehle" lines={['*Stickman*']} size={190} propSize={640} sub="Characters aur places ka dhancha" />},
-  {at: 'c14', speaker: 'off', cues: ['c14b', 'c14>houses'], render: (p) => <IProp {...p} prop="blockout" kicker="Blockout" lines={['Boxes =', '*buildings*']} size={160} propSize={680} />},
+  {at: 'c14', speaker: 'off', cues: ['c14b', 'c14>buildings'], render: (p) => <IProp {...p} prop="blockout" kicker="Blockout" lines={['Boxes =', '*buildings*']} size={160} propSize={680} />},
   {at: 'c15', speaker: 'top', light: true, cues: ['c15b'], render: (p) => <IChat {...p} app="Claude" speed={1.5} note="Chapter-wise" prompt="Chapter 1 ki kahani ye hai…" reply={['Chapter 1 build ho raha hai', '~86']} />},
   {at: 'c16', speaker: 'top', cues: ['c17-1.3'], render: (p) => <IChapters {...p} kind="all" />},
   {at: 'c18', speaker: 'off', cues: ['c18b-0.5'], render: (p) => <IStat {...p} kicker="Mera game" to={10} label="*chapters*" />},

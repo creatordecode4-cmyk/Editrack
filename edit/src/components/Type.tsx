@@ -23,7 +23,7 @@ const parse = (line: string): Tok[] => {
         closing.push(t[t.length - 1]);
         t = t.slice(0, -1);
       }
-      const tok = {t: t.replace(/\+/g, '\u00A0'), serif: on['*'], accent: on._, dim: on['~']};
+      const tok = {t: t.length > 1 ? t.replace(/\+/g, '\u00A0') : t, serif: on['*'], accent: on._, dim: on['~']};
       closing.forEach((c) => (on[c] = false));
       return tok;
     });
@@ -47,7 +47,9 @@ export const Big: React.FC<{
   leading?: number;
   style?: React.CSSProperties;
   lineGap?: number;
-}> = ({lines, size, at = 0, cues, stagger = 3, align = 'left', color, accent, weight = 300, leading = 0.98, style, lineGap = 7}) => {
+  /** shrink any line whose estimated width would exceed this many px */
+  maxWidth?: number;
+}> = ({lines, size, at = 0, cues, stagger = 3, align = 'left', color, accent, weight = 300, leading = 0.98, style, lineGap = 7, maxWidth}) => {
   const f = useCurrentFrame();
   const th = useT();
   let n = 0;
@@ -55,6 +57,8 @@ export const Big: React.FC<{
     <div style={{textAlign: align, lineHeight: leading, color: color ?? th.text, ...style}}>
       {lines.map((line, li) => {
         const toks = parse(line);
+        const est = toks.reduce((n, tk) => n + tk.t.length * (tk.serif ? 0.47 : 0.53) + 0.24, 0) * size;
+        const k = maxWidth && est > maxWidth ? maxWidth / est : 1;
         const base = cues && cues[li] !== undefined ? cues[li] : at + li * lineGap;
         if (cues && cues[li] !== undefined) n = 0;
         return (
@@ -72,12 +76,12 @@ export const Big: React.FC<{
                     fontFamily: tk.serif ? SERIF : SANS,
                     fontStyle: tk.serif ? 'italic' : 'normal',
                     fontWeight: tk.serif ? 400 : weight,
-                    fontSize: tk.serif ? size * 1.13 : size,
+                    fontSize: (tk.serif ? size * 1.13 : size) * k,
                     letterSpacing: tk.serif ? '-0.015em' : '-0.045em',
                     color: tk.accent ? accent ?? th.accent : undefined,
                     opacity: p * (tk.dim ? 0.45 : 1),
-                    transform: `translateY(${(1 - p) * size * 0.22}px)`,
-                    filter: p < 1 ? `blur(${(1 - p) * size * 0.08}px)` : undefined,
+                    transform: `translateY(${(1 - p) * size * k * 0.22}px)`,
+                    filter: p < 1 ? `blur(${(1 - p) * size * k * 0.08}px)` : undefined,
                   }}
                 >
                   {tk.t}
