@@ -1,0 +1,8 @@
+node_modules/
+media/
+work/models/
+work/test/
+edit/out/
+edit/public/raw*
+*.mp4
+*.wav
