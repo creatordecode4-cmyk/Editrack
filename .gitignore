@@ -6,3 +6,4 @@ edit/out/
 edit/public/raw*
 *.mp4
 *.wav
+__pycache__/
