@@ -1,0 +1,6 @@
+node_modules
+out
+public/raw.mp4
+public/audio.wav
+*.log
+build

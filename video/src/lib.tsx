@@ -1,0 +1,412 @@
+import React from 'react';
+import {AbsoluteFill, Img, staticFile} from 'remotion';
+import {a, E, Tone, SANS, SERIF, MONO} from './theme';
+import {ASSETS} from './assets';
+
+/* ---------- Liquid-glass card ---------- */
+export const Glass: React.FC<{
+  tone: Tone;
+  r?: number;
+  pad?: number | string;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+  shine?: number; // 0..1 position of the specular sweep, undefined = static
+}> = ({tone, r = 40, pad = 36, style, children, shine}) => (
+  <div
+    style={{
+      position: 'relative',
+      borderRadius: r,
+      padding: pad,
+      background: tone.cardFill,
+      border: `1.5px solid ${tone.cardBorder}`,
+      boxShadow: tone.cardShadow,
+      overflow: 'hidden',
+      ...style,
+    }}
+  >
+    {/* top-left rim light */}
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        borderRadius: r,
+        background: tone.dark
+          ? 'radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,0.20) 0%, transparent 46%)'
+          : 'radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,0.9) 0%, transparent 50%)',
+        pointerEvents: 'none',
+      }}
+    />
+    {shine !== undefined && shine > 0 && shine < 1 ? (
+      <div
+        style={{
+          position: 'absolute',
+          top: '-20%',
+          bottom: '-20%',
+          width: '34%',
+          left: `${-40 + shine * 150}%`,
+          transform: 'skewX(-18deg)',
+          background: `linear-gradient(90deg, transparent, rgba(255,255,255,${tone.dark ? 0.16 : 0.55}), transparent)`,
+          pointerEvents: 'none',
+        }}
+      />
+    ) : null}
+    <div style={{position: 'relative'}}>{children}</div>
+  </div>
+);
+
+/* ---------- Entrance wrapper ---------- */
+export const Pop: React.FC<{
+  f: number;
+  at: number;
+  dur?: number;
+  y?: number;
+  x?: number;
+  s?: number;
+  blur?: number;
+  rot?: number;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+  ease?: (n: number) => number;
+}> = ({f, at, dur = 16, y = 34, x = 0, s = 0.92, blur = 10, rot = 0, style, children, ease = E.back}) => {
+  const o = a(f, at, dur * 0.6, 0, 1, E.out);
+  if (o <= 0) return <div style={{...style, opacity: 0}}>{children}</div>;
+  const p = a(f, at, dur, 0, 1, ease);
+  const b = a(f, at, dur * 0.7, blur, 0, E.out);
+  return (
+    <div
+      style={{
+        ...style,
+        opacity: o,
+        transform: `translate(${(1 - p) * x}px, ${(1 - p) * y}px) scale(${s + (1 - s) * p}) rotate(${(1 - p) * rot}deg)`,
+        filter: b > 0.2 ? `blur(${b}px)` : undefined,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
+/* ---------- Word-by-word text ----------
+   Markup per word:  *word  = accent gradient + serif italic (the special word)
+                     ^word  = accent highlight box
+                     ~word  = dimmed connector word
+                     |      = line break
+*/
+export const Words: React.FC<{
+  text: string;
+  f: number;
+  at?: number;
+  stagger?: number;
+  times?: number[];
+  size: number;
+  weight?: number;
+  tone: Tone;
+  color?: string;
+  align?: 'left' | 'center' | 'right';
+  lh?: number;
+  track?: number;
+  style?: React.CSSProperties;
+  rise?: number;
+}> = ({text, f, at = 0, stagger = 3, times, size, weight = 700, tone, color, align = 'center', lh = 1.08, track = -0.03, style, rise = 0.32}) => {
+  const toks = text.split(/\s+/).filter(Boolean);
+  let wi = 0;
+  return (
+    <div
+      style={{
+        fontFamily: SANS,
+        fontSize: size,
+        fontWeight: weight,
+        color: color ?? tone.ink,
+        textAlign: align,
+        lineHeight: lh,
+        letterSpacing: `${track}em`,
+        ...style,
+      }}
+    >
+      {toks.map((tk, k) => {
+        if (tk === '|') return <br key={k} />;
+        const idx = wi++;
+        const t0 = times ? times[Math.min(idx, times.length - 1)] : at + idx * stagger;
+        const o = a(f, t0, 7, 0, 1, E.out);
+        const y = a(f, t0, 12, size * rise, 0, E.out);
+        const b = a(f, t0, 9, size * 0.14, 0, E.out);
+        const kind = tk[0] === '*' ? 'acc' : tk[0] === '^' ? 'box' : tk[0] === '~' ? 'dim' : 'n';
+        const w = kind === 'n' ? tk : tk.slice(1);
+        const word = w.replace(/_/g, ' ');
+        const base: React.CSSProperties = {
+          display: 'inline-block',
+          opacity: o,
+          transform: `translateY(${y}px)`,
+          filter: b > 0.3 ? `blur(${b}px)` : undefined,
+          marginRight: '0.26em',
+          whiteSpace: 'pre',
+        };
+        if (kind === 'acc')
+          return (
+            <span
+              key={k}
+              style={{
+                ...base,
+                fontFamily: SERIF,
+                fontStyle: 'italic',
+                fontWeight: 400,
+                fontSize: size * 1.12,
+                letterSpacing: '-0.01em',
+                backgroundImage: tone.accent,
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+                paddingRight: '0.08em',
+                paddingBottom: '0.08em',
+              }}
+            >
+              {word}
+            </span>
+          );
+        if (kind === 'box') {
+          const bx = a(f, t0 + 1, 10, 0, 1, E.out);
+          return (
+            <span key={k} style={{...base, position: 'relative', padding: '0 0.22em', marginRight: '0.3em', color: tone.accentInk}}>
+              <span
+                style={{
+                  position: 'absolute',
+                  inset: '0.06em 0 0.02em 0',
+                  borderRadius: size * 0.2,
+                  backgroundImage: tone.accent,
+                  transform: `scaleX(${bx})`,
+                  transformOrigin: 'left center',
+                  boxShadow: `0 ${size * 0.12}px ${size * 0.5}px -${size * 0.12}px ${tone.accentSolid}`,
+                }}
+              />
+              <span style={{position: 'relative'}}>{word}</span>
+            </span>
+          );
+        }
+        return (
+          <span key={k} style={{...base, color: kind === 'dim' ? tone.sub : undefined, fontWeight: kind === 'dim' ? Math.min(weight, 500) : weight}}>
+            {word}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+/* ---------- Small pill ---------- */
+export const Chip: React.FC<{tone: Tone; children: React.ReactNode; size?: number; solid?: boolean; mono?: boolean; style?: React.CSSProperties}> = ({
+  tone,
+  children,
+  size = 24,
+  solid,
+  mono,
+  style,
+}) => (
+  <div
+    style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: size * 0.45,
+      padding: `${size * 0.42}px ${size * 0.85}px`,
+      borderRadius: 999,
+      fontFamily: mono ? MONO : SANS,
+      fontSize: size,
+      fontWeight: 600,
+      letterSpacing: mono ? '0.02em' : '0.01em',
+      color: solid ? tone.accentInk : tone.ink,
+      background: solid ? tone.accent : tone.chipFill,
+      border: solid ? 'none' : `1.5px solid ${tone.cardBorder}`,
+      boxShadow: solid
+        ? `0 10px 30px -8px ${tone.accentSolid}`
+        : tone.dark
+          ? 'inset 0 1px 0 rgba(255,255,255,0.3)'
+          : 'inset 0 1px 0 #fff, 0 6px 18px rgba(60,20,120,0.10)',
+      whiteSpace: 'nowrap',
+      ...style,
+    }}
+  >
+    {children}
+  </div>
+);
+
+/* ---------- Image or gradient placeholder box ---------- */
+const PH = [
+  ['#FF5FA8', '#8A2BFF', '#3B46F0'],
+  ['#FFB347', '#FF5FA8', '#8A2BFF'],
+  ['#42E8E0', '#3B7BFF', '#8A2BFF'],
+  ['#C86BFF', '#FF6A7A', '#FFC14D'],
+  ['#5B6BFF', '#B455FF', '#FF7AC8'],
+];
+export const Asset: React.FC<{
+  id: string;
+  f: number;
+  r?: number;
+  style?: React.CSSProperties;
+  fit?: 'cover' | 'contain';
+  tag?: boolean;
+  pos?: string;
+}> = ({id, f, r = 28, style, fit = 'cover', tag = true, pos = 'center'}) => {
+  const as = ASSETS[id];
+  const n = Object.keys(ASSETS).indexOf(id);
+  if (as?.file) {
+    return (
+      <div style={{position: 'relative', borderRadius: r, overflow: 'hidden', ...style}}>
+        <Img src={staticFile(as.file)} style={{width: '100%', height: '100%', objectFit: fit, objectPosition: pos, display: 'block'}} />
+      </div>
+    );
+  }
+  const c = PH[(n + PH.length) % PH.length];
+  const ang = 125 + Math.sin(f / 50 + n) * 35;
+  const sx = 50 + Math.sin(f / 37 + n * 1.7) * 30;
+  const sy = 40 + Math.cos(f / 43 + n) * 25;
+  return (
+    <div
+      style={{
+        position: 'relative',
+        borderRadius: r,
+        overflow: 'hidden',
+        background: `linear-gradient(${ang}deg, ${c[0]} 0%, ${c[1]} 52%, ${c[2]} 100%)`,
+        ...style,
+      }}
+    >
+      <div style={{position: 'absolute', inset: 0, background: `radial-gradient(60% 60% at ${sx}% ${sy}%, rgba(255,255,255,0.55) 0%, transparent 70%)`}} />
+      <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 35%, rgba(20,0,60,0.28) 100%)'}} />
+      {tag && as ? (
+        <div style={{position: 'absolute', left: 14, bottom: 11, fontFamily: MONO, fontSize: 15, fontWeight: 500, color: 'rgba(255,255,255,0.78)', letterSpacing: '0.04em'}}>
+          {id} · {as.label}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+/* ---------- Icons (stroke, rounded caps) ---------- */
+const P: Record<string, string> = {
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  x: 'M6 6l12 12M18 6L6 18',
+  lock: 'M7 11V8a5 5 0 0110 0v3M5.5 11h13v9h-13z',
+  shield: 'M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z',
+  phone: 'M8 2.5h8a1.5 1.5 0 011.5 1.5v16a1.5 1.5 0 01-1.5 1.5H8A1.5 1.5 0 016.5 20V4A1.5 1.5 0 018 2.5zM11 18.5h2',
+  pc: 'M3 4.5h18v11H3zM9 20h6M12 15.5V20',
+  pad: 'M7 8h10a4 4 0 014 4l-.7 4.2a2.2 2.2 0 01-3.9 1L14.5 15h-5l-1.9 2.2a2.2 2.2 0 01-3.9-1L3 12a4 4 0 014-4zM7.5 11v3M6 12.5h3M15.5 11.8h.01M17.5 13.3h.01',
+  bug: 'M9 8a3 3 0 016 0M7 10h10v5a5 5 0 01-10 0v-5zM7 12H3.5M20.5 12H17M7 16l-3 2M17 16l3 2M8 9L5.5 6.5M16 9l2.5-2.5M12 10v10',
+  spark: 'M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z',
+  play: 'M8 5.5v13l11-6.5-11-6.5z',
+  book: 'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 19a2 2 0 012-2h13M9 7h6',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20.5a7.5 7.5 0 0115 0',
+  film: 'M4 4h16v16H4zM8 4v16M16 4v16M4 8h4M4 12h4M4 16h4M16 8h4M16 12h4M16 16h4',
+  rocket: 'M5 19c0-2 1-3.5 2.5-4M9.5 14.5l-2-2c1.5-5 5-8.5 11-9 -.5 6-4 9.500-9 11zM14.500 9.5h.01M10 19l1.500-3M5 14l3-1.500',
+  clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+  heart: 'M12 20s-7.500-4.600-7.500-10A4.500 4.500 0 0112 7.200 4.500 4.500 0 0119.500 10c0 5.400-7.500 10-7.500 10z',
+  msg: 'M4 5h16v11H9l-5 4V5z',
+  bolt: 'M13 2L4.500 13.500H11L10 22l8.500-11.500H12L13 2z',
+  code: 'M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5M13.500 4.500l-3 15',
+  cube: 'M12 2.500l8 4.500v10l-8 4.500-8-4.500v-10l8-4.500zM4 7l8 4.500 8-4.500M12 11.500V21.500',
+  eye: 'M2.500 12s3.500-6.500 9.500-6.500 9.500 6.500 9.500 6.500-3.500 6.500-9.500 6.500S2.500 12 2.500 12zM12 14.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',
+  cash: 'M3 6.500h18v11H3zM12 14.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM6 9.500v.01M18 14.500v.01',
+  git: 'M6 3.500v11M6 20.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM18 8.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM18 8.500c0 5-6 3-9 7',
+  bell: 'M6 16.500V11a6 6 0 0112 0v5.500l1.500 2h-15l1.500-2zM10 20.500a2 2 0 004 0',
+  warn: 'M12 3.500l9.500 16.500h-19L12 3.500zM12 10v4.500M12 17.300v.01',
+  layers: 'M12 3l9 5-9 5-9-5 9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  wand: 'M5 19L16 8M14.500 6.500l3 3M18.500 3v3M17 4.500h3M7 4v2M6 5h2M19.500 12.500v2M18.500 13.500h2',
+};
+export const Icon: React.FC<{n: string; size?: number; color?: string; w?: number; draw?: number; fill?: string}> = ({n, size = 28, color = 'currentColor', w = 1.9, draw, fill = 'none'}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" style={{display: 'block', flex: 'none'}}>
+    <path d={P[n] ?? P.spark} pathLength={1} strokeDasharray={draw !== undefined ? 1 : undefined} strokeDashoffset={draw !== undefined ? 1 - draw : undefined} />
+  </svg>
+);
+
+/** Icon inside a glossy accent circle */
+export const IconDot: React.FC<{n: string; tone: Tone; size?: number; solid?: boolean; color?: string}> = ({n, tone, size = 84, solid = true, color}) => (
+  <div
+    style={{
+      width: size,
+      height: size,
+      borderRadius: size * 0.32,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      background: solid ? (color ?? tone.accent) : tone.chipFill,
+      border: solid ? 'none' : `1.5px solid ${tone.cardBorder}`,
+      boxShadow: solid ? `0 16px 36px -10px ${tone.accentSolid}, inset 0 1.5px 0 rgba(255,255,255,0.55)` : 'inset 0 1px 0 rgba(255,255,255,0.35)',
+      color: solid ? tone.accentInk : tone.ink,
+      flex: 'none',
+    }}
+  >
+    <Icon n={n} size={size * 0.52} w={2.1} />
+  </div>
+);
+
+/* ---------- Scene shell: continuous zoom-through / push transitions ---------- */
+export type Trans = 'zoom' | 'push' | 'rise' | 'drop' | 'cut' | 'iris';
+export const EXIT = 9;
+export const Shell: React.FC<{
+  f: number;
+  dur: number; // frames this scene owns; the exit plays over the EXIT frames after it
+  enter?: Trans;
+  exit?: Trans;
+  cam?: number; // total camera push over the scene (0.04 = 4 %)
+  children: React.ReactNode;
+  first?: boolean;
+  last?: boolean;
+}> = ({f, dur, enter = 'zoom', exit = 'zoom', cam = 0.035, children, first, last}) => {
+  const IN = 15;
+  const pin = first || enter === 'cut' ? 1 : a(f, 0, IN, 0, 1, E.out);
+  const pout = last || exit === 'cut' ? 0 : a(f, dur, EXIT, 0, 1, E.in);
+  if (exit === 'cut' && f >= dur) return null;
+  let tx = 0,
+    ty = 0,
+    sc = 1 + cam * (f / Math.max(dur, 1));
+  let blur = 0;
+  if (enter === 'zoom') {
+    sc *= 0.88 + 0.12 * pin;
+    blur += (1 - pin) * 16;
+  } else if (enter === 'push') {
+    tx += (1 - pin) * 260;
+    blur += (1 - pin) * 10;
+  } else if (enter === 'rise') {
+    ty += (1 - pin) * 150;
+    blur += (1 - pin) * 10;
+  } else if (enter === 'drop') {
+    ty -= (1 - pin) * 150;
+    blur += (1 - pin) * 10;
+  } else if (enter === 'iris') {
+    sc *= 1.06 - 0.06 * pin;
+  }
+  if (exit === 'zoom') {
+    sc *= 1 + pout * 0.16;
+    blur += pout * 18;
+  } else if (exit === 'push') {
+    tx -= pout * 260;
+    blur += pout * 10;
+  } else if (exit === 'rise') {
+    ty -= pout * 150;
+    blur += pout * 10;
+  } else if (exit === 'drop') {
+    ty += pout * 150;
+    blur += pout * 10;
+  } else if (exit === 'iris') {
+    sc *= 1 + pout * 0.05;
+  }
+  const op = Math.min(a(f, 0, first || enter === 'cut' ? 0.01 : 9, 0, 1, E.out), 1 - a(f, dur + 1, EXIT - 2, 0, 1, E.lin));
+  const clip = enter === 'iris' ? `circle(${a(f, 0, 20, 0, 75, E.inOut)}% at 50% 50%)` : undefined;
+  return (
+    <AbsoluteFill
+      style={{
+        opacity: last ? Math.min(a(f, 0, 9, 0, 1), 1) : op,
+        transform: `translate(${tx}px, ${ty}px) scale(${sc})`,
+        filter: blur > 0.4 ? `blur(${blur}px)` : undefined,
+        clipPath: clip,
+      }}
+    >
+      {children}
+    </AbsoluteFill>
+  );
+};
+
+export const Center: React.FC<{children: React.ReactNode; style?: React.CSSProperties; gap?: number}> = ({children, style, gap = 0}) => (
+  <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap, ...style}}>{children}</AbsoluteFill>
+);
+
+/** rolling counter text */
+export const count = (f: number, at: number, dur: number, from: number, to: number) => Math.round(a(f, at, dur, from, to, E.out));

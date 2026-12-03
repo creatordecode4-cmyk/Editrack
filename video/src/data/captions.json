@@ -1,0 +1,2072 @@
+{
+ "total": 642.24,
+ "segs": [
+  [
+   0.12,
+   1.26,
+   0.0
+  ],
+  [
+   3.4,
+   5.69,
+   1.34
+  ],
+  [
+   6.33,
+   7.97,
+   3.83
+  ],
+  [
+   9.12,
+   11.89,
+   5.67
+  ],
+  [
+   13.44,
+   16.31,
+   8.64
+  ],
+  [
+   16.99,
+   23.13,
+   11.71
+  ],
+  [
+   26.49,
+   30.71,
+   18.05
+  ],
+  [
+   31.54,
+   34.37,
+   22.47
+  ],
+  [
+   35.08,
+   36.22,
+   25.5
+  ],
+  [
+   39.52,
+   46.75,
+   26.84
+  ],
+  [
+   48.41,
+   49.74,
+   34.27
+  ],
+  [
+   52.69,
+   54.24,
+   35.8
+  ],
+  [
+   55.28,
+   57.12,
+   37.55
+  ],
+  [
+   63.93,
+   70.74,
+   39.59
+  ],
+  [
+   72.12,
+   76.21,
+   46.6
+  ],
+  [
+   76.71,
+   93.02,
+   50.89
+  ],
+  [
+   93.81,
+   97.93,
+   67.4
+  ],
+  [
+   98.56,
+   106.15,
+   71.72
+  ],
+  [
+   110.93,
+   114.38,
+   79.51
+  ],
+  [
+   115.09,
+   119.89,
+   83.16
+  ],
+  [
+   120.93,
+   130.18,
+   88.16
+  ],
+  [
+   130.83,
+   132.57,
+   97.61
+  ],
+  [
+   135.57,
+   137.86,
+   99.55
+  ],
+  [
+   138.8,
+   147.32,
+   102.04
+  ],
+  [
+   148.6,
+   150.0,
+   110.76
+  ],
+  [
+   150.62,
+   152.04,
+   112.36
+  ],
+  [
+   155.68,
+   163.91,
+   113.98
+  ],
+  [
+   165.37,
+   170.57,
+   122.41
+  ],
+  [
+   171.14,
+   172.16,
+   127.81
+  ],
+  [
+   173.18,
+   174.62,
+   129.03
+  ],
+  [
+   175.33,
+   176.21,
+   130.67
+  ],
+  [
+   177.55,
+   182.3,
+   131.75
+  ],
+  [
+   182.94,
+   188.58,
+   136.7
+  ],
+  [
+   192.97,
+   197.08,
+   142.54
+  ],
+  [
+   201.21,
+   219.27,
+   146.85
+  ],
+  [
+   219.6,
+   227.28,
+   164.91
+  ],
+  [
+   239.77,
+   242.53,
+   172.79
+  ],
+  [
+   245.03,
+   247.89,
+   175.75
+  ],
+  [
+   252.12,
+   254.01,
+   178.81
+  ],
+  [
+   260.38,
+   265.38,
+   180.9
+  ],
+  [
+   267.52,
+   270.05,
+   186.1
+  ],
+  [
+   283.64,
+   287.07,
+   188.83
+  ],
+  [
+   288.85,
+   297.62,
+   192.26
+  ],
+  [
+   297.68,
+   300.92,
+   201.03
+  ],
+  [
+   301.44,
+   312.95,
+   204.47
+  ],
+  [
+   313.49,
+   320.64,
+   216.18
+  ],
+  [
+   324.64,
+   326.96,
+   223.53
+  ],
+  [
+   327.52,
+   343.74,
+   226.05
+  ],
+  [
+   344.77,
+   347.53,
+   242.47
+  ],
+  [
+   350.11,
+   352.09,
+   245.43
+  ],
+  [
+   353.36,
+   360.85,
+   247.61
+  ],
+  [
+   363.0,
+   371.1,
+   255.3
+  ],
+  [
+   372.27,
+   374.26,
+   263.6
+  ],
+  [
+   374.73,
+   380.13,
+   265.79
+  ],
+  [
+   386.19,
+   409.7,
+   271.39
+  ],
+  [
+   410.27,
+   414.32,
+   295.1
+  ],
+  [
+   416.63,
+   419.35,
+   299.35
+  ],
+  [
+   420.39,
+   427.09,
+   302.27
+  ],
+  [
+   430.24,
+   434.56,
+   308.97
+  ],
+  [
+   434.98,
+   437.05,
+   313.49
+  ],
+  [
+   437.56,
+   442.17,
+   315.76
+  ],
+  [
+   444.21,
+   447.39,
+   320.57
+  ],
+  [
+   447.89,
+   448.82,
+   323.95
+  ],
+  [
+   460.14,
+   463.73,
+   325.08
+  ],
+  [
+   466.43,
+   473.56,
+   328.87
+  ],
+  [
+   474.21,
+   481.56,
+   336.2
+  ],
+  [
+   482.14,
+   485.1,
+   343.75
+  ],
+  [
+   488.02,
+   493.49,
+   346.91
+  ],
+  [
+   496.84,
+   507.14,
+   352.58
+  ],
+  [
+   507.87,
+   512.83,
+   363.08
+  ],
+  [
+   513.27,
+   518.82,
+   368.24
+  ],
+  [
+   520.31,
+   524.14,
+   373.99
+  ],
+  [
+   524.56,
+   530.1,
+   378.02
+  ],
+  [
+   532.73,
+   537.67,
+   383.76
+  ],
+  [
+   538.45,
+   548.26,
+   388.9
+  ],
+  [
+   550.53,
+   551.96,
+   398.91
+  ],
+  [
+   553.76,
+   556.88,
+   400.54
+  ],
+  [
+   557.49,
+   561.26,
+   403.86
+  ],
+  [
+   564.62,
+   565.92,
+   407.83
+  ],
+  [
+   570.77,
+   572.81,
+   409.33
+  ],
+  [
+   575.72,
+   580.69,
+   411.57
+  ],
+  [
+   581.12,
+   583.16,
+   416.74
+  ],
+  [
+   583.78,
+   591.73,
+   418.98
+  ],
+  [
+   593.23,
+   600.79,
+   427.13
+  ],
+  [
+   601.5,
+   609.73,
+   434.89
+  ],
+  [
+   610.16,
+   630.87,
+   443.32
+  ],
+  [
+   631.84,
+   633.0,
+   464.23
+  ],
+  [
+   634.54,
+   637.73,
+   465.59
+  ],
+  [
+   638.56,
+   645.89,
+   468.98
+  ],
+  [
+   646.32,
+   650.62,
+   476.51
+  ],
+  [
+   651.29,
+   654.75,
+   481.01
+  ],
+  [
+   658.54,
+   667.84,
+   484.67
+  ],
+  [
+   668.39,
+   670.46,
+   494.17
+  ],
+  [
+   674.85,
+   682.46,
+   496.44
+  ],
+  [
+   686.51,
+   696.78,
+   504.25
+  ],
+  [
+   697.78,
+   700.74,
+   514.72
+  ],
+  [
+   701.34,
+   709.67,
+   517.88
+  ],
+  [
+   710.11,
+   712.81,
+   526.41
+  ],
+  [
+   714.07,
+   720.33,
+   529.31
+  ],
+  [
+   720.92,
+   733.43,
+   535.77
+  ],
+  [
+   733.95,
+   743.52,
+   548.48
+  ],
+  [
+   744.02,
+   756.12,
+   558.25
+  ],
+  [
+   757.84,
+   768.65,
+   570.55
+  ],
+  [
+   769.27,
+   771.44,
+   581.56
+  ],
+  [
+   772.27,
+   786.88,
+   583.93
+  ],
+  [
+   788.09,
+   799.23,
+   598.74
+  ],
+  [
+   804.07,
+   811.05,
+   610.08
+  ],
+  [
+   814.45,
+   830.42,
+   617.26
+  ],
+  [
+   837.53,
+   839.94,
+   633.43
+  ],
+  [
+   840.97,
+   844.88,
+   636.04
+  ],
+  [
+   846.38,
+   848.47,
+   640.15
+  ]
+ ],
+ "caps": [
+  {
+   "i": 0,
+   "s": 0.06,
+   "e": 1.02,
+   "text": "^GTA_6.",
+   "raw": [
+    0.18,
+    1.14
+   ]
+  },
+  {
+   "i": 1,
+   "s": 1.4,
+   "e": 3.51,
+   "text": "After ^13_years of waiting,",
+   "raw": [
+    3.46,
+    5.57
+   ]
+  },
+  {
+   "i": 2,
+   "s": 3.89,
+   "e": 5.35,
+   "text": "it only comes to ^PS5.",
+   "raw": [
+    6.39,
+    7.85
+   ]
+  },
+  {
+   "i": 3,
+   "s": 5.73,
+   "e": 8.32,
+   "text": "And people who have a PC…?",
+   "raw": [
+    9.18,
+    11.77
+   ]
+  },
+  {
+   "i": 4,
+   "s": 8.7,
+   "e": 11.39,
+   "text": "And people who have a ^mobile…?",
+   "raw": [
+    13.5,
+    16.19
+   ]
+  },
+  {
+   "i": 5,
+   "s": 11.77,
+   "e": 17.73,
+   "text": "Looking at this, I noticed: GTA 6 is not on PC, and not on mobile.",
+   "raw": [
+    17.05,
+    23.01
+   ]
+  },
+  {
+   "i": 6,
+   "s": 18.11,
+   "e": 22.15,
+   "text": "So I thought: who will make a game for ^them?",
+   "raw": [
+    26.55,
+    30.59
+   ]
+  },
+  {
+   "i": 7,
+   "s": 22.53,
+   "e": 25.18,
+   "text": "And then put that game on the Play Store",
+   "raw": [
+    31.6,
+    34.25
+   ]
+  },
+  {
+   "i": 8,
+   "s": 25.56,
+   "e": 26.52,
+   "text": "and ^earn_money?",
+   "raw": [
+    35.14,
+    36.1
+   ]
+  },
+  {
+   "i": 9,
+   "s": 26.9,
+   "e": 30.94,
+   "text": "So I decided: I will make a game like ^GTA_6.",
+   "raw": [
+    39.58,
+    43.62
+   ]
+  },
+  {
+   "i": 10,
+   "s": 31.38,
+   "e": 33.95,
+   "text": "I won't copy GTA 6 completely…",
+   "raw": [
+    44.06,
+    46.63
+   ]
+  },
+  {
+   "i": 11,
+   "s": 34.33,
+   "e": 35.48,
+   "text": "okay, I'll copy it a ^little.",
+   "raw": [
+    48.47,
+    49.62
+   ]
+  },
+  {
+   "i": 12,
+   "s": 35.86,
+   "e": 37.23,
+   "text": "But where do I build it?",
+   "raw": [
+    52.75,
+    54.12
+   ]
+  },
+  {
+   "i": 13,
+   "s": 37.61,
+   "e": 39.27,
+   "text": "I'll build it on my ^phone.",
+   "raw": [
+    55.34,
+    57.0
+   ]
+  },
+  {
+   "i": 14,
+   "s": 39.65,
+   "e": 46.28,
+   "text": "Some of you must think I'm ^crazy, because I'm making a high-quality game like GTA 6 on a mobile.",
+   "raw": [
+    63.99,
+    70.62
+   ]
+  },
+  {
+   "i": 15,
+   "s": 46.66,
+   "e": 50.57,
+   "text": "And GTA 6 itself took ^13_years to build.",
+   "raw": [
+    72.18,
+    76.09
+   ]
+  },
+  {
+   "i": 16,
+   "s": 50.95,
+   "e": 55.31,
+   "text": "But let me tell you: I won't make a game as high-quality as GTA 6.",
+   "raw": [
+    76.77,
+    81.13
+   ]
+  },
+  {
+   "i": 17,
+   "s": 55.47,
+   "e": 62.24,
+   "text": "I'll make a game that runs on ^mobile and on ^PC, with good quality and graphics.",
+   "raw": [
+    81.29,
+    88.06
+   ]
+  },
+  {
+   "i": 18,
+   "s": 62.73,
+   "e": 63.93,
+   "text": "I had the same doubt.",
+   "raw": [
+    88.55,
+    89.75
+   ]
+  },
+  {
+   "i": 19,
+   "s": 64.3,
+   "e": 67.08,
+   "text": "Then I threw the ^negativity out.",
+   "raw": [
+    90.12,
+    92.9
+   ]
+  },
+  {
+   "i": 20,
+   "s": 67.46,
+   "e": 71.4,
+   "text": "Even then, I had no idea how this was possible.",
+   "raw": [
+    93.87,
+    97.81
+   ]
+  },
+  {
+   "i": 21,
+   "s": 71.78,
+   "e": 79.19,
+   "text": "But what's the harm in trying once? Let's try, even if my phone ^blows_up.",
+   "raw": [
+    98.62,
+    106.03
+   ]
+  },
+  {
+   "i": 22,
+   "s": 79.51,
+   "e": 82.84,
+   "text": "From this video you can learn the full process:",
+   "raw": [
+    110.93,
+    114.26
+   ]
+  },
+  {
+   "i": 23,
+   "s": 83.22,
+   "e": 87.84,
+   "text": "how to make a game with the help of ^AI. Let's start.",
+   "raw": [
+    115.15,
+    119.77
+   ]
+  },
+  {
+   "i": 24,
+   "s": 88.22,
+   "e": 92.27,
+   "text": "The moment I sat down to make the game, I understood ^nothing.",
+   "raw": [
+    120.99,
+    125.04
+   ]
+  },
+  {
+   "i": 25,
+   "s": 92.73,
+   "e": 97.29,
+   "text": "I didn't know where to start, or where to begin.",
+   "raw": [
+    125.5,
+    130.06
+   ]
+  },
+  {
+   "i": 26,
+   "s": 97.67,
+   "e": 99.33,
+   "text": "I had no ^structure at all.",
+   "raw": [
+    130.89,
+    132.55
+   ]
+  },
+  {
+   "i": 27,
+   "s": 99.61,
+   "e": 101.72,
+   "text": "It felt exactly like my ^exams.",
+   "raw": [
+    135.63,
+    137.74
+   ]
+  },
+  {
+   "i": 28,
+   "s": 102.1,
+   "e": 107.16,
+   "text": "Later I understood: I have no structure. So first, let's build the structure.",
+   "raw": [
+    138.86,
+    143.92
+   ]
+  },
+  {
+   "i": 29,
+   "s": 107.57,
+   "e": 110.44,
+   "text": "I spent ^1–2_hours only on the structure.",
+   "raw": [
+    144.33,
+    147.2
+   ]
+  },
+  {
+   "i": 30,
+   "s": 110.82,
+   "e": 112.04,
+   "text": "And this structure came out.",
+   "raw": [
+    148.66,
+    149.88
+   ]
+  },
+  {
+   "i": 31,
+   "s": 112.42,
+   "e": 113.66,
+   "text": "Let me show you.",
+   "raw": [
+    150.68,
+    151.92
+   ]
+  },
+  {
+   "i": 32,
+   "s": 114.04,
+   "e": 115.8,
+   "text": "Here is my structure.",
+   "raw": [
+    155.74,
+    157.5
+   ]
+  },
+  {
+   "i": 33,
+   "s": 116.08,
+   "e": 117.86,
+   "text": "First: write the ^story.",
+   "raw": [
+    157.78,
+    159.56
+   ]
+  },
+  {
+   "i": 34,
+   "s": 118.06,
+   "e": 121.12,
+   "text": "Second: make the ^characters and objects.",
+   "raw": [
+    159.76,
+    162.82
+   ]
+  },
+  {
+   "i": 35,
+   "s": 121.31,
+   "e": 122.09,
+   "text": "Third:",
+   "raw": [
+    163.01,
+    163.79
+   ]
+  },
+  {
+   "i": 36,
+   "s": 122.47,
+   "e": 127.49,
+   "text": "put the story in the game, ^animate it, and make it playable.",
+   "raw": [
+    165.43,
+    170.45
+   ]
+  },
+  {
+   "i": 37,
+   "s": 127.87,
+   "e": 128.71,
+   "text": "Fourth:",
+   "raw": [
+    171.2,
+    172.04
+   ]
+  },
+  {
+   "i": 38,
+   "s": 129.09,
+   "e": 130.35,
+   "text": "fix the ^bugs.",
+   "raw": [
+    173.24,
+    174.5
+   ]
+  },
+  {
+   "i": 39,
+   "s": 130.73,
+   "e": 131.43,
+   "text": "Fifth:",
+   "raw": [
+    175.39,
+    176.09
+   ]
+  },
+  {
+   "i": 40,
+   "s": 131.81,
+   "e": 134.26,
+   "text": "make it even more ^advanced.",
+   "raw": [
+    177.61,
+    180.06
+   ]
+  },
+  {
+   "i": 41,
+   "s": 134.83,
+   "e": 136.38,
+   "text": "These are the ^5_steps.",
+   "raw": [
+    180.63,
+    182.18
+   ]
+  },
+  {
+   "i": 42,
+   "s": 136.76,
+   "e": 142.22,
+   "text": "That was my simple structure. If you feel something is missing, tell me in the comments.",
+   "raw": [
+    183.0,
+    188.46
+   ]
+  },
+  {
+   "i": 43,
+   "s": 142.6,
+   "e": 146.53,
+   "text": "So I picked up my phone, opened ^Claude, and got the story written.",
+   "raw": [
+    193.03,
+    196.96
+   ]
+  },
+  {
+   "i": 44,
+   "s": 146.91,
+   "e": 152.78,
+   "text": "And yes, I know: you should never get your story or script written by AI.",
+   "raw": [
+    201.27,
+    207.14
+   ]
+  },
+  {
+   "i": 45,
+   "s": 153.05,
+   "e": 160.71,
+   "text": "But I had very little time. If I went slowly, someone else would make the game and I'd miss the ^opportunity.",
+   "raw": [
+    207.41,
+    215.07
+   ]
+  },
+  {
+   "i": 46,
+   "s": 160.99,
+   "e": 164.89,
+   "text": "That's why the whole story was made with Claude.",
+   "raw": [
+    215.35,
+    219.25
+   ]
+  },
+  {
+   "i": 47,
+   "s": 164.91,
+   "e": 172.47,
+   "text": "Problems did come, but I rebuilt the story and got it ^fixed.",
+   "raw": [
+    219.6,
+    227.16
+   ]
+  },
+  {
+   "i": 48,
+   "s": 172.85,
+   "e": 175.43,
+   "text": "And our first step is ^complete.",
+   "raw": [
+    239.83,
+    242.41
+   ]
+  },
+  {
+   "i": 49,
+   "s": 175.81,
+   "e": 178.49,
+   "text": "Once my first step was clear,",
+   "raw": [
+    245.09,
+    247.77
+   ]
+  },
+  {
+   "i": 50,
+   "s": 178.87,
+   "e": 180.58,
+   "text": "I moved on to the second step.",
+   "raw": [
+    252.18,
+    253.89
+   ]
+  },
+  {
+   "i": 51,
+   "s": 180.96,
+   "e": 183.24,
+   "text": "Step two was: make the game's ^characters.",
+   "raw": [
+    260.44,
+    262.72
+   ]
+  },
+  {
+   "i": 52,
+   "s": 183.8,
+   "e": 185.78,
+   "text": "I gave Claude the story,",
+   "raw": [
+    263.28,
+    265.26
+   ]
+  },
+  {
+   "i": 53,
+   "s": 186.16,
+   "e": 188.51,
+   "text": "and got prompts written for my characters.",
+   "raw": [
+    267.58,
+    269.93
+   ]
+  },
+  {
+   "i": 54,
+   "s": 188.89,
+   "e": 192.24,
+   "text": "Then I put the prompt into ^Gemini, and I got a nice",
+   "raw": [
+    283.7,
+    287.05
+   ]
+  },
+  {
+   "i": 55,
+   "s": 192.26,
+   "e": 194.08,
+   "text": "character image…",
+   "raw": [
+    288.85,
+    290.67
+   ]
+  },
+  {
+   "i": 56,
+   "s": 194.3,
+   "e": 201.01,
+   "text": "that's what you must be thinking. Because the first result was so ^bad, don't even ask.",
+   "raw": [
+    290.89,
+    297.6
+   ]
+  },
+  {
+   "i": 57,
+   "s": 201.03,
+   "e": 204.15,
+   "text": "So I got the character changed and edited.",
+   "raw": [
+    297.68,
+    300.8
+   ]
+  },
+  {
+   "i": 58,
+   "s": 204.53,
+   "e": 208.51,
+   "text": "I tried the prompt 2–3 times. Still no luck.",
+   "raw": [
+    301.5,
+    305.48
+   ]
+  },
+  {
+   "i": 59,
+   "s": 208.66,
+   "e": 215.86,
+   "text": "So I explained to Claude in more detail what I wanted. It fixed it, and then good ^results started coming.",
+   "raw": [
+    305.63,
+    312.83
+   ]
+  },
+  {
+   "i": 60,
+   "s": 216.24,
+   "e": 218.22,
+   "text": "Then I made the cars and everything else.",
+   "raw": [
+    313.55,
+    315.53
+   ]
+  },
+  {
+   "i": 61,
+   "s": 218.76,
+   "e": 223.21,
+   "text": "After that I added one more step inside this step.",
+   "raw": [
+    316.07,
+    320.52
+   ]
+  },
+  {
+   "i": 62,
+   "s": 223.59,
+   "e": 225.73,
+   "text": "I made a ^clay_version of each image.",
+   "raw": [
+    324.7,
+    326.84
+   ]
+  },
+  {
+   "i": 63,
+   "s": 226.11,
+   "e": 237.97,
+   "text": "Why clay? When Claude's ^Blender system came out and Claude started making 3D, I noticed one thing.",
+   "raw": [
+    327.58,
+    339.44
+   ]
+  },
+  {
+   "i": 64,
+   "s": 238.37,
+   "e": 242.15,
+   "text": "If I first make a clay version of an image and give that to Claude,",
+   "raw": [
+    339.84,
+    343.62
+   ]
+  },
+  {
+   "i": 65,
+   "s": 242.53,
+   "e": 245.11,
+   "text": "Claude can build it properly,",
+   "raw": [
+    344.83,
+    347.41
+   ]
+  },
+  {
+   "i": 66,
+   "s": 245.49,
+   "e": 247.29,
+   "text": "with full ^detailing.",
+   "raw": [
+    350.17,
+    351.97
+   ]
+  },
+  {
+   "i": 67,
+   "s": 247.67,
+   "e": 254.98,
+   "text": "You can see the examples here. This is the kind of quality we can get from Claude.",
+   "raw": [
+    353.42,
+    360.73
+   ]
+  },
+  {
+   "i": 68,
+   "s": 255.36,
+   "e": 259.63,
+   "text": "After that, I got the character ^models made by Claude.",
+   "raw": [
+    363.06,
+    367.33
+   ]
+  },
+  {
+   "i": 69,
+   "s": 259.79,
+   "e": 263.28,
+   "text": "And our second step is ^complete.",
+   "raw": [
+    367.49,
+    370.98
+   ]
+  },
+  {
+   "i": 70,
+   "s": 263.66,
+   "e": 265.47,
+   "text": "Now, our third step.",
+   "raw": [
+    372.33,
+    374.14
+   ]
+  },
+  {
+   "i": 71,
+   "s": 265.85,
+   "e": 271.07,
+   "text": "Put the story into the game, and make the story ^animation good.",
+   "raw": [
+    374.79,
+    380.01
+   ]
+  },
+  {
+   "i": 72,
+   "s": 271.45,
+   "e": 276.14,
+   "text": "But before building, I did one thing. You should do it too.",
+   "raw": [
+    386.25,
+    390.94
+   ]
+  },
+  {
+   "i": 73,
+   "s": 276.45,
+   "e": 278.9,
+   "text": "Do it in every repository.",
+   "raw": [
+    391.25,
+    393.7
+   ]
+  },
+  {
+   "i": 74,
+   "s": 279.09,
+   "e": 283.1,
+   "text": "Whatever repository you make, first put in the ^Ponytail",
+   "raw": [
+    393.89,
+    397.9
+   ]
+  },
+  {
+   "i": 75,
+   "s": 283.65,
+   "e": 289.46,
+   "text": "code. Because your code becomes smaller, and Claude",
+   "raw": [
+    398.45,
+    404.26
+   ]
+  },
+  {
+   "i": 76,
+   "s": 289.97,
+   "e": 291.35,
+   "text": "won't write useless extra code.",
+   "raw": [
+    404.77,
+    406.15
+   ]
+  },
+  {
+   "i": 77,
+   "s": 291.6,
+   "e": 294.78,
+   "text": "It also saves your ^credits. So it's good for you.",
+   "raw": [
+    406.4,
+    409.58
+   ]
+  },
+  {
+   "i": 78,
+   "s": 295.16,
+   "e": 299.03,
+   "text": "So first, create a repository on ^GitHub.",
+   "raw": [
+    410.33,
+    414.2
+   ]
+  },
+  {
+   "i": 79,
+   "s": 299.41,
+   "e": 301.95,
+   "text": "Then come to Claude,",
+   "raw": [
+    416.69,
+    419.23
+   ]
+  },
+  {
+   "i": 80,
+   "s": 302.33,
+   "e": 306.44,
+   "text": "and add the Ponytail code. When Ponytail is installed,",
+   "raw": [
+    420.45,
+    424.56
+   ]
+  },
+  {
+   "i": 81,
+   "s": 306.92,
+   "e": 308.95,
+   "text": "go to your other chat:",
+   "raw": [
+    425.04,
+    427.07
+   ]
+  },
+  {
+   "i": 82,
+   "s": 308.97,
+   "e": 313.17,
+   "text": "the Claude chat where you were discussing the game.",
+   "raw": [
+    430.24,
+    434.44
+   ]
+  },
+  {
+   "i": 83,
+   "s": 313.55,
+   "e": 315.44,
+   "text": "And tell it:",
+   "raw": [
+    435.04,
+    436.93
+   ]
+  },
+  {
+   "i": 84,
+   "s": 315.82,
+   "e": 318.69,
+   "text": "\"Make ^chapter-wise prompts.",
+   "raw": [
+    437.62,
+    440.49
+   ]
+  },
+  {
+   "i": 85,
+   "s": 319.08,
+   "e": 320.25,
+   "text": "And here are all my models.\"",
+   "raw": [
+    440.88,
+    442.05
+   ]
+  },
+  {
+   "i": 86,
+   "s": 320.63,
+   "e": 323.63,
+   "text": "It will write them, and you just paste them in.",
+   "raw": [
+    444.27,
+    447.27
+   ]
+  },
+  {
+   "i": 87,
+   "s": 324.01,
+   "e": 324.86,
+   "text": "And after pasting them,",
+   "raw": [
+    447.95,
+    448.8
+   ]
+  },
+  {
+   "i": 88,
+   "s": 325.14,
+   "e": 328.55,
+   "text": "I got a result… but it wasn't good.",
+   "raw": [
+    460.2,
+    463.61
+   ]
+  },
+  {
+   "i": 89,
+   "s": 328.93,
+   "e": 335.88,
+   "text": "I can't even describe it in words. It was completely ^terrible. That's all I can say.",
+   "raw": [
+    466.49,
+    473.44
+   ]
+  },
+  {
+   "i": 90,
+   "s": 336.26,
+   "e": 343.43,
+   "text": "Then I noticed one thing: before making the story animation,",
+   "raw": [
+    474.27,
+    481.44
+   ]
+  },
+  {
+   "i": 91,
+   "s": 343.81,
+   "e": 346.59,
+   "text": "first I have to make a ^puppet version.",
+   "raw": [
+    482.2,
+    484.98
+   ]
+  },
+  {
+   "i": 92,
+   "s": 346.97,
+   "e": 352.26,
+   "text": "Meaning a stick type: a ^stickman version of the characters and the places.",
+   "raw": [
+    488.08,
+    493.37
+   ]
+  },
+  {
+   "i": 93,
+   "s": 352.58,
+   "e": 359.6,
+   "text": "So I made stickmen, box-type houses, and buildings.",
+   "raw": [
+    496.84,
+    503.86
+   ]
+  },
+  {
+   "i": 94,
+   "s": 359.8,
+   "e": 362.76,
+   "text": "Then I got it fixed",
+   "raw": [
+    504.06,
+    507.02
+   ]
+  },
+  {
+   "i": 95,
+   "s": 363.14,
+   "e": 365.53,
+   "text": "by Claude, and put in the story.",
+   "raw": [
+    507.93,
+    510.32
+   ]
+  },
+  {
+   "i": 96,
+   "s": 365.9,
+   "e": 367.92,
+   "text": "Then I pasted the prompts again,",
+   "raw": [
+    510.69,
+    512.71
+   ]
+  },
+  {
+   "i": 97,
+   "s": 368.3,
+   "e": 373.67,
+   "text": "^chapter-wise. Why chapter-wise? If you paste all chapters together,",
+   "raw": [
+    513.33,
+    518.7
+   ]
+  },
+  {
+   "i": 98,
+   "s": 374.05,
+   "e": 377.7,
+   "text": "Claude can't read them properly, and many ^bugs will come.",
+   "raw": [
+    520.37,
+    524.02
+   ]
+  },
+  {
+   "i": 99,
+   "s": 378.08,
+   "e": 383.44,
+   "text": "And let me tell you: the game I'm making has ^10_chapters.",
+   "raw": [
+    524.62,
+    529.98
+   ]
+  },
+  {
+   "i": 100,
+   "s": 383.82,
+   "e": 388.58,
+   "text": "So I put in one chapter at a time. It builds better, with fewer bugs.",
+   "raw": [
+    532.79,
+    537.55
+   ]
+  },
+  {
+   "i": 101,
+   "s": 388.96,
+   "e": 393.98,
+   "text": "Doing all this took me ^3_to_4_days.",
+   "raw": [
+    538.51,
+    543.53
+   ]
+  },
+  {
+   "i": 102,
+   "s": 394.48,
+   "e": 398.59,
+   "text": "And after that, our third step",
+   "raw": [
+    544.03,
+    548.14
+   ]
+  },
+  {
+   "i": 103,
+   "s": 398.97,
+   "e": 400.22,
+   "text": "is ^complete.",
+   "raw": [
+    550.59,
+    551.84
+   ]
+  },
+  {
+   "i": 104,
+   "s": 400.6,
+   "e": 403.54,
+   "text": "But I want to tell you one thing.",
+   "raw": [
+    553.82,
+    556.76
+   ]
+  },
+  {
+   "i": 105,
+   "s": 403.92,
+   "e": 407.51,
+   "text": "In these 3–4 days, I was going ^mad.",
+   "raw": [
+    557.55,
+    561.14
+   ]
+  },
+  {
+   "i": 106,
+   "s": 407.89,
+   "e": 409.01,
+   "text": "While the game was being built,",
+   "raw": [
+    564.68,
+    565.8
+   ]
+  },
+  {
+   "i": 107,
+   "s": 409.39,
+   "e": 411.25,
+   "text": "so many ^bugs were coming.",
+   "raw": [
+    570.83,
+    572.69
+   ]
+  },
+  {
+   "i": 108,
+   "s": 411.63,
+   "e": 416.42,
+   "text": "Because now I didn't want cube objects. I wanted ^curved objects.",
+   "raw": [
+    575.78,
+    580.57
+   ]
+  },
+  {
+   "i": 109,
+   "s": 416.8,
+   "e": 418.66,
+   "text": "And quality in many more things:",
+   "raw": [
+    581.18,
+    583.04
+   ]
+  },
+  {
+   "i": 110,
+   "s": 419.04,
+   "e": 426.81,
+   "text": "how the characters talk, every small detail that people notice quickly, and that can ruin the whole game.",
+   "raw": [
+    583.84,
+    591.61
+   ]
+  },
+  {
+   "i": 111,
+   "s": 427.19,
+   "e": 430.25,
+   "text": "Fixing those is what drove me ^crazy.",
+   "raw": [
+    593.29,
+    596.35
+   ]
+  },
+  {
+   "i": 112,
+   "s": 430.73,
+   "e": 434.57,
+   "text": "Again and again I researched how to fix each one.",
+   "raw": [
+    596.83,
+    600.67
+   ]
+  },
+  {
+   "i": 113,
+   "s": 434.95,
+   "e": 438.27,
+   "text": "Then new mistakes came, and I fixed those too.",
+   "raw": [
+    601.56,
+    604.88
+   ]
+  },
+  {
+   "i": 114,
+   "s": 438.8,
+   "e": 443.0,
+   "text": "That's why it took 3–4 days. Otherwise this is 2–3 days of work.",
+   "raw": [
+    605.41,
+    609.61
+   ]
+  },
+  {
+   "i": 115,
+   "s": 443.38,
+   "e": 450.37,
+   "text": "Now we come to the fourth step: ^bug_fixing.",
+   "raw": [
+    610.22,
+    617.21
+   ]
+  },
+  {
+   "i": 116,
+   "s": 450.9,
+   "e": 458.53,
+   "text": "We were already doing it. But in this step, we fix the bugs in much more ^detail.",
+   "raw": [
+    617.74,
+    625.37
+   ]
+  },
+  {
+   "i": 117,
+   "s": 458.71,
+   "e": 464.01,
+   "text": "So I picked up a pen and a notebook, and started ^playing the game.",
+   "raw": [
+    625.55,
+    630.85
+   ]
+  },
+  {
+   "i": 118,
+   "s": 464.29,
+   "e": 465.27,
+   "text": "It was going to be",
+   "raw": [
+    631.9,
+    632.88
+   ]
+  },
+  {
+   "i": 119,
+   "s": 465.65,
+   "e": 468.66,
+   "text": "the ^worst day. Because",
+   "raw": [
+    634.6,
+    637.61
+   ]
+  },
+  {
+   "i": 120,
+   "s": 469.04,
+   "e": 476.19,
+   "text": "while fixing bugs, I lost my own mind. The game had so many bugs. I kept writing them down.",
+   "raw": [
+    638.62,
+    645.77
+   ]
+  },
+  {
+   "i": 121,
+   "s": 476.57,
+   "e": 480.69,
+   "text": "Let me tell you the 2–3 bugs that were ^eating_me.",
+   "raw": [
+    646.38,
+    650.5
+   ]
+  },
+  {
+   "i": 122,
+   "s": 481.07,
+   "e": 484.35,
+   "text": "Number one: the character's ^walking_style.",
+   "raw": [
+    651.35,
+    654.63
+   ]
+  },
+  {
+   "i": 123,
+   "s": 484.73,
+   "e": 493.85,
+   "text": "The character is doing ^lunges. You know lunges, the exercise? He walks like that. What do I do, bro?",
+   "raw": [
+    658.6,
+    667.72
+   ]
+  },
+  {
+   "i": 124,
+   "s": 494.23,
+   "e": 496.12,
+   "text": "Then, number two:",
+   "raw": [
+    668.45,
+    670.34
+   ]
+  },
+  {
+   "i": 125,
+   "s": 496.5,
+   "e": 503.93,
+   "text": "when the character talks and moves, the ^movement is not right. The body posture is terrible.",
+   "raw": [
+    674.91,
+    682.34
+   ]
+  },
+  {
+   "i": 126,
+   "s": 504.31,
+   "e": 514.4,
+   "text": "Number three: curving every object in the game and adding all the ^detailing. That part was working…",
+   "raw": [
+    686.57,
+    696.66
+   ]
+  },
+  {
+   "i": 127,
+   "s": 514.78,
+   "e": 517.56,
+   "text": "but problems kept coming.",
+   "raw": [
+    697.84,
+    700.62
+   ]
+  },
+  {
+   "i": 128,
+   "s": 517.94,
+   "e": 526.09,
+   "text": "And because of all these problems and all this bug fixing, the game became so ^heavy",
+   "raw": [
+    701.4,
+    709.55
+   ]
+  },
+  {
+   "i": 129,
+   "s": 526.47,
+   "e": 528.99,
+   "text": "that now it can't even run on mobile.",
+   "raw": [
+    710.17,
+    712.69
+   ]
+  },
+  {
+   "i": 130,
+   "s": 529.37,
+   "e": 535.45,
+   "text": "I mean it ^lags. It runs, but not smoothly on mobile.",
+   "raw": [
+    714.13,
+    720.21
+   ]
+  },
+  {
+   "i": 131,
+   "s": 535.83,
+   "e": 542.18,
+   "text": "I couldn't record it, so I told Claude to ^record the game.",
+   "raw": [
+    720.98,
+    727.33
+   ]
+  },
+  {
+   "i": 132,
+   "s": 542.66,
+   "e": 548.16,
+   "text": "You will see it on the screen in 2–3 seconds.",
+   "raw": [
+    727.81,
+    733.31
+   ]
+  },
+  {
+   "i": 133,
+   "s": 548.54,
+   "e": 557.93,
+   "text": "But I tried. And doing this took me at least ^7–8_days.",
+   "raw": [
+    734.01,
+    743.4
+   ]
+  },
+  {
+   "i": 134,
+   "s": 558.31,
+   "e": 567.52,
+   "text": "So what should I make next? Which app, which game should I ^clone? Tell me.",
+   "raw": [
+    744.08,
+    753.29
+   ]
+  },
+  {
+   "i": 135,
+   "s": 567.98,
+   "e": 570.23,
+   "text": "I'll keep bringing AI trends like this.",
+   "raw": [
+    753.75,
+    756.0
+   ]
+  },
+  {
+   "i": 136,
+   "s": 570.61,
+   "e": 581.24,
+   "text": "And one ^bonus_point: whatever you make, an app, a website, a game, always put ^security and privacy in it.",
+   "raw": [
+    757.9,
+    768.53
+   ]
+  },
+  {
+   "i": 137,
+   "s": 581.62,
+   "e": 583.61,
+   "text": "I'm telling you for your own benefit,",
+   "raw": [
+    769.33,
+    771.32
+   ]
+  },
+  {
+   "i": 138,
+   "s": 583.99,
+   "e": 587.59,
+   "text": "and for the people who will use it.",
+   "raw": [
+    772.33,
+    775.93
+   ]
+  },
+  {
+   "i": 139,
+   "s": 587.76,
+   "e": 595.12,
+   "text": "You know about privacy. But security? A hacker will ^hack it again and again.",
+   "raw": [
+    776.1,
+    783.46
+   ]
+  },
+  {
+   "i": 140,
+   "s": 595.4,
+   "e": 598.42,
+   "text": "Suppose you made a game and put it on the Play Store.",
+   "raw": [
+    783.74,
+    786.76
+   ]
+  },
+  {
+   "i": 141,
+   "s": 598.8,
+   "e": 603.45,
+   "text": "Someone can hack your game easily, because you made it with Claude.",
+   "raw": [
+    788.15,
+    792.8
+   ]
+  },
+  {
+   "i": 142,
+   "s": 603.92,
+   "e": 609.76,
+   "text": "You didn't write it yourself, and you added no security. So pay extra attention to ^security.",
+   "raw": [
+    793.27,
+    799.11
+   ]
+  },
+  {
+   "i": 143,
+   "s": 610.14,
+   "e": 615.43,
+   "text": "Then your game won't get hacked. You stay ^safe, and your users stay safe.",
+   "raw": [
+    804.13,
+    809.42
+   ]
+  },
+  {
+   "i": 144,
+   "s": 615.9,
+   "e": 616.94,
+   "text": "So that's it.",
+   "raw": [
+    809.89,
+    810.93
+   ]
+  },
+  {
+   "i": 145,
+   "s": 617.32,
+   "e": 621.0,
+   "text": "I won't ^give_up. I'm trying to make one more game.",
+   "raw": [
+    814.51,
+    818.19
+   ]
+  },
+  {
+   "i": 146,
+   "s": 621.55,
+   "e": 626.45,
+   "text": "As soon as this video goes up, I'll give you the update.",
+   "raw": [
+    818.74,
+    823.64
+   ]
+  },
+  {
+   "i": 147,
+   "s": 626.94,
+   "e": 633.11,
+   "text": "I'm making another game. But this time, it's not GTA 6.",
+   "raw": [
+    824.13,
+    830.3
+   ]
+  },
+  {
+   "i": 148,
+   "s": 633.49,
+   "e": 635.72,
+   "text": "Now come, let me show you",
+   "raw": [
+    837.59,
+    839.82
+   ]
+  },
+  {
+   "i": 149,
+   "s": 636.1,
+   "e": 639.83,
+   "text": "the game I made, the one like ^GTA_6.",
+   "raw": [
+    841.03,
+    844.76
+   ]
+  },
+  {
+   "i": 150,
+   "s": 640.21,
+   "e": 642.22,
+   "text": "Like and ^subscribe.",
+   "raw": [
+    846.44,
+    848.45
+   ]
+  }
+ ]
+}
