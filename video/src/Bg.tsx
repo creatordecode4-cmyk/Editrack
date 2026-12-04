@@ -105,27 +105,21 @@ export const BackgroundTrack: React.FC<{cues: BgCue[]; f: number; starts?: numbe
   );
 };
 
-/* Depth of field: a few big out-of-focus discs in front of the scene, kept to the frame edges so they never cover the content. */
-const BOKEH = [
-  {x: -30, y: 250, r: 150},
-  {x: 1950, y: 190, r: 190},
-  {x: 90, y: 1060, r: 210},
-  {x: 1870, y: 930, r: 150},
-  {x: 1180, y: -70, r: 130},
-];
-export const Foreground: React.FC<{dark: boolean; f: number; travel: number; o?: number}> = ({dark, f, travel, o = 1}) => {
+/* Depth of field: the outer part of the frame is softly out of focus, the middle stays sharp.
+   It blurs whatever is already drawn (scene + background), and HUD and captions sit above it, so text stays crisp. */
+export const Foreground: React.FC<{dark: boolean; f: number; travel: number; o?: number}> = ({o = 1}) => {
   if (o <= 0) return null;
-  const t = f / 30;
-  const tr = travel / 92;
+  const mask = 'radial-gradient(ellipse 66% 64% at 50% 48%, transparent 70%, rgba(0,0,0,0.5) 90%, #000 100%)';
   return (
-    <AbsoluteFill style={{opacity: o, pointerEvents: 'none'}}>
-      {BOKEH.map((b, k) => {
-        const x = b.x + Math.sin(t * 0.22 + k * 1.7) * 34 + Math.sin(tr * 1.1 + k) * 46;
-        const y = b.y + Math.cos(t * 0.18 + k * 2.3) * 40 - Math.cos(tr * 0.9 + k * 0.6) * 60;
-        const c = dark ? '190,170,255' : '255,255,255';
-        const al = dark ? 0.11 : 0.22;
-        return <div key={k} style={{position: 'absolute', left: x - b.r, top: y - b.r, width: b.r * 2, height: b.r * 2, borderRadius: '50%', background: `radial-gradient(closest-side, rgba(${c},${al}) 0%, rgba(${c},${al * 0.8}) 52%, transparent 100%)`}} />;
-      })}
-    </AbsoluteFill>
+    <AbsoluteFill
+      style={{
+        opacity: o,
+        pointerEvents: 'none',
+        backdropFilter: 'blur(3px)',
+        WebkitBackdropFilter: 'blur(3px)',
+        WebkitMaskImage: mask,
+        maskImage: mask,
+      }}
+    />
   );
 };

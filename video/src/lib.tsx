@@ -18,7 +18,9 @@ export const Glass: React.FC<{
       borderRadius: r,
       padding: pad,
       background: tone.cardFill,
-      border: `1.5px solid ${tone.cardBorder}`,
+      backdropFilter: 'blur(16px) saturate(1.25)',
+      WebkitBackdropFilter: 'blur(16px) saturate(1.25)',
+      border: `1px solid ${tone.cardBorder}`,
       boxShadow: tone.cardShadow,
       overflow: 'hidden',
       ...style,
@@ -31,8 +33,8 @@ export const Glass: React.FC<{
         inset: 0,
         borderRadius: r,
         background: tone.dark
-          ? 'radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,0.20) 0%, transparent 46%)'
-          : 'radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,0.9) 0%, transparent 50%)',
+          ? 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 30%)'
+          : 'linear-gradient(180deg, rgba(255,255,255,0.55) 0%, transparent 30%)',
         pointerEvents: 'none',
       }}
     />
@@ -152,7 +154,7 @@ const Accent: React.FC<{word: string; f: number; t0: number; size: number; tone:
   const sweeping = f >= sAt && f <= sAt + 22;
   const c = a(f, sAt, 22, -14, 114, E.inOut);
   const bw = tone.dark ? 9 : 8;
-  const img = sweeping ? `linear-gradient(100deg, transparent ${c - bw}%, ${tone.dark ? 'rgba(255,255,255,0.96)' : 'rgba(255,176,92,0.98)'} ${c}%, transparent ${c + bw}%), ${tone.accent}` : tone.accent;
+  const img = sweeping ? `linear-gradient(100deg, transparent ${c - bw}%, ${tone.dark ? 'rgba(255,255,255,0.96)' : 'rgba(214,196,255,0.96)'} ${c}%, transparent ${c + bw}%), ${tone.accent}` : tone.accent;
   return (
     <span style={{display: 'inline-block', whiteSpace: 'nowrap', marginRight: '0.26em', paddingRight: '0.06em', fontFamily: SERIF, fontStyle: 'italic', fontWeight: 400, fontSize: size * 1.12, letterSpacing: '-0.01em'}}>
       {letters.map((ch, j) => {
@@ -336,12 +338,13 @@ export const Chip: React.FC<{tone: Tone; children: React.ReactNode; size?: numbe
 );
 
 /* ---------- Image or gradient placeholder box ---------- */
+// placeholder boxes: one hue family each (violet / indigo / mauve), so they read as calm slots
 const PH = [
-  ['#FF5FA8', '#8A2BFF', '#3B46F0'],
-  ['#FFB347', '#FF5FA8', '#8A2BFF'],
-  ['#42E8E0', '#3B7BFF', '#8A2BFF'],
-  ['#C86BFF', '#FF6A7A', '#FFC14D'],
-  ['#5B6BFF', '#B455FF', '#FF7AC8'],
+  ['#B9A2FF', '#7C5CE0', '#5B3DC4'],
+  ['#C9B8F5', '#8E6FD9', '#6A4BBF'],
+  ['#AFC4FF', '#6B7FE6', '#4E5FC2'],
+  ['#D6B3E8', '#9A6BC9', '#724AA6'],
+  ['#BDB2F0', '#7F72DB', '#5E52B8'],
 ];
 export const Asset: React.FC<{
   id: string;
@@ -371,11 +374,11 @@ export const Asset: React.FC<{
         position: 'relative',
         borderRadius: r,
         overflow: 'hidden',
-        background: `linear-gradient(${ang}deg, ${c[0]} 0%, ${c[1]} 52%, ${c[2]} 100%)`,
+        background: `linear-gradient(${ang}deg, ${c[0]} 0%, ${c[1]} 60%, ${c[2]} 100%)`,
         ...style,
       }}
     >
-      <div style={{position: 'absolute', inset: 0, background: `radial-gradient(60% 60% at ${sx}% ${sy}%, rgba(255,255,255,0.55) 0%, transparent 70%)`}} />
+      <div style={{position: 'absolute', inset: 0, background: `radial-gradient(60% 60% at ${sx}% ${sy}%, rgba(255,255,255,0.22) 0%, transparent 70%)`}} />
       <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 35%, rgba(20,0,60,0.28) 100%)'}} />
       {tag && as ? (
         <div style={{position: 'absolute', left: 14, bottom: 11, fontFamily: MONO, fontSize: 15, fontWeight: 500, color: 'rgba(255,255,255,0.78)', letterSpacing: '0.04em'}}>
@@ -435,7 +438,7 @@ export const IconDot: React.FC<{n: string; tone: Tone; size?: number; solid?: bo
       justifyContent: 'center',
       background: solid ? (color ?? tone.accent) : tone.chipFill,
       border: solid ? 'none' : `1.5px solid ${tone.cardBorder}`,
-      boxShadow: solid ? `0 16px 36px -10px ${tone.accentSolid}, inset 0 1.5px 0 rgba(255,255,255,0.55)` : 'inset 0 1px 0 rgba(255,255,255,0.35)',
+      boxShadow: solid ? '0 12px 26px -12px rgba(30,10,70,0.35), inset 0 1px 0 rgba(255,255,255,0.4)' : 'inset 0 1px 0 rgba(255,255,255,0.35)',
       color: solid ? tone.accentInk : tone.ink,
       flex: 'none',
     }}
