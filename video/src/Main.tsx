@@ -66,8 +66,8 @@ export const Main: React.FC = () => {
   const isFace = cur.type === 'Face';
   const tone = TONES[isFace ? 'dark' : cur.bg];
 
-  // captions: hidden on big kinetic-text scenes
-  const capShow = cur.noCap ? 0 : ci > 0 && SCENES[ci - 1].noCap ? a(lf, 2, 6, 0, 1) : 1;
+  // captions only under the face shots (the motion-graphics scenes carry their own on-screen text)
+  const capShow = isFace ? 1 : 0;
 
   // chapter chip
   let capIdx = 0;

@@ -5,11 +5,12 @@ import {Asset, Center, Chip, Ghost, Glass, GlowBorder, Icon, IconDot, Pop, Pulse
 import {SP, spread} from './types';
 import {Framed, LinesBlock} from './basic';
 
-const RED = 'linear-gradient(135deg,#FF5C6C,#FF2E63)';
-const GREEN = 'linear-gradient(135deg,#3DDC97,#12B76A)';
-const Mark: React.FC<{ok: boolean; s: number; size?: number}> = ({ok, s, size = 70}) => (
-  <div style={{width: size, height: size, borderRadius: size * 0.34, background: ok ? GREEN : RED, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', transform: `scale(${s})`, boxShadow: '0 12px 26px rgba(0,0,0,0.3), inset 0 1.5px 0 rgba(255,255,255,0.5)'}}>
-    <Icon n={ok ? 'check' : 'x'} size={size * 0.6} w={3} />
+const RED = '#E5484D';
+const GREEN = '#22A06B';
+/** Status badge: flat colour, white stroke that draws itself on after the badge lands. */
+const Mark: React.FC<{ok: boolean; s: number; d?: number; size?: number}> = ({ok, s, d = 1, size = 64}) => (
+  <div style={{width: size, height: size, borderRadius: '50%', background: ok ? '#22A06B' : '#E5484D', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', transform: `scale(${s})`, boxShadow: `0 8px 18px -6px ${ok ? 'rgba(20,110,70,0.55)' : 'rgba(170,30,40,0.5)'}, inset 0 1px 0 rgba(255,255,255,0.35)`, opacity: s > 0.02 ? 1 : 0}}>
+    <Icon n={ok ? 'check' : 'x'} size={size * 0.52} w={2.6} draw={d} />
   </div>
 );
 
@@ -37,10 +38,22 @@ export const Devices: React.FC<SP> = ({f, tone, T}) => {
               <div style={{transform: `translate(${shake}px, ${bob(f, k, 4)}px)`, opacity: t.ok ? 1 - dimPs * 0.5 : 1}}>
                 <Glass tone={tone} r={48} pad={18} style={{width: 440}} shine={a(f, t.at + 8, 30, 0, 1)}>
                   <div style={{height: 330, borderRadius: 32, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: t.asset ? '#fff' : tone.chipFill, position: 'relative'}}>
-                    {t.asset ? <Asset id={t.asset} f={f} r={0} fit="contain" style={{width: '100%', height: '100%', background: '#fff'}} /> : <Icon n={t.icon!} size={190} color={tone.ink} w={1.3} />}
-                    <div style={{position: 'absolute', fontFamily: SANS, fontWeight: 800, fontSize: 150, color: tone.accentSolid, opacity: q, transform: `scale(${0.6 + q * 0.4})`, right: 34, top: 10}}>?</div>
-                    <div style={{position: 'absolute', right: 16, top: 16}}>
-                      <Mark ok={t.ok} s={a(f, t.mark, 12, 0, 1, E.back)} />
+                    {t.asset ? (
+                      <Asset id={t.asset} f={f} r={0} fit="contain" style={{width: '100%', height: '100%', background: '#fff'}} />
+                    ) : (
+                      <div style={{opacity: 1 - 0.55 * a(f, t.mark, 10, 0, 1)}}>
+                        <Icon n={t.icon!} size={190} color={tone.ink} w={1.3} />
+                      </div>
+                    )}
+                    {/* "not available": a thin line strikes through the device once the cross lands */}
+                    {!t.ok ? (
+                      <svg width={240} height={240} viewBox="0 0 240 240" style={{position: 'absolute', left: '50%', top: '50%', marginLeft: -120, marginTop: -120, overflow: 'visible'}}>
+                        <line x1={44} y1={196} x2={196} y2={44} stroke="#E5484D" strokeWidth={7} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - a(f, t.mark + 4, 12, 0, 1, E.inOut)} />
+                      </svg>
+                    ) : null}
+                    <div style={{position: 'absolute', fontFamily: SANS, fontWeight: 700, fontSize: 120, color: tone.sub, opacity: q * 0.8, transform: `scale(${0.7 + q * 0.3})`, right: 40, top: 18}}>?</div>
+                    <div style={{position: 'absolute', right: 18, top: 18}}>
+                      <Mark ok={t.ok} s={a(f, t.mark, 12, 0, 1, E.back)} d={a(f, t.mark + 4, 10, 0, 1, E.out)} />
                     </div>
                   </div>
                   <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 12px 6px'}}>
@@ -821,7 +834,7 @@ export const PhoneLag: React.FC<SP> = ({f, tone, T}) => {
                 <div style={{fontFamily: SANS, fontWeight: 800, fontSize: 60, color: hot > 0.3 ? '#FF4D6A' : tone.ink, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.03em'}}>{Math.round(load)}%</div>
               </div>
               <div style={{height: 26, borderRadius: 14, background: tone.faint, overflow: 'hidden'}}>
-                <div style={{height: '100%', width: `${load}%`, borderRadius: 14, backgroundImage: hot > 0.3 ? RED : tone.accent}} />
+                <div style={{height: '100%', width: `${load}%`, borderRadius: 14, background: hot > 0.3 ? RED : tone.accent}} />
               </div>
             </Glass>
           </Pop>

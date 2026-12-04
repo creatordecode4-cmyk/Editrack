@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {a, E, MONO, SANS, SERIF} from '../theme';
-import {Asset, Center, Chip, Ghost, Glass, GlowBorder, Icon, IconDot, Pop, Pulse, Words, bob} from '../lib';
+import {Asset, Center, Chip, ClaudeMark, Ghost, Glass, GlowBorder, Icon, IconDot, Pop, Pulse, Words, bob} from '../lib';
 import {SP, spread} from './types';
 
 type Line = [string, number?, number?]; // text, cue, size
@@ -160,7 +160,7 @@ export const List: React.FC<SP> = ({f, tone, T, p}) => {
             <Pop f={f} at={at} x={90} y={0} s={0.96} w="heavy">
               <Glass tone={tone} r={32} pad="22px 30px" style={{boxShadow: `${tone.cardShadow}${hot ? `, 0 0 0 ${3 * hot}px ${tone.accentSolid}` : ''}`}}>
                 <div style={{display: 'flex', alignItems: 'center', gap: 26}}>
-                  <IconDot n={it.icon} tone={tone} size={78} solid={!it.dim} color={it.bad ? 'linear-gradient(135deg,#FF5C6C,#FF2E63)' : undefined} />
+                  <IconDot n={it.icon} tone={tone} size={78} solid={!it.dim} color={it.bad ? '#E5484D' : undefined} />
                   <div style={{flex: 1}}>
                     <div style={{fontFamily: SANS, fontWeight: 700, fontSize: p.isize ?? 46, color: tone.ink, letterSpacing: '-0.025em', lineHeight: 1.12}}>{it.t}</div>
                     {it.sub ? <div style={{fontFamily: SANS, fontWeight: 500, fontSize: 28, color: tone.sub, marginTop: 6}}>{it.sub}</div> : null}
@@ -272,7 +272,7 @@ export const Compare: React.FC<SP> = ({f, tone, T, p}) => {
                   width: 84,
                   height: 84,
                   borderRadius: 28,
-                  background: c.ok ? 'linear-gradient(135deg,#3DDC97,#12B76A)' : 'linear-gradient(135deg,#FF5C6C,#FF2E63)',
+                  background: c.ok ? '#22A06B' : '#E5484D',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -340,7 +340,7 @@ export const Gallery: React.FC<SP> = ({f, tone, T, p}) => {
                 <Asset id={id} f={f} r={28} style={{width: w, height: h - (p.labels ? 66 : 0)}} />
                 {p.labels ? <div style={{fontFamily: SANS, fontWeight: 700, fontSize: 32, color: tone.ink, padding: '14px 10px 6px', letterSpacing: '-0.02em'}}>{p.labels[k]}</div> : null}
                 {p.x ? (
-                  <div style={{position: 'absolute', right: 6, top: 6, width: 76, height: 76, borderRadius: 26, background: 'linear-gradient(135deg,#FF5C6C,#FF2E63)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', transform: `scale(${a(f, T(p.x[k]), 12, 0, 1, E.back)})`, boxShadow: '0 12px 26px rgba(0,0,0,0.3)'}}>
+                  <div style={{position: 'absolute', right: 6, top: 6, width: 76, height: 76, borderRadius: 26, background: '#E5484D', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', transform: `scale(${a(f, T(p.x[k]), 12, 0, 1, E.back)})`, boxShadow: '0 12px 26px rgba(0,0,0,0.3)'}}>
                     <Icon n="x" size={46} w={3} />
                   </div>
                 ) : null}
@@ -379,7 +379,7 @@ export const Prompt: React.FC<SP> = ({f, tone, T, p}) => {
           <Glass tone={tone} r={48} pad="24px 30px" style={{width: p.w ?? 1180}} shine={a(f, at, 30, 0, 1)}>
             <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
               <Chip tone={tone} size={24} solid>
-                <Icon n="spark" size={24} w={2.2} />
+                {p.app === 'Claude' ? <ClaudeMark size={30} style={{margin: '-4px 0 -4px -10px'}} /> : <Icon n="spark" size={24} w={2.2} />}
                 {p.app}
               </Chip>
               <div style={{flex: 1, minHeight: 52, display: 'flex', alignItems: 'center', position: 'relative'}}>
@@ -400,7 +400,7 @@ export const Prompt: React.FC<SP> = ({f, tone, T, p}) => {
                   <Asset id={p.resAsset} f={f} r={28} style={{width: '100%', height: p.rh ?? 360}} />
                   {p.verdict ? (
                     <div style={{position: 'absolute', right: 16, top: 16, transform: `scale(${a(f, T(p.verdictAt ?? 1.5), 12, 0, 1, E.back)})`}}>
-                      <Chip tone={tone} size={26} style={{background: p.verdict === 'bad' ? 'linear-gradient(135deg,#FF5C6C,#FF2E63)' : 'linear-gradient(135deg,#3DDC97,#12B76A)', color: '#fff', border: 'none'}}>
+                      <Chip tone={tone} size={26} style={{background: p.verdict === 'bad' ? '#E5484D' : '#22A06B', color: '#fff', border: 'none'}}>
                         <Icon n={p.verdict === 'bad' ? 'x' : 'check'} size={26} w={3} />
                         {p.verdictText}
                       </Chip>
@@ -435,7 +435,7 @@ export const Chat: React.FC<SP> = ({f, tone, T, p}) => (
     <Glass tone={tone} r={48} pad="34px 40px" style={{width: p.w ?? 1120}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 14, marginBottom: 26}}>
         <Chip tone={tone} size={22} solid>
-          <Icon n="spark" size={22} w={2.2} />
+          {(p.app ?? 'Claude') === 'Claude' ? <ClaudeMark size={28} style={{margin: '-4px 0 -4px -9px'}} /> : <Icon n="spark" size={22} w={2.2} />}
           {p.app ?? 'Claude'}
         </Chip>
         <div style={{fontFamily: MONO, fontSize: 20, color: tone.sub}}>{p.chatName ?? 'chat'}</div>

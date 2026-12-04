@@ -360,8 +360,8 @@ export const Asset: React.FC<{
   const n = Object.keys(ASSETS).indexOf(id);
   if (as?.file) {
     return (
-      <div style={{position: 'relative', borderRadius: r, overflow: 'hidden', boxShadow: '0 6px 16px -6px rgba(20,8,40,0.28)', ...style}}>
-        <Img src={staticFile(as.file)} style={{width: '100%', height: '100%', objectFit: fit, objectPosition: pos, display: 'block'}} />
+      <div style={{position: 'relative', borderRadius: r, overflow: 'hidden', boxShadow: '0 6px 16px -6px rgba(20,8,40,0.28)', ...style, ...(as.bg ? {background: as.bg} : {})}}>
+        <Img src={staticFile(as.file)} style={{width: '100%', height: '100%', objectFit: as.fit ?? fit, objectPosition: pos, display: 'block'}} />
       </div>
     );
   }
@@ -428,8 +428,16 @@ export const Icon: React.FC<{n: string; size?: number; color?: string; w?: numbe
   </svg>
 );
 
+/** The real Claude app icon (from the creator's phone) */
+export const ClaudeMark: React.FC<{size: number; style?: React.CSSProperties}> = ({size, style}) => (
+  <Img src={staticFile('img/claude.png')} style={{width: size, height: size, borderRadius: size * 0.24, display: 'block', flex: 'none', boxShadow: '0 8px 20px -8px rgba(90,30,10,0.45)', ...style}} />
+);
+
 /** Icon inside a glossy accent circle */
-export const IconDot: React.FC<{n: string; tone: Tone; size?: number; solid?: boolean; color?: string}> = ({n, tone, size = 84, solid = true, color}) => (
+export const IconDot: React.FC<{n: string; tone: Tone; size?: number; solid?: boolean; color?: string}> = ({n, tone, size = 84, solid = true, color}) =>
+  n === 'claude' ? (
+    <ClaudeMark size={size} />
+  ) : (
   <div
     style={{
       width: size,
@@ -447,7 +455,7 @@ export const IconDot: React.FC<{n: string; tone: Tone; size?: number; solid?: bo
   >
     <Icon n={n} size={size * 0.52} w={2.1} />
   </div>
-);
+  );
 
 /* ---------- Scene shell: continuous zoom-through / push transitions ---------- */
 export type Trans = 'zoom' | 'push' | 'rise' | 'drop' | 'cut' | 'iris';
