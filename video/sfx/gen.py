@@ -317,13 +317,12 @@ for k, sc in enumerate(S):
     last_w = w
     pan = {'push': -0.25, 'rise': 0.0}.get(enter, 0.0)
     place('whoosh', BANK['w_' + w][k % 3], fr(st + 4), 'peak', -22, pan, f'whoosh {w} ({enter})')
-    place('whoosh', BANK['body'][k % 3], fr(st + 4), 'peak', -30, 0, 'whoosh body')
     if big:
         place('hits', BANK['suck'][k % 2], fr(st), 'peak', -24, 0, 'suck-in')
         place('whoosh', BANK['mk_big'][0], fr(st + 3), 'peak', -24, 0, 'big transition whoosh')
         place('hits', sub_hit(k, heavy=True), fr(st + 2), 'attack', -17, 0, 'big sub')
     else:
-        place('hits', sub_hit(k), fr(st + 2), 'attack', -23, 0, 'soft sub')
+        pass  # regular cuts: the whoosh alone, no sub
 
 # 2) UI element onsets from the picture
 TYPING_SPANS = []
@@ -342,23 +341,84 @@ for e in ev:
             e2 = dict(e); e2['f'] = m['f']; e2['n'] = max(e['n'], m['n']); merged[-1] = e2
         continue
     merged.append(e)
+# v4 curation: only real element entrances get a sound (cards, chips, highlight boxes, icons);
+# word fades, glint sweeps and dims stay silent. Meaningful moments get their own identity sound.
+IDC = [c for c in json.load(open(f'{ROOT}/identity.json')) if S[c['k']]['start'] - 2 <= c['f'] <= S[c['k']]['end']]
+def near_identity(f):
+    return any(abs(f - c['f']) <= 8 for c in IDC)
 scene_idx = {}
+last_ui = -99
+kept = []
 for e in merged:
     f = e['f']
-    if in_typing(f) and e['n'] <= 2:
-        continue  # the keys carry the typing
+    if not ((e['n'] >= 3 and e['pk'] >= 8) or e['pk'] >= 12):
+        continue
+    if in_typing(f) or near_identity(f):
+        continue
+    if S[e['scene']]['type'] == 'PhoneLag':
+        continue  # the stutter is the picture lagging, not UI: only its chips get sounds (identity cues)
+    if f - last_ui < 8:
+        continue  # one sound per gesture: no machine-gun pops
+    last_ui = f
+    kept.append(e)
+# per-scene cap: about one UI sound every two seconds, the strongest entrances win
+from collections import defaultdict
+by = defaultdict(list)
+for e in kept:
+    by[e['scene']].append(e)
+kept = []
+for k, L in by.items():
+    cap = max(1, round((S[k]['end'] - S[k]['start']) / FPS * 0.5))
+    kept += sorted(sorted(L, key=lambda e: -e['mass'])[:cap], key=lambda e: e['f'])
+kept.sort(key=lambda e: e['f'])
+for e in kept:
+    f = e['f']
     k = e['scene']
-    i = scene_idx.get(k, int(rng.integers(0, 3)))
+    i = scene_idx.get(k, 0)
     scene_idx[k] = i + 1
     pan = float(np.clip((e['x'] - 0.5) * 1.1, -0.55, 0.55))
     jit = rng.uniform(-0.5, 0.5)
     if e['n'] >= 8 or e['mass'] > 60:
         place('ui', apple_tock(int(f)), fr(f + 1), 'attack', -11 + jit, pan, 'tock (card land)')
-    elif e['n'] >= 3 or e['pk'] > 9:
-        fq = ladder(i % 7) * 2 ** (rng.uniform(-0.35, 0.35) / 12)
-        place('ui', apple_pop(fq, int(f)), fr(f + 1), 'attack', -15.5 + jit, pan, f'pop {fq:.0f}Hz')
     else:
-        place('ui', apple_tick(int(f)), fr(f + 1), 'attack', -17 + jit, pan, 'tick')
+        fq = ladder(i % 7) * 2 ** (rng.uniform(-0.2, 0.2) / 12)
+        place('ui', apple_pop(fq, int(f)), fr(f + 1), 'attack', -15.5 + jit, pan, f'pop {fq:.0f}Hz')
+
+def chime(notes, gap=0.07, tau=0.12):
+    n = int((gap * (len(notes) - 1) + 0.45) * SR)
+    y = np.zeros(n)
+    for j, fq in enumerate(notes):
+        t0 = int(j * gap * SR)
+        y[t0:] += _tone(n - t0, [(fq, 1.0, tau, 0.05), (fq * 2, 0.18, tau * 0.4, 0.0), (fq * 3.0, 0.06, tau * 0.2, 0.0)])
+    return norm(y)
+def soft_error():
+    y = chime([440.0, 349.2], gap=0.09, tau=0.07)
+    return norm(filt(y, 'lowpass', 2500, 2))
+for c in IDC:
+    f, kind, pan = c['f'], c['kind'], c.get('pan', 0)
+    if kind == 'success':
+        place('ui', chime([1318.5, 1760.0]), fr(f), 'attack', -16, pan, 'success chime')
+    elif kind == 'error':
+        place('ui', soft_error(), fr(f), 'attack', -15, pan, 'soft error')
+    elif kind == 'strike':
+        place('ui', BANK['w_mk_quick'][2][:int(0.25 * SR)], fr(f + 4), 'peak', -22, pan, 'strike line swish')
+        place('ui', soft_error(), fr(f + 6), 'attack', -16, pan, 'soft error')
+    elif kind == 'check':
+        place('ui', apple_pop(ladder(c['step'] % 10), int(f)), fr(f), 'attack', -19, pan, f'chapter check {c["step"] + 1}')
+    elif kind == 'roll':
+        place('ui', pitch(apple_tick(int(f)), min(c['step'], 12) * 0.5), fr(f), 'attack', -22, pan, f'number roll {c["step"]}')
+    elif kind == 'thud':
+        place('ui', apple_tock(int(f)), fr(f), 'attack', -10, pan, 'big number lands')
+        place('hits', sub_hit(int(f)), fr(f), 'attack', -20, pan, 'big number sub')
+    elif kind == 'item':
+        place('ui', apple_pop(ladder(c['step'] + 1), int(f)), fr(f), 'attack', -15.5, pan, f'list item {c["step"] + 1}')
+    elif kind == 'item_bad':
+        place('ui', apple_pop(440.0, int(f)), fr(f), 'attack', -15, pan, 'warning item (low pop)')
+    elif kind == 'morph':
+        place('ui', BANK['w_mk_sweep'][1], fr(f + 17), 'peak', -22, pan, 'cube -> curve morph swoosh')
+        place('ui', apple_pop(ladder(4), int(f)), fr(f + 30), 'attack', -15, pan, 'curves settle')
+    elif kind == 'count':
+        place('ui', apple_tick(int(f)) if c['step'] % 2 else apple_pop(ladder(c['step']), int(f)), fr(f), 'attack', -19, pan, f'day {c["step"] + 1}')
 
 # 3) typing runs (at most 10 keys a second; space bar has its own sound)
 for t in TY:
@@ -383,7 +443,7 @@ src = open('src/FaceWords.tsx').read()
 for m in re.finditer(r"\{t: (\d+), text: [\"'](.+?)[\"'], kind: '(\w+)'", src):
     f, text, kind = int(m.group(1)), m.group(2), m.group(3)
     if kind == 'sans':
-        place('face', tick(f), fr(f + 1), 'attack', -22, 0.35, f'face tick "{text}"')
+        pass  # the small line stays silent; only the hero word gets a sound
     else:
         place('face', thock(f), fr(f + 2), 'attack', -14, 0.35, f'face thock "{text}"')
 
