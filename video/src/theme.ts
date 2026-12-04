@@ -47,6 +47,7 @@ export type Tone = {
   accentSolid: string;
   accentInk: string; // text colour on top of accent fill
   glint: string; // light bar that sweeps across key words
+  sh: string; // r,g,b of the shadow colour (shadows are tinted by the ink, never pure grey)
   cardFill: string;
   cardBorder: string;
   cardShadow: string;
@@ -60,13 +61,14 @@ const light = (name: BgName, accentSolid: string, accent: string, ink = '#170B2C
   sub: `rgba(${inkRgb},0.72)`,
   faint: `rgba(${inkRgb},0.16)`,
   glint,
+  sh: inkRgb,
   accent,
   accentSolid,
   accentInk: '#FFFFFF',
   cardFill: 'linear-gradient(150deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.12) 100%)',
   cardBorder: 'rgba(255,255,255,0.7)',
   cardShadow:
-    '0 30px 60px -28px rgba(50,20,110,0.22), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(255,255,255,0.25)',
+    `0 1px 2px rgba(${inkRgb},0.08), 0 10px 24px -8px rgba(${inkRgb},0.18), 0 36px 70px -26px rgba(${inkRgb},0.28), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(255,255,255,0.25)`,
   chipFill: 'rgba(255,255,255,0.4)',
 });
 
@@ -81,6 +83,7 @@ export const TONES: Record<BgName, Tone> = {
     accentSolid: '#A38BF7',
     accentInk: '#140729',
     glint: 'rgba(255,255,255,0.96)',
+    sh: '0,0,0',
     cardFill: 'linear-gradient(150deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 100%)',
     cardBorder: 'rgba(255,255,255,0.22)',
     cardShadow:

@@ -217,6 +217,7 @@ export const Words: React.FC<{
         textAlign: align,
         lineHeight: lh,
         letterSpacing: `${track}em`,
+        filter: `drop-shadow(0 ${size * 0.04}px ${size * 0.1}px rgba(${tone.sh},${tone.dark ? 0.35 : 0.14}))`,
         ...style,
       }}
     >
@@ -245,7 +246,7 @@ export const Words: React.FC<{
                   backgroundImage: tone.accent,
                   transform: `scaleX(${bx})`,
                   transformOrigin: 'left center',
-                  boxShadow: `0 ${size * 0.12}px ${size * 0.5}px -${size * 0.12}px ${tone.accentSolid}`,
+                  boxShadow: `0 ${size * 0.08}px ${size * 0.28}px -${size * 0.08}px rgba(${tone.sh},0.35)`,
                 }}
               />
               <span style={{position: 'relative', display: 'inline-block', transform: `translateY(${(1 - p) * 0.35}em)`}}>{word}</span>
@@ -325,10 +326,10 @@ export const Chip: React.FC<{tone: Tone; children: React.ReactNode; size?: numbe
       background: solid ? tone.accent : tone.chipFill,
       border: solid ? 'none' : `1.5px solid ${tone.cardBorder}`,
       boxShadow: solid
-        ? `0 10px 30px -8px ${tone.accentSolid}`
+        ? `0 8px 20px -6px rgba(${tone.sh},0.35), inset 0 1px 0 rgba(255,255,255,0.35)`
         : tone.dark
-          ? 'inset 0 1px 0 rgba(255,255,255,0.3)'
-          : 'inset 0 1px 0 #fff, 0 6px 18px rgba(60,20,120,0.10)',
+          ? 'inset 0 1px 0 rgba(255,255,255,0.3), 0 8px 20px -8px rgba(0,0,0,0.5)'
+          : `inset 0 1px 0 #fff, 0 2px 4px rgba(${tone.sh},0.06), 0 8px 20px -6px rgba(${tone.sh},0.18)`,
       whiteSpace: 'nowrap',
       ...style,
     }}
@@ -359,7 +360,7 @@ export const Asset: React.FC<{
   const n = Object.keys(ASSETS).indexOf(id);
   if (as?.file) {
     return (
-      <div style={{position: 'relative', borderRadius: r, overflow: 'hidden', ...style}}>
+      <div style={{position: 'relative', borderRadius: r, overflow: 'hidden', boxShadow: '0 6px 16px -6px rgba(20,8,40,0.28)', ...style}}>
         <Img src={staticFile(as.file)} style={{width: '100%', height: '100%', objectFit: fit, objectPosition: pos, display: 'block'}} />
       </div>
     );
@@ -374,6 +375,7 @@ export const Asset: React.FC<{
         position: 'relative',
         borderRadius: r,
         overflow: 'hidden',
+        boxShadow: '0 6px 16px -6px rgba(20,8,40,0.28)',
         background: `linear-gradient(${ang}deg, ${c[0]} 0%, ${c[1]} 60%, ${c[2]} 100%)`,
         ...style,
       }}
