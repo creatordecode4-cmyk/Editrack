@@ -1,0 +1,96 @@
+Sound sources, v7 (no music) -- variety pass: 77 different sound types in 436 cues.
+
+HOW VARIETY IS KEPT
+- Each scene takes two of ten palettes (a small sound + a landing sound each) and uses them in turn; the same UI sound never plays more than twice running.
+- 28 whoosh types (designed + recorded), picked by the move (rise / push / zoom) and by "used longest ago": the same type never returns within 8 transitions.
+- Chapter changes rotate 4 swells x 5 hits; success uses 4 different sounds, error 3; each typed run has its own keyboard.
+
+SMALL SOUNDS      designed pop (kit6) | recorded pop (Mixkit 2359) | glass tap | switch click | bubble-wrap pop | mouse click (Mixkit 1120, 902, 2585)
+                  dry pop-up (Mixkit 2925) | fingertip tap | clip snap | interface tone (Mixkit 2573, 1113, 2568)
+LANDING SOUNDS    designed landing (kit6) | hard pop (Mixkit 3005) | wood knock | book thump | soft thump | paper flick | appear thump
+                  device click (Mixkit 269) | wood land | door thump
+WHOOSHES          designed: zoom, rise, push, soft, low, flutter | Mixkit 168, 166, 1491, 3115, 2632, 3114, 1467, 174, 1469, 3205, 175, 1506, 169, 1101
+                  recording-learned (earshot): airy, sweep, cloth, hand, soft, blade, stick, swish, plank
+CHAPTER           swells: designed, Mixkit 2902, reverse cymbal, air riser (Mixkit 1492) | hits: designed impact, Mixkit 948, 2303, 2908, 2331, 2112
+SUCCESS / ERROR   designed glass success, Mixkit 2356, 2863, 947 | Mixkit 2857, 2858, 2848
+OTHER             message pop 2364 | click-box check 1119 | glitches 1044, 1021, 1022 | page turn 2379 | fire whoosh 1328 | keys 1387, 2532 + mechanical / laptop takes
+(glass, switch, bubble-wrap, fingertip, clip, wood, book, thump, paper takes: earshot designs learned from public-domain / CC0 recordings)
+
+USE COUNT
+  49  key
+  17  small: designed pop
+  15  small: bubble-wrap pop
+  14  small: recorded pop
+  13  small: clip snap
+  12  small: interface tone
+  12  small: glass tap
+  12  run: fine click
+  12  small: mouse click
+  12  small: fingertip tap
+  10  landing: paper flick
+  10  small: dry pop-up
+  10  small: switch click
+  10  space bar
+  10  run: click-box check
+  10  glitch
+   8  run: classic click
+   7  landing: book thump
+   6  landing: wood land
+   6  whoosh: w_deep
+   6  whoosh: my_w_low
+   6  landing: soft thump
+   6  landing: appear thump
+   5  whoosh: my_w_zoom
+   5  error
+   5  whoosh: w_cine
+   5  whoosh: w_airy
+   5  whoosh: my_w_soft
+   5  landing: wood knock
+   5  whoosh: w_air
+   5  whoosh: w_esweep
+   5  whoosh: w_sweep
+   5  whoosh: w_plank
+   5  hit: my_hit
+   5  whoosh: w_airsweep
+   5  whoosh: w_windcine
+   4  success
+   4  landing: door thump
+   4  hit: bassswitch
+   4  swell: my_swell
+   4  whoosh: w_esoft
+   4  whoosh: w_airhit
+   4  hit: knocksub
+   4  landing: device click
+   4  landing: designed landing
+   4  warning item
+   3  whoosh: my_w_rise
+   3  swell: reverse
+   3  hit: bass
+   3  swell: cymbal
+   3  message pop
+   3  swell: riser
+   3  landing: hard pop
+   2  whoosh: my_w_push
+   2  whoosh: w_wind
+   2  slide-in swish: w_wind
+   2  hit: bass_tight
+   2  slide-in swish: w_tech
+   2  whoosh: w_tech
+   2  whoosh: w_zoom
+   2  whoosh: w_blade
+   2  whoosh: w_hand
+   2  slide-in swish: w_paper
+   2  slide-in swish: my_w_flutter
+   2  hit: bigimpact
+   2  page turn
+   1  strike-through swish
+   1  fire whoosh
+   1  whoosh: w_longair
+   1  whoosh: w_stick
+   1  whoosh: w_quick
+   1  whoosh: w_cloth
+   1  slide-in swish: w_stick
+   1  whoosh: w_swish
+   1  whoosh: w_fast
+   1  whoosh: w_paper
+   1  whoosh: my_w_flutter

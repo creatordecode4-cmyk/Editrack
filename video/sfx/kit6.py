@@ -174,10 +174,10 @@ def whoosh(kind='zoom', dur=0.6, seed=0):
     push = travels across the screen (pan follows it). Noise through a moving band + a recorded air swell for texture."""
     r = np.random.default_rng(200 + seed)
     n = int(dur * SR)
-    apex = {'zoom': 0.52, 'rise': 0.62, 'push': 0.5, 'soft': 0.5}[kind]
+    apex = {'zoom': 0.52, 'rise': 0.62, 'push': 0.5, 'soft': 0.5, 'low': 0.5, 'flutter': 0.45}[kind]
     t = np.arange(n) / n
     env = np.where(t < apex, np.sin(0.5 * np.pi * np.clip(t / apex, 0, 1)) ** 2.2, np.clip(np.cos(0.5 * np.pi * np.clip((t - apex) / (1 - apex), 0, 1)), 0, 1) ** 2.6)
-    path = {'zoom': (420, 2700, 800), 'rise': (500, 3200, 5200), 'push': (600, 2000, 650), 'soft': (300, 1300, 500)}[kind]
+    path = {'zoom': (420, 2700, 800), 'rise': (500, 3200, 5200), 'push': (600, 2000, 650), 'soft': (300, 1300, 500), 'low': (170, 750, 260), 'flutter': (700, 2600, 1300)}[kind]
     out = []
     for c in range(2):
         x = _pink(n + 2048, r)
@@ -202,7 +202,9 @@ def whoosh(kind='zoom', dur=0.6, seed=0):
         p = np.linspace(-0.6, 0.6, n) * (1 if seed % 2 == 0 else -1)
         y[:, 0] *= 1 - np.maximum(0, p) * 0.75
         y[:, 1] *= 1 - np.maximum(0, -p) * 0.75
-    return _norm(_fade(_f(y, 'highpass', 160), 0.01, 0.06))
+    if kind == 'flutter':   # cards / pages: the air beats like something flapping
+        y *= (0.55 + 0.45 * np.sin(2 * np.pi * 24 * np.arange(n) / SR + 1.0))[:, None]
+    return _norm(_fade(_f(y, 'highpass', 110 if kind == 'low' else 160), 0.01, 0.06))
 
 def impact(seed=0):
     """chapter hit: door thump + slam recorded layers over a saturated falling sub, never a bare sine"""

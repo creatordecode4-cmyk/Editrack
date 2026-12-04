@@ -1,437 +1,437 @@
 time      stem    dB under voice  pan   sound
-0:00.167  ui       -14.2  +0.15  designed pop (note 1)
-0:02.200  ui       -13.7  +0.21  designed pop (note 2)
-0:03.900  whoosh   -14.9  +0.00  whoosh quick (zoom)
-0:04.333  ui       -14.0  -0.03  designed pop (note 1)
-0:04.726  ui       -10.0  -0.35  designed success (glass + warm tone)
-0:08.700  ui       -10.1  +0.26  designed landing (card / panel)
-0:13.000  ui       -14.3  -0.29  designed pop (note 3)
+0:00.167  ui       -14.2  +0.15  small: designed pop
+0:02.200  ui       -15.2  +0.21  small: interface tone
+0:03.900  whoosh   -14.9  +0.00  whoosh: my_w_zoom (zoom)
+0:04.333  ui       -14.0  -0.03  small: bubble-wrap pop
+0:04.726  ui       -10.0  -0.35  success #1
+0:08.700  ui       -10.1  +0.26  landing: paper flick
+0:13.000  ui       -14.3  -0.29  small: bubble-wrap pop
 0:14.719  whoosh   -19.0  +0.00  strike-through swish
-0:14.785  ui       -11.0  +0.00  click error
-0:15.975  ui       -11.0  +0.35  click error
-0:18.100  whoosh   -14.5  +0.00  designed whoosh rise (rise)
-0:20.233  ui       -14.2  -0.17  designed pop (note 1)
-0:22.533  whoosh   -14.4  +0.00  designed whoosh push (push)
-0:23.500  ui       -14.3  -0.29  designed pop (note 1)
-0:26.900  whoosh   -15.1  +0.00  designed whoosh soft (zoom)
-0:27.667  ui       -13.4  -0.04  designed pop (note 1)
-0:29.000  ui       -10.0  -0.17  designed landing (card / panel)
-0:31.367  whoosh   -14.9  +0.00  designed whoosh rise (rise)
-0:31.700  ui       -14.2  +0.12  designed pop (note 1)
-0:34.267  ui       -14.1  +0.25  designed pop (note 2)
-0:35.867  whoosh   -14.0  +0.00  designed whoosh zoom (zoom)
-0:37.667  ui       -10.7  -0.01  designed landing (card / panel)
-0:37.667  whoosh   -19.0  -0.01  slide-in swish
-0:41.833  hits     -10.0  +0.00  bass hit (back to graphics)
-0:41.867  whoosh   -14.5  +0.00  designed whoosh zoom
-0:42.067  ui       -10.2  -0.25  designed landing (card / panel)
-0:42.967  ui       -11.1  -0.34  designed landing (card / panel)
-0:42.967  whoosh   -19.0  -0.34  slide-in swish
-0:46.667  whoosh   -15.0  +0.00  whoosh airsweep (zoom)
-0:47.100  ui       -21.0  +0.00  designed tick (number roll 1)
-0:47.267  ui       -21.0  +0.00  designed tick (number roll 2)
-0:47.367  ui       -21.0  +0.00  designed tick (number roll 3)
-0:47.433  ui       -21.0  +0.00  designed tick (number roll 4)
-0:47.500  ui       -21.0  +0.00  designed tick (number roll 5)
-0:47.533  ui       -21.0  +0.00  designed tick (number roll 6)
-0:47.600  ui       -21.0  +0.00  designed tick (number roll 7)
-0:47.633  ui       -21.0  +0.00  designed tick (number roll 8)
-0:47.667  ui       -21.0  +0.00  designed tick (number roll 9)
-0:47.733  ui       -21.0  +0.00  designed tick (number roll 10)
-0:47.800  ui       -21.0  +0.00  designed tick (number roll 11)
-0:47.900  ui       -21.0  +0.00  designed tick (number roll 12)
-0:48.346  hits     -10.0  +0.00  bass hit (number lands)
-0:48.346  ui       -10.5  +0.00  designed landing (number)
-0:50.967  whoosh   -14.9  +0.00  designed whoosh rise (rise)
-0:53.433  ui       -14.5  +0.10  designed pop (note 1)
-0:54.200  ui       -14.1  -0.21  designed pop (note 2)
-0:55.467  whoosh   -14.0  +0.00  designed whoosh push (push)
-0:56.857  ui       -13.0  +0.00  designed pop (list item 1)
-0:58.347  ui       -13.0  +0.00  designed pop (list item 2)
-0:59.768  ui       -13.0  +0.00  designed pop (list item 3)
-1:02.733  whoosh   -14.4  +0.00  designed whoosh soft (zoom)
-1:04.867  ui       -14.3  -0.12  designed pop (note 1)
-1:05.567  ui       -13.6  +0.33  designed pop (note 2)
-1:07.467  whoosh   -14.7  +0.00  designed whoosh rise (rise)
-1:09.333  ui       -10.2  -0.02  designed landing (card / panel)
-1:11.567  ui       -10.4  -0.04  designed landing (card / panel)
-1:15.033  hits     -10.0  +0.00  bass hit (back to graphics)
-1:15.067  whoosh   -14.5  +0.00  designed whoosh zoom
+0:14.785  ui       -11.0  +0.00  error #1
+0:15.975  ui       -11.0  +0.35  error #2
+0:18.100  whoosh   -14.5  +0.00  whoosh: my_w_rise (rise)
+0:20.233  ui       -15.7  -0.17  small: glass tap
+0:22.533  whoosh   -14.4  +0.00  whoosh: my_w_push (push)
+0:23.500  ui       -14.3  -0.29  small: dry pop-up
+0:26.900  whoosh   -15.1  +0.00  whoosh: w_cine (zoom)
+0:27.667  ui       -13.4  -0.04  small: recorded pop
+0:29.000  ui       -10.0  -0.17  landing: door thump
+0:31.367  whoosh   -14.9  +0.00  whoosh: w_wind (rise)
+0:31.700  ui       -15.7  +0.12  small: interface tone
+0:34.267  ui       -14.1  +0.25  small: designed pop
+0:35.867  whoosh   -14.0  +0.00  whoosh: w_airy (zoom)
+0:37.667  ui       -10.7  -0.01  landing: paper flick
+0:37.667  whoosh   -19.0  -0.01  slide-in swish: w_wind
+0:41.833  hits     -10.0  +0.00  hit: bass_tight (back to graphics)
+0:41.867  whoosh   -14.5  +0.00  whoosh: my_w_soft
+0:42.067  ui       -10.2  -0.25  landing: book thump
+0:42.967  ui       -11.1  -0.34  landing: wood knock
+0:42.967  whoosh   -19.0  -0.34  slide-in swish: w_tech
+0:46.667  whoosh   -15.0  +0.00  whoosh: w_air (zoom)
+0:47.100  ui       -21.0  +0.00  run: fine click (number roll 1)
+0:47.267  ui       -21.0  +0.00  run: fine click (number roll 2)
+0:47.367  ui       -21.0  +0.00  run: fine click (number roll 3)
+0:47.433  ui       -21.0  +0.00  run: fine click (number roll 4)
+0:47.500  ui       -21.0  +0.00  run: fine click (number roll 5)
+0:47.533  ui       -21.0  +0.00  run: fine click (number roll 6)
+0:47.600  ui       -21.0  +0.00  run: fine click (number roll 7)
+0:47.633  ui       -21.0  +0.00  run: fine click (number roll 8)
+0:47.667  ui       -21.0  +0.00  run: fine click (number roll 9)
+0:47.733  ui       -21.0  +0.00  run: fine click (number roll 10)
+0:47.800  ui       -21.0  +0.00  run: fine click (number roll 11)
+0:47.900  ui       -21.0  +0.00  run: fine click (number roll 12)
+0:48.346  hits     -10.0  +0.00  hit: bassswitch (number lands)
+0:48.346  ui       -10.5  +0.00  landing: wood land (number)
+0:50.967  whoosh   -14.9  +0.00  whoosh: w_tech (rise)
+0:53.433  ui       -16.0  +0.10  small: clip snap
+0:54.200  ui       -14.1  -0.21  small: recorded pop
+0:55.467  whoosh   -14.0  +0.00  whoosh: w_zoom (push)
+0:56.857  ui       -13.0  +0.00  small: designed pop (list item 1)
+0:58.347  ui       -14.5  +0.00  small: interface tone (list item 2)
+0:59.768  ui       -13.0  +0.00  small: designed pop (list item 3)
+1:02.733  whoosh   -14.4  +0.00  whoosh: w_esweep (zoom)
+1:04.867  ui       -14.3  -0.12  small: bubble-wrap pop
+1:05.567  ui       -15.1  +0.33  small: mouse click
+1:07.467  whoosh   -14.7  +0.00  whoosh: w_blade (rise)
+1:09.333  ui       -10.2  -0.02  landing: wood knock
+1:11.567  ui       -10.4  -0.04  landing: book thump
+1:15.033  hits     -10.0  +0.00  hit: bassswitch (back to graphics)
+1:15.067  whoosh   -14.5  +0.00  whoosh: w_sweep
 1:15.300  whoosh   -13.0  +0.00  fire whoosh (phone heats up)
-1:16.867  ui       -13.8  -0.12  designed pop (note 2)
-1:19.500  whoosh   -14.5  +0.00  designed whoosh soft (zoom)
-1:19.933  ui       -14.8  +0.29  designed tick (node 1)
-1:21.833  ui       -14.7  +0.00  designed tick (node 2)
-1:24.600  ui       -14.5  +0.32  designed tick (node 3)
-1:25.200  ui       -15.4  +0.26  designed tick (node 4)
-1:28.133  whoosh   -13.0  +0.00  designed swell into chapter
-1:28.167  hits      -8.0  +0.00  designed impact (chapter)
-1:28.200  whoosh   -12.5  +0.00  whoosh deep
-1:30.333  ui       -13.8  -0.21  designed pop (note 1)
-1:32.733  whoosh   -14.3  +0.00  designed whoosh zoom (zoom)
-1:33.267  ui       -14.4  -0.12  designed pop (note 1)
-1:39.600  whoosh   -14.8  +0.00  designed whoosh rise (rise)
-1:40.167  ui       -14.1  -0.04  designed pop (note 1)
-1:42.100  whoosh   -14.9  +0.00  designed whoosh soft (zoom)
-1:44.733  ui       -13.7  -0.29  designed pop (note 1)
-1:47.567  whoosh   -14.2  +0.00  whoosh fast (zoom)
-1:47.857  hits     -10.0  +0.00  bass hit (number lands)
-1:47.857  ui       -10.5  +0.00  designed landing (number)
-1:50.833  whoosh   -14.3  +0.00  designed whoosh rise (rise)
-1:51.200  ui       -13.5  +0.08  designed pop (note 1)
-1:54.033  whoosh   -14.5  +0.00  whoosh wind (zoom)
-1:54.533  ui       -13.7  +0.00  designed pop (note 1)
-1:56.067  ui       -14.6  -0.33  designed pop (note 2)
-1:56.867  ui       -14.2  -0.29  designed pop (note 3)
-1:58.033  ui       -10.9  -0.33  designed landing (card / panel)
-2:01.233  ui        -9.9  -0.18  designed landing (card / panel)
-2:07.767  ui       -10.9  -0.01  designed landing (card / panel)
-2:10.633  ui       -10.8  +0.15  designed landing (card / panel)
-2:14.867  ui       -14.2  +0.40  designed pop (note 2)
-2:16.767  whoosh   -14.1  +0.00  designed whoosh soft (zoom)
-2:18.900  ui       -14.5  -0.12  designed pop (note 1)
-2:21.133  ui       -13.6  +0.11  designed pop (note 2)
-2:22.500  whoosh   -13.0  +0.00  designed swell into chapter
-2:22.533  hits      -8.0  +0.00  designed impact (chapter)
-2:22.567  whoosh   -12.5  +0.00  whoosh deep
-2:23.867  ui       -13.8  -0.04  designed pop (note 1)
-2:23.979  typing   -16.6  +0.10  key
-2:24.079  typing   -16.3  +0.10  key
-2:24.179  typing   -17.1  +0.10  key
-2:24.279  typing   -17.9  +0.10  key
-2:24.379  typing   -16.1  +0.10  key
-2:24.479  typing   -15.9  +0.10  space bar
-2:24.579  typing   -16.6  +0.10  space bar
-2:24.679  typing   -17.3  +0.10  key
-2:24.779  typing   -17.5  +0.10  key
-2:24.879  typing   -16.5  +0.10  key
-2:24.979  typing   -16.5  +0.10  key
-2:25.300  ui       -14.4  -0.08  designed pop (note 2)
-2:26.900  whoosh   -14.4  +0.00  designed whoosh zoom (zoom)
-2:28.167  ui       -14.0  -0.08  designed pop (note 1)
-2:29.933  ui       -14.5  -0.21  designed pop (note 2)
-2:30.400  ui       -13.9  +0.04  designed pop (note 3)
-2:33.067  whoosh   -13.9  +0.00  designed whoosh push (push)
-2:36.767  ui       -14.3  -0.29  designed pop (note 1)
-2:39.567  ui       -14.6  +0.00  designed pop (note 2)
-2:41.000  whoosh   -14.9  +0.00  designed whoosh soft (zoom)
-2:42.833  ui       -14.5  -0.29  designed pop (note 1)
-2:43.300  ui       -13.9  +0.04  designed pop (note 2)
-2:44.900  whoosh   -14.4  +0.00  whoosh airsweep (zoom)
-2:45.500  ui       -14.8  -0.32  designed tick (node 1)
-2:49.000  ui       -15.2  -0.01  designed tick (node 2)
-2:51.300  ui       -14.8  +0.35  designed tick (node 3)
-2:52.867  whoosh   -14.5  +0.00  designed whoosh zoom (zoom)
-2:54.173  ui       -10.0  +0.00  designed success (glass + warm tone)
-2:59.433  ui       -10.7  -0.28  designed landing (card / panel)
-3:00.867  whoosh   -13.0  +0.00  designed swell into chapter
-3:00.900  hits      -8.0  +0.00  designed impact (chapter)
-3:00.933  whoosh   -12.5  +0.00  whoosh deep
-3:03.800  whoosh   -14.7  +0.00  designed whoosh soft (zoom)
-3:04.233  ui       -15.4  +0.31  designed tick (node 1)
-3:04.800  ui       -15.2  -0.11  designed tick (node 2)
-3:06.633  ui       -15.1  +0.34  designed tick (node 3)
-3:08.900  whoosh   -14.4  +0.00  whoosh wind (zoom)
-3:09.425  typing   -17.0  +0.10  key
-3:09.533  typing   -15.9  +0.10  space bar
-3:09.642  typing   -17.8  +0.10  key
-3:09.750  typing   -17.8  +0.10  key
-3:09.858  typing   -16.0  +0.10  key
-3:09.967  typing   -17.4  +0.10  space bar
-3:10.075  typing   -17.8  +0.10  key
-3:10.183  typing   -17.2  +0.10  key
-3:10.292  typing   -17.9  +0.10  space bar
-3:10.400  typing   -17.3  +0.10  key
-3:10.508  typing   -16.8  +0.10  key
-3:10.617  typing   -16.0  +0.10  key
-3:10.725  typing   -16.0  +0.10  key
-3:11.467  ui       -13.5  +0.00  designed pop (note 1)
-3:14.300  whoosh   -14.8  +0.00  designed whoosh push (push)
-3:17.533  ui       -14.5  +0.04  designed pop (note 1)
-3:21.033  whoosh   -14.1  +0.00  whoosh cine (zoom)
-3:21.433  ui       -11.0  -0.26  designed landing (card / panel)
-3:22.800  ui       -10.4  -0.01  designed landing (card / panel)
-3:22.800  whoosh   -19.0  -0.01  slide-in swish
-3:25.000  ui        -9.9  +0.17  designed landing (card / panel)
-3:25.000  whoosh   -19.0  +0.17  slide-in swish
-3:28.667  whoosh   -14.1  +0.00  designed whoosh soft (zoom)
+1:16.867  ui       -15.3  -0.12  small: fingertip tap
+1:19.500  whoosh   -14.5  +0.00  whoosh: w_plank (zoom)
+1:19.933  ui       -13.8  +0.29  small: recorded pop
+1:21.833  ui       -15.2  +0.00  small: clip snap
+1:24.600  ui       -13.5  +0.32  small: recorded pop
+1:25.200  ui       -15.9  +0.26  small: clip snap
+1:28.133  whoosh   -13.0  +0.00  swell: my_swell (into chapter)
+1:28.167  hits      -8.0  +0.00  hit: my_hit (chapter)
+1:28.200  whoosh   -14.0  +0.00  whoosh: w_deep
+1:30.333  ui       -15.3  -0.21  small: interface tone
+1:32.733  whoosh   -14.3  +0.00  whoosh: w_airsweep (zoom)
+1:33.267  ui       -15.9  -0.12  small: mouse click
+1:39.600  whoosh   -14.8  +0.00  whoosh: w_longair (rise)
+1:40.167  ui       -15.6  -0.04  small: switch click
+1:42.100  whoosh   -14.9  +0.00  whoosh: w_esoft (zoom)
+1:44.733  ui       -15.2  -0.29  small: fingertip tap
+1:47.567  whoosh   -14.2  +0.00  whoosh: w_airhit (zoom)
+1:47.857  hits     -10.0  +0.00  hit: my_hit (number lands)
+1:47.857  ui       -10.5  +0.00  landing: door thump (number)
+1:50.833  whoosh   -14.3  +0.00  whoosh: w_stick (rise)
+1:51.200  ui       -13.5  +0.08  small: designed pop
+1:54.033  whoosh   -14.5  +0.00  whoosh: my_w_low (zoom)
+1:54.533  ui       -13.7  +0.00  small: bubble-wrap pop
+1:56.067  ui       -16.1  -0.33  small: mouse click
+1:56.867  ui       -14.2  -0.29  small: bubble-wrap pop
+1:58.033  ui       -10.9  -0.33  landing: paper flick
+2:01.233  ui        -9.9  -0.18  landing: soft thump
+2:07.767  ui       -10.9  -0.01  landing: paper flick
+2:10.633  ui       -10.8  +0.15  landing: soft thump
+2:14.867  ui       -15.7  +0.40  small: mouse click
+2:16.767  whoosh   -14.1  +0.00  whoosh: w_windcine (zoom)
+2:18.900  ui       -16.0  -0.12  small: glass tap
+2:21.133  ui       -15.1  +0.11  small: switch click
+2:22.500  whoosh   -13.0  +0.00  swell: reverse (into chapter)
+2:22.533  hits      -8.0  +0.00  hit: bass (chapter)
+2:22.567  whoosh   -14.0  +0.00  whoosh: w_deep
+2:23.867  ui       -13.8  -0.04  small: dry pop-up
+2:23.979  typing   -16.6  +0.10  key (keyboard 1)
+2:24.079  typing   -16.3  +0.10  key (keyboard 1)
+2:24.179  typing   -17.1  +0.10  key (keyboard 1)
+2:24.279  typing   -17.9  +0.10  key (keyboard 1)
+2:24.379  typing   -16.1  +0.10  key (keyboard 1)
+2:24.479  typing   -15.9  +0.10  space bar (keyboard 1)
+2:24.579  typing   -16.6  +0.10  space bar (keyboard 1)
+2:24.679  typing   -17.3  +0.10  key (keyboard 1)
+2:24.779  typing   -17.5  +0.10  key (keyboard 1)
+2:24.879  typing   -16.5  +0.10  key (keyboard 1)
+2:24.979  typing   -16.5  +0.10  key (keyboard 1)
+2:25.300  ui       -15.9  -0.08  small: fingertip tap
+2:26.900  whoosh   -14.4  +0.00  whoosh: my_w_zoom (zoom)
+2:28.167  ui       -14.0  -0.08  small: recorded pop
+2:29.933  ui       -16.0  -0.21  small: clip snap
+2:30.400  ui       -13.9  +0.04  small: recorded pop
+2:33.067  whoosh   -13.9  +0.00  whoosh: w_hand (push)
+2:36.767  ui       -15.8  -0.29  small: interface tone
+2:39.567  ui       -14.6  +0.00  small: designed pop
+2:41.000  whoosh   -14.9  +0.00  whoosh: w_cine (zoom)
+2:42.833  ui       -16.0  -0.29  small: mouse click
+2:43.300  ui       -13.9  +0.04  small: bubble-wrap pop
+2:44.900  whoosh   -14.4  +0.00  whoosh: w_airy (zoom)
+2:45.500  ui       -15.3  -0.32  small: switch click
+2:49.000  ui       -15.7  -0.01  small: glass tap
+2:51.300  ui       -15.3  +0.35  small: switch click
+2:52.867  whoosh   -14.5  +0.00  whoosh: my_w_soft (zoom)
+2:54.173  ui       -10.0  +0.00  success #2
+2:59.433  ui       -10.7  -0.28  landing: wood land
+3:00.867  whoosh   -13.0  +0.00  swell: cymbal (into chapter)
+3:00.900  hits      -8.0  +0.00  hit: knocksub (chapter)
+3:00.933  whoosh   -14.0  +0.00  whoosh: my_w_low
+3:03.800  whoosh   -14.7  +0.00  whoosh: w_air (zoom)
+3:04.233  ui       -14.4  +0.31  small: designed pop
+3:04.800  ui       -15.7  -0.11  small: interface tone
+3:06.633  ui       -14.1  +0.34  small: designed pop
+3:08.900  whoosh   -14.4  +0.00  whoosh: w_esweep (zoom)
+3:09.425  typing   -17.0  +0.10  key (keyboard 2)
+3:09.533  typing   -15.9  +0.10  space bar (keyboard 2)
+3:09.642  typing   -17.8  +0.10  key (keyboard 2)
+3:09.750  typing   -17.8  +0.10  key (keyboard 2)
+3:09.858  typing   -16.0  +0.10  key (keyboard 2)
+3:09.967  typing   -17.4  +0.10  space bar (keyboard 2)
+3:10.075  typing   -17.8  +0.10  key (keyboard 2)
+3:10.183  typing   -17.2  +0.10  key (keyboard 2)
+3:10.292  typing   -17.9  +0.10  space bar (keyboard 2)
+3:10.400  typing   -17.3  +0.10  key (keyboard 2)
+3:10.508  typing   -16.8  +0.10  key (keyboard 2)
+3:10.617  typing   -16.0  +0.10  key (keyboard 2)
+3:10.725  typing   -16.0  +0.10  key (keyboard 2)
+3:11.467  ui       -13.5  +0.00  small: bubble-wrap pop
+3:14.300  whoosh   -14.8  +0.00  whoosh: w_quick (push)
+3:17.533  ui       -16.0  +0.04  small: glass tap
+3:21.033  whoosh   -14.1  +0.00  whoosh: w_sweep (zoom)
+3:21.433  ui       -11.0  -0.26  landing: appear thump
+3:22.800  ui       -13.4  -0.01  landing: wood land
+3:22.800  whoosh   -19.0  -0.01  slide-in swish: w_paper
+3:25.000  ui        -9.9  +0.17  landing: appear thump
+3:25.000  whoosh   -19.0  +0.17  slide-in swish: my_w_flutter
+3:28.667  whoosh   -14.1  +0.00  whoosh: w_plank (zoom)
 3:29.133  ui       -12.0  +0.13  message pop
-3:29.225  typing   -16.3  +0.10  key
-3:29.350  typing   -17.1  +0.10  key
-3:29.475  typing   -17.2  +0.10  key
-3:29.600  typing   -17.2  +0.10  key
-3:29.725  typing   -16.3  +0.10  key
-3:29.850  typing   -17.6  +0.10  space bar
-3:29.975  typing   -17.1  +0.10  key
-3:30.100  typing   -16.5  +0.10  key
-3:30.225  typing   -17.3  +0.10  key
-3:30.350  typing   -16.6  +0.10  key
-3:33.133  whoosh   -14.9  +0.00  designed whoosh push (push)
-3:34.167  ui       -10.3  -0.12  designed landing (card / panel)
-3:35.000  ui       -14.5  -0.33  designed pop (note 2)
-3:36.233  whoosh   -14.5  +0.00  designed whoosh zoom (zoom)
-3:37.200  ui       -10.1  +0.21  designed landing (card / panel)
-3:38.767  whoosh   -14.8  +0.00  whoosh fast (zoom)
-3:39.367  ui       -13.8  -0.29  designed pop (note 1)
-3:40.333  ui       -14.4  -0.17  designed pop (note 2)
-3:43.567  ui       -10.5  +0.25  designed landing (card / panel)
-3:43.567  whoosh   -19.0  +0.25  slide-in swish
-3:44.433  ui       -14.5  +0.25  designed pop (note 4)
-3:46.100  whoosh   -15.0  +0.00  designed whoosh rise (rise)
-3:47.733  ui       -13.6  +0.12  designed pop (note 1)
-3:50.033  whoosh   -14.0  +0.00  whoosh wind (zoom)
-3:50.467  ui       -14.7  +0.31  designed tick (node 1)
-3:53.367  ui       -14.6  -0.08  designed tick (node 2)
-3:56.200  ui       -14.7  +0.31  designed tick (node 3)
-3:57.000  ui       -15.3  +0.29  designed tick (node 4)
-3:58.367  whoosh   -14.6  +0.00  designed whoosh zoom (zoom)
-3:58.800  ui       -10.2  +0.30  designed landing (card / panel)
-3:59.400  ui       -10.8  -0.31  designed landing (card / panel)
-4:03.300  ui       -10.9  +0.21  designed landing (card / panel)
-4:04.000  ui       -15.1  +0.29  designed tick (node 4)
-4:07.667  whoosh   -14.9  +0.00  whoosh cine (zoom)
-4:08.100  ui       -10.5  +0.29  designed landing (card / panel)
-4:09.100  ui       -10.8  -0.21  designed landing (card / panel)
-4:09.100  whoosh   -19.0  -0.21  slide-in swish
-4:09.833  ui       -10.4  -0.03  designed landing (card / panel)
-4:09.833  whoosh   -19.0  -0.03  slide-in swish
-4:10.567  ui       -10.4  +0.24  designed landing (card / panel)
-4:10.567  whoosh   -19.0  +0.24  slide-in swish
-4:15.367  whoosh   -14.3  +0.00  designed whoosh push (push)
-4:16.300  ui       -14.3  -0.29  designed pop (note 1)
-4:19.800  whoosh   -14.9  +0.00  whoosh zoom (zoom)
-4:21.568  ui       -10.0  +0.00  designed success (glass + warm tone)
-4:24.067  ui       -10.4  -0.11  designed landing (card / panel)
-4:25.767  whoosh   -13.0  +0.00  designed swell into chapter
-4:25.800  hits      -8.0  +0.00  designed impact (chapter)
-4:25.833  whoosh   -12.5  +0.00  whoosh deep
-4:31.467  whoosh   -14.0  +0.00  whoosh airsweep (zoom)
-4:32.233  ui       -14.2  -0.12  designed pop (note 1)
-4:32.600  ui       -13.7  +0.12  designed pop (note 2)
-4:37.467  ui       -14.3  -0.04  designed pop (note 3)
-4:37.733  ui       -13.6  +0.15  designed pop (note 4)
-4:39.100  whoosh   -14.8  +0.00  designed whoosh push (push)
-4:42.133  ui       -14.1  -0.19  designed pop (note 1)
-4:45.167  ui       -13.9  +0.34  designed pop (note 2)
-4:50.417  ui       -11.0  +0.00  click error
-4:51.667  ui       -10.3  +0.21  designed landing (card / panel)
-4:55.167  whoosh   -15.1  +0.00  whoosh quick (zoom)
-4:55.600  ui       -15.0  +0.33  designed tick (node 1)
-4:59.600  ui       -15.3  +0.02  designed tick (node 2)
-5:02.733  ui        -9.9  +0.19  designed landing (card / panel)
-5:06.933  whoosh   -14.9  +0.00  designed whoosh push (push)
-5:08.067  ui       -14.5  +0.25  designed pop (note 1)
-5:13.567  whoosh   -14.7  +0.00  whoosh air (zoom)
-5:15.953  typing   -18.2  +0.10  key
-5:16.078  typing   -16.8  +0.10  key
-5:16.203  typing   -16.1  +0.10  key
-5:16.328  typing   -17.2  +0.10  key
-5:16.453  typing   -18.2  +0.10  key
-5:16.578  typing   -18.1  +0.10  key
-5:16.703  typing   -17.7  +0.10  key
-5:16.828  typing   -18.0  +0.10  key
-5:16.953  typing   -17.3  +0.10  key
+3:29.225  typing   -16.3  +0.10  key (keyboard 3)
+3:29.350  typing   -17.1  +0.10  key (keyboard 3)
+3:29.475  typing   -17.2  +0.10  key (keyboard 3)
+3:29.600  typing   -17.2  +0.10  key (keyboard 3)
+3:29.725  typing   -16.3  +0.10  key (keyboard 3)
+3:29.850  typing   -17.6  +0.10  space bar (keyboard 3)
+3:29.975  typing   -17.1  +0.10  key (keyboard 3)
+3:30.100  typing   -16.5  +0.10  key (keyboard 3)
+3:30.225  typing   -17.3  +0.10  key (keyboard 3)
+3:30.350  typing   -16.6  +0.10  key (keyboard 3)
+3:33.133  whoosh   -14.9  +0.00  whoosh: w_cloth (push)
+3:34.167  ui       -10.3  -0.12  landing: device click
+3:35.000  ui       -14.5  -0.33  small: designed pop
+3:36.233  whoosh   -14.5  +0.00  whoosh: w_airsweep (zoom)
+3:37.200  ui       -10.1  +0.21  landing: paper flick
+3:38.767  whoosh   -14.8  +0.00  whoosh: w_esoft (zoom)
+3:39.367  ui       -15.3  -0.29  small: switch click
+3:40.333  ui       -15.9  -0.17  small: glass tap
+3:43.567  ui       -10.5  +0.25  landing: book thump
+3:43.567  whoosh   -19.0  +0.25  slide-in swish: w_stick
+3:44.433  ui       -16.0  +0.25  small: glass tap
+3:46.100  whoosh   -15.0  +0.00  whoosh: w_swish (rise)
+3:47.733  ui       -15.1  +0.12  small: fingertip tap
+3:50.033  whoosh   -14.0  +0.00  whoosh: w_airhit (zoom)
+3:50.467  ui       -15.2  +0.31  small: clip snap
+3:53.367  ui       -13.6  -0.08  small: recorded pop
+3:56.200  ui       -15.2  +0.31  small: clip snap
+3:57.000  ui       -14.3  +0.29  small: recorded pop
+3:58.367  whoosh   -14.6  +0.00  whoosh: w_windcine (zoom)
+3:58.800  ui       -10.2  +0.30  landing: designed landing
+3:59.400  ui       -10.8  -0.31  landing: device click
+4:03.300  ui       -10.9  +0.21  landing: designed landing
+4:04.000  ui       -15.6  +0.29  small: interface tone
+4:07.667  whoosh   -14.9  +0.00  whoosh: my_w_zoom (zoom)
+4:08.100  ui       -10.5  +0.29  landing: soft thump
+4:09.100  ui       -10.8  -0.21  landing: paper flick
+4:09.100  whoosh   -19.0  -0.21  slide-in swish: w_wind
+4:09.833  ui       -10.4  -0.03  landing: soft thump
+4:09.833  whoosh   -19.0  -0.03  slide-in swish: w_tech
+4:10.567  ui       -10.4  +0.24  landing: paper flick
+4:10.567  whoosh   -19.0  +0.24  slide-in swish: w_paper
+4:15.367  whoosh   -14.3  +0.00  whoosh: w_fast (push)
+4:16.300  ui       -15.8  -0.29  small: glass tap
+4:19.800  whoosh   -14.9  +0.00  whoosh: w_cine (zoom)
+4:21.568  ui       -10.0  +0.00  success #3
+4:24.067  ui       -10.4  -0.11  landing: appear thump
+4:25.767  whoosh   -13.0  +0.00  swell: riser (into chapter)
+4:25.800  hits      -8.0  +0.00  hit: bigimpact (chapter)
+4:25.833  whoosh   -14.0  +0.00  whoosh: w_deep
+4:31.467  whoosh   -14.0  +0.00  whoosh: w_airy (zoom)
+4:32.233  ui       -15.7  -0.12  small: interface tone
+4:32.600  ui       -13.7  +0.12  small: designed pop
+4:37.467  ui       -15.8  -0.04  small: interface tone
+4:37.733  ui       -13.6  +0.15  small: designed pop
+4:39.100  whoosh   -14.8  +0.00  whoosh: w_paper (push)
+4:42.133  ui       -15.6  -0.19  small: mouse click
+4:45.167  ui       -13.9  +0.34  small: bubble-wrap pop
+4:50.417  ui       -11.0  +0.00  error #3
+4:51.667  ui       -10.3  +0.21  landing: paper flick
+4:55.167  whoosh   -15.1  +0.00  whoosh: my_w_soft (zoom)
+4:55.600  ui       -15.5  +0.33  small: switch click
+4:59.600  ui       -15.8  +0.02  small: glass tap
+5:02.733  ui        -9.9  +0.19  landing: book thump
+5:06.933  whoosh   -14.9  +0.00  whoosh: my_w_flutter (push)
+5:08.067  ui       -16.0  +0.25  small: fingertip tap
+5:13.567  whoosh   -14.7  +0.00  whoosh: my_w_low (zoom)
+5:15.953  typing   -18.2  +0.10  key (keyboard 1)
+5:16.078  typing   -16.8  +0.10  key (keyboard 1)
+5:16.203  typing   -16.1  +0.10  key (keyboard 1)
+5:16.328  typing   -17.2  +0.10  key (keyboard 1)
+5:16.453  typing   -18.2  +0.10  key (keyboard 1)
+5:16.578  typing   -18.1  +0.10  key (keyboard 1)
+5:16.703  typing   -17.7  +0.10  key (keyboard 1)
+5:16.828  typing   -18.0  +0.10  key (keyboard 1)
+5:16.953  typing   -17.3  +0.10  key (keyboard 1)
 5:19.133  ui       -12.7  +0.17  message pop
-5:19.213  typing   -17.4  +0.10  key
-5:19.338  typing   -16.1  +0.10  key
-5:19.463  typing   -17.3  +0.10  key
-5:19.588  typing   -16.8  +0.10  key
-5:19.713  typing   -18.2  +0.10  space bar
-5:19.838  typing   -17.4  +0.10  space bar
-5:19.963  typing   -17.3  +0.10  key
-5:20.088  typing   -16.9  +0.10  key
-5:24.000  whoosh   -14.5  +0.00  designed whoosh soft (zoom)
-5:27.400  ui       -13.9  +0.25  designed pop (note 1)
-5:32.333  hits     -10.0  +0.00  bass hit (back to graphics)
-5:32.367  whoosh   -14.5  +0.00  designed whoosh zoom
-5:32.467  ui       -14.6  -0.04  designed pop (note 1)
-5:34.300  ui       -14.4  +0.00  designed pop (note 2)
-5:36.167  whoosh   -13.0  +0.00  designed swell into chapter
-5:36.200  hits      -8.0  +0.00  designed impact (chapter)
-5:36.233  whoosh   -12.5  +0.00  whoosh deep
-5:37.300  ui       -10.1  +0.04  designed landing (card / panel)
-5:38.700  whoosh   -14.0  +0.00  designed whoosh soft (zoom)
-5:39.033  ui       -10.2  +0.30  designed landing (card / panel)
-5:40.000  ui       -13.8  -0.19  designed pop (note 2)
-5:44.133  ui       -13.5  -0.25  designed pop (note 3)
-5:44.933  ui       -13.7  +0.24  designed pop (note 4)
-5:46.967  whoosh   -14.3  +0.00  whoosh zoom (zoom)
-5:48.867  ui       -14.2  -0.29  designed pop (note 1)
-5:49.333  ui       -13.8  +0.29  designed pop (note 2)
-5:50.833  ui       -14.2  -0.38  designed pop (note 3)
-5:51.333  ui       -13.7  +0.08  designed pop (note 4)
-5:51.667  ui       -14.1  +0.46  designed pop (note 5)
-5:59.800  whoosh   -14.7  +0.00  designed whoosh zoom (zoom)
-6:01.167  ui       -15.4  -0.16  designed tick (node 1)
-6:06.000  ui       -10.0  +0.22  designed landing (card / panel)
-6:08.200  whoosh   -13.0  +0.00  designed swell into chapter
-6:08.233  hits      -8.0  +0.00  designed impact (chapter)
-6:08.267  whoosh   -12.5  +0.00  whoosh deep
-6:11.733  ui       -13.8  -0.04  designed pop (note 1)
-6:14.415  ui       -11.0  +0.00  click error
-6:18.100  ui       -10.2  +0.06  designed landing (card / panel)
-6:23.853  ui       -15.0  -0.50  check 1
-6:24.258  ui       -15.0  -0.39  check 2
-6:24.663  ui       -15.0  -0.28  check 3
-6:25.067  ui       -15.0  -0.17  check 4
-6:25.472  ui       -15.0  -0.06  check 5
-6:25.876  ui       -15.0  +0.05  check 6
-6:26.281  ui       -15.0  +0.16  check 7
-6:26.686  ui       -15.0  +0.27  check 8
-6:27.090  ui       -15.0  +0.38  check 9
-6:27.495  ui       -15.0  +0.49  check 10
-6:28.967  whoosh   -15.1  +0.00  designed whoosh soft (zoom)
-6:29.460  ui       -16.0  -0.45  designed tick (day 1)
-6:29.686  ui       -16.0  -0.15  designed tick (day 2)
-6:29.913  ui       -16.0  +0.15  designed tick (day 3)
-6:30.139  ui       -16.0  +0.45  designed tick (day 4)
-6:30.500  ui       -10.4  +0.00  designed landing (card / panel)
-6:34.467  whoosh   -14.9  +0.00  whoosh quick (zoom)
-6:39.191  ui       -10.0  +0.00  designed success (glass + warm tone)
-6:40.500  whoosh   -13.0  +0.00  designed swell into chapter
-6:40.533  hits      -8.0  +0.00  designed impact (chapter)
-6:40.567  whoosh   -12.5  +0.00  whoosh deep
-6:41.167  ui       -13.7  +0.08  designed pop (note 1)
-6:44.700  ui       -14.1  +0.12  designed pop (note 2)
-6:46.033  ui       -13.9  -0.17  designed pop (note 3)
-6:47.900  whoosh   -13.9  +0.00  whoosh wind (zoom)
-6:51.433  ui       -14.5  -0.21  designed pop (note 1)
-6:51.633  whoosh   -14.5  +0.00  designed whoosh push (push)
-6:54.592  whoosh   -16.0  +0.00  designed whoosh (cube -> curve)
-6:55.025  ui       -14.0  +0.00  designed pop (curves settle)
-6:59.033  whoosh   -14.3  +0.00  whoosh cine (zoom)
-6:59.229  ui       -13.0  +0.00  designed pop (list item 1)
-7:02.181  ui       -13.0  +0.00  designed pop (list item 2)
+5:19.213  typing   -17.4  +0.10  key (keyboard 2)
+5:19.338  typing   -16.1  +0.10  key (keyboard 2)
+5:19.463  typing   -17.3  +0.10  key (keyboard 2)
+5:19.588  typing   -16.8  +0.10  key (keyboard 2)
+5:19.713  typing   -18.2  +0.10  space bar (keyboard 2)
+5:19.838  typing   -17.4  +0.10  space bar (keyboard 2)
+5:19.963  typing   -17.3  +0.10  key (keyboard 2)
+5:20.088  typing   -16.9  +0.10  key (keyboard 2)
+5:24.000  whoosh   -14.5  +0.00  whoosh: w_air (zoom)
+5:27.400  ui       -13.9  +0.25  small: designed pop
+5:32.333  hits     -10.0  +0.00  hit: my_hit (back to graphics)
+5:32.367  whoosh   -14.5  +0.00  whoosh: w_esweep
+5:32.467  ui       -14.6  -0.04  small: bubble-wrap pop
+5:34.300  ui       -15.9  +0.00  small: mouse click
+5:36.167  whoosh   -13.0  +0.00  swell: my_swell (into chapter)
+5:36.200  hits      -8.0  +0.00  hit: bassswitch (chapter)
+5:36.233  whoosh   -14.0  +0.00  whoosh: w_windcine
+5:37.300  ui       -10.1  +0.04  landing: wood knock
+5:38.700  whoosh   -14.0  +0.00  whoosh: w_sweep (zoom)
+5:39.033  ui       -10.2  +0.30  landing: appear thump
+5:40.000  ui       -15.3  -0.19  small: fingertip tap
+5:44.133  ui       -13.5  -0.25  small: dry pop-up
+5:44.933  ui       -15.2  +0.24  small: fingertip tap
+5:46.967  whoosh   -14.3  +0.00  whoosh: w_plank (zoom)
+5:48.867  ui       -14.2  -0.29  small: recorded pop
+5:49.333  ui       -15.3  +0.29  small: clip snap
+5:50.833  ui       -14.2  -0.38  small: recorded pop
+5:51.333  ui       -15.2  +0.08  small: clip snap
+5:51.667  ui       -14.1  +0.46  small: recorded pop
+5:59.800  whoosh   -14.7  +0.00  whoosh: w_airsweep (zoom)
+6:01.167  ui       -15.9  -0.16  small: interface tone
+6:06.000  ui       -10.0  +0.22  landing: designed landing
+6:08.200  whoosh   -13.0  +0.00  swell: reverse (into chapter)
+6:08.233  hits      -8.0  +0.00  hit: my_hit (chapter)
+6:08.267  whoosh   -14.0  +0.00  whoosh: w_deep
+6:11.733  ui       -15.3  -0.04  small: mouse click
+6:14.415  ui       -11.0  +0.00  error #1
+6:18.100  ui       -10.2  +0.06  landing: soft thump
+6:23.853  ui       -15.0  -0.50  run: click-box check 1
+6:24.258  ui       -15.0  -0.39  run: click-box check 2
+6:24.663  ui       -15.0  -0.28  run: click-box check 3
+6:25.067  ui       -15.0  -0.17  run: click-box check 4
+6:25.472  ui       -15.0  -0.06  run: click-box check 5
+6:25.876  ui       -15.0  +0.05  run: click-box check 6
+6:26.281  ui       -15.0  +0.16  run: click-box check 7
+6:26.686  ui       -15.0  +0.27  run: click-box check 8
+6:27.090  ui       -15.0  +0.38  run: click-box check 9
+6:27.495  ui       -15.0  +0.49  run: click-box check 10
+6:28.967  whoosh   -15.1  +0.00  whoosh: w_esoft (zoom)
+6:29.460  ui       -16.0  -0.45  run: classic click (day 1)
+6:29.686  ui       -16.0  -0.15  run: classic click (day 2)
+6:29.913  ui       -16.0  +0.15  run: classic click (day 3)
+6:30.139  ui       -16.0  +0.45  run: classic click (day 4)
+6:30.500  ui       -10.4  +0.00  landing: book thump
+6:34.467  whoosh   -14.9  +0.00  whoosh: w_airhit (zoom)
+6:39.191  ui       -10.0  +0.00  success #4
+6:40.500  whoosh   -13.0  +0.00  swell: cymbal (into chapter)
+6:40.533  hits      -8.0  +0.00  hit: bass (chapter)
+6:40.567  whoosh   -14.0  +0.00  whoosh: my_w_low
+6:41.167  ui       -15.2  +0.08  small: clip snap
+6:44.700  ui       -14.1  +0.12  small: recorded pop
+6:46.033  ui       -15.4  -0.17  small: clip snap
+6:47.900  whoosh   -13.9  +0.00  whoosh: my_w_zoom (zoom)
+6:51.433  ui       -14.5  -0.21  small: designed pop
+6:51.633  whoosh   -14.5  +0.00  whoosh: my_w_push (push)
+6:54.592  whoosh   -16.0  +0.00  whoosh: my_w_rise (cube -> curve)
+6:55.025  ui       -14.0  +0.00  small: bubble-wrap pop (curves settle)
+6:59.033  whoosh   -14.3  +0.00  whoosh: w_cine (zoom)
+6:59.229  ui       -14.5  +0.00  small: glass tap (list item 1)
+7:02.181  ui       -14.5  +0.00  small: switch click (list item 2)
 7:05.134  ui       -13.0  +0.00  warning item (low pop)
-7:07.200  whoosh   -15.0  +0.00  designed whoosh zoom (zoom)
-7:08.167  ui       -13.9  -0.18  designed pop (note 1)
-7:09.833  ui       -10.1  -0.25  designed landing (card / panel)
-7:12.333  ui       -10.3  -0.25  designed landing (card / panel)
-7:14.000  ui       -13.6  -0.12  designed pop (note 4)
-7:14.800  ui       -10.5  -0.25  designed landing (card / panel)
-7:17.333  ui       -10.0  -0.25  designed landing (card / panel)
-7:18.800  whoosh   -15.1  +0.00  whoosh zoom (zoom)
-7:19.400  ui       -11.0  -0.21  designed landing (card / panel)
-7:21.300  ui       -10.0  +0.16  designed landing (card / panel)
-7:23.267  whoosh   -13.0  +0.00  designed swell into chapter
-7:23.300  hits      -8.0  +0.00  designed impact (chapter)
-7:23.333  whoosh   -12.5  +0.00  whoosh deep
-7:25.167  ui       -10.7  +0.05  designed landing (card / panel)
-7:28.300  whoosh   -13.0  +0.00  designed swell into chapter
-7:28.333  hits      -8.0  +0.00  designed impact (chapter)
-7:28.367  whoosh   -12.5  +0.00  whoosh deep
-7:30.900  whoosh   -14.1  +0.00  designed whoosh zoom (zoom)
-7:31.633  ui       -11.0  -0.24  designed landing (card / panel)
-7:32.433  ui       -13.9  -0.18  designed pop (note 2)
-7:34.233  ui       -10.6  +0.33  designed landing (card / panel)
-7:35.167  ui       -14.1  +0.26  designed pop (note 4)
-7:38.700  whoosh   -14.4  +0.00  whoosh fast (zoom)
+7:07.200  whoosh   -15.0  +0.00  whoosh: w_airy (zoom)
+7:08.167  ui       -13.9  -0.18  small: dry pop-up
+7:09.833  ui       -10.1  -0.25  landing: wood land
+7:12.333  ui       -10.3  -0.25  landing: appear thump
+7:14.000  ui       -15.1  -0.12  small: fingertip tap
+7:14.800  ui       -10.5  -0.25  landing: appear thump
+7:17.333  ui       -10.0  -0.25  landing: wood land
+7:18.800  whoosh   -15.1  +0.00  whoosh: my_w_soft (zoom)
+7:19.400  ui       -11.0  -0.21  landing: hard pop
+7:21.300  ui       -10.0  +0.16  landing: door thump
+7:23.267  whoosh   -13.0  +0.00  swell: riser (into chapter)
+7:23.300  hits      -8.0  +0.00  hit: knocksub (chapter)
+7:23.333  whoosh   -14.0  +0.00  whoosh: w_windcine
+7:25.167  ui       -10.7  +0.05  landing: device click
+7:28.300  whoosh   -13.0  +0.00  swell: my_swell (into chapter)
+7:28.333  hits      -8.0  +0.00  hit: bigimpact (chapter)
+7:28.367  whoosh   -14.0  +0.00  whoosh: w_deep
+7:30.900  whoosh   -14.1  +0.00  whoosh: w_air (zoom)
+7:31.633  ui       -11.0  -0.24  landing: book thump
+7:32.433  ui       -15.4  -0.18  small: glass tap
+7:34.233  ui       -10.6  +0.33  landing: book thump
+7:35.167  ui       -15.6  +0.26  small: glass tap
+7:38.700  whoosh   -14.4  +0.00  whoosh: w_esweep (zoom)
 7:39.833  ui       -15.0  -0.04  page turn
-7:40.333  ui       -17.6  +0.17  pen tick
-7:42.633  ui       -18.4  +0.09  pen tick
-7:44.300  whoosh   -14.7  +0.00  designed whoosh rise (rise)
-7:45.733  ui       -10.4  -0.21  designed landing (card / panel)
-7:46.200  ui       -10.6  +0.17  designed landing (card / panel)
-7:49.033  whoosh   -14.7  +0.00  whoosh wind (zoom)
+7:40.333  ui       -13.6  +0.17  small: dry pop-up
+7:42.633  ui       -10.9  +0.09  landing: wood land
+7:44.300  whoosh   -14.7  +0.00  whoosh: my_w_rise (rise)
+7:45.733  ui       -10.4  -0.21  landing: door thump
+7:46.200  ui       -10.6  +0.17  landing: hard pop
+7:49.033  whoosh   -14.7  +0.00  whoosh: w_sweep (zoom)
 7:52.700  ui       -15.0  -0.04  page turn
-7:56.567  whoosh   -15.0  +0.00  designed whoosh zoom (zoom)
-7:57.567  ui       -14.0  +0.12  designed pop (note 1)
-7:59.867  ui       -14.0  +0.04  designed pop (note 2)
-8:01.067  whoosh   -14.9  +0.00  whoosh cine (zoom)
+7:56.567  whoosh   -15.0  +0.00  whoosh: w_plank (zoom)
+7:57.567  ui       -14.0  +0.12  small: bubble-wrap pop
+7:59.867  ui       -15.5  +0.04  small: mouse click
+8:01.067  whoosh   -14.9  +0.00  whoosh: w_airsweep (zoom)
 8:02.767  ui       -15.4  +0.09  glitch (BugDemo)
-8:03.167  ui       -14.0  +0.21  designed pop (note 2)
-8:03.967  ui       -13.6  +0.29  designed pop (note 3)
+8:03.167  ui       -15.5  +0.21  small: switch click
+8:03.967  ui       -15.1  +0.29  small: glass tap
 8:06.100  ui       -15.4  +0.01  glitch (BugDemo)
 8:10.333  ui       -15.6  +0.04  glitch (BugDemo)
-8:14.167  hits     -10.0  +0.00  bass hit (back to graphics)
-8:14.200  whoosh   -14.5  +0.00  designed whoosh zoom
+8:14.167  hits     -10.0  +0.00  hit: knocksub (back to graphics)
+8:14.200  whoosh   -14.5  +0.00  whoosh: w_esoft
 8:14.267  ui       -15.5  +0.16  glitch (BugDemo)
-8:17.933  ui       -14.0  +0.21  designed pop (note 2)
-8:20.800  ui       -13.4  +0.38  designed pop (note 3)
+8:17.933  ui       -15.5  +0.21  small: fingertip tap
+8:20.800  ui       -13.4  +0.38  small: dry pop-up
 8:22.000  ui       -15.5  +0.06  glitch (BugDemo)
-8:22.867  ui       -13.4  +0.12  designed pop (note 5)
-8:24.300  whoosh   -15.1  +0.00  whoosh sweep (zoom)
-8:27.867  ui       -14.0  -0.38  designed pop (note 1)
-8:32.800  whoosh   -14.1  +0.00  designed whoosh rise (rise)
-8:34.867  ui       -14.5  -0.29  designed pop (note 1)
-8:35.333  ui       -14.1  +0.04  designed pop (note 2)
-8:37.833  whoosh   -13.0  +0.00  designed swell into chapter
-8:37.867  hits      -8.0  +0.00  designed impact (chapter)
-8:37.900  whoosh   -12.5  +0.00  whoosh deep
-8:46.570  ui       -11.0  +0.30  click error
+8:22.867  ui       -13.4  +0.12  small: dry pop-up
+8:24.300  whoosh   -15.1  +0.00  whoosh: w_airhit (zoom)
+8:27.867  ui       -14.0  -0.38  small: recorded pop
+8:32.800  whoosh   -14.1  +0.00  whoosh: w_wind (rise)
+8:34.867  ui       -16.0  -0.29  small: interface tone
+8:35.333  ui       -14.1  +0.04  small: designed pop
+8:37.833  whoosh   -13.0  +0.00  swell: reverse (into chapter)
+8:37.867  hits      -8.0  +0.00  hit: bassswitch (chapter)
+8:37.900  whoosh   -14.0  +0.00  whoosh: my_w_low
+8:46.570  ui       -11.0  +0.30  error #2
 8:49.470  ui       -13.0  +0.30  warning item (low pop)
 8:50.467  ui       -15.4  -0.23  glitch (lag stutter)
 8:50.933  ui       -14.7  -0.20  glitch (lag stutter)
 8:51.633  ui       -15.0  -0.25  glitch (lag stutter)
 8:52.100  ui       -15.3  -0.24  glitch (lag stutter)
 8:55.133  ui       -15.3  -0.25  glitch (lag stutter)
-8:55.833  whoosh   -14.5  +0.00  whoosh airsweep (zoom)
+8:55.833  whoosh   -14.5  +0.00  whoosh: my_w_zoom (zoom)
 8:57.800  ui       -12.1  +0.17  message pop
-8:57.868  typing   -16.7  +0.10  key
-8:57.993  typing   -15.9  +0.10  key
-8:58.118  typing   -17.3  +0.10  space bar
-8:58.243  typing   -17.1  +0.10  key
-8:58.368  typing   -17.7  +0.10  key
-8:58.493  typing   -16.4  +0.10  space bar
-8:58.618  typing   -15.9  +0.10  key
-8:58.743  typing   -16.0  +0.10  key
-9:02.667  whoosh   -14.9  +0.00  designed whoosh push (push)
-9:03.267  ui       -13.7  +0.29  designed pop (note 1)
-9:04.567  ui       -14.1  +0.17  designed pop (note 2)
-9:08.533  whoosh   -14.2  +0.00  whoosh quick (zoom)
-9:08.967  ui       -14.1  -0.17  designed pop (note 1)
-9:10.900  whoosh   -14.9  +0.00  designed whoosh soft (zoom)
-9:11.087  ui       -16.0  +0.06  designed tick (day 5)
-9:11.599  ui       -16.0  +0.19  designed tick (day 6)
-9:12.111  ui       -16.0  +0.32  designed tick (day 7)
-9:12.623  ui       -16.0  +0.45  designed tick (day 8)
-9:13.267  ui       -10.2  +0.01  designed landing (card / panel)
-9:18.200  whoosh   -13.0  +0.00  designed swell into chapter
-9:18.233  hits      -8.0  +0.00  designed impact (chapter)
-9:18.267  whoosh   -12.5  +0.00  whoosh deep
-9:18.633  ui       -13.4  +0.29  designed pop (note 1)
-9:20.133  ui       -11.0  -0.25  designed landing (card / panel)
-9:21.033  ui       -14.4  -0.17  designed pop (note 3)
-9:22.067  ui       -14.2  +0.17  designed pop (note 4)
-9:23.100  ui       -14.0  +0.35  designed pop (note 5)
-9:27.967  whoosh   -15.0  +0.00  designed whoosh rise (rise)
-9:28.533  ui       -11.0  +0.12  designed landing (card / panel)
-9:30.500  whoosh   -13.0  +0.00  designed swell into chapter
-9:30.533  hits      -8.0  +0.00  designed impact (chapter)
-9:30.567  whoosh   -12.5  +0.00  whoosh deep
-9:31.467  ui       -14.5  +0.00  designed pop (note 1)
-9:39.700  ui       -14.3  -0.04  designed pop (note 2)
-9:41.633  whoosh   -14.4  +0.00  designed whoosh push (push)
-9:42.051  ui       -13.0  -0.35  designed pop (list item 1)
-9:44.743  ui       -13.0  +0.35  designed pop (list item 2)
-9:47.767  whoosh   -14.0  +0.00  whoosh sweep (zoom)
-9:48.100  ui       -14.1  +0.19  designed pop (note 1)
-9:49.133  ui       -13.7  -0.10  designed pop (note 2)
-9:50.300  ui       -10.4  +0.19  designed landing (card / panel)
-9:51.300  ui       -14.6  +0.26  designed pop (note 4)
-9:55.400  whoosh   -15.1  +0.00  designed whoosh zoom (zoom)
-9:57.233  ui       -14.5  +0.04  designed pop (note 1)
-9:59.567  ui       -14.1  +0.06  designed pop (note 2)
-10:00.500  ui       -13.6  +0.17  designed pop (note 3)
-10:03.933  whoosh   -14.1  +0.00  whoosh airsweep (zoom)
+8:57.868  typing   -16.7  +0.10  key (keyboard 3)
+8:57.993  typing   -15.9  +0.10  key (keyboard 3)
+8:58.118  typing   -17.3  +0.10  space bar (keyboard 3)
+8:58.243  typing   -17.1  +0.10  key (keyboard 3)
+8:58.368  typing   -17.7  +0.10  key (keyboard 3)
+8:58.493  typing   -16.4  +0.10  space bar (keyboard 3)
+8:58.618  typing   -15.9  +0.10  key (keyboard 3)
+8:58.743  typing   -16.0  +0.10  key (keyboard 3)
+9:02.667  whoosh   -14.9  +0.00  whoosh: w_zoom (push)
+9:03.267  ui       -15.2  +0.29  small: fingertip tap
+9:04.567  ui       -14.1  +0.17  small: dry pop-up
+9:08.533  whoosh   -14.2  +0.00  whoosh: w_cine (zoom)
+9:08.967  ui       -15.6  -0.17  small: clip snap
+9:10.900  whoosh   -14.9  +0.00  whoosh: w_airy (zoom)
+9:11.087  ui       -16.0  +0.06  run: classic click (day 5)
+9:11.599  ui       -16.0  +0.19  run: classic click (day 6)
+9:12.111  ui       -16.0  +0.32  run: classic click (day 7)
+9:12.623  ui       -16.0  +0.45  run: classic click (day 8)
+9:13.267  ui       -10.2  +0.01  landing: designed landing
+9:18.200  whoosh   -13.0  +0.00  swell: cymbal (into chapter)
+9:18.233  hits      -8.0  +0.00  hit: my_hit (chapter)
+9:18.267  whoosh   -14.0  +0.00  whoosh: w_windcine
+9:18.633  ui       -13.4  +0.29  small: bubble-wrap pop
+9:20.133  ui       -11.0  -0.25  landing: paper flick
+9:21.033  ui       -14.4  -0.17  small: bubble-wrap pop
+9:22.067  ui       -15.7  +0.17  small: mouse click
+9:23.100  ui       -14.0  +0.35  small: bubble-wrap pop
+9:27.967  whoosh   -15.0  +0.00  whoosh: w_tech (rise)
+9:28.533  ui       -11.0  +0.12  landing: wood knock
+9:30.500  whoosh   -13.0  +0.00  swell: riser (into chapter)
+9:30.533  hits      -8.0  +0.00  hit: bass (chapter)
+9:30.567  whoosh   -14.0  +0.00  whoosh: w_deep
+9:31.467  ui       -14.5  +0.00  small: dry pop-up
+9:39.700  ui       -15.8  -0.04  small: fingertip tap
+9:41.633  whoosh   -14.4  +0.00  whoosh: w_hand (push)
+9:42.051  ui       -13.0  -0.35  small: recorded pop (list item 1)
+9:44.743  ui       -14.5  +0.35  small: clip snap (list item 2)
+9:47.767  whoosh   -14.0  +0.00  whoosh: my_w_soft (zoom)
+9:48.100  ui       -15.6  +0.19  small: interface tone
+9:49.133  ui       -13.7  -0.10  small: designed pop
+9:50.300  ui       -10.4  +0.19  landing: device click
+9:51.300  ui       -14.6  +0.26  small: designed pop
+9:55.400  whoosh   -15.1  +0.00  whoosh: w_air (zoom)
+9:57.233  ui       -16.0  +0.04  small: mouse click
+9:59.567  ui       -14.1  +0.06  small: bubble-wrap pop
+10:00.500  ui       -15.1  +0.17  small: mouse click
+10:03.933  whoosh   -14.1  +0.00  whoosh: w_esweep (zoom)
 10:04.129  ui       -13.0  +0.00  warning item (low pop)
 10:06.289  ui       -13.0  +0.00  warning item (low pop)
-10:07.574  ui       -13.0  +0.00  designed pop (list item 3)
-10:10.133  whoosh   -14.9  +0.00  designed whoosh soft (zoom)
-10:11.133  ui       -13.5  -0.12  designed pop (note 1)
-10:13.100  ui       -14.2  -0.21  designed pop (note 2)
-10:18.500  hits     -10.0  +0.00  bass hit (back to graphics)
-10:18.533  whoosh   -14.5  +0.00  designed whoosh zoom
-10:18.967  ui       -13.5  -0.04  designed pop (note 1)
-10:19.700  ui       -10.0  -0.04  designed landing (card / panel)
-10:21.567  whoosh   -15.0  +0.00  designed whoosh rise (rise)
-10:22.133  ui       -14.1  -0.12  designed pop (note 1)
-10:26.933  whoosh   -15.1  +0.00  designed whoosh soft (zoom)
-10:27.433  ui       -10.2  -0.23  designed landing (card / panel)
-10:30.533  ui       -10.7  +0.19  designed landing (card / panel)
-10:30.533  whoosh   -19.0  +0.19  slide-in swish
-10:33.400  whoosh   -13.0  +0.00  designed swell into chapter
-10:33.433  hits      -8.0  +0.00  designed impact (chapter)
-10:33.467  whoosh   -12.5  +0.00  whoosh deep
-10:40.367  ui       -10.9  +0.18  designed landing (card / panel)
-10:41.167  ui       -13.9  +0.25  designed pop (note 2)
+10:07.574  ui       -14.5  +0.00  small: switch click (list item 3)
+10:10.133  whoosh   -14.9  +0.00  whoosh: w_sweep (zoom)
+10:11.133  ui       -15.0  -0.12  small: fingertip tap
+10:13.100  ui       -14.2  -0.21  small: dry pop-up
+10:18.500  hits     -10.0  +0.00  hit: bass_tight (back to graphics)
+10:18.533  whoosh   -14.5  +0.00  whoosh: w_plank
+10:18.967  ui       -15.0  -0.04  small: clip snap
+10:19.700  ui       -10.0  -0.04  landing: hard pop
+10:21.567  whoosh   -15.0  +0.00  whoosh: w_blade (rise)
+10:22.133  ui       -14.1  -0.12  small: designed pop
+10:26.933  whoosh   -15.1  +0.00  whoosh: w_airsweep (zoom)
+10:27.433  ui       -10.2  -0.23  landing: soft thump
+10:30.533  ui       -10.7  +0.19  landing: paper flick
+10:30.533  whoosh   -19.0  +0.19  slide-in swish: my_w_flutter
+10:33.400  whoosh   -13.0  +0.00  swell: my_swell (into chapter)
+10:33.433  hits      -8.0  +0.00  hit: knocksub (chapter)
+10:33.467  whoosh   -14.0  +0.00  whoosh: my_w_low
+10:40.367  ui       -10.9  +0.18  landing: wood knock
+10:41.167  ui       -15.4  +0.25  small: switch click
