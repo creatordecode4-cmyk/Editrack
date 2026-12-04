@@ -8,3 +8,4 @@ sfx/*.wav
 sfx/*.npy
 sfx/*.cjs
 sfx/mixkit/
+__pycache__/
