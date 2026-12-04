@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {a, BgName, FPS, TONES} from './theme';
-import {BackgroundTrack, BgCue} from './Bg';
+import {BackgroundTrack, BgCue, Foreground, travelAt} from './Bg';
 import {EXIT, Shell} from './lib';
 import {Captions} from './Captions';
 import {Hud} from './Hud';
@@ -28,7 +28,7 @@ const ZOOM: Record<string, number> = {List: 1.16, Chat: 1.16, Prompt: 1.14, Repo
 type Built = {k: number; start: number; dur: number; bg: BgName; type: string; noCap: boolean; p: any; base: number};
 const build = (): {scenes: Built[]; bgCues: BgCue[]} => {
   const starts = STORY.map((s, k) => (k === 0 ? 0 : Math.max(0, Math.round(cue(s.i)) - LEAD)));
-  let bg: BgName = 'dark';
+  let bg: BgName = 'blue';
   const bgCues: BgCue[] = [];
   const scenes = STORY.map((s, k) => {
     if (s.bg && (s.bg !== bg || k === 0)) {
@@ -95,6 +95,8 @@ export const Main: React.FC = () => {
           </Sequence>
         );
       })}
+      {/* depth of field: out-of-focus discs in front of the scene (not over the face) */}
+      <Foreground dark={tone.dark} f={f} travel={travelAt(f, STARTS)} o={isFace ? 0 : 1} />
       {chap ? <Hud tone={tone} n={chap.n} name={chap.name} o={hudO} /> : null}
       <Captions f={f} show={capShow} />
       <Audio src={staticFile('audio.wav')} />

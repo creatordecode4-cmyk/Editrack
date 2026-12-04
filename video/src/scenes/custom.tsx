@@ -115,7 +115,7 @@ export const PhoneReveal: React.FC<SP> = (sp) => {
             <span style={{opacity: 0.55 + 0.45 * q}}>?</span>
           </Ghost>
         </div>
-        <div style={{opacity: a(f, at, 8), transform: `rotateX(${24 * (1 - pr)}deg) rotateY(${-14 * (1 - pr)}deg) scale(${0.7 + 0.3 * pr}) translateY(${(1 - pr) * 80}px)`}}>
+        <div style={{opacity: a(f, at, 8), transform: `rotateX(${24 * (1 - pr)}deg) rotateY(${-14 * (1 - pr) + (-6 + Math.sin(f / 50) * 2) * pr}deg) scale(${0.7 + 0.3 * pr}) translateY(${(1 - pr) * 80}px)`}}>
           <Phone tone={tone} f={f} id={p.asset} />
         </div>
       </div>

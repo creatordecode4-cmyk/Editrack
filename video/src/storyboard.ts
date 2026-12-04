@@ -7,7 +7,7 @@ export type Scene = {i: number; type: string; p?: any; bg?: BgName; noCap?: bool
 
 export const STORY: Scene[] = [
   /* ───────────── HOOK ───────────── */
-  {i: 0, type: 'Hero', bg: 'dark', noCap: true, p: {asset: 'gta6', side: 'l', w: 800, h: 450, tw: 640, lines: [['*GTA *6.', 0, 190], ['After ^13_years | of waiting…', 1, 76]]}},
+  {i: 0, type: 'Hero', bg: 'blue', noCap: true, p: {asset: 'gta6', side: 'l', w: 800, h: 450, tw: 640, lines: [['*GTA *6.', 0, 190], ['After ^13_years | of waiting…', 1, 76]]}},
   {i: 2, type: 'Devices'},
   {i: 6, type: 'Statement', noCap: true, enter: 'rise', p: {icon: 'user', lines: [['So who will make a game', 0, 80], ['for *them?', 0.5, 170]]}},
   {i: 7, type: 'Hero', noCap: true, enter: 'push', p: {asset: 'playstore', side: 'r', w: 470, h: 470, white: true, fit: 'contain', tw: 760, lines: [['Put it on the', 0, 76], ['^Play_Store', 0.35, 110], ['and *earn *money.', 1, 96]], badge: {t: 'Earn', icon: 'cash', at: 1.1}}},
@@ -36,7 +36,7 @@ export const STORY: Scene[] = [
   {i: 42, type: 'Statement', noCap: true, p: {icon: 'msg', iconAt: 0.38, lines: [['My simple structure.', 0.02, 64], ['Something *missing?', 0.38, 110], ['Tell me in the ^comments.', 0.62, 84]]}},
 
   /* ───────────── STEP 1 · STORY ───────────── */
-  {i: 43, type: 'Prompt', bg: 'blue', p: {title: 'Step 1: the *story', app: 'Claude', prompt: 'Write the full story for my open-world game.', at: 0.3, resAt: 0.72, resLines: ['Main character + the city', 'Chapter-by-chapter missions', 'Start, twist and ending'], cps: 1.2}},
+  {i: 43, type: 'Prompt', bg: 'pink', p: {title: 'Step 1: the *story', app: 'Claude', prompt: 'Write the full story for my open-world game.', at: 0.3, resAt: 0.72, resLines: ['Main character + the city', 'Chapter-by-chapter missions', 'Start, twist and ending'], cps: 1.2}},
   {i: 44, type: 'Statement', noCap: true, p: {icon: 'warn', chip: 'YES, I KNOW', lines: [['Never let AI write', 0.2, 84], ['your *story or *script.', 0.5, 120]]}},
   {i: 45, type: 'Race', enter: 'push'},
   {i: 46, type: 'Statement', noCap: true, p: {icon: 'spark', lines: [['So the whole story', 0, 84], ['was made with *Claude.', 0.45, 130]]}},
@@ -44,7 +44,7 @@ export const STORY: Scene[] = [
   {i: 48, type: 'Steps', noCap: true, p: {done: 1, doneAt: 0.5, focus: 2, focusAt: 2.3, title: 'Step 1 *complete', kicker: 'PROGRESS'}},
 
   /* ───────────── STEP 2 · CHARACTERS ───────────── */
-  {i: 51, type: 'ChapterTitle', bg: 'pink', noCap: true, p: {n: 2, title: '*Characters', sub: "Make the game's characters", subAt: 0.35}},
+  {i: 51, type: 'ChapterTitle', bg: 'blue', noCap: true, p: {n: 2, title: '*Characters', sub: "Make the game's characters", subAt: 0.35}},
   {i: 52, type: 'Flow', p: {h: 340, nodes: [{icon: 'book', label: 'My story', at: 0.1}, {icon: 'spark', label: 'Claude', at: 0.55}, {icon: 'code', label: 'Character prompts', at: 1.25}]}},
   {i: 54, type: 'Prompt', p: {app: 'Gemini', prompt: 'Main character, full body, front view, game-ready…', at: 0.1, resAt: 0.8, resAsset: 'A06', rw: 560, rh: 330, cps: 1.3}},
   {i: 56, type: 'Hero', enter: 'push', p: {asset: 'A05', side: 'l', w: 620, h: 470, lines: [["That's what you thought.", 0, 62], ['The first result was *so *bad.', 0.47, 100]], badge: {t: 'First result', icon: 'x', at: 0.66}}},
@@ -79,7 +79,7 @@ export const STORY: Scene[] = [
   {i: 102, type: 'Steps', noCap: true, p: {done: 3, doneAt: 1.15, title: 'Step 3 *complete', kicker: 'PROGRESS'}},
 
   /* ───────────── THE PAIN ───────────── */
-  {i: 104, type: 'Statement', bg: 'dark', noCap: true, p: {lines: [['One thing, honestly.', 0, 70], ['In those 3–4 days,', 1, 84], ['I was going *mad.', 1.5, 150]]}},
+  {i: 104, type: 'Statement', bg: 'pink', noCap: true, p: {lines: [['One thing, honestly.', 0, 70], ['In those 3–4 days,', 1, 84], ['I was going *mad.', 1.5, 150]]}},
   {i: 106, type: 'BugSwarm', p: {title: 'While the game was being built…', asset: 'A11', at: 1}},
   {i: 108, type: 'CubeCurve', enter: 'push', p: {title: 'No more cubes. I wanted *curves.', morphAt: 0.5}},
   {i: 110, type: 'List', p: {title: 'Quality in the *small things', items: [{icon: 'msg', t: 'How the characters talk', at: 0.02}, {icon: 'eye', t: 'Details people notice quickly', at: 0.4}, {icon: 'warn', bad: true, t: 'One miss can ruin the whole game', at: 0.78}]}},
@@ -87,7 +87,7 @@ export const STORY: Scene[] = [
   {i: 114, type: 'Compare', p: {ih: 300, cw: 600, l: {big: '3–4', k: 'WITH ALL THE BUGS', t: 'days it took', at: 0.15}, r: {big: '2–3', k: 'NORMALLY', t: 'days of work', at: 0.6}}},
 
   /* ───────────── STEP 4 · BUG FIXING ───────────── */
-  {i: 115, type: 'Steps', bg: 'grey', noCap: true, p: {done: 3, doneAt: -9, focus: 4, focusAt: 0.25, title: 'Now, step *four', kicker: 'PROGRESS'}},
+  {i: 115, type: 'Steps', bg: 'sky', noCap: true, p: {done: 3, doneAt: -9, focus: 4, focusAt: 0.25, title: 'Now, step *four', kicker: 'PROGRESS'}},
   {i: 115.72, type: 'ChapterTitle', noCap: true, p: {n: 4, title: 'Bug *fixing'}},
   {i: 116, type: 'Compare', p: {title: 'Same job. Much more *detail.', ih: 280, cw: 600, l: {icon: 'bug', k: 'UNTIL NOW', t: 'Quick fixes', at: 0.1, dim: 0.5}, mid: 'arrow', midAt: 0.36, r: {icon: 'eye', k: 'THIS STEP', t: 'Deep bug fixing', at: 0.45, ok: true, markAt: 0.8}}},
   {i: 117, type: 'Notebook', p: {lines: [['Pen + notebook.', 0.2, 86], ['Then I started *playing.', 0.72, 76]], phone: 0.74, at: 0.9, count: 2, per: 16}},
@@ -108,7 +108,7 @@ export const STORY: Scene[] = [
   /* ───────────── OUTRO ───────────── */
   {i: 134, type: 'Compare', bg: 'purple', p: {title: 'What should I *clone next?', ih: 280, cw: 560, l: {icon: 'phone', k: 'OPTION A', t: 'Which app?', at: 0.2}, mid: 'msg', midAt: 0.83, r: {icon: 'pad', k: 'OPTION B', t: 'Which game?', at: 0.42}}},
   {i: 135, type: 'Statement', noCap: true, enter: 'rise', p: {icon: 'bolt', lines: [['More *AI trends', 0, 130], ['coming like this.', 0.5, 70]]}},
-  {i: 136, type: 'Security', bg: 'dark', p: {kicker: 'BONUS POINT', shieldAt: 0.74, lines: [['One *bonus point.', 0.03, 100], ['Whatever you make…', 0.22, 56], ['add ^security & privacy.', 0.78, 70]], items: [['phone', 'App', 0.3], ['code', 'Website', 0.42], ['pad', 'Game', 0.54]]}},
+  {i: 136, type: 'Security', bg: 'blue', p: {kicker: 'BONUS POINT', shieldAt: 0.74, lines: [['One *bonus point.', 0.03, 100], ['Whatever you make…', 0.22, 56], ['add ^security & privacy.', 0.78, 70]], items: [['phone', 'App', 0.3], ['code', 'Website', 0.42], ['pad', 'Game', 0.54]]}},
   {i: 137, type: 'List', enter: 'push', p: {zoom: 1.08, title: 'Good for *both sides', cols: 2, items: [{icon: 'user', t: 'You', sub: 'for your own benefit', at: 0.2}, {icon: 'heart', t: 'Your users', sub: 'the people who will use it', at: 1.2}]}},
   {i: 139, type: 'Compare', p: {title: 'A hacker will try ^again and again', ih: 280, cw: 560, l: {icon: 'eye', k: 'YOU KNOW THIS ONE', t: 'Privacy', at: 0.08, ok: true, markAt: 0.25}, r: {icon: 'lock', k: 'BUT THIS ONE?', t: 'Security', at: 0.36, ok: false, markAt: 0.84}}},
   {i: 140, type: 'Hero', p: {asset: 'playstore', side: 'l', w: 450, h: 450, white: true, fit: 'contain', tw: 800, lines: [['Your game is on the ^Play_Store…', 0.2, 72], ['someone can *hack it easily.', 1.15, 96]], badge: {t: 'Hacked', icon: 'warn', at: 1.3}}},

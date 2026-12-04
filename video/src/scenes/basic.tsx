@@ -40,9 +40,9 @@ export const Statement: React.FC<SP> = (sp) => {
 };
 
 /* ---- Framed image (glass bezel, 3D tilt that eases flat, specular sweep) ---- */
-export const Framed: React.FC<{f: number; at: number; tone: SP['tone']; id: string; w: number; h: number; tilt?: number; fit?: 'cover' | 'contain'; white?: boolean; pos?: string; r?: number}> = ({f, at, tone, id, w, h, tilt = 9, fit, white, pos, r = 44}) => {
+export const Framed: React.FC<{f: number; at: number; tone: SP['tone']; id: string; w: number; h: number; tilt?: number; fit?: 'cover' | 'contain'; white?: boolean; pos?: string; r?: number}> = ({f, at, tone, id, w, h, tilt = 12, fit, white, pos, r = 44}) => {
   const p = a(f, at, 26, 0, 1, E.out);
-  const ry = tilt * (1 - p * 0.62) + Math.sin(f / 46) * 0.8;
+  const ry = tilt * (1 - p * 0.5) + Math.sin(f / 46) * (tilt === 0 ? 0 : 1.6); // flat images keep a 3D swivel, so they read as objects in space
   const rx = 4 * (1 - p) + Math.cos(f / 52) * 0.6;
   return (
     <div style={{perspective: 1800}}>
@@ -63,7 +63,7 @@ export const Hero: React.FC<SP> = (sp) => {
   const left = p.side !== 'r';
   const img = (
     <div style={{flex: 'none', position: 'relative'}}>
-      <Framed f={f} at={T(p.imgAt ?? 0) - 3} tone={tone} id={p.asset} w={p.w ?? 760} h={p.h ?? 470} tilt={left ? 10 : -10} fit={p.fit} white={p.white} pos={p.pos} />
+      <Framed f={f} at={T(p.imgAt ?? 0) - 3} tone={tone} id={p.asset} w={p.w ?? 760} h={p.h ?? 470} tilt={left ? 13 : -13} fit={p.fit} white={p.white} pos={p.pos} />
       {p.badge ? (
         <Pop f={f} at={T(p.badge.at ?? 0.5)} s={0.5} y={10} style={{position: 'absolute', right: left ? -36 : undefined, left: left ? undefined : -36, bottom: -30}}>
           <Chip tone={tone} size={30} solid>
@@ -250,7 +250,7 @@ export const Compare: React.FC<SP> = ({f, tone, T, p}) => {
       <div style={{position: 'relative'}}>
         <Ghost f={f} tone={tone} until={at} from={6 + k * 5} r={44} />
       <Pop f={f} at={at} x={k === 0 ? -80 : 80} y={0} s={0.92} w="heavy">
-        <Glass tone={tone} r={44} pad={16} shine={a(f, at + 10, 32, 0, 1, E.inOut)} style={{width: p.cw ?? 700, transform: `translateY(${bob(f, k, 4)}px)`, opacity: c.dim !== undefined ? 1 - 0.45 * a(f, T(c.dim), 14, 0, 1) : 1}}>
+        <Glass tone={tone} r={44} pad={16} shine={a(f, at + 10, 32, 0, 1, E.inOut)} style={{width: p.cw ?? 700, transform: `perspective(1900px) translateY(${bob(f, k, 4)}px) rotateY(${(k === 0 ? 1 : -1) * (5 + 9 * (1 - a(f, at, 30, 0, 1, E.out))) + Math.sin(f / 50 + k) * 1.2}deg)`, opacity: c.dim !== undefined ? 1 - 0.45 * a(f, T(c.dim), 14, 0, 1) : 1}}>
           <div style={{position: 'relative'}}>
             {c.asset ? (
               <Asset id={c.asset} f={f} r={30} style={{width: '100%', height: p.ih ?? 400}} />
@@ -335,7 +335,7 @@ export const Gallery: React.FC<SP> = ({f, tone, T, p}) => {
           const x = 800 - w / 2 - 14 + off * (w + 60) * pp;
           const rot = off * 4 * pp + Math.sin(f / 40 + k) * 0.6;
           return (
-            <div key={k} style={{position: 'absolute', left: x, top: 20 + Math.abs(off) * 22 * pp, opacity: a(f, at, 8), transform: `rotate(${rot}deg) scale(${0.7 + 0.3 * pp})`, zIndex: 10 - Math.abs(Math.round(off * 2))}}>
+            <div key={k} style={{position: 'absolute', left: x, top: 20 + Math.abs(off) * 22 * pp, opacity: a(f, at, 8), transform: `rotate(${rot}deg) rotateY(${-off * 9 * pp + Math.sin(f / 48 + k) * 1.2}deg) scale(${0.7 + 0.3 * pp})`, zIndex: 10 - Math.abs(Math.round(off * 2))}}>
               <Glass tone={tone} r={40} pad={12} shine={a(f, at + 8, 30, 0, 1, E.inOut)}>
                 <Asset id={id} f={f} r={28} style={{width: w, height: h - (p.labels ? 66 : 0)}} />
                 {p.labels ? <div style={{fontFamily: SANS, fontWeight: 700, fontSize: 32, color: tone.ink, padding: '14px 10px 6px', letterSpacing: '-0.02em'}}>{p.labels[k]}</div> : null}

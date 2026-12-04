@@ -35,7 +35,7 @@ export const SERIF = '"Instrument Serif", "Playfair Display", Georgia, serif';
 export const MONO = '"JetBrains Mono", ui-monospace, monospace';
 export const HAND = '"Caveat", cursive';
 
-export type BgName = 'dark' | 'purple' | 'blue' | 'pink' | 'grey';
+export type BgName = 'dark' | 'purple' | 'blue' | 'pink' | 'sky';
 
 export type Tone = {
   name: BgName;
@@ -56,8 +56,8 @@ const light = (name: BgName, accentSolid: string, accent: string): Tone => ({
   name,
   dark: false,
   ink: '#170B2C',
-  sub: 'rgba(23,11,44,0.62)',
-  faint: 'rgba(23,11,44,0.14)',
+  sub: 'rgba(23,11,44,0.74)',
+  faint: 'rgba(23,11,44,0.18)',
   accent,
   accentSolid,
   accentInk: '#FFFFFF',
@@ -84,8 +84,9 @@ export const TONES: Record<BgName, Tone> = {
       '0 40px 90px -20px rgba(0,0,0,0.65), 0 10px 30px rgba(0,0,0,0.35), inset 0 1.5px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(255,255,255,0.08), inset 0 0 40px rgba(170,110,255,0.10)',
     chipFill: 'rgba(255,255,255,0.10)',
   },
-  purple: light('purple', '#8A2BFF', 'linear-gradient(92deg, #7A1FF0 0%, #C02BD8 60%, #FF4FA3 100%)'),
-  blue: light('blue', '#4B55F5', 'linear-gradient(92deg, #3B46F0 0%, #7A3BF5 60%, #C13BE0 100%)'),
-  pink: light('pink', '#D930C8', 'linear-gradient(92deg, #B01FE0 0%, #E83AB8 55%, #FF6A7A 100%)'),
-  grey: light('grey', '#7A1FF0', 'linear-gradient(92deg, #7A1FF0 0%, #C02BD8 60%, #FF4FA3 100%)'),
+  // light meshes are mid-tone, so the key-word gradients are deep enough to stay readable on them
+  purple: light('purple', '#6A14E0', 'linear-gradient(92deg, #4A0FD0 0%, #8A12C4 55%, #C2127E 100%)'),
+  blue: light('blue', '#3526D8', 'linear-gradient(92deg, #2A16C8 0%, #6410D2 55%, #A8109C 100%)'),
+  pink: light('pink', '#B81E9E', 'linear-gradient(92deg, #7A12C6 0%, #BE1694 55%, #DE2E52 100%)'),
+  sky: light('sky', '#2B4BE6', 'linear-gradient(92deg, #1B43D8 0%, #5A24E2 55%, #A01CCB 100%)'),
 };
