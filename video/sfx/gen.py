@@ -195,6 +195,52 @@ def sub_hit(seed, heavy=False):
     y[: len(d)] += (0.55 if heavy else 0.4) * filt(d, 'lowpass', 600, 2)
     return norm(y)
 
+# ---- Apple-style UI kit (v3): clean, short, tonal; no distortion, almost no noise ----
+def _tone(n, parts):
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    for f0, amp, tau, blip in parts:
+        f = f0 * (1 - blip * np.exp(-t / 0.004))      # small upward pitch blip = the "pop"
+        y += amp * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / tau)
+    a = int(0.0008 * SR)
+    y[:a] *= np.linspace(0, 1, a)
+    return y
+
+def apple_pop(freq, seed):
+    """round tonal bubble pop (macOS 'Pop'-like) + a glass partial + a 1 ms tick; a touch of a real pop for texture"""
+    n = int(0.11 * SR)
+    y = _tone(n, [(freq, 1.0, 0.014, 0.28), (freq * 2, 0.22, 0.007, 0.28), (freq * 2.76, 0.12, 0.004, 0.0)])
+    r = np.random.default_rng(seed)
+    k = int(0.0012 * SR)
+    y[:k] += 0.22 * filt(r.standard_normal(k), 'highpass', 6000, 2) * np.linspace(1, 0, k)
+    mp = BANK['mk_pop'][1][attack_at(BANK['mk_pop'][1]):].copy()     # Mixkit dry pop, tightened
+    tt = np.arange(len(mp)) / SR
+    mp *= np.where(tt < 0.005, 1.0, np.exp(-(tt - 0.005) / 0.006))
+    mp = filt(pitch(mp, 12 * np.log2(freq / 880) * 0.5), 'highpass', 400, 2)
+    m = min(n, len(mp))
+    y[:m] += 0.18 * mp[:m]
+    return norm(y)
+
+def apple_tick(seed):
+    """iOS-keyboard-like tick: 4.2 kHz blip + tiny click"""
+    n = int(0.03 * SR)
+    y = _tone(n, [(4200 * 2 ** (((seed % 5) - 2) * 0.03), 1.0, 0.0028, 0.0), (2100, 0.35, 0.004, 0.0)])
+    r = np.random.default_rng(seed)
+    k = int(0.001 * SR)
+    y[:k] += 0.3 * filt(r.standard_normal(k), 'highpass', 5000, 2)
+    return norm(y)
+
+def apple_tock(seed):
+    """card / panel landing: soft wooden tock (marimba-like) with a gentle low thump under it"""
+    n = int(0.16 * SR)
+    f0 = 330 * 2 ** (rng.uniform(-0.3, 0.3) / 12)
+    y = _tone(n, [(f0, 1.0, 0.045, 0.12), (f0 * 4.0, 0.25, 0.012, 0.0), (f0 * 9.2, 0.08, 0.004, 0.0)])
+    th = BANK['thumpsoft'][seed % 6]
+    th = filt(th[attack_at(th):], 'lowpass', 500, 2)
+    m = min(n, len(th))
+    y[:m] += 0.3 * th[:m]
+    return norm(y)
+
 def thock(seed):
     """low door-knock under a hero word (talking-head shots)"""
     k = BANK['knock'][seed % 5]
@@ -228,13 +274,13 @@ def place(stem, y, t_attack_s, align, gain_db, pan=0.0, name=''):
 
 fr = lambda f: f / FPS
 PENTA = [0, 2, 4, 7, 9]  # major pentatonic steps
-def ladder(idx, base=523.25):
+def ladder(idx, base=880.0):
     o, d = divmod(idx, 5)
     return base * 2 ** ((12 * o + PENTA[d]) / 12)
 
 # 1) scene changes
 bg_prev = None
-w_order = ['mk_quick', 'airy', 'mk_sweep', 'cloth', 'mk_wind', 'hand', 'mk_cine', 'sweep', 'mk_air', 'soft']
+w_order = ['mk_quick', 'airy', 'mk_wind', 'cloth', 'mk_sweep', 'soft', 'mk_cine', 'sweep']  # airy, smooth ones only (Apple-ad feel)
 wi = 0
 last_w = None
 for k, sc in enumerate(S):
@@ -259,9 +305,9 @@ for k, sc in enumerate(S):
     # regular zoom / rise / push transition: whoosh type rotates so neighbours never repeat
     enter = sc['enter'] or 'zoom'
     if enter == 'push':
-        w = 'stick' if last_w != 'stick' else 'blade'
+        w = 'hand' if last_w != 'hand' else 'airy'
     elif enter == 'rise':
-        w = 'swish' if last_w != 'swish' else 'mk_air'
+        w = 'mk_quick' if last_w != 'mk_quick' else 'mk_wind'
     else:
         w = w_order[wi % len(w_order)]
         wi += 1
@@ -270,14 +316,14 @@ for k, sc in enumerate(S):
             wi += 1
     last_w = w
     pan = {'push': -0.25, 'rise': 0.0}.get(enter, 0.0)
-    place('whoosh', BANK['w_' + w][k % 3], fr(st + 4), 'peak', -20, pan, f'whoosh {w} ({enter})')
-    place('whoosh', BANK['body'][k % 3], fr(st + 4), 'peak', -27, 0, 'whoosh body')
+    place('whoosh', BANK['w_' + w][k % 3], fr(st + 4), 'peak', -22, pan, f'whoosh {w} ({enter})')
+    place('whoosh', BANK['body'][k % 3], fr(st + 4), 'peak', -30, 0, 'whoosh body')
     if big:
-        place('hits', BANK['suck'][k % 2], fr(st), 'peak', -20, 0, 'suck-in')
-        place('whoosh', BANK['mk_big'][0], fr(st + 3), 'peak', -21, 0, 'big transition whoosh')
-        place('hits', sub_hit(k, heavy=True), fr(st + 2), 'attack', -15, 0, 'big sub')
+        place('hits', BANK['suck'][k % 2], fr(st), 'peak', -24, 0, 'suck-in')
+        place('whoosh', BANK['mk_big'][0], fr(st + 3), 'peak', -24, 0, 'big transition whoosh')
+        place('hits', sub_hit(k, heavy=True), fr(st + 2), 'attack', -17, 0, 'big sub')
     else:
-        place('hits', sub_hit(k), fr(st + 2), 'attack', -19, 0, 'soft sub')
+        place('hits', sub_hit(k), fr(st + 2), 'attack', -23, 0, 'soft sub')
 
 # 2) UI element onsets from the picture
 TYPING_SPANS = []
@@ -307,12 +353,12 @@ for e in merged:
     pan = float(np.clip((e['x'] - 0.5) * 1.1, -0.55, 0.55))
     jit = rng.uniform(-0.5, 0.5)
     if e['n'] >= 8 or e['mass'] > 60:
-        place('ui', card_land(int(f)), fr(f + 1), 'attack', -10.5 + jit, pan, 'card land')
+        place('ui', apple_tock(int(f)), fr(f + 1), 'attack', -11 + jit, pan, 'tock (card land)')
     elif e['n'] >= 3 or e['pk'] > 9:
         fq = ladder(i % 7) * 2 ** (rng.uniform(-0.35, 0.35) / 12)
-        place('ui', hard_pop(fq, int(f)), fr(f + 1), 'attack', -11.5 + jit, pan, f'pop {fq:.0f}Hz')
+        place('ui', apple_pop(fq, int(f)), fr(f + 1), 'attack', -15.5 + jit, pan, f'pop {fq:.0f}Hz')
     else:
-        place('ui', tick(int(f)), fr(f + 1), 'attack', -18 + jit, pan, 'tick')
+        place('ui', apple_tick(int(f)), fr(f + 1), 'attack', -17 + jit, pan, 'tick')
 
 # 3) typing runs (at most 10 keys a second; space bar has its own sound)
 for t in TY:
