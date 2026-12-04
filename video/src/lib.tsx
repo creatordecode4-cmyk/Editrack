@@ -54,7 +54,9 @@ export const Glass: React.FC<{
   </div>
 );
 
-/* ---------- Entrance wrapper ---------- */
+/* ---------- Entrance wrapper ----------
+   Motion weight: 'heavy' = cards / images (longer, soft landing), default = medium pop,
+   'light' = chips / tags (quick, small travel). Same three settings everywhere. */
 export const Pop: React.FC<{
   f: number;
   at: number;
@@ -64,20 +66,25 @@ export const Pop: React.FC<{
   s?: number;
   blur?: number;
   rot?: number;
+  w?: 'heavy' | 'light';
   style?: React.CSSProperties;
   children?: React.ReactNode;
   ease?: (n: number) => number;
-}> = ({f, at, dur = 16, y = 34, x = 0, s = 0.92, blur = 10, rot = 0, style, children, ease = E.back}) => {
-  const o = a(f, at, dur * 0.6, 0, 1, E.out);
+}> = ({f, at, w, dur, y = 34, x = 0, s = 0.92, blur, rot = 0, style, children, ease}) => {
+  const D = dur ?? (w === 'heavy' ? 24 : w === 'light' ? 11 : 16);
+  const EZ = ease ?? (w === 'heavy' ? E.heavy : w === 'light' ? E.out : E.back);
+  const B = blur ?? (w === 'heavy' ? 14 : w === 'light' ? 5 : 10);
+  const k = w === 'light' ? 0.45 : 1;
+  const o = a(f, at, D * 0.6, 0, 1, E.out);
   if (o <= 0) return <div style={{...style, opacity: 0}}>{children}</div>;
-  const p = a(f, at, dur, 0, 1, ease);
-  const b = a(f, at, dur * 0.7, blur, 0, E.out);
+  const p = a(f, at, D, 0, 1, EZ);
+  const b = a(f, at, D * 0.7, B, 0, E.out);
   return (
     <div
       style={{
         ...style,
         opacity: o,
-        transform: `translate(${(1 - p) * x}px, ${(1 - p) * y}px) scale(${s + (1 - s) * p}) rotate(${(1 - p) * rot}deg)`,
+        transform: `translate(${(1 - p) * x * k}px, ${(1 - p) * y * k}px) scale(${s + (1 - s) * p}) rotate(${(1 - p) * rot}deg)`,
         filter: b > 0.2 ? `blur(${b}px)` : undefined,
       }}
     >
@@ -85,6 +92,42 @@ export const Pop: React.FC<{
     </div>
   );
 };
+
+/* ---------- Ghost slot: dashed outline that holds the place of an element that has not arrived yet,
+   so the frame stays balanced while a row builds. Fades out as the real element lands. ---------- */
+export const Ghost: React.FC<{f: number; tone: Tone; until: number; from?: number; r?: number; style?: React.CSSProperties; children?: React.ReactNode}> = ({f, tone, until, from = 8, r = 40, style, children}) => {
+  if (until - from < 14) return null;
+  const o = a(f, from, 14, 0, 1, E.out) * (1 - a(f, until - 2, 9, 0, 1, E.out));
+  if (o <= 0.01) return null;
+  const sw = ((f + 20) % 96) / 96;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        borderRadius: r,
+        boxSizing: 'border-box',
+        border: `2.5px dashed ${tone.dark ? 'rgba(255,255,255,0.27)' : 'rgba(23,11,44,0.2)'}`,
+        background: tone.dark ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.26)',
+        opacity: o,
+        overflow: 'hidden',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: tone.dark ? 'rgba(255,255,255,0.3)' : 'rgba(23,11,44,0.24)',
+        fontFamily: MONO,
+        fontWeight: 600,
+        ...style,
+      }}
+    >
+      <div style={{position: 'absolute', top: '-20%', bottom: '-20%', width: '36%', left: `${-45 + sw * 190}%`, transform: 'skewX(-18deg)', background: `linear-gradient(90deg, transparent, rgba(255,255,255,${tone.dark ? 0.07 : 0.4}), transparent)`}} />
+      <div style={{position: 'relative'}}>{children}</div>
+    </div>
+  );
+};
+
+/** slow idle float for cards during long holds (px) */
+export const bob = (f: number, k = 0, amp = 4) => Math.sin(f / 36 + k * 1.9) * amp;
 
 /* ---------- Word-by-word text ----------
    Markup per word:  *word  = accent gradient + serif italic (the special word)

@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, OffthreadVideo, Sequence, staticFile} from 'remotion';
 import {a, E, HAND, MONO, SANS, Tone} from '../theme';
-import {Asset, Center, Chip, Glass, Icon, IconDot, Pop, Words} from '../lib';
+import {Asset, Center, Chip, Ghost, Glass, Icon, IconDot, Pop, Words, bob} from '../lib';
 import {SP, spread} from './types';
 import {Framed, LinesBlock} from './basic';
 
@@ -29,8 +29,12 @@ export const Devices: React.FC<SP> = ({f, tone, T}) => {
           const shake = !t.ok ? Math.sin((f - t.mark) * 1.6) * 10 * Math.max(0, 1 - (f - t.mark) / 14) * (f > t.mark ? 1 : 0) : 0;
           const q = !t.ok ? a(f, t.at + 14, 8, 0, 1) * (1 - a(f, t.mark - 4, 6, 0, 1)) : 0;
           return (
-            <Pop key={k} f={f} at={t.at} y={70} s={0.8} dur={20}>
-              <div style={{transform: `translateX(${shake}px)`, opacity: t.ok ? 1 - dimPs * 0.5 : 1}}>
+            <div key={k} style={{position: 'relative'}}>
+              <Ghost f={f} tone={tone} until={t.at} from={10 + k * 5} r={48}>
+                {t.icon ? <Icon n={t.icon} size={150} w={1.2} /> : null}
+              </Ghost>
+            <Pop f={f} at={t.at} y={70} s={0.82} w="heavy">
+              <div style={{transform: `translate(${shake}px, ${bob(f, k, 4)}px)`, opacity: t.ok ? 1 - dimPs * 0.5 : 1}}>
                 <Glass tone={tone} r={48} pad={18} style={{width: 440}} shine={a(f, t.at + 8, 30, 0, 1)}>
                   <div style={{height: 330, borderRadius: 32, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: t.asset ? '#fff' : tone.chipFill, position: 'relative'}}>
                     {t.asset ? <Asset id={t.asset} f={f} r={0} fit="contain" style={{width: '100%', height: '100%', background: '#fff'}} /> : <Icon n={t.icon!} size={190} color={tone.ink} w={1.3} />}
@@ -46,6 +50,7 @@ export const Devices: React.FC<SP> = ({f, tone, T}) => {
                 </Glass>
               </div>
             </Pop>
+            </div>
           );
         })}
       </div>
@@ -61,7 +66,7 @@ export const CopyMeter: React.FC<SP> = ({f, tone, T}) => {
   return (
     <Center style={{paddingBottom: 110}} gap={40}>
       <Words text="How much will I ^copy?" f={f} at={T(0) - 4} stagger={3} size={78} tone={tone} />
-      <Pop f={f} at={T(0)} y={50}>
+      <Pop f={f} at={T(0)} y={50} w="heavy">
         <Glass tone={tone} r={44} pad="40px 46px" style={{width: 1180}}>
           <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 22}}>
             <div style={{fontFamily: MONO, fontSize: 26, fontWeight: 600, color: tone.sub, letterSpacing: '0.08em'}}>COPY LEVEL</div>
@@ -99,12 +104,18 @@ export const Phone: React.FC<{tone: Tone; f: number; id: string; w?: number; jx?
 export const PhoneReveal: React.FC<SP> = (sp) => {
   const {f, tone, T, p} = sp;
   const at = T(p.phoneAt ?? 1);
-  const pr = a(f, at, 26, 0, 1, E.out);
+  const pr = a(f, at, 28, 0, 1, E.heavy);
+  const q = Math.sin(f / 9) * 0.5 + 0.5;
   return (
     <Center style={{paddingBottom: 110}} gap={40}>
       <LinesBlock {...sp} lines={p.lines} size={84} />
-      <div style={{perspective: 1600, height: 400 * a(f, at - 4, 18, 0, 1, E.inOut), opacity: a(f, at, 8)}}>
-        <div style={{transform: `rotateX(${24 * (1 - pr)}deg) rotateY(${-14 * (1 - pr)}deg) scale(${0.7 + 0.3 * pr}) translateY(${(1 - pr) * 80}px)`}}>
+      <div style={{perspective: 1600, height: 400, width: 820, position: 'relative'}}>
+        <div style={{position: 'absolute', left: 0, top: 0, width: 820, height: 385}}>
+          <Ghost f={f} tone={tone} until={at + 6} from={8} r={62} style={{fontFamily: SANS, fontWeight: 800, fontSize: 170}}>
+            <span style={{opacity: 0.55 + 0.45 * q}}>?</span>
+          </Ghost>
+        </div>
+        <div style={{opacity: a(f, at, 8), transform: `rotateX(${24 * (1 - pr)}deg) rotateY(${-14 * (1 - pr)}deg) scale(${0.7 + 0.3 * pr}) translateY(${(1 - pr) * 80}px)`}}>
           <Phone tone={tone} f={f} id={p.asset} />
         </div>
       </div>
@@ -168,7 +179,7 @@ export const Steps: React.FC<SP> = ({f, tone, T, p}) => {
   return (
     <Center style={{paddingBottom: 100}} gap={44}>
       <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16}}>
-        <Pop f={f} at={build ? T(0) - 3 : 0}>
+        <Pop f={f} at={build ? T(0) - 3 : 0} w="light">
           <Chip tone={tone} size={24} mono>
             {p.kicker ?? 'THE STRUCTURE'}
           </Chip>
@@ -176,7 +187,17 @@ export const Steps: React.FC<SP> = ({f, tone, T, p}) => {
         <Words text={p.title} f={f} at={build ? T(0) : 2} stagger={3} size={76} tone={tone} />
       </div>
       <div style={{position: 'relative', width: total, height: 330}}>
+        <div style={{position: 'absolute', left: tw / 2, width: total - tw, top: 108, height: 5, borderRadius: 4, background: tone.faint, opacity: build ? a(f, 6, 14, 0, 1) : 1}} />
         <div style={{position: 'absolute', left: tw / 2, width: (total - tw) * line, top: 108, height: 5, borderRadius: 4, backgroundImage: tone.accent, opacity: 0.85}} />
+        {build
+          ? STEPS.map((s, k) => (
+              <div key={`g${k}`} style={{position: 'absolute', left: k * (tw + gap), top: 0, width: tw, height: 316}}>
+                <Ghost f={f} tone={tone} until={T(at[k])} from={8 + k * 4} r={40} style={{fontSize: 70}}>
+                  0{k + 1}
+                </Ghost>
+              </div>
+            ))
+          : null}
         {STEPS.map((s, k) => {
           const st = build ? T(at[k]) : at[k];
           const isDone = build ? false : k < p.done - 1 || (k === p.done - 1 && f >= doneAt);
@@ -184,9 +205,9 @@ export const Steps: React.FC<SP> = ({f, tone, T, p}) => {
           const hot = build ? (f >= allAt ? a(f, allAt + k * 2, 8, 0, 1) : k === active ? a(f, st, 8) * (1 - a(f, k < 4 ? T(at[k + 1]) : allAt, 8, 0, 1)) : 0) : k === focusK ? a(f, p.focus !== undefined && f >= focusAt ? focusAt : 0, 10, 0, 1) : 0;
           const tick = !build && k === p.done - 1 ? a(f, doneAt, 14, 0, 1, E.back) : isDone ? 1 : 0;
           return (
-            <Pop key={k} f={f} at={st} y={60} s={0.8} dur={20} style={{position: 'absolute', left: k * (tw + gap), top: 0, width: tw}}>
+            <Pop key={k} f={f} at={st} y={60} s={0.82} w="heavy" style={{position: 'absolute', left: k * (tw + gap), top: 0, width: tw}}>
               <div style={{transform: `translateY(${-14 * hot}px) scale(${1 + 0.05 * hot})`}}>
-                <Glass tone={tone} r={40} pad="30px 20px 26px" style={{boxShadow: `${tone.cardShadow}, 0 0 0 ${3 * hot}px ${tone.accentSolid}, 0 0 ${60 * hot}px -8px ${tone.accentSolid}`}}>
+                <Glass tone={tone} r={40} pad="30px 20px 26px" shine={build ? (f < allAt ? a(f, st + 8, 30, 0, 1, E.inOut) : a(f, allAt + k * 4, 28, 0, 1, E.inOut)) : undefined} style={{boxShadow: `${tone.cardShadow}, 0 0 0 ${3 * hot}px ${tone.accentSolid}, 0 0 ${60 * hot}px -8px ${tone.accentSolid}`}}>
                   <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18}}>
                     <div style={{position: 'relative'}}>
                       <IconDot n={s.icon} tone={tone} size={150} solid={build ? true : isDone || k === focusK} />
@@ -247,7 +268,7 @@ export const ChapterTitle: React.FC<SP> = ({f, tone, T, p}) => {
       >
         0{p.n}
       </div>
-      <Pop f={f} at={2}>
+      <Pop f={f} at={2} w="light">
         <Chip tone={tone} size={28} solid mono>
           STEP {p.n} OF 5
         </Chip>
@@ -607,25 +628,32 @@ export const Chapters: React.FC<SP> = ({f, tone, T}) => {
 export const Days: React.FC<SP> = ({f, tone, T, p}) => {
   const at = T(p.at ?? 0);
   const n: number = p.total;
+  const t0 = Math.min(at, T(0) + 4);
+  const lead = at - t0 > 24; // room to count up before the number is spoken
+  const fa = (k: number) => (lead ? t0 + 10 + (k * (at - 4 - (t0 + 10))) / n : at + 10 + k * (p.step ?? 6));
+  let shown = 0;
+  for (let k = 0; k < p.filled; k++) if (f >= fa(k)) shown = k + 1;
+  const hit = a(f, at - 1, 5, 0, 1, E.out) * (1 - a(f, at + 4, 14, 0, 1, E.out));
+  const big = f >= at || !lead ? p.big : String(Math.max(shown, 1));
   return (
     <Center style={{paddingBottom: 110}} gap={30}>
       {p.kicker ? (
-        <Pop f={f} at={at - 4}>
+        <Pop f={f} at={t0 - 4} w="light">
           <Chip tone={tone} size={26} mono>
             {p.kicker}
           </Chip>
         </Pop>
       ) : null}
-      <Pop f={f} at={at} s={0.7} dur={18}>
-        <div style={{fontFamily: SANS, fontWeight: 800, fontSize: 280, lineHeight: 1, letterSpacing: '-0.05em', backgroundImage: tone.accent, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', padding: '0 20px'}}>{p.big}</div>
+      <Pop f={f} at={lead ? t0 + 8 : at} s={0.7} dur={18}>
+        <div style={{fontFamily: SANS, fontWeight: 800, fontSize: 280, lineHeight: 1, letterSpacing: '-0.05em', fontVariantNumeric: 'tabular-nums', backgroundImage: tone.accent, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', padding: '0 20px', opacity: f >= at || !lead ? 1 : 0.42, transform: `scale(${1 + hit * 0.08})`}}>{big}</div>
       </Pop>
       <Words text={p.label} f={f} at={at + 8} stagger={3} size={66} tone={tone} />
       <div style={{display: 'flex', gap: 16, marginTop: 14}}>
         {Array.from({length: n}, (_, k) => {
-          const fill = a(f, at + 10 + k * (p.step ?? 6), 10, 0, 1, E.back);
+          const fill = a(f, fa(k), 10, 0, 1, E.back);
           const on = k < p.filled;
           return (
-            <div key={k} style={{width: 108, height: 84, borderRadius: 26, background: tone.chipFill, border: `1.5px solid ${tone.cardBorder}`, position: 'relative', overflow: 'hidden', opacity: a(f, at + k * 2, 8)}}>
+            <div key={k} style={{width: 108, height: 84, borderRadius: 26, background: tone.chipFill, border: `1.5px solid ${tone.cardBorder}`, position: 'relative', overflow: 'hidden', opacity: a(f, t0 + k * 2, 8)}}>
               {on ? <div style={{position: 'absolute', inset: 0, backgroundImage: tone.accent, transform: `scale(${fill})`, borderRadius: 24, opacity: k === p.filled - 1 && p.half ? 0.55 : 1}} /> : null}
               <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: MONO, fontWeight: 700, fontSize: 22, color: on && fill > 0.5 ? tone.accentInk : tone.sub}}>DAY {k + 1}</div>
             </div>
@@ -871,7 +899,9 @@ export const Race: React.FC<SP> = ({f, tone, T}) => {
   const other = a(f, T(0.54), T(0.8) - T(0.54), 0.05, 1, E.inOut);
   const miss = a(f, T(0.84), 12, 0, 1, E.back);
   const Lane: React.FC<{k: string; t: string; v: number; hot?: boolean; at: number; icon: string}> = ({k, t, v, hot, at, icon}) => (
-    <Pop f={f} at={at} x={-70} y={0} ease={E.out} dur={20}>
+    <div style={{position: 'relative'}}>
+      <Ghost f={f} tone={tone} until={at} from={8} r={36} />
+    <Pop f={f} at={at} x={-70} y={0} w="heavy">
       <Glass tone={tone} r={36} pad="24px 30px" style={{width: 1240}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 24}}>
           <IconDot n={icon} tone={tone} size={78} solid={!!hot} />
@@ -889,6 +919,7 @@ export const Race: React.FC<SP> = ({f, tone, T}) => {
         </div>
       </Glass>
     </Pop>
+    </div>
   );
   return (
     <Center style={{paddingBottom: 110}} gap={30}>
