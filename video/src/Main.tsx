@@ -4,6 +4,7 @@ import {a, BgName, FPS, TONES} from './theme';
 import {BackgroundTrack, BgCue, Foreground, travelAt} from './Bg';
 import {EXIT, Shell} from './lib';
 import {Captions} from './Captions';
+import {FaceWords} from './FaceWords';
 import {Hud} from './Hud';
 import {CHAPTERS, STORY} from './storyboard';
 import data from './data/captions.json';
@@ -66,8 +67,8 @@ export const Main: React.FC = () => {
   const isFace = cur.type === 'Face';
   const tone = TONES[isFace ? 'dark' : cur.bg];
 
-  // captions only under the face shots (the motion-graphics scenes carry their own on-screen text)
-  const capShow = isFace ? 1 : 0;
+  // no caption pill anywhere: graphics scenes carry their own text, face shots get kinetic keywords
+  const capShow = 0;
 
   // chapter chip
   let capIdx = 0;
@@ -98,6 +99,7 @@ export const Main: React.FC = () => {
       {/* depth of field: out-of-focus discs in front of the scene (not over the face) */}
       <Foreground dark={tone.dark} f={f} travel={travelAt(f, STARTS)} o={isFace ? 0 : 1} />
       {chap ? <Hud tone={tone} n={chap.n} name={chap.name} o={hudO} /> : null}
+      <FaceWords f={f} />
       <Captions f={f} show={capShow} />
       <Audio src={staticFile('audio.wav')} />
     </AbsoluteFill>
