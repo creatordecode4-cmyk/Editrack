@@ -1,0 +1,17 @@
+Sound sources, v5 (all Mixkit free sound effects, mixkit.co -- recordings only, nothing synthesized, no music)
+pop / list item        2359 (six pops), 2925 Dry pop up notification alert
+message pop (chat)     2364 Message pop alert
+hard pop (lands)       3005 Hard pop click
+clicks / ticks         2585 Classic click, 2568 Modern technology select, 2997, 1113 Cool interface click tone
+chapter check          1119 Modern click box check
+positive               2356 Positive notification
+error                  2857 Click error
+bass hit               948 Short bass hit, 2112 Futuristic bass hit
+reverse swell          2902 Reverse cinematic impact trailer (rise only)
+whooshes               168 Quick swoosh accent, 166 / 1491 Cinematic whoosh fast transition, 3115 Short wind swoosh,
+                       2632 Fast air zoom, 3114 Woosh wind, 1467 Fast sweep transition, 174 Fast air sweep transition,
+                       1469 Fast transitions swoosh
+glitch (lag / bug)     1044 Virtual quick glitch
+page turn              2379 Page turn single
+fire whoosh            1328 Short fire whoosh
+typing                 1387 Hard single key press in a laptop, 2532 Typing on a laptop keyboard

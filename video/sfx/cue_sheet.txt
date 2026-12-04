@@ -1,470 +1,437 @@
-time      stem    level  pan   sound
-0:00.167  ui      -15.4  +0.17  pop 888Hz
-0:02.200  ui      -15.2  +0.23  pop 982Hz
-0:03.933  whoosh  -22.0  +0.00  whoosh mk_quick (zoom)
-0:04.333  ui      -15.7  -0.03  pop 888Hz
-0:04.726  ui      -16.0  -0.35  success chime
-0:08.700  ui      -11.5  +0.29  tock (card land)
-0:13.000  ui      -15.2  -0.32  pop 1108Hz
-0:14.719  ui      -22.0  +0.00  strike line swish
-0:14.785  ui      -16.0  +0.00  soft error
-0:15.975  ui      -15.0  +0.35  soft error
-0:18.133  whoosh  -22.0  +0.00  whoosh mk_wind (rise)
-0:20.233  ui      -15.7  -0.18  pop 876Hz
-0:22.567  whoosh  -22.0  -0.25  whoosh hand (push)
-0:23.500  ui      -15.7  -0.32  pop 879Hz
-0:26.933  whoosh  -22.0  +0.00  whoosh airy (zoom)
-0:27.667  ui      -15.5  -0.05  pop 881Hz
-0:29.000  ui      -10.5  -0.18  tock (card land)
-0:31.400  whoosh  -22.0  +0.00  whoosh mk_quick (rise)
-0:31.700  ui      -15.4  +0.14  pop 890Hz
-0:34.267  ui      -15.8  +0.28  pop 980Hz
-0:35.900  whoosh  -22.0  +0.00  whoosh mk_wind (zoom)
-0:37.667  ui      -10.9  -0.01  tock (card land)
-0:39.567  whoosh  -27.0  +0.00  to-face swish
-0:40.900  face    -14.0  +0.35  face thock "I'm crazy."
-0:41.833  hits    -16.0  +0.00  from-face sub
-0:41.867  whoosh  -17.0  +0.00  whoosh airy
-0:42.067  ui      -11.5  -0.28  tock (card land)
-0:42.967  ui      -11.0  -0.37  tock (card land)
-0:46.700  whoosh  -22.0  +0.00  whoosh cloth (zoom)
-0:47.100  ui      -22.0  +0.00  number roll 1
-0:47.267  ui      -22.0  +0.00  number roll 2
-0:47.367  ui      -22.0  +0.00  number roll 3
-0:47.433  ui      -22.0  +0.00  number roll 4
-0:47.500  ui      -22.0  +0.00  number roll 5
-0:47.533  ui      -22.0  +0.00  number roll 6
-0:47.600  ui      -22.0  +0.00  number roll 7
-0:47.633  ui      -22.0  +0.00  number roll 8
-0:47.667  ui      -22.0  +0.00  number roll 9
-0:47.733  ui      -22.0  +0.00  number roll 10
-0:47.800  ui      -22.0  +0.00  number roll 11
-0:47.900  ui      -22.0  +0.00  number roll 12
-0:48.346  hits    -20.0  +0.00  big number sub
-0:48.346  ui      -10.0  +0.00  big number lands
-0:51.000  whoosh  -22.0  +0.00  whoosh mk_quick (rise)
-0:53.433  ui      -15.4  +0.11  pop 880Hz
-0:54.200  ui      -15.5  -0.23  pop 982Hz
-0:55.500  whoosh  -22.0  -0.25  whoosh hand (push)
-0:56.857  ui      -15.5  +0.00  list item 1
-0:58.347  ui      -15.5  +0.00  list item 2
-0:59.768  ui      -15.5  +0.00  list item 3
-1:02.767  whoosh  -22.0  +0.00  whoosh mk_sweep (zoom)
-1:04.867  ui      -16.0  -0.14  pop 874Hz
-1:05.567  ui      -15.3  +0.37  pop 981Hz
-1:07.500  whoosh  -22.0  +0.00  whoosh mk_quick (rise)
-1:09.333  ui      -11.1  -0.02  tock (card land)
-1:11.567  ui      -10.7  -0.05  tock (card land)
-1:11.667  whoosh  -27.0  +0.00  to-face swish
-1:13.267  face    -14.0  +0.35  face thock "in trying once?"
-1:15.033  hits    -16.0  +0.00  from-face sub
-1:15.067  whoosh  -17.0  +0.00  whoosh airy
-1:15.300  ui      -11.2  +0.00  tock (card land)
-1:16.867  ui      -15.5  -0.14  pop 996Hz
-1:19.533  whoosh  -22.0  +0.00  whoosh soft (zoom)
-1:19.933  ui      -15.4  +0.32  pop 885Hz
-1:21.833  ui      -15.9  +0.00  pop 989Hz
-1:24.600  ui      -15.5  +0.35  pop 1118Hz
-1:25.200  ui      -15.6  +0.29  pop 1322Hz
-1:28.133  hits    -24.0  +0.00  suck-in
-1:28.200  hits    -17.0  +0.00  big sub
-1:28.233  whoosh  -24.0  +0.00  big transition whoosh
-1:28.267  whoosh  -22.0  +0.00  whoosh mk_cine (zoom)
-1:30.333  ui      -15.9  -0.23  pop 878Hz
-1:32.767  whoosh  -22.0  +0.00  whoosh sweep (zoom)
-1:33.267  ui      -15.7  -0.14  pop 873Hz
-1:39.633  whoosh  -22.0  +0.00  whoosh mk_quick (rise)
-1:40.167  ui      -15.2  -0.05  pop 878Hz
-1:42.133  whoosh  -22.0  +0.00  whoosh airy (zoom)
-1:44.733  ui      -15.0  -0.32  pop 882Hz
-1:47.600  whoosh  -22.0  +0.00  whoosh mk_wind (zoom)
-1:47.857  hits    -20.0  +0.00  big number sub
-1:47.857  ui      -10.0  +0.00  big number lands
-1:50.867  whoosh  -22.0  +0.00  whoosh mk_quick (rise)
-1:51.200  ui      -15.4  +0.09  pop 883Hz
-1:53.933  hits    -24.0  +0.00  suck-in
-1:54.000  hits    -17.0  +0.00  big sub
-1:54.033  whoosh  -24.0  +0.00  big transition whoosh
-1:54.067  whoosh  -22.0  +0.00  whoosh cloth (zoom)
-1:54.533  ui      -15.3  +0.00  pop 873Hz
-1:56.067  ui      -15.6  -0.37  pop 982Hz
-1:56.867  ui      -15.6  -0.32  pop 1098Hz
-1:58.033  ui      -10.5  -0.37  tock (card land)
-2:01.233  ui      -10.8  -0.20  tock (card land)
-2:07.767  ui      -10.6  -0.02  tock (card land)
-2:10.633  ui      -11.4  +0.17  tock (card land)
-2:14.867  ui      -15.1  +0.44  pop 888Hz
-2:16.800  whoosh  -22.0  +0.00  whoosh mk_sweep (zoom)
-2:18.900  ui      -15.4  -0.14  pop 873Hz
-2:21.133  ui      -15.8  +0.12  pop 998Hz
-2:22.500  hits    -24.0  +0.00  suck-in
-2:22.567  hits    -17.0  +0.00  big sub
-2:22.600  whoosh  -24.0  +0.00  big transition whoosh
-2:22.633  whoosh  -22.0  +0.00  whoosh soft (zoom)
-2:23.867  ui      -15.4  -0.05  pop 874Hz
-2:23.979  typing  -22.4  +0.10  key
-2:24.079  typing  -22.3  +0.10  key
-2:24.104  typing  -22.0  +0.10  space
-2:24.204  typing  -22.0  +0.10  space
-2:24.304  typing  -23.6  +0.10  key
-2:24.329  typing  -22.0  +0.10  space
-2:24.429  typing  -23.8  +0.10  key
-2:24.479  typing  -22.0  +0.10  space
-2:24.579  typing  -22.0  +0.10  space
-2:24.654  typing  -22.0  +0.10  space
-2:24.754  typing  -22.0  +0.10  key
-2:24.854  typing  -22.1  +0.10  key
-2:24.929  typing  -22.0  +0.10  space
-2:25.029  typing  -22.1  +0.10  key
-2:25.300  ui      -15.1  -0.09  pop 991Hz
-2:26.933  whoosh  -22.0  +0.00  whoosh mk_cine (zoom)
-2:28.167  ui      -15.4  -0.09  pop 877Hz
-2:29.933  ui      -15.6  -0.23  pop 982Hz
-2:30.400  ui      -16.0  +0.05  pop 1118Hz
-2:33.100  whoosh  -22.0  -0.25  whoosh hand (push)
-2:36.767  ui      -15.5  -0.32  pop 881Hz
-2:39.567  ui      -15.7  +0.00  pop 994Hz
-2:41.033  whoosh  -22.0  +0.00  whoosh sweep (zoom)
-2:42.833  ui      -16.0  -0.32  pop 877Hz
-2:43.300  ui      -16.0  +0.05  pop 979Hz
-2:44.933  whoosh  -22.0  +0.00  whoosh mk_quick (zoom)
-2:45.500  ui      -15.0  -0.35  pop 883Hz
-2:49.000  ui      -15.6  -0.02  pop 988Hz
-2:51.300  ui      -15.1  +0.38  pop 1105Hz
-2:52.767  hits    -24.0  +0.00  suck-in
-2:52.833  hits    -17.0  +0.00  big sub
-2:52.867  whoosh  -24.0  +0.00  big transition whoosh
-2:52.900  whoosh  -22.0  +0.00  whoosh airy (zoom)
-2:54.173  ui      -16.0  +0.00  success chime
-2:59.433  ui      -10.9  -0.31  tock (card land)
-3:00.867  hits    -24.0  +0.00  suck-in
-3:00.933  hits    -17.0  +0.00  big sub
-3:00.967  whoosh  -24.0  +0.00  big transition whoosh
-3:01.000  whoosh  -22.0  +0.00  whoosh mk_wind (zoom)
-3:03.833  whoosh  -22.0  +0.00  whoosh cloth (zoom)
-3:04.233  ui      -15.6  +0.34  pop 880Hz
-3:04.800  ui      -15.2  -0.12  pop 997Hz
-3:06.633  ui      -15.8  +0.38  pop 1120Hz
-3:08.933  whoosh  -22.0  +0.00  whoosh mk_sweep (zoom)
-3:09.425  typing  -23.0  +0.10  key
-3:09.533  typing  -22.0  +0.10  space
-3:09.642  typing  -23.0  +0.10  key
-3:09.750  typing  -22.2  +0.10  key
-3:09.831  typing  -22.0  +0.10  space
-3:09.940  typing  -23.4  +0.10  key
-3:09.967  typing  -22.0  +0.10  space
-3:10.075  typing  -22.8  +0.10  key
-3:10.129  typing  -22.0  +0.10  space
-3:10.238  typing  -23.9  +0.10  key
-3:10.292  typing  -22.0  +0.10  space
-3:10.400  typing  -23.1  +0.10  key
-3:10.454  typing  -22.0  +0.10  space
-3:10.562  typing  -22.2  +0.10  key
-3:10.671  typing  -22.5  +0.10  key
-3:11.467  ui      -16.0  +0.00  pop 885Hz
-3:14.333  whoosh  -22.0  -0.25  whoosh hand (push)
-3:17.533  ui      -15.2  +0.05  pop 873Hz
-3:21.067  whoosh  -22.0  +0.00  whoosh soft (zoom)
-3:21.433  ui      -11.1  -0.29  tock (card land)
-3:22.800  ui      -11.5  -0.01  tock (card land)
-3:25.000  ui      -10.7  +0.19  tock (card land)
-3:28.700  whoosh  -22.0  +0.00  whoosh mk_cine (zoom)
-3:29.133  ui      -10.8  +0.15  tock (card land)
-3:29.225  typing  -22.5  +0.10  key
-3:29.350  typing  -22.6  +0.10  key
-3:29.392  typing  -22.0  +0.10  space
-3:29.517  typing  -22.0  +0.10  space
-3:29.642  typing  -22.3  +0.10  key
-3:29.767  typing  -22.5  +0.10  key
-3:29.850  typing  -22.0  +0.10  space
-3:29.975  typing  -23.4  +0.10  key
-3:30.059  typing  -22.0  +0.10  space
-3:30.142  typing  -22.0  +0.10  space
-3:30.267  typing  -23.7  +0.10  key
-3:33.167  whoosh  -22.0  -0.25  whoosh hand (push)
-3:34.167  ui      -11.3  -0.14  tock (card land)
-3:35.000  ui      -15.8  -0.37  pop 984Hz
-3:36.267  whoosh  -22.0  +0.00  whoosh sweep (zoom)
-3:37.200  ui      -10.6  +0.23  tock (card land)
-3:38.800  whoosh  -22.0  +0.00  whoosh mk_quick (zoom)
-3:39.367  ui      -15.7  -0.32  pop 875Hz
-3:40.333  ui      -15.0  -0.18  pop 987Hz
-3:43.567  ui      -10.5  +0.27  tock (card land)
-3:44.433  ui      -15.5  +0.28  pop 1331Hz
-3:46.133  whoosh  -22.0  +0.00  whoosh mk_wind (rise)
-3:47.733  ui      -15.3  +0.14  pop 882Hz
-3:50.067  whoosh  -22.0  +0.00  whoosh airy (zoom)
-3:50.467  ui      -15.6  +0.34  pop 888Hz
-3:53.367  ui      -15.6  -0.09  pop 997Hz
-3:56.200  ui      -15.9  +0.34  pop 1107Hz
-3:57.000  ui      -15.5  +0.32  pop 1332Hz
-3:58.400  whoosh  -22.0  +0.00  whoosh mk_wind (zoom)
-3:58.800  ui      -11.2  +0.33  tock (card land)
-3:59.400  ui      -10.8  -0.34  tock (card land)
-4:03.300  ui      -10.9  +0.23  tock (card land)
-4:04.000  ui      -15.7  +0.32  pop 1315Hz
-4:07.700  whoosh  -22.0  +0.00  whoosh cloth (zoom)
-4:08.100  ui      -11.3  +0.32  tock (card land)
-4:09.100  ui      -11.3  -0.23  tock (card land)
-4:09.833  ui      -10.7  -0.03  tock (card land)
-4:10.567  ui      -10.9  +0.26  tock (card land)
-4:15.400  whoosh  -22.0  -0.25  whoosh hand (push)
-4:16.300  ui      -15.4  -0.32  pop 883Hz
-4:19.700  hits    -24.0  +0.00  suck-in
-4:19.767  hits    -17.0  +0.00  big sub
-4:19.800  whoosh  -24.0  +0.00  big transition whoosh
-4:19.833  whoosh  -22.0  +0.00  whoosh mk_sweep (zoom)
-4:21.568  ui      -16.0  +0.00  success chime
-4:24.067  ui      -11.2  -0.12  tock (card land)
-4:25.767  hits    -24.0  +0.00  suck-in
-4:25.833  hits    -17.0  +0.00  big sub
-4:25.867  whoosh  -24.0  +0.00  big transition whoosh
-4:25.900  whoosh  -22.0  +0.00  whoosh soft (zoom)
-4:31.500  whoosh  -22.0  +0.00  whoosh mk_cine (zoom)
-4:32.233  ui      -15.5  -0.14  pop 883Hz
-4:32.600  ui      -15.4  +0.14  pop 981Hz
-4:37.467  ui      -15.9  -0.05  pop 1106Hz
-4:37.733  ui      -15.2  +0.17  pop 1328Hz
-4:39.133  whoosh  -22.0  -0.25  whoosh hand (push)
-4:42.133  ui      -15.3  -0.21  pop 872Hz
-4:45.167  ui      -15.1  +0.38  pop 995Hz
-4:50.417  ui      -15.0  +0.00  soft error
-4:51.667  ui      -10.6  +0.23  tock (card land)
-4:55.200  whoosh  -22.0  +0.00  whoosh sweep (zoom)
-4:55.600  ui      -15.1  +0.37  pop 871Hz
-4:59.600  ui      -16.0  +0.02  pop 977Hz
-5:02.733  ui      -11.2  +0.21  tock (card land)
-5:06.967  whoosh  -22.0  -0.25  whoosh hand (push)
-5:08.067  ui      -15.8  +0.28  pop 881Hz
-5:13.600  whoosh  -22.0  +0.00  whoosh mk_quick (zoom)
-5:15.953  typing  -23.7  +0.10  key
-5:16.078  typing  -22.2  +0.10  key
-5:16.120  typing  -22.0  +0.10  space
-5:16.245  typing  -22.8  +0.10  key
-5:16.370  typing  -22.1  +0.10  key
-5:16.495  typing  -23.7  +0.10  key
-5:16.620  typing  -23.0  +0.10  key
-5:16.662  typing  -22.0  +0.10  space
-5:16.787  typing  -22.1  +0.10  key
-5:16.912  typing  -22.8  +0.10  key
-5:19.133  ui      -11.5  +0.18  tock (card land)
-5:19.213  typing  -23.4  +0.10  key
-5:19.338  typing  -22.4  +0.10  key
-5:19.380  typing  -22.0  +0.10  space
-5:19.505  typing  -22.6  +0.10  key
-5:19.547  typing  -22.0  +0.10  space
-5:19.672  typing  -22.1  +0.10  key
-5:19.713  typing  -22.0  +0.10  space
-5:19.838  typing  -22.0  +0.10  space
-5:19.963  typing  -23.1  +0.10  key
-5:20.088  typing  -23.2  +0.10  key
-5:24.033  whoosh  -22.0  +0.00  whoosh airy (zoom)
-5:27.400  ui      -15.8  +0.28  pop 884Hz
-5:28.833  whoosh  -27.0  +0.00  to-face swish
-5:31.600  face    -14.0  +0.35  face thock "in words."
-5:32.333  hits    -16.0  +0.00  from-face sub
-5:32.367  whoosh  -17.0  +0.00  whoosh sweep
-5:32.467  ui      -16.0  -0.05  pop 876Hz
-5:34.300  ui      -15.1  +0.00  pop 989Hz
-5:36.167  hits    -24.0  +0.00  suck-in
-5:36.233  hits    -17.0  +0.00  big sub
-5:36.267  whoosh  -24.0  +0.00  big transition whoosh
-5:36.300  whoosh  -22.0  +0.00  whoosh mk_wind (zoom)
-5:37.300  ui      -10.7  +0.05  tock (card land)
-5:38.733  whoosh  -22.0  +0.00  whoosh cloth (zoom)
-5:39.033  ui      -10.9  +0.33  tock (card land)
-5:40.000  ui      -15.4  -0.21  pop 977Hz
-5:44.133  ui      -15.2  -0.28  pop 1121Hz
-5:44.933  ui      -15.1  +0.26  pop 1305Hz
-5:47.000  whoosh  -22.0  +0.00  whoosh mk_sweep (zoom)
-5:48.867  ui      -15.7  -0.32  pop 876Hz
-5:49.333  ui      -15.9  +0.32  pop 991Hz
-5:50.833  ui      -15.2  -0.41  pop 1104Hz
-5:51.333  ui      -15.1  +0.09  pop 1328Hz
-5:51.667  ui      -15.9  +0.50  pop 1489Hz
-5:59.833  whoosh  -22.0  +0.00  whoosh soft (zoom)
-6:01.167  ui      -15.1  -0.17  pop 874Hz
-6:06.000  ui      -10.9  +0.24  tock (card land)
-6:08.200  hits    -24.0  +0.00  suck-in
-6:08.267  hits    -17.0  +0.00  big sub
-6:08.300  whoosh  -24.0  +0.00  big transition whoosh
-6:08.333  whoosh  -22.0  +0.00  whoosh mk_cine (zoom)
-6:11.733  ui      -15.4  -0.05  pop 872Hz
-6:14.415  ui      -15.0  +0.00  soft error
-6:18.100  ui      -10.8  +0.06  tock (card land)
-6:23.853  ui      -19.0  -0.50  chapter check 1
-6:24.258  ui      -19.0  -0.39  chapter check 2
-6:24.663  ui      -19.0  -0.28  chapter check 3
-6:25.067  ui      -19.0  -0.17  chapter check 4
-6:25.472  ui      -19.0  -0.06  chapter check 5
-6:25.876  ui      -19.0  +0.05  chapter check 6
-6:26.281  ui      -19.0  +0.16  chapter check 7
-6:26.686  ui      -19.0  +0.27  chapter check 8
-6:27.090  ui      -19.0  +0.38  chapter check 9
-6:27.495  ui      -19.0  +0.49  chapter check 10
-6:29.000  whoosh  -22.0  +0.00  whoosh sweep (zoom)
-6:29.460  ui      -19.0  -0.45  day 1
-6:29.686  ui      -19.0  -0.15  day 2
-6:29.913  ui      -19.0  +0.15  day 3
-6:30.139  ui      -19.0  +0.45  day 4
-6:30.500  ui      -10.7  +0.00  tock (card land)
-6:34.367  hits    -24.0  +0.00  suck-in
-6:34.433  hits    -17.0  +0.00  big sub
-6:34.467  whoosh  -24.0  +0.00  big transition whoosh
-6:34.500  whoosh  -22.0  +0.00  whoosh mk_quick (zoom)
-6:39.191  ui      -16.0  +0.00  success chime
-6:40.500  hits    -24.0  +0.00  suck-in
-6:40.567  hits    -17.0  +0.00  big sub
-6:40.600  whoosh  -24.0  +0.00  big transition whoosh
-6:40.633  whoosh  -22.0  +0.00  whoosh airy (zoom)
-6:41.167  ui      -15.7  +0.09  pop 885Hz
-6:44.700  ui      -15.1  +0.14  pop 997Hz
-6:46.033  ui      -15.8  -0.18  pop 1097Hz
-6:47.933  whoosh  -22.0  +0.00  whoosh mk_wind (zoom)
-6:51.433  ui      -15.3  -0.23  pop 874Hz
-6:51.667  whoosh  -22.0  -0.25  whoosh hand (push)
-6:54.592  ui      -22.0  +0.00  cube -> curve morph swoosh
-6:55.025  ui      -15.0  +0.00  curves settle
-6:59.067  whoosh  -22.0  +0.00  whoosh cloth (zoom)
-6:59.229  ui      -15.5  +0.00  list item 1
-7:02.181  ui      -15.5  +0.00  list item 2
-7:05.134  ui      -15.0  +0.00  warning item (low pop)
-7:07.233  whoosh  -22.0  +0.00  whoosh mk_sweep (zoom)
-7:08.167  ui      -15.4  -0.20  pop 889Hz
-7:09.833  ui      -11.1  -0.28  tock (card land)
-7:12.333  ui      -11.0  -0.28  tock (card land)
-7:14.000  ui      -15.9  -0.14  pop 1315Hz
-7:14.800  ui      -11.4  -0.28  tock (card land)
-7:17.333  ui      -10.7  -0.28  tock (card land)
-7:18.833  whoosh  -22.0  +0.00  whoosh soft (zoom)
-7:19.400  ui      -11.1  -0.23  tock (card land)
-7:21.300  ui      -11.3  +0.18  tock (card land)
-7:23.267  hits    -24.0  +0.00  suck-in
-7:23.333  hits    -17.0  +0.00  big sub
-7:23.367  whoosh  -24.0  +0.00  big transition whoosh
-7:23.400  whoosh  -22.0  +0.00  whoosh mk_cine (zoom)
-7:25.167  ui      -11.2  +0.06  tock (card land)
-7:28.300  hits    -24.0  +0.00  suck-in
-7:28.367  hits    -17.0  +0.00  big sub
-7:28.400  whoosh  -24.0  +0.00  big transition whoosh
-7:28.433  whoosh  -22.0  +0.00  whoosh sweep (zoom)
-7:30.933  whoosh  -22.0  +0.00  whoosh mk_quick (zoom)
-7:31.633  ui      -11.4  -0.26  tock (card land)
-7:32.433  ui      -15.4  -0.20  pop 983Hz
-7:34.233  ui      -11.4  +0.37  tock (card land)
-7:35.167  ui      -15.9  +0.28  pop 1307Hz
-7:38.733  whoosh  -22.0  +0.00  whoosh airy (zoom)
-7:39.833  ui      -15.9  -0.05  pop 872Hz
-7:40.333  ui      -15.1  +0.18  pop 983Hz
-7:42.633  ui      -11.2  +0.10  tock (card land)
-7:44.333  whoosh  -22.0  +0.00  whoosh mk_quick (rise)
-7:45.733  ui      -10.9  -0.23  tock (card land)
-7:46.200  ui      -11.1  +0.18  tock (card land)
-7:49.067  whoosh  -22.0  +0.00  whoosh mk_wind (zoom)
-7:52.700  ui      -15.6  -0.05  pop 884Hz
-7:56.600  whoosh  -22.0  +0.00  whoosh cloth (zoom)
-7:57.567  ui      -15.9  +0.14  pop 885Hz
-7:59.867  ui      -15.2  +0.05  pop 995Hz
-8:01.100  whoosh  -22.0  +0.00  whoosh mk_sweep (zoom)
-8:02.767  ui      -10.8  +0.10  tock (card land)
-8:03.167  ui      -15.9  +0.23  pop 988Hz
-8:03.967  ui      -15.2  +0.32  pop 1101Hz
-8:06.100  ui      -11.2  +0.01  tock (card land)
-8:10.333  ui      -10.8  +0.05  tock (card land)
-8:10.633  whoosh  -27.0  +0.00  to-face swish
-8:11.567  face    -14.0  +0.35  face thock "LUNGES"
-8:12.933  face    -14.0  +0.35  face thock "What do I do?"
-8:14.167  hits    -16.0  +0.00  from-face sub
-8:14.200  whoosh  -17.0  +0.00  whoosh airy
-8:14.267  ui      -11.4  +0.18  tock (card land)
-8:17.933  ui      -15.2  +0.23  pop 991Hz
-8:20.800  ui      -15.3  +0.41  pop 1122Hz
-8:22.000  ui      -10.6  +0.07  tock (card land)
-8:22.867  ui      -15.2  +0.14  pop 1476Hz
-8:24.333  whoosh  -22.0  +0.00  whoosh soft (zoom)
-8:27.867  ui      -15.4  -0.41  pop 874Hz
-8:32.833  whoosh  -22.0  +0.00  whoosh mk_quick (rise)
-8:34.867  ui      -15.2  -0.32  pop 885Hz
-8:35.333  ui      -15.3  +0.05  pop 987Hz
-8:37.833  hits    -24.0  +0.00  suck-in
-8:37.900  hits    -17.0  +0.00  big sub
-8:37.933  whoosh  -24.0  +0.00  big transition whoosh
-8:37.967  whoosh  -22.0  +0.00  whoosh mk_cine (zoom)
-8:46.570  ui      -15.0  +0.30  soft error
-8:49.470  ui      -15.0  +0.30  warning item (low pop)
-8:55.867  whoosh  -22.0  +0.00  whoosh sweep (zoom)
-8:57.800  ui      -11.1  +0.18  tock (card land)
-8:57.868  typing  -22.3  +0.10  key
-8:57.993  typing  -23.3  +0.10  key
-8:58.118  typing  -22.0  +0.10  space
-8:58.243  typing  -22.7  +0.10  key
-8:58.285  typing  -22.0  +0.10  space
-8:58.410  typing  -22.9  +0.10  key
-8:58.493  typing  -22.0  +0.10  space
-8:58.618  typing  -22.5  +0.10  key
-8:58.660  typing  -22.0  +0.10  space
-8:58.785  typing  -23.9  +0.10  key
-9:02.700  whoosh  -22.0  -0.25  whoosh hand (push)
-9:03.267  ui      -16.0  +0.32  pop 887Hz
-9:04.567  ui      -15.5  +0.18  pop 985Hz
-9:08.567  whoosh  -22.0  +0.00  whoosh mk_quick (zoom)
-9:08.967  ui      -15.5  -0.18  pop 885Hz
-9:10.933  whoosh  -22.0  +0.00  whoosh airy (zoom)
-9:11.087  ui      -19.0  +0.06  day 5
-9:11.599  ui      -19.0  +0.19  day 6
-9:12.111  ui      -19.0  +0.32  day 7
-9:12.623  ui      -19.0  +0.45  day 8
-9:13.267  ui      -11.1  +0.01  tock (card land)
-9:18.200  hits    -24.0  +0.00  suck-in
-9:18.267  hits    -17.0  +0.00  big sub
-9:18.300  whoosh  -24.0  +0.00  big transition whoosh
-9:18.333  whoosh  -22.0  +0.00  whoosh mk_wind (zoom)
-9:18.633  ui      -15.1  +0.32  pop 878Hz
-9:20.133  ui      -11.4  -0.28  tock (card land)
-9:21.033  ui      -15.0  -0.18  pop 1100Hz
-9:22.067  ui      -15.3  +0.18  pop 1328Hz
-9:23.100  ui      -15.1  +0.38  pop 1467Hz
-9:28.000  whoosh  -22.0  +0.00  whoosh mk_quick (rise)
-9:28.533  ui      -11.4  +0.14  tock (card land)
-9:30.500  hits    -24.0  +0.00  suck-in
-9:30.567  hits    -17.0  +0.00  big sub
-9:30.600  whoosh  -24.0  +0.00  big transition whoosh
-9:30.633  whoosh  -22.0  +0.00  whoosh cloth (zoom)
-9:31.467  ui      -15.9  +0.00  pop 873Hz
-9:39.700  ui      -15.4  -0.05  pop 987Hz
-9:41.667  whoosh  -22.0  -0.25  whoosh hand (push)
-9:42.051  ui      -15.5  -0.35  list item 1
-9:44.743  ui      -15.5  +0.35  list item 2
-9:47.800  whoosh  -22.0  +0.00  whoosh mk_sweep (zoom)
-9:48.100  ui      -15.2  +0.21  pop 874Hz
-9:49.133  ui      -15.1  -0.11  pop 981Hz
-9:50.300  ui      -10.7  +0.21  tock (card land)
-9:51.300  ui      -15.5  +0.29  pop 1304Hz
-9:55.433  whoosh  -22.0  +0.00  whoosh soft (zoom)
-9:57.233  ui      -15.7  +0.05  pop 876Hz
-9:59.567  ui      -15.3  +0.07  pop 987Hz
-10:00.500  ui      -15.9  +0.18  pop 1121Hz
-10:03.967  whoosh  -22.0  +0.00  whoosh mk_cine (zoom)
-10:04.129  ui      -15.0  +0.00  warning item (low pop)
-10:06.289  ui      -15.0  +0.00  warning item (low pop)
-10:07.574  ui      -15.5  +0.00  list item 3
-10:10.167  whoosh  -22.0  +0.00  whoosh sweep (zoom)
-10:11.133  ui      -15.1  -0.14  pop 889Hz
-10:13.100  ui      -15.8  -0.23  pop 985Hz
-10:15.800  whoosh  -27.0  +0.00  to-face swish
-10:17.400  face    -14.0  +0.35  face thock "I won't give up."
-10:18.500  hits    -16.0  +0.00  from-face sub
-10:18.533  whoosh  -17.0  +0.00  whoosh airy
-10:18.967  ui      -15.8  -0.05  pop 872Hz
-10:19.700  ui      -11.5  -0.05  tock (card land)
-10:21.600  whoosh  -22.0  +0.00  whoosh mk_quick (rise)
-10:22.133  ui      -15.9  -0.14  pop 873Hz
-10:26.967  whoosh  -22.0  +0.00  whoosh airy (zoom)
-10:27.433  ui      -10.6  -0.26  tock (card land)
-10:30.533  ui      -11.3  +0.21  tock (card land)
-10:33.400  hits    -24.0  +0.00  suck-in
-10:33.467  hits    -17.0  +0.00  big sub
-10:33.500  whoosh  -24.0  +0.00  big transition whoosh
-10:33.533  whoosh  -22.0  +0.00  whoosh mk_wind (zoom)
-10:40.367  ui      -11.2  +0.20  tock (card land)
-10:41.167  ui      -15.7  +0.28  pop 988Hz
+time      stem    dB under voice  pan   sound
+0:00.167  ui       -13.7  +0.15  pop
+0:02.200  ui       -13.6  +0.21  pop
+0:03.900  whoosh   -14.9  +0.00  whoosh quick (zoom)
+0:04.333  ui       -14.2  -0.03  pop
+0:04.726  ui       -10.0  -0.35  positive notification
+0:08.700  ui        -9.9  +0.26  hard pop (element lands)
+0:13.000  ui       -14.2  -0.29  pop
+0:14.719  whoosh   -19.0  +0.00  strike-through swish
+0:14.785  ui       -11.0  +0.00  click error
+0:15.975  ui       -11.0  +0.35  click error
+0:18.100  whoosh   -14.5  +0.00  whoosh wind (rise)
+0:20.233  ui       -14.2  -0.17  pop
+0:22.533  whoosh   -14.4  +0.00  whoosh zoom (push)
+0:23.500  ui       -14.6  -0.29  pop
+0:26.900  whoosh   -15.1  +0.00  whoosh cine (zoom)
+0:27.667  ui       -14.1  -0.04  pop
+0:29.000  ui       -10.1  -0.17  hard pop (element lands)
+0:31.367  whoosh   -14.9  +0.00  whoosh wind (rise)
+0:31.700  ui       -13.9  +0.12  pop
+0:34.267  ui       -13.8  +0.25  pop
+0:35.867  whoosh   -14.0  +0.00  whoosh zoom (zoom)
+0:37.667  ui       -10.0  -0.01  hard pop (element lands)
+0:37.667  whoosh   -19.0  -0.01  slide-in swish
+0:41.833  hits     -10.0  +0.00  bass hit (back to graphics)
+0:41.867  whoosh   -14.5  +0.00  whoosh cine
+0:42.067  ui       -10.3  -0.25  hard pop (element lands)
+0:42.967  ui       -10.6  -0.34  hard pop (element lands)
+0:42.967  whoosh   -19.0  -0.34  slide-in swish
+0:46.667  whoosh   -15.0  +0.00  whoosh airsweep (zoom)
+0:47.100  ui       -21.0  +0.00  number roll 1
+0:47.267  ui       -21.0  +0.00  number roll 2
+0:47.367  ui       -21.0  +0.00  number roll 3
+0:47.433  ui       -21.0  +0.00  number roll 4
+0:47.500  ui       -21.0  +0.00  number roll 5
+0:47.533  ui       -21.0  +0.00  number roll 6
+0:47.600  ui       -21.0  +0.00  number roll 7
+0:47.633  ui       -21.0  +0.00  number roll 8
+0:47.667  ui       -21.0  +0.00  number roll 9
+0:47.733  ui       -21.0  +0.00  number roll 10
+0:47.800  ui       -21.0  +0.00  number roll 11
+0:47.900  ui       -21.0  +0.00  number roll 12
+0:48.346  hits     -10.0  +0.00  bass hit (number lands)
+0:48.346  ui       -10.5  +0.00  hard pop (number lands)
+0:50.967  whoosh   -14.9  +0.00  whoosh wind (rise)
+0:53.433  ui       -13.5  +0.10  pop
+0:54.200  ui       -14.6  -0.21  pop
+0:55.467  whoosh   -14.0  +0.00  whoosh zoom (push)
+0:56.857  ui       -13.0  +0.00  list item 1
+0:58.347  ui       -13.0  +0.00  list item 2
+0:59.768  ui       -13.0  +0.00  list item 3
+1:02.733  whoosh   -14.4  +0.00  whoosh wind (zoom)
+1:04.867  ui       -14.4  -0.12  pop
+1:05.567  ui       -14.4  +0.33  pop
+1:07.467  whoosh   -14.7  +0.00  whoosh air (rise)
+1:09.333  ui       -10.7  -0.02  hard pop (element lands)
+1:11.567  ui       -10.1  -0.04  hard pop (element lands)
+1:15.033  hits     -10.0  +0.00  bass hit (back to graphics)
+1:15.067  whoosh   -14.5  +0.00  whoosh cine
+1:15.300  whoosh   -13.0  +0.00  fire whoosh (phone heats up)
+1:16.867  ui       -14.4  -0.12  pop
+1:19.500  whoosh   -14.5  +0.00  whoosh sweep (zoom)
+1:19.933  ui       -15.0  +0.29  node select click
+1:21.833  ui       -15.5  +0.00  node select click
+1:24.600  ui       -14.9  +0.32  node select click
+1:25.200  ui       -15.3  +0.26  node select click
+1:28.133  whoosh   -13.0  +0.00  reverse swell into chapter
+1:28.167  hits      -8.0  +0.00  bass hit (chapter)
+1:28.200  whoosh   -12.5  +0.00  whoosh deep
+1:30.333  ui       -14.5  -0.21  pop
+1:32.733  whoosh   -14.3  +0.00  whoosh zoom (zoom)
+1:33.267  ui       -13.8  -0.12  pop
+1:39.600  whoosh   -14.8  +0.00  whoosh wind (rise)
+1:40.167  ui       -13.8  -0.04  pop
+1:42.100  whoosh   -14.9  +0.00  whoosh fast (zoom)
+1:44.733  ui       -14.4  -0.29  pop
+1:47.567  whoosh   -14.2  +0.00  whoosh quick (zoom)
+1:47.857  hits     -10.0  +0.00  bass hit (number lands)
+1:47.857  ui       -10.5  +0.00  hard pop (number lands)
+1:50.833  whoosh   -14.3  +0.00  whoosh wind (rise)
+1:51.200  ui       -14.1  +0.08  pop
+1:54.033  whoosh   -14.5  +0.00  whoosh air (zoom)
+1:54.533  ui       -14.5  +0.00  pop
+1:56.067  ui       -13.9  -0.33  pop
+1:56.867  ui       -13.5  -0.29  pop
+1:58.033  ui       -11.0  -0.33  hard pop (element lands)
+2:01.233  ui       -10.3  -0.18  hard pop (element lands)
+2:07.767  ui       -10.5  -0.01  hard pop (element lands)
+2:10.633  ui       -10.1  +0.15  hard pop (element lands)
+2:14.867  ui       -13.6  +0.40  pop
+2:16.767  whoosh   -14.1  +0.00  whoosh cine (zoom)
+2:18.900  ui       -14.3  -0.12  pop
+2:21.133  ui       -14.3  +0.11  pop
+2:22.500  whoosh   -13.0  +0.00  reverse swell into chapter
+2:22.533  hits      -8.0  +0.00  bass hit (chapter)
+2:22.567  whoosh   -12.5  +0.00  whoosh deep
+2:23.867  ui       -14.1  -0.04  pop
+2:23.979  typing   -17.3  +0.10  key
+2:24.079  typing   -16.0  +0.10  key
+2:24.179  typing   -16.3  +0.10  key
+2:24.279  typing   -18.0  +0.10  key
+2:24.379  typing   -17.0  +0.10  key
+2:24.479  typing   -16.3  +0.10  space bar
+2:24.579  typing   -17.8  +0.10  space bar
+2:24.679  typing   -16.7  +0.10  key
+2:24.779  typing   -17.8  +0.10  key
+2:24.879  typing   -16.2  +0.10  key
+2:24.979  typing   -15.9  +0.10  key
+2:25.300  ui       -14.3  -0.08  pop
+2:26.900  whoosh   -14.4  +0.00  whoosh sweep (zoom)
+2:28.167  ui       -13.9  -0.08  pop
+2:29.933  ui       -13.9  -0.21  pop
+2:30.400  ui       -13.7  +0.04  pop
+2:33.067  whoosh   -13.9  +0.00  whoosh zoom (push)
+2:36.767  ui       -13.6  -0.29  pop
+2:39.567  ui       -13.9  +0.00  pop
+2:41.000  whoosh   -14.9  +0.00  whoosh airsweep (zoom)
+2:42.833  ui       -14.0  -0.29  pop
+2:43.300  ui       -13.4  +0.04  pop
+2:44.900  whoosh   -14.4  +0.00  whoosh fast (zoom)
+2:45.500  ui       -15.5  -0.32  node select click
+2:49.000  ui       -15.2  -0.01  node select click
+2:51.300  ui       -14.9  +0.35  node select click
+2:52.867  whoosh   -14.5  +0.00  whoosh quick (zoom)
+2:54.173  ui       -10.0  +0.00  positive notification
+2:59.433  ui       -10.9  -0.28  hard pop (element lands)
+3:00.867  whoosh   -13.0  +0.00  reverse swell into chapter
+3:00.900  hits      -8.0  +0.00  bass hit (chapter)
+3:00.933  whoosh   -12.5  +0.00  whoosh deep
+3:03.800  whoosh   -14.7  +0.00  whoosh wind (zoom)
+3:04.233  ui       -14.6  +0.31  node select click
+3:04.800  ui       -14.7  -0.11  node select click
+3:06.633  ui       -14.8  +0.34  node select click
+3:08.900  whoosh   -14.4  +0.00  whoosh air (zoom)
+3:09.425  typing   -17.8  +0.10  key
+3:09.533  typing   -17.4  +0.10  space bar
+3:09.642  typing   -16.7  +0.10  key
+3:09.750  typing   -17.0  +0.10  key
+3:09.858  typing   -17.4  +0.10  key
+3:09.967  typing   -17.3  +0.10  space bar
+3:10.075  typing   -16.1  +0.10  key
+3:10.183  typing   -17.1  +0.10  key
+3:10.292  typing   -17.6  +0.10  space bar
+3:10.400  typing   -15.9  +0.10  key
+3:10.508  typing   -17.4  +0.10  key
+3:10.617  typing   -16.8  +0.10  key
+3:10.725  typing   -15.8  +0.10  key
+3:11.467  ui       -13.7  +0.00  pop
+3:14.300  whoosh   -14.8  +0.00  whoosh zoom (push)
+3:17.533  ui       -13.8  +0.04  pop
+3:21.033  whoosh   -14.1  +0.00  whoosh sweep (zoom)
+3:21.433  ui       -10.2  -0.26  hard pop (element lands)
+3:22.800  ui       -10.9  -0.01  hard pop (element lands)
+3:22.800  whoosh   -19.0  -0.01  slide-in swish
+3:25.000  ui       -10.3  +0.17  hard pop (element lands)
+3:25.000  whoosh   -19.0  +0.17  slide-in swish
+3:28.667  whoosh   -14.1  +0.00  whoosh zoom (zoom)
+3:29.133  ui       -12.2  +0.13  message pop
+3:29.225  typing   -15.9  +0.10  key
+3:29.350  typing   -16.3  +0.10  key
+3:29.475  typing   -16.5  +0.10  key
+3:29.600  typing   -16.5  +0.10  key
+3:29.725  typing   -16.7  +0.10  key
+3:29.850  typing   -17.7  +0.10  space bar
+3:29.975  typing   -16.6  +0.10  key
+3:30.100  typing   -17.1  +0.10  key
+3:30.225  typing   -17.6  +0.10  key
+3:30.350  typing   -16.2  +0.10  key
+3:33.133  whoosh   -14.9  +0.00  whoosh airsweep (push)
+3:34.167  ui       -10.2  -0.12  hard pop (element lands)
+3:35.000  ui       -13.9  -0.33  pop
+3:36.233  whoosh   -14.5  +0.00  whoosh fast (zoom)
+3:37.200  ui       -10.4  +0.21  hard pop (element lands)
+3:38.767  whoosh   -14.8  +0.00  whoosh quick (zoom)
+3:39.367  ui       -13.8  -0.29  pop
+3:40.333  ui       -14.0  -0.17  pop
+3:43.567  ui       -11.0  +0.25  hard pop (element lands)
+3:43.567  whoosh   -19.0  +0.25  slide-in swish
+3:44.433  ui       -14.2  +0.25  pop
+3:46.100  whoosh   -15.0  +0.00  whoosh wind (rise)
+3:47.733  ui       -13.9  +0.12  pop
+3:50.033  whoosh   -14.0  +0.00  whoosh air (zoom)
+3:50.467  ui       -15.1  +0.31  node select click
+3:53.367  ui       -15.1  -0.08  node select click
+3:56.200  ui       -14.6  +0.31  node select click
+3:57.000  ui       -15.4  +0.29  node select click
+3:58.367  whoosh   -14.6  +0.00  whoosh cine (zoom)
+3:58.800  ui       -10.6  +0.30  hard pop (element lands)
+3:59.400  ui       -10.5  -0.31  hard pop (element lands)
+4:03.300  ui       -10.5  +0.21  hard pop (element lands)
+4:04.000  ui       -14.6  +0.29  node select click
+4:07.667  whoosh   -14.9  +0.00  whoosh sweep (zoom)
+4:08.100  ui       -11.1  +0.29  hard pop (element lands)
+4:09.100  ui       -10.5  -0.21  hard pop (element lands)
+4:09.100  whoosh   -19.0  -0.21  slide-in swish
+4:09.833  ui       -11.0  -0.03  hard pop (element lands)
+4:09.833  whoosh   -19.0  -0.03  slide-in swish
+4:10.567  ui       -10.5  +0.24  hard pop (element lands)
+4:10.567  whoosh   -19.0  +0.24  slide-in swish
+4:15.367  whoosh   -14.3  +0.00  whoosh zoom (push)
+4:16.300  ui       -14.1  -0.29  pop
+4:19.800  whoosh   -14.9  +0.00  whoosh airsweep (zoom)
+4:21.568  ui       -10.0  +0.00  positive notification
+4:24.067  ui       -10.2  -0.11  hard pop (element lands)
+4:25.767  whoosh   -13.0  +0.00  reverse swell into chapter
+4:25.800  hits      -8.0  +0.00  bass hit (chapter)
+4:25.833  whoosh   -12.5  +0.00  whoosh deep
+4:31.467  whoosh   -14.0  +0.00  whoosh fast (zoom)
+4:32.233  ui       -14.3  -0.12  pop
+4:32.600  ui       -13.6  +0.12  pop
+4:37.467  ui       -14.1  -0.04  pop
+4:37.733  ui       -13.7  +0.15  pop
+4:39.100  whoosh   -14.8  +0.00  whoosh zoom (push)
+4:42.133  ui       -14.5  -0.19  pop
+4:45.167  ui       -14.2  +0.34  pop
+4:50.417  ui       -11.0  +0.00  click error
+4:51.667  ui       -11.0  +0.21  hard pop (element lands)
+4:55.167  whoosh   -15.1  +0.00  whoosh wind (zoom)
+4:55.600  ui       -15.5  +0.33  node select click
+4:59.600  ui       -15.3  +0.02  node select click
+5:02.733  ui       -10.2  +0.19  hard pop (element lands)
+5:06.933  whoosh   -14.9  +0.00  whoosh zoom (push)
+5:08.067  ui       -14.6  +0.25  pop
+5:13.567  whoosh   -14.7  +0.00  whoosh cine (zoom)
+5:15.953  typing   -16.0  +0.10  key
+5:16.078  typing   -15.9  +0.10  key
+5:16.203  typing   -17.8  +0.10  key
+5:16.328  typing   -17.7  +0.10  key
+5:16.453  typing   -17.9  +0.10  key
+5:16.578  typing   -17.8  +0.10  key
+5:16.703  typing   -16.0  +0.10  key
+5:16.828  typing   -17.3  +0.10  key
+5:16.953  typing   -17.1  +0.10  key
+5:19.133  ui       -13.0  +0.17  message pop
+5:19.213  typing   -16.4  +0.10  key
+5:19.338  typing   -17.3  +0.10  key
+5:19.463  typing   -16.9  +0.10  key
+5:19.588  typing   -17.5  +0.10  key
+5:19.713  typing   -17.7  +0.10  space bar
+5:19.838  typing   -17.4  +0.10  space bar
+5:19.963  typing   -16.8  +0.10  key
+5:20.088  typing   -17.4  +0.10  key
+5:24.000  whoosh   -14.5  +0.00  whoosh sweep (zoom)
+5:27.400  ui       -13.6  +0.25  pop
+5:32.333  hits     -10.0  +0.00  bass hit (back to graphics)
+5:32.367  whoosh   -14.5  +0.00  whoosh cine
+5:32.467  ui       -14.2  -0.04  pop
+5:34.300  ui       -13.5  +0.00  pop
+5:36.167  whoosh   -13.0  +0.00  reverse swell into chapter
+5:36.200  hits      -8.0  +0.00  bass hit (chapter)
+5:36.233  whoosh   -12.5  +0.00  whoosh deep
+5:37.300  ui       -10.2  +0.04  hard pop (element lands)
+5:38.700  whoosh   -14.0  +0.00  whoosh zoom (zoom)
+5:39.033  ui       -10.9  +0.30  hard pop (element lands)
+5:40.000  ui       -14.5  -0.19  pop
+5:44.133  ui       -13.6  -0.25  pop
+5:44.933  ui       -14.1  +0.24  pop
+5:46.967  whoosh   -14.3  +0.00  whoosh airsweep (zoom)
+5:48.867  ui       -13.5  -0.29  pop
+5:49.333  ui       -13.4  +0.29  pop
+5:50.833  ui       -13.8  -0.38  pop
+5:51.333  ui       -14.4  +0.08  pop
+5:51.667  ui       -13.7  +0.46  pop
+5:59.800  whoosh   -14.7  +0.00  whoosh fast (zoom)
+6:01.167  ui       -15.2  -0.16  node select click
+6:06.000  ui       -10.5  +0.22  hard pop (element lands)
+6:08.200  whoosh   -13.0  +0.00  reverse swell into chapter
+6:08.233  hits      -8.0  +0.00  bass hit (chapter)
+6:08.267  whoosh   -12.5  +0.00  whoosh deep
+6:11.733  ui       -13.4  -0.04  pop
+6:14.415  ui       -11.0  +0.00  click error
+6:18.100  ui       -10.5  +0.06  hard pop (element lands)
+6:23.853  ui       -15.0  -0.50  check 1
+6:24.258  ui       -15.0  -0.39  check 2
+6:24.663  ui       -15.0  -0.28  check 3
+6:25.067  ui       -15.0  -0.17  check 4
+6:25.472  ui       -15.0  -0.06  check 5
+6:25.876  ui       -15.0  +0.05  check 6
+6:26.281  ui       -15.0  +0.16  check 7
+6:26.686  ui       -15.0  +0.27  check 8
+6:27.090  ui       -15.0  +0.38  check 9
+6:27.495  ui       -15.0  +0.49  check 10
+6:28.967  whoosh   -15.1  +0.00  whoosh quick (zoom)
+6:29.460  ui       -16.0  -0.45  day tick 1
+6:29.686  ui       -16.0  -0.15  day tick 2
+6:29.913  ui       -16.0  +0.15  day tick 3
+6:30.139  ui       -16.0  +0.45  day tick 4
+6:30.500  ui       -10.0  +0.00  hard pop (element lands)
+6:34.467  whoosh   -14.9  +0.00  whoosh wind (zoom)
+6:39.191  ui       -10.0  +0.00  positive notification
+6:40.500  whoosh   -13.0  +0.00  reverse swell into chapter
+6:40.533  hits      -8.0  +0.00  bass hit (chapter)
+6:40.567  whoosh   -12.5  +0.00  whoosh deep
+6:41.167  ui       -14.2  +0.08  pop
+6:44.700  ui       -13.9  +0.12  pop
+6:46.033  ui       -14.4  -0.17  pop
+6:47.900  whoosh   -13.9  +0.00  whoosh air (zoom)
+6:51.433  ui       -14.1  -0.21  pop
+6:51.633  whoosh   -14.5  +0.00  whoosh zoom (push)
+6:54.592  whoosh   -16.0  +0.00  cube -> curve sweep
+6:55.025  ui       -14.0  +0.00  curves settle
+6:59.033  whoosh   -14.3  +0.00  whoosh sweep (zoom)
+6:59.229  ui       -13.0  +0.00  list item 1
+7:02.181  ui       -13.0  +0.00  list item 2
+7:05.134  ui       -13.0  +0.00  warning item (low pop)
+7:07.200  whoosh   -15.0  +0.00  whoosh zoom (zoom)
+7:08.167  ui       -14.0  -0.18  pop
+7:09.833  ui       -10.0  -0.25  hard pop (element lands)
+7:12.333  ui       -10.1  -0.25  hard pop (element lands)
+7:14.000  ui       -14.0  -0.12  pop
+7:14.800  ui       -10.6  -0.25  hard pop (element lands)
+7:17.333  ui       -10.1  -0.25  hard pop (element lands)
+7:18.800  whoosh   -15.1  +0.00  whoosh airsweep (zoom)
+7:19.400  ui       -11.1  -0.21  hard pop (element lands)
+7:21.300  ui       -10.2  +0.16  hard pop (element lands)
+7:23.267  whoosh   -13.0  +0.00  reverse swell into chapter
+7:23.300  hits      -8.0  +0.00  bass hit (chapter)
+7:23.333  whoosh   -12.5  +0.00  whoosh deep
+7:25.167  ui       -10.7  +0.05  hard pop (element lands)
+7:28.300  whoosh   -13.0  +0.00  reverse swell into chapter
+7:28.333  hits      -8.0  +0.00  bass hit (chapter)
+7:28.367  whoosh   -12.5  +0.00  whoosh deep
+7:30.900  whoosh   -14.1  +0.00  whoosh fast (zoom)
+7:31.633  ui       -10.9  -0.24  hard pop (element lands)
+7:32.433  ui       -13.9  -0.18  pop
+7:34.233  ui       -10.1  +0.33  hard pop (element lands)
+7:35.167  ui       -13.7  +0.26  pop
+7:38.700  whoosh   -14.4  +0.00  whoosh quick (zoom)
+7:39.833  ui       -15.0  -0.04  page turn
+7:40.333  ui       -18.6  +0.17  pen tick
+7:42.633  ui       -18.6  +0.09  pen tick
+7:44.300  whoosh   -14.7  +0.00  whoosh wind (rise)
+7:45.733  ui       -10.8  -0.21  hard pop (element lands)
+7:46.200  ui       -10.9  +0.17  hard pop (element lands)
+7:49.033  whoosh   -14.7  +0.00  whoosh air (zoom)
+7:52.700  ui       -15.0  -0.04  page turn
+7:56.567  whoosh   -15.0  +0.00  whoosh cine (zoom)
+7:57.567  ui       -14.2  +0.12  pop
+7:59.867  ui       -13.5  +0.04  pop
+8:01.067  whoosh   -14.9  +0.00  whoosh sweep (zoom)
+8:02.767  ui       -15.2  +0.09  glitch (BugDemo)
+8:03.167  ui       -13.9  +0.21  pop
+8:03.967  ui       -14.1  +0.29  pop
+8:06.100  ui       -15.2  +0.01  glitch (BugDemo)
+8:10.333  ui       -15.1  +0.04  glitch (BugDemo)
+8:14.167  hits     -10.0  +0.00  bass hit (back to graphics)
+8:14.200  whoosh   -14.5  +0.00  whoosh cine
+8:14.267  ui       -15.5  +0.16  glitch (BugDemo)
+8:17.933  ui       -13.9  +0.21  pop
+8:20.800  ui       -13.5  +0.38  pop
+8:22.000  ui       -15.2  +0.06  glitch (BugDemo)
+8:22.867  ui       -14.1  +0.12  pop
+8:24.300  whoosh   -15.1  +0.00  whoosh zoom (zoom)
+8:27.867  ui       -13.5  -0.38  pop
+8:32.800  whoosh   -14.1  +0.00  whoosh wind (rise)
+8:34.867  ui       -13.5  -0.29  pop
+8:35.333  ui       -13.5  +0.04  pop
+8:37.833  whoosh   -13.0  +0.00  reverse swell into chapter
+8:37.867  hits      -8.0  +0.00  bass hit (chapter)
+8:37.900  whoosh   -12.5  +0.00  whoosh deep
+8:46.570  ui       -11.0  +0.30  click error
+8:49.470  ui       -13.0  +0.30  warning item (low pop)
+8:50.467  ui       -15.4  -0.23  glitch (lag stutter)
+8:50.933  ui       -15.6  -0.20  glitch (lag stutter)
+8:51.633  ui       -15.4  -0.25  glitch (lag stutter)
+8:52.100  ui       -15.1  -0.24  glitch (lag stutter)
+8:55.133  ui       -14.8  -0.25  glitch (lag stutter)
+8:55.833  whoosh   -14.5  +0.00  whoosh fast (zoom)
+8:57.800  ui       -12.6  +0.17  message pop
+8:57.868  typing   -16.2  +0.10  key
+8:57.993  typing   -18.2  +0.10  key
+8:58.118  typing   -18.1  +0.10  space bar
+8:58.243  typing   -16.7  +0.10  key
+8:58.368  typing   -16.5  +0.10  key
+8:58.493  typing   -17.7  +0.10  space bar
+8:58.618  typing   -16.0  +0.10  key
+8:58.743  typing   -17.0  +0.10  key
+9:02.667  whoosh   -14.9  +0.00  whoosh zoom (push)
+9:03.267  ui       -13.7  +0.29  pop
+9:04.567  ui       -13.8  +0.17  pop
+9:08.533  whoosh   -14.2  +0.00  whoosh wind (zoom)
+9:08.967  ui       -14.3  -0.17  pop
+9:10.900  whoosh   -14.9  +0.00  whoosh air (zoom)
+9:11.087  ui       -16.0  +0.06  day tick 5
+9:11.599  ui       -16.0  +0.19  day tick 6
+9:12.111  ui       -16.0  +0.32  day tick 7
+9:12.623  ui       -16.0  +0.45  day tick 8
+9:13.267  ui       -10.3  +0.01  hard pop (element lands)
+9:18.200  whoosh   -13.0  +0.00  reverse swell into chapter
+9:18.233  hits      -8.0  +0.00  bass hit (chapter)
+9:18.267  whoosh   -12.5  +0.00  whoosh deep
+9:18.633  ui       -14.2  +0.29  pop
+9:20.133  ui       -10.8  -0.25  hard pop (element lands)
+9:21.033  ui       -14.3  -0.17  pop
+9:22.067  ui       -13.6  +0.17  pop
+9:23.100  ui       -13.4  +0.35  pop
+9:27.967  whoosh   -15.0  +0.00  whoosh wind (rise)
+9:28.533  ui       -10.7  +0.12  hard pop (element lands)
+9:30.500  whoosh   -13.0  +0.00  reverse swell into chapter
+9:30.533  hits      -8.0  +0.00  bass hit (chapter)
+9:30.567  whoosh   -12.5  +0.00  whoosh deep
+9:31.467  ui       -14.2  +0.00  pop
+9:39.700  ui       -14.5  -0.04  pop
+9:41.633  whoosh   -14.4  +0.00  whoosh zoom (push)
+9:42.051  ui       -13.0  -0.35  list item 1
+9:44.743  ui       -13.0  +0.35  list item 2
+9:47.767  whoosh   -14.0  +0.00  whoosh airsweep (zoom)
+9:48.100  ui       -14.6  +0.19  pop
+9:49.133  ui       -13.5  -0.10  pop
+9:50.300  ui       -10.8  +0.19  hard pop (element lands)
+9:51.300  ui       -13.5  +0.26  pop
+9:55.400  whoosh   -15.1  +0.00  whoosh fast (zoom)
+9:57.233  ui       -14.1  +0.04  pop
+9:59.567  ui       -13.6  +0.06  pop
+10:00.500  ui       -14.4  +0.17  pop
+10:03.933  whoosh   -14.1  +0.00  whoosh quick (zoom)
+10:04.129  ui       -13.0  +0.00  warning item (low pop)
+10:06.289  ui       -13.0  +0.00  warning item (low pop)
+10:07.574  ui       -13.0  +0.00  list item 3
+10:10.133  whoosh   -14.9  +0.00  whoosh wind (zoom)
+10:11.133  ui       -13.7  -0.12  pop
+10:13.100  ui       -13.5  -0.21  pop
+10:18.500  hits     -10.0  +0.00  bass hit (back to graphics)
+10:18.533  whoosh   -14.5  +0.00  whoosh cine
+10:18.967  ui       -14.1  -0.04  pop
+10:19.700  ui       -10.0  -0.04  hard pop (element lands)
+10:21.567  whoosh   -15.0  +0.00  whoosh wind (rise)
+10:22.133  ui       -13.9  -0.12  pop
+10:26.933  whoosh   -15.1  +0.00  whoosh cine (zoom)
+10:27.433  ui       -10.6  -0.23  hard pop (element lands)
+10:30.533  ui       -10.4  +0.19  hard pop (element lands)
+10:30.533  whoosh   -19.0  +0.19  slide-in swish
+10:33.400  whoosh   -13.0  +0.00  reverse swell into chapter
+10:33.433  hits      -8.0  +0.00  bass hit (chapter)
+10:33.467  whoosh   -12.5  +0.00  whoosh deep
+10:40.367  ui       -10.2  +0.18  hard pop (element lands)
+10:41.167  ui       -13.6  +0.25  pop
