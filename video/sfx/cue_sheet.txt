@@ -1,0 +1,1027 @@
+time      stem    level  pan   sound
+0:00.167  ui      -10.6  +0.17  pop 667Hz
+0:00.367  ui      -18.3  +0.32  tick
+0:01.000  ui      -17.6  +0.14  tick
+0:01.167  ui      -18.5  +0.23  tick
+0:01.467  ui      -10.7  +0.14  pop 1173Hz
+0:01.700  ui      -11.2  +0.23  pop 519Hz
+0:01.967  ui      -18.1  +0.14  tick
+0:02.200  ui      -11.0  +0.23  pop 661Hz
+0:03.600  ui      -17.7  +0.23  tick
+0:03.867  hits    -19.0  +0.00  soft sub
+0:03.933  whoosh  -17.0  +0.00  whoosh airy (zoom)
+0:03.933  whoosh  -27.0  +0.00  whoosh body
+0:04.333  ui      -10.9  -0.03  pop 672Hz
+0:04.533  ui      -10.8  +0.32  card land
+0:05.700  ui      -11.5  -0.02  pop 864Hz
+0:05.900  ui      -18.0  +0.00  tick
+0:06.133  ui      -17.6  +0.05  tick
+0:08.700  ui      -10.5  +0.29  card land
+0:09.033  ui      -11.3  +0.23  pop 576Hz
+0:09.167  ui      -17.8  +0.41  tick
+0:13.000  ui      -11.3  -0.32  pop 780Hz
+0:14.367  ui      -10.7  +0.05  pop 868Hz
+0:14.500  ui      -11.2  -0.06  pop 1063Hz
+0:15.867  ui      -17.7  +0.41  tick
+0:16.000  ui      -10.4  +0.26  card land
+0:18.067  hits    -19.0  +0.00  soft sub
+0:18.133  whoosh  -27.0  +0.00  whoosh body
+0:18.133  whoosh  -17.0  +0.00  whoosh swish (rise)
+0:18.667  ui      -18.0  -0.05  tick
+0:18.900  ui      -11.0  +0.05  pop 669Hz
+0:19.400  ui      -17.9  +0.23  tick
+0:20.233  ui      -11.4  -0.18  pop 876Hz
+0:21.400  ui      -11.3  -0.05  pop 1060Hz
+0:21.567  ui      -11.1  +0.14  pop 1198Hz
+0:22.500  hits    -19.0  +0.00  soft sub
+0:22.567  whoosh  -27.0  +0.00  whoosh body
+0:22.567  whoosh  -17.0  -0.25  whoosh stick (push)
+0:23.100  ui      -17.9  -0.23  tick
+0:23.500  ui      -10.9  -0.32  pop 664Hz
+0:23.700  ui      -18.1  -0.05  tick
+0:24.433  ui      -18.3  -0.14  tick
+0:25.633  ui      -18.4  -0.41  tick
+0:26.867  hits    -19.0  +0.00  soft sub
+0:26.933  whoosh  -27.0  +0.00  whoosh body
+0:26.933  whoosh  -17.0  +0.00  whoosh cloth (zoom)
+0:27.400  ui      -10.5  -0.14  pop 581Hz
+0:27.667  ui      -11.2  -0.05  pop 669Hz
+0:28.133  ui      -10.8  +0.14  pop 772Hz
+0:29.000  ui      -10.1  -0.18  card land
+0:29.267  ui      -17.9  +0.05  tick
+0:29.467  ui      -18.3  +0.14  tick
+0:30.100  ui      -10.6  -0.05  pop 524Hz
+0:30.300  ui      -17.6  +0.14  tick
+0:31.000  ui      -17.9  -0.14  tick
+0:31.333  hits    -19.0  +0.00  soft sub
+0:31.400  whoosh  -27.0  +0.00  whoosh body
+0:31.400  whoosh  -17.0  +0.00  whoosh swish (rise)
+0:31.700  ui      -11.1  +0.14  pop 585Hz
+0:32.000  ui      -18.3  -0.23  tick
+0:32.133  ui      -10.6  -0.09  pop 783Hz
+0:32.267  ui      -11.0  +0.09  pop 874Hz
+0:32.433  ui      -18.5  +0.23  tick
+0:32.567  ui      -18.1  +0.32  tick
+0:34.267  ui      -11.4  +0.28  pop 533Hz
+0:34.500  ui      -10.8  +0.00  pop 586Hz
+0:34.700  ui      -17.6  -0.14  tick
+0:35.067  ui      -18.2  +0.32  tick
+0:35.833  hits    -19.0  +0.00  soft sub
+0:35.900  whoosh  -27.0  +0.00  whoosh body
+0:35.900  whoosh  -17.0  +0.00  whoosh sweep (zoom)
+0:36.433  ui      -17.8  +0.05  tick
+0:37.667  ui      -10.6  -0.01  card land
+0:37.967  ui      -10.6  -0.05  pop 650Hz
+0:38.133  ui      -17.6  +0.05  tick
+0:39.267  ui      -17.7  +0.14  tick
+0:39.567  whoosh  -27.0  +0.00  to-face swish
+0:39.767  face    -22.0  +0.35  face tick "Some of you think"
+0:40.900  face    -14.0  +0.35  face thock "I'm crazy."
+0:41.833  hits    -16.0  +0.00  from-face sub
+0:41.867  whoosh  -17.0  +0.00  whoosh airy
+0:42.067  ui      -10.2  -0.28  card land
+0:42.233  ui      -10.2  +0.28  card land
+0:42.633  ui      -10.9  -0.14  pop 667Hz
+0:42.967  ui      -10.3  -0.37  card land
+0:43.800  ui      -18.3  -0.32  tick
+0:43.933  ui      -18.3  -0.14  tick
+0:45.167  ui      -10.7  +0.35  card land
+0:46.133  ui      -11.2  +0.32  pop 518Hz
+0:46.633  hits    -19.0  +0.00  soft sub
+0:46.700  whoosh  -27.0  +0.00  whoosh body
+0:46.700  whoosh  -17.0  +0.00  whoosh hand (zoom)
+0:47.033  ui      -17.5  -0.05  tick
+0:47.300  ui      -10.0  +0.00  card land
+0:47.767  ui      -11.0  +0.14  pop 797Hz
+0:48.100  ui      -10.9  +0.09  pop 877Hz
+0:48.333  ui      -10.6  +0.05  pop 1043Hz
+0:48.800  ui      -18.4  +0.05  tick
+0:50.933  hits    -19.0  +0.00  soft sub
+0:51.000  whoosh  -27.0  +0.00  whoosh body
+0:51.000  whoosh  -17.0  +0.00  whoosh swish (rise)
+0:51.633  ui      -11.1  -0.05  pop 660Hz
+0:51.867  ui      -11.2  +0.09  pop 794Hz
+0:53.200  ui      -17.8  -0.23  tick
+0:53.433  ui      -10.9  +0.11  pop 1067Hz
+0:54.200  ui      -11.2  -0.23  pop 1170Hz
+0:55.433  hits    -19.0  +0.00  soft sub
+0:55.500  whoosh  -27.0  +0.00  whoosh body
+0:55.500  whoosh  -17.0  -0.25  whoosh stick (push)
+0:55.900  ui      -11.4  +0.05  pop 652Hz
+0:58.200  ui      -10.1  +0.02  card land
+0:59.700  ui      -10.4  -0.14  card land
+1:02.700  hits    -19.0  +0.00  soft sub
+1:02.767  whoosh  -17.0  +0.00  whoosh blade (zoom)
+1:02.767  whoosh  -27.0  +0.00  whoosh body
+1:03.100  ui      -17.9  -0.05  tick
+1:03.267  ui      -18.2  +0.05  tick
+1:04.400  ui      -10.5  -0.32  pop 658Hz
+1:04.867  ui      -10.9  -0.14  pop 774Hz
+1:05.567  ui      -11.4  +0.37  pop 877Hz
+1:06.300  ui      -17.7  +0.09  tick
+1:07.433  hits    -19.0  +0.00  soft sub
+1:07.500  whoosh  -27.0  +0.00  whoosh body
+1:07.500  whoosh  -17.0  +0.00  whoosh swish (rise)
+1:09.333  ui      -10.3  -0.02  card land
+1:09.567  ui      -10.2  +0.18  card land
+1:10.033  ui      -11.0  -0.20  pop 895Hz
+1:10.200  ui      -18.5  -0.14  tick
+1:10.867  ui      -18.5  -0.05  tick
+1:11.567  ui      -10.8  -0.05  card land
+1:11.667  whoosh  -27.0  +0.00  to-face swish
+1:11.900  face    -22.0  +0.35  face tick "What's the harm"
+1:13.267  face    -14.0  +0.35  face thock "in trying once?"
+1:15.033  hits    -16.0  +0.00  from-face sub
+1:15.067  whoosh  -17.0  +0.00  whoosh airy
+1:15.300  ui      -10.4  +0.00  card land
+1:15.833  ui      -18.3  -0.05  tick
+1:16.333  ui      -17.8  -0.05  tick
+1:16.867  ui      -11.2  -0.14  pop 798Hz
+1:17.400  ui      -18.0  -0.05  tick
+1:17.567  ui      -17.8  -0.23  tick
+1:17.900  ui      -17.9  -0.05  tick
+1:18.433  ui      -17.9  -0.05  tick
+1:18.933  ui      -18.5  -0.05  tick
+1:19.467  hits    -19.0  +0.00  soft sub
+1:19.533  whoosh  -27.0  +0.00  whoosh body
+1:19.533  whoosh  -17.0  +0.00  whoosh soft (zoom)
+1:19.933  ui      -10.5  +0.32  pop 531Hz
+1:20.067  ui      -11.4  -0.37  pop 584Hz
+1:20.800  ui      -11.4  -0.26  pop 663Hz
+1:21.833  ui      -10.7  +0.00  pop 778Hz
+1:22.367  ui      -10.7  -0.05  pop 867Hz
+1:22.500  ui      -10.7  -0.05  pop 1063Hz
+1:22.733  ui      -17.9  +0.14  tick
+1:24.600  ui      -10.9  +0.35  pop 526Hz
+1:25.200  ui      -10.8  +0.29  pop 590Hz
+1:25.367  ui      -10.7  +0.41  pop 667Hz
+1:25.500  ui      -17.8  +0.50  tick
+1:27.667  ui      -17.6  +0.14  tick
+1:28.133  hits    -20.0  +0.00  suck-in
+1:28.200  hits    -15.0  +0.00  big sub
+1:28.267  whoosh  -27.0  +0.00  whoosh body
+1:28.267  whoosh  -17.0  +0.00  whoosh swish (zoom)
+1:29.000  ui      -18.3  -0.05  tick
+1:29.233  ui      -18.5  +0.05  tick
+1:29.467  ui      -18.3  +0.14  tick
+1:29.700  ui      -10.9  +0.23  pop 896Hz
+1:30.333  ui      -11.2  -0.23  pop 1045Hz
+1:30.567  ui      -10.3  +0.11  card land
+1:31.933  ui      -18.4  +0.05  tick
+1:32.700  hits    -19.0  +0.00  soft sub
+1:32.767  whoosh  -27.0  +0.00  whoosh body
+1:32.767  whoosh  -17.0  +0.00  whoosh plank (zoom)
+1:33.267  ui      -10.8  -0.14  pop 595Hz
+1:35.100  ui      -18.1  +0.23  tick
+1:37.767  ui      -18.0  -0.14  tick
+1:39.567  hits    -19.0  +0.00  soft sub
+1:39.633  whoosh  -27.0  +0.00  whoosh body
+1:39.633  whoosh  -17.0  +0.00  whoosh swish (rise)
+1:40.167  ui      -11.3  -0.05  pop 520Hz
+1:40.400  ui      -18.0  +0.14  tick
+1:40.767  ui      -17.7  -0.05  tick
+1:41.733  ui      -17.9  +0.00  tick
+1:42.067  hits    -19.0  +0.00  soft sub
+1:42.133  whoosh  -27.0  +0.00  whoosh body
+1:42.133  whoosh  -17.0  +0.00  whoosh stick (zoom)
+1:42.667  ui      -18.4  +0.14  tick
+1:44.733  ui      -10.7  -0.32  pop 772Hz
+1:44.933  ui      -11.4  -0.14  pop 865Hz
+1:45.200  ui      -10.6  +0.05  pop 1037Hz
+1:45.467  ui      -17.7  +0.28  tick
+1:46.267  ui      -17.9  +0.14  tick
+1:47.233  ui      -18.1  +0.18  tick
+1:47.533  hits    -19.0  +0.00  soft sub
+1:47.600  whoosh  -17.0  +0.00  whoosh airy (zoom)
+1:47.600  whoosh  -27.0  +0.00  whoosh body
+1:48.333  ui      -17.6  -0.05  tick
+1:49.667  ui      -17.8  +0.14  tick
+1:50.800  hits    -19.0  +0.00  soft sub
+1:50.867  whoosh  -27.0  +0.00  whoosh body
+1:50.867  whoosh  -17.0  +0.00  whoosh swish (rise)
+1:51.200  ui      -11.4  +0.09  pop 593Hz
+1:51.467  ui      -10.7  +0.23  pop 664Hz
+1:52.133  ui      -18.1  -0.05  tick
+1:53.933  hits    -20.0  +0.00  suck-in
+1:54.000  hits    -15.0  +0.00  big sub
+1:54.067  whoosh  -27.0  +0.00  whoosh body
+1:54.067  whoosh  -17.0  +0.00  whoosh cloth (zoom)
+1:54.400  ui      -18.0  -0.18  tick
+1:54.533  ui      -10.7  +0.00  pop 774Hz
+1:54.667  ui      -11.0  +0.18  pop 889Hz
+1:54.800  ui      -10.6  +0.37  pop 1031Hz
+1:55.400  ui      -17.7  +0.05  tick
+1:56.067  ui      -10.9  -0.37  pop 528Hz
+1:56.533  ui      -17.6  -0.41  tick
+1:56.867  ui      -10.7  -0.32  pop 667Hz
+1:58.033  ui      -10.4  -0.37  card land
+1:58.833  ui      -10.7  -0.14  pop 889Hz
+2:01.233  ui      -10.6  -0.20  card land
+2:02.033  ui      -11.1  +0.05  pop 1153Hz
+2:02.933  ui      -18.0  -0.05  tick
+2:03.167  ui      -18.1  +0.23  tick
+2:07.767  ui      -10.3  -0.02  card land
+2:08.667  ui      -17.7  +0.23  tick
+2:09.333  ui      -18.1  +0.14  tick
+2:09.633  ui      -18.4  +0.23  tick
+2:10.633  ui      -10.0  +0.17  card land
+2:11.533  ui      -17.8  +0.41  tick
+2:12.467  ui      -17.6  +0.41  tick
+2:14.733  ui      -18.4  +0.46  tick
+2:14.867  ui      -10.5  +0.44  pop 772Hz
+2:15.067  ui      -11.3  +0.32  pop 883Hz
+2:15.533  ui      -17.7  +0.05  tick
+2:15.733  ui      -11.3  +0.23  pop 1195Hz
+2:15.867  ui      -17.7  +0.46  tick
+2:16.733  hits    -19.0  +0.00  soft sub
+2:16.800  whoosh  -27.0  +0.00  whoosh body
+2:16.800  whoosh  -17.0  +0.00  whoosh sweep (zoom)
+2:17.200  ui      -11.4  -0.05  pop 523Hz
+2:17.433  ui      -11.2  +0.05  pop 583Hz
+2:18.900  ui      -10.8  -0.14  pop 658Hz
+2:20.133  ui      -17.5  +0.09  tick
+2:20.300  ui      -17.6  +0.23  tick
+2:20.933  ui      -11.3  -0.05  pop 1042Hz
+2:21.133  ui      -11.3  +0.12  pop 1157Hz
+2:22.267  ui      -18.0  -0.18  tick
+2:22.500  hits    -20.0  +0.00  suck-in
+2:22.567  hits    -15.0  +0.00  big sub
+2:22.633  whoosh  -27.0  +0.00  whoosh body
+2:22.633  whoosh  -17.0  +0.00  whoosh hand (zoom)
+2:23.867  ui      -11.4  -0.05  pop 516Hz
+2:23.979  typing  -22.0  +0.10  key
+2:24.079  typing  -22.5  +0.10  key
+2:24.104  typing  -22.0  +0.10  space
+2:24.204  typing  -22.0  +0.10  space
+2:24.304  typing  -22.7  +0.10  key
+2:24.329  typing  -22.0  +0.10  space
+2:24.429  typing  -23.6  +0.10  key
+2:24.479  typing  -22.0  +0.10  space
+2:24.579  typing  -22.0  +0.10  space
+2:24.654  typing  -22.0  +0.10  space
+2:24.754  typing  -23.3  +0.10  key
+2:24.854  typing  -22.8  +0.10  key
+2:24.929  typing  -22.0  +0.10  space
+2:25.029  typing  -22.1  +0.10  key
+2:25.300  ui      -11.0  -0.09  pop 580Hz
+2:25.500  ui      -10.8  -0.05  pop 653Hz
+2:26.867  hits    -19.0  +0.00  soft sub
+2:26.933  whoosh  -17.0  +0.00  whoosh blade (zoom)
+2:26.933  whoosh  -27.0  +0.00  whoosh body
+2:28.167  ui      -11.2  -0.09  pop 524Hz
+2:28.633  ui      -10.9  +0.05  pop 588Hz
+2:28.867  ui      -10.7  +0.14  pop 669Hz
+2:29.933  ui      -11.3  -0.23  pop 773Hz
+2:30.067  ui      -17.5  -0.23  tick
+2:30.400  ui      -10.6  +0.05  pop 1035Hz
+2:30.533  ui      -18.3  +0.14  tick
+2:31.733  ui      -18.0  +0.23  tick
+2:33.033  hits    -19.0  +0.00  soft sub
+2:33.100  whoosh  -27.0  +0.00  whoosh body
+2:33.100  whoosh  -17.0  -0.25  whoosh stick (push)
+2:35.167  ui      -10.1  +0.00  card land
+2:36.767  ui      -11.2  -0.32  pop 662Hz
+2:37.967  ui      -18.3  +0.05  tick
+2:38.133  ui      -18.0  +0.14  tick
+2:38.300  ui      -17.7  +0.23  tick
+2:38.467  ui      -17.7  +0.32  tick
+2:39.367  ui      -17.8  -0.14  tick
+2:39.567  ui      -10.7  +0.00  pop 592Hz
+2:40.267  ui      -18.2  -0.14  tick
+2:40.967  hits    -19.0  +0.00  soft sub
+2:41.033  whoosh  -27.0  +0.00  whoosh body
+2:41.033  whoosh  -17.0  +0.00  whoosh soft (zoom)
+2:42.833  ui      -11.3  -0.32  pop 666Hz
+2:43.067  ui      -10.6  -0.11  pop 787Hz
+2:43.300  ui      -11.2  +0.05  pop 896Hz
+2:43.667  ui      -18.0  -0.23  tick
+2:44.400  ui      -18.4  -0.23  tick
+2:44.667  ui      -10.9  +0.32  pop 530Hz
+2:44.867  hits    -19.0  +0.00  soft sub
+2:44.933  whoosh  -27.0  +0.00  whoosh body
+2:44.933  whoosh  -17.0  +0.00  whoosh swish (zoom)
+2:45.333  ui      -11.2  +0.35  pop 667Hz
+2:45.500  ui      -10.9  -0.35  pop 798Hz
+2:46.300  ui      -18.1  -0.23  tick
+2:49.000  ui      -10.8  -0.02  pop 1061Hz
+2:49.133  ui      -10.7  -0.37  card land
+2:49.600  ui      -17.9  +0.00  tick
+2:49.867  ui      -17.7  +0.05  tick
+2:51.300  ui      -10.8  +0.38  pop 646Hz
+2:51.467  ui      -10.5  -0.05  pop 783Hz
+2:51.933  ui      -17.8  +0.32  tick
+2:52.200  ui      -18.0  +0.41  tick
+2:52.767  hits    -20.0  +0.00  suck-in
+2:52.833  hits    -15.0  +0.00  big sub
+2:52.900  whoosh  -27.0  +0.00  whoosh body
+2:52.900  whoosh  -17.0  +0.00  whoosh plank (zoom)
+2:59.433  ui      -10.9  -0.31  card land
+3:00.867  hits    -20.0  +0.00  suck-in
+3:00.933  hits    -15.0  +0.00  big sub
+3:01.000  whoosh  -27.0  +0.00  whoosh body
+3:01.000  whoosh  -17.0  +0.00  whoosh stick (zoom)
+3:02.100  ui      -17.9  -0.14  tick
+3:02.267  ui      -18.5  +0.09  tick
+3:03.767  hits    -19.0  +0.00  soft sub
+3:03.833  whoosh  -17.0  +0.00  whoosh airy (zoom)
+3:03.833  whoosh  -27.0  +0.00  whoosh body
+3:04.233  ui      -11.0  +0.34  pop 663Hz
+3:04.800  ui      -11.4  -0.12  pop 787Hz
+3:05.567  ui      -11.3  +0.05  pop 869Hz
+3:05.767  ui      -18.3  +0.14  tick
+3:06.633  ui      -11.0  +0.38  pop 1187Hz
+3:07.433  ui      -10.9  +0.41  pop 530Hz
+3:07.633  ui      -18.0  +0.50  tick
+3:08.867  hits    -19.0  +0.00  soft sub
+3:08.933  whoosh  -27.0  +0.00  whoosh body
+3:08.933  whoosh  -17.0  +0.00  whoosh cloth (zoom)
+3:09.425  typing  -23.4  +0.10  key
+3:09.533  typing  -22.0  +0.10  space
+3:09.642  typing  -23.2  +0.10  key
+3:09.750  typing  -24.0  +0.10  key
+3:09.831  typing  -22.0  +0.10  space
+3:09.940  typing  -22.6  +0.10  key
+3:09.967  typing  -22.0  +0.10  space
+3:10.075  typing  -23.1  +0.10  key
+3:10.129  typing  -22.0  +0.10  space
+3:10.238  typing  -22.4  +0.10  key
+3:10.292  typing  -22.0  +0.10  space
+3:10.400  typing  -23.5  +0.10  key
+3:10.454  typing  -22.0  +0.10  space
+3:10.562  typing  -22.7  +0.10  key
+3:10.671  typing  -22.7  +0.10  key
+3:10.733  ui      -10.2  -0.10  card land
+3:11.467  ui      -10.9  +0.00  pop 781Hz
+3:11.633  ui      -10.6  +0.00  card land
+3:14.267  hits    -19.0  +0.00  soft sub
+3:14.333  whoosh  -27.0  +0.00  whoosh body
+3:14.333  whoosh  -17.0  -0.25  whoosh stick (push)
+3:14.867  ui      -18.1  +0.23  tick
+3:15.100  ui      -17.7  +0.32  tick
+3:17.533  ui      -11.0  +0.05  pop 779Hz
+3:18.233  ui      -18.1  +0.14  tick
+3:18.767  ui      -17.7  -0.09  tick
+3:21.000  hits    -19.0  +0.00  soft sub
+3:21.067  whoosh  -27.0  +0.00  whoosh body
+3:21.067  whoosh  -17.0  +0.00  whoosh sweep (zoom)
+3:21.433  ui      -10.6  -0.29  card land
+3:21.600  ui      -11.5  -0.41  pop 585Hz
+3:22.800  ui      -10.4  -0.01  card land
+3:23.500  ui      -17.8  -0.05  tick
+3:23.667  ui      -17.9  +0.14  tick
+3:25.000  ui      -10.6  +0.19  card land
+3:25.567  ui      -18.2  +0.14  tick
+3:25.767  ui      -11.1  +0.37  pop 534Hz
+3:26.967  ui      -18.1  +0.41  tick
+3:28.633  hits    -19.0  +0.00  soft sub
+3:28.700  whoosh  -27.0  +0.00  whoosh body
+3:28.700  whoosh  -17.0  +0.00  whoosh hand (zoom)
+3:29.133  ui      -10.6  +0.15  card land
+3:29.225  typing  -23.1  +0.10  key
+3:29.350  typing  -23.6  +0.10  key
+3:29.392  typing  -22.0  +0.10  space
+3:29.517  typing  -22.0  +0.10  space
+3:29.642  typing  -23.2  +0.10  key
+3:29.767  typing  -22.5  +0.10  key
+3:29.850  typing  -22.0  +0.10  space
+3:29.975  typing  -23.6  +0.10  key
+3:30.059  typing  -22.0  +0.10  space
+3:30.142  typing  -22.0  +0.10  space
+3:30.267  typing  -23.8  +0.10  key
+3:32.300  ui      -17.6  -0.23  tick
+3:33.100  hits    -19.0  +0.00  soft sub
+3:33.167  whoosh  -27.0  +0.00  whoosh body
+3:33.167  whoosh  -17.0  -0.25  whoosh stick (push)
+3:33.767  ui      -18.1  +0.05  tick
+3:34.167  ui      -10.1  -0.14  card land
+3:35.000  ui      -10.8  -0.37  pop 865Hz
+3:35.233  ui      -11.2  -0.18  pop 1046Hz
+3:36.200  hits    -19.0  +0.00  soft sub
+3:36.267  whoosh  -17.0  +0.00  whoosh blade (zoom)
+3:36.267  whoosh  -27.0  +0.00  whoosh body
+3:36.667  ui      -10.8  +0.30  card land
+3:36.800  ui      -10.7  +0.05  pop 783Hz
+3:36.933  ui      -17.7  -0.32  tick
+3:37.200  ui      -10.6  +0.23  card land
+3:37.333  ui      -10.8  +0.32  card land
+3:37.500  ui      -17.7  -0.05  tick
+3:38.067  ui      -18.4  +0.37  tick
+3:38.633  ui      -10.7  +0.41  pop 658Hz
+3:38.733  hits    -19.0  +0.00  soft sub
+3:38.800  whoosh  -27.0  +0.00  whoosh body
+3:38.800  whoosh  -17.0  +0.00  whoosh soft (zoom)
+3:39.100  ui      -11.4  +0.14  pop 664Hz
+3:39.367  ui      -10.9  -0.32  pop 780Hz
+3:40.167  ui      -10.9  -0.41  pop 871Hz
+3:40.333  ui      -11.0  -0.18  pop 1052Hz
+3:43.567  ui      -10.8  +0.27  card land
+3:44.433  ui      -11.2  +0.28  pop 518Hz
+3:44.567  ui      -11.4  +0.46  pop 586Hz
+3:46.067  hits    -19.0  +0.00  soft sub
+3:46.133  whoosh  -27.0  +0.00  whoosh body
+3:46.133  whoosh  -17.0  +0.00  whoosh swish (rise)
+3:46.567  ui      -17.8  -0.05  tick
+3:47.733  ui      -11.3  +0.14  pop 773Hz
+3:50.000  hits    -19.0  +0.00  soft sub
+3:50.067  whoosh  -27.0  +0.00  whoosh body
+3:50.067  whoosh  -17.0  +0.00  whoosh plank (zoom)
+3:50.467  ui      -10.7  +0.34  pop 523Hz
+3:50.600  ui      -17.6  -0.32  tick
+3:51.400  ui      -17.9  -0.32  tick
+3:53.367  ui      -10.7  -0.09  pop 792Hz
+3:53.533  ui      -11.2  -0.35  pop 878Hz
+3:54.000  ui      -18.0  +0.05  tick
+3:54.267  ui      -11.1  +0.09  pop 1181Hz
+3:56.200  ui      -11.4  +0.34  pop 516Hz
+3:56.367  ui      -11.2  -0.05  pop 598Hz
+3:57.000  ui      -11.5  +0.32  pop 651Hz
+3:57.167  ui      -18.0  +0.50  tick
+3:58.333  hits    -19.0  +0.00  soft sub
+3:58.400  whoosh  -27.0  +0.00  whoosh body
+3:58.400  whoosh  -17.0  +0.00  whoosh stick (zoom)
+3:58.800  ui      -11.0  +0.33  card land
+3:59.400  ui      -10.7  -0.34  card land
+4:00.400  ui      -18.3  -0.23  tick
+4:01.100  ui      -10.6  -0.06  card land
+4:01.267  ui      -17.7  -0.50  tick
+4:01.833  ui      -10.6  -0.05  pop 1063Hz
+4:02.000  ui      -10.8  +0.05  pop 1153Hz
+4:03.300  ui      -10.4  +0.23  card land
+4:04.000  ui      -11.3  +0.32  pop 598Hz
+4:04.200  ui      -18.4  +0.50  tick
+4:07.633  hits    -19.0  +0.00  soft sub
+4:07.700  whoosh  -17.0  +0.00  whoosh airy (zoom)
+4:07.700  whoosh  -27.0  +0.00  whoosh body
+4:08.100  ui      -10.7  +0.32  card land
+4:09.100  ui      -10.1  -0.23  card land
+4:09.300  ui      -10.9  -0.38  pop 886Hz
+4:09.833  ui      -10.4  -0.03  card land
+4:10.567  ui      -10.4  +0.26  card land
+4:10.767  ui      -18.5  +0.41  tick
+4:11.400  ui      -10.8  +0.32  pop 592Hz
+4:15.333  hits    -19.0  +0.00  soft sub
+4:15.400  whoosh  -27.0  +0.00  whoosh body
+4:15.400  whoosh  -17.0  -0.25  whoosh stick (push)
+4:16.300  ui      -10.6  -0.32  pop 593Hz
+4:17.500  ui      -18.2  -0.14  tick
+4:18.000  ui      -18.4  -0.32  tick
+4:18.467  ui      -11.3  -0.14  pop 873Hz
+4:19.700  hits    -20.0  +0.00  suck-in
+4:19.767  hits    -15.0  +0.00  big sub
+4:19.833  whoosh  -27.0  +0.00  whoosh body
+4:19.833  whoosh  -17.0  +0.00  whoosh cloth (zoom)
+4:24.067  ui      -10.1  -0.12  card land
+4:25.767  hits    -20.0  +0.00  suck-in
+4:25.833  hits    -15.0  +0.00  big sub
+4:25.900  whoosh  -27.0  +0.00  whoosh body
+4:25.900  whoosh  -17.0  +0.00  whoosh sweep (zoom)
+4:27.167  ui      -10.6  +0.11  pop 592Hz
+4:31.433  hits    -19.0  +0.00  soft sub
+4:31.500  whoosh  -27.0  +0.00  whoosh body
+4:31.500  whoosh  -17.0  +0.00  whoosh hand (zoom)
+4:32.233  ui      -11.1  -0.14  pop 576Hz
+4:32.467  ui      -17.7  -0.05  tick
+4:32.600  ui      -11.4  +0.14  pop 794Hz
+4:36.800  ui      -17.8  -0.23  tick
+4:37.467  ui      -11.2  -0.05  pop 1065Hz
+4:37.733  ui      -11.2  +0.17  pop 1184Hz
+4:39.067  hits    -19.0  +0.00  soft sub
+4:39.133  whoosh  -27.0  +0.00  whoosh body
+4:39.133  whoosh  -17.0  -0.25  whoosh stick (push)
+4:41.167  ui      -17.7  +0.05  tick
+4:42.133  ui      -11.4  -0.21  pop 660Hz
+4:45.167  ui      -10.9  +0.38  pop 795Hz
+4:47.000  ui      -18.4  +0.32  tick
+4:50.033  ui      -10.2  +0.25  card land
+4:51.667  ui      -10.7  +0.23  card land
+4:52.633  ui      -17.6  +0.41  tick
+4:52.900  ui      -18.2  +0.50  tick
+4:55.133  hits    -19.0  +0.00  soft sub
+4:55.200  whoosh  -17.0  +0.00  whoosh blade (zoom)
+4:55.200  whoosh  -27.0  +0.00  whoosh body
+4:55.600  ui      -10.9  +0.37  pop 666Hz
+4:56.200  ui      -11.1  -0.41  pop 791Hz
+4:57.067  ui      -18.1  -0.23  tick
+4:59.600  ui      -11.5  +0.02  pop 1066Hz
+5:00.300  ui      -18.3  -0.05  tick
+5:00.533  ui      -17.8  +0.14  tick
+5:02.733  ui      -10.5  +0.21  card land
+5:03.267  ui      -11.1  +0.32  pop 654Hz
+5:06.900  hits    -19.0  +0.00  soft sub
+5:06.967  whoosh  -27.0  +0.00  whoosh body
+5:06.967  whoosh  -17.0  -0.25  whoosh stick (push)
+5:07.900  ui      -18.4  +0.14  tick
+5:08.067  ui      -11.3  +0.28  pop 653Hz
+5:10.367  ui      -18.4  +0.00  tick
+5:13.533  hits    -19.0  +0.00  soft sub
+5:13.600  whoosh  -27.0  +0.00  whoosh body
+5:13.600  whoosh  -17.0  +0.00  whoosh soft (zoom)
+5:15.953  typing  -23.1  +0.10  key
+5:16.078  typing  -23.5  +0.10  key
+5:16.120  typing  -22.0  +0.10  space
+5:16.245  typing  -22.4  +0.10  key
+5:16.370  typing  -22.4  +0.10  key
+5:16.495  typing  -22.1  +0.10  key
+5:16.620  typing  -22.3  +0.10  key
+5:16.662  typing  -22.0  +0.10  space
+5:16.787  typing  -22.7  +0.10  key
+5:16.912  typing  -23.6  +0.10  key
+5:19.133  ui      -10.5  +0.18  card land
+5:19.213  typing  -22.4  +0.10  key
+5:19.338  typing  -22.5  +0.10  key
+5:19.380  typing  -22.0  +0.10  space
+5:19.505  typing  -22.5  +0.10  key
+5:19.547  typing  -22.0  +0.10  space
+5:19.672  typing  -22.6  +0.10  key
+5:19.713  typing  -22.0  +0.10  space
+5:19.838  typing  -22.0  +0.10  space
+5:19.963  typing  -22.3  +0.10  key
+5:20.088  typing  -23.4  +0.10  key
+5:21.000  ui      -10.6  -0.05  pop 582Hz
+5:23.967  hits    -19.0  +0.00  soft sub
+5:24.033  whoosh  -27.0  +0.00  whoosh body
+5:24.033  whoosh  -17.0  +0.00  whoosh swish (zoom)
+5:24.433  ui      -17.9  +0.23  tick
+5:24.667  ui      -18.4  +0.05  tick
+5:26.933  ui      -11.4  +0.05  pop 894Hz
+5:27.233  ui      -17.7  -0.05  tick
+5:27.400  ui      -11.4  +0.28  pop 1179Hz
+5:27.600  ui      -10.6  +0.09  pop 513Hz
+5:28.833  whoosh  -27.0  +0.00  to-face swish
+5:29.433  face    -22.0  +0.35  face tick "Can't describe it"
+5:31.600  face    -14.0  +0.35  face thock "in words."
+5:32.333  hits    -16.0  +0.00  from-face sub
+5:32.367  whoosh  -17.0  +0.00  whoosh airy
+5:32.467  ui      -11.0  -0.05  pop 656Hz
+5:33.300  ui      -11.4  -0.14  pop 777Hz
+5:34.300  ui      -10.7  +0.00  pop 879Hz
+5:34.500  ui      -10.5  +0.14  pop 1039Hz
+5:36.167  hits    -20.0  +0.00  suck-in
+5:36.233  hits    -15.0  +0.00  big sub
+5:36.300  whoosh  -27.0  +0.00  whoosh body
+5:36.300  whoosh  -17.0  +0.00  whoosh plank (zoom)
+5:36.833  ui      -11.5  +0.09  pop 585Hz
+5:37.300  ui      -10.9  +0.05  card land
+5:37.933  ui      -10.5  -0.18  pop 787Hz
+5:38.667  hits    -19.0  +0.00  soft sub
+5:38.733  whoosh  -27.0  +0.00  whoosh body
+5:38.733  whoosh  -17.0  +0.00  whoosh stick (zoom)
+5:39.033  ui      -10.7  +0.33  card land
+5:39.167  ui      -10.2  -0.30  card land
+5:39.867  ui      -17.9  -0.41  tick
+5:40.000  ui      -11.3  -0.21  pop 883Hz
+5:44.133  ui      -11.3  -0.28  pop 1052Hz
+5:44.933  ui      -10.7  +0.26  pop 1157Hz
+5:45.133  ui      -17.8  +0.37  tick
+5:46.933  hits    -19.0  +0.00  soft sub
+5:47.000  whoosh  -17.0  +0.00  whoosh airy (zoom)
+5:47.000  whoosh  -27.0  +0.00  whoosh body
+5:47.533  ui      -18.1  +0.23  tick
+5:48.867  ui      -11.1  -0.32  pop 660Hz
+5:49.100  ui      -17.8  +0.05  tick
+5:49.333  ui      -11.4  +0.32  pop 891Hz
+5:50.833  ui      -10.6  -0.41  pop 1030Hz
+5:51.000  ui      -11.3  -0.23  pop 1191Hz
+5:51.133  ui      -17.6  -0.28  tick
+5:51.333  ui      -11.2  +0.09  pop 580Hz
+5:51.500  ui      -11.0  +0.23  pop 671Hz
+5:51.667  ui      -11.3  +0.50  pop 784Hz
+5:51.800  ui      -18.0  -0.41  tick
+5:52.067  ui      -18.1  +0.18  tick
+5:59.767  hits    -19.0  +0.00  soft sub
+5:59.833  whoosh  -27.0  +0.00  whoosh body
+5:59.833  whoosh  -17.0  +0.00  whoosh cloth (zoom)
+6:00.233  ui      -11.4  +0.10  pop 655Hz
+6:00.367  ui      -10.7  +0.37  pop 772Hz
+6:00.633  ui      -10.7  -0.41  pop 873Hz
+6:01.167  ui      -11.5  -0.17  pop 1062Hz
+6:01.933  ui      -11.3  -0.14  pop 1173Hz
+6:02.100  ui      -11.0  -0.05  pop 516Hz
+6:04.100  ui      -10.9  +0.08  card land
+6:04.633  ui      -18.3  +0.05  tick
+6:04.867  ui      -11.4  +0.14  pop 783Hz
+6:06.000  ui      -10.4  +0.24  card land
+6:06.167  ui      -18.5  +0.05  tick
+6:06.633  ui      -17.7  +0.32  tick
+6:06.767  ui      -18.2  +0.41  tick
+6:08.200  hits    -20.0  +0.00  suck-in
+6:08.267  hits    -15.0  +0.00  big sub
+6:08.333  whoosh  -27.0  +0.00  whoosh body
+6:08.333  whoosh  -17.0  +0.00  whoosh sweep (zoom)
+6:08.700  ui      -10.7  +0.11  pop 521Hz
+6:08.833  ui      -10.6  +0.28  pop 597Hz
+6:08.967  ui      -17.8  +0.41  tick
+6:11.333  ui      -18.2  -0.41  tick
+6:11.733  ui      -11.1  -0.05  pop 884Hz
+6:17.933  ui      -10.6  +0.00  pop 1032Hz
+6:18.100  ui      -10.5  +0.06  card land
+6:18.233  ui      -17.5  -0.41  tick
+6:18.567  ui      -18.4  +0.23  tick
+6:28.933  hits    -19.0  +0.00  soft sub
+6:29.000  whoosh  -27.0  +0.00  whoosh body
+6:29.000  whoosh  -17.0  +0.00  whoosh hand (zoom)
+6:29.333  ui      -17.6  +0.05  tick
+6:29.500  ui      -18.4  -0.09  tick
+6:29.700  ui      -11.2  +0.02  pop 896Hz
+6:29.933  ui      -10.6  +0.00  pop 1051Hz
+6:30.167  ui      -11.4  -0.02  pop 1178Hz
+6:30.500  ui      -10.4  +0.00  card land
+6:30.667  ui      -17.8  -0.05  tick
+6:31.233  ui      -18.3  +0.14  tick
+6:34.367  hits    -20.0  +0.00  suck-in
+6:34.433  hits    -15.0  +0.00  big sub
+6:34.500  whoosh  -17.0  +0.00  whoosh blade (zoom)
+6:34.500  whoosh  -27.0  +0.00  whoosh body
+6:40.500  hits    -20.0  +0.00  suck-in
+6:40.567  hits    -15.0  +0.00  big sub
+6:40.633  whoosh  -27.0  +0.00  whoosh body
+6:40.633  whoosh  -17.0  +0.00  whoosh soft (zoom)
+6:41.167  ui      -10.7  +0.09  pop 657Hz
+6:44.267  ui      -10.6  -0.05  pop 800Hz
+6:44.700  ui      -11.2  +0.14  pop 878Hz
+6:45.100  ui      -17.6  +0.05  tick
+6:46.033  ui      -11.1  -0.18  pop 1196Hz
+6:46.267  ui      -10.6  +0.00  card land
+6:46.467  ui      -18.0  +0.23  tick
+6:47.400  ui      -11.1  +0.14  pop 657Hz
+6:47.867  hits    -19.0  +0.00  soft sub
+6:47.933  whoosh  -27.0  +0.00  whoosh body
+6:47.933  whoosh  -17.0  +0.00  whoosh swish (zoom)
+6:49.133  ui      -11.4  +0.14  pop 577Hz
+6:49.567  ui      -10.9  +0.14  pop 664Hz
+6:49.900  ui      -17.7  +0.09  tick
+6:50.267  ui      -18.3  +0.14  tick
+6:50.600  ui      -18.2  +0.14  tick
+6:51.033  ui      -17.7  +0.14  tick
+6:51.433  ui      -11.1  -0.23  pop 520Hz
+6:51.600  hits    -19.0  +0.00  soft sub
+6:51.667  whoosh  -27.0  +0.00  whoosh body
+6:51.667  whoosh  -17.0  -0.25  whoosh stick (push)
+6:51.967  ui      -18.3  +0.23  tick
+6:54.967  ui      -18.4  +0.14  tick
+6:59.000  hits    -19.0  +0.00  soft sub
+6:59.067  whoosh  -27.0  +0.00  whoosh body
+6:59.067  whoosh  -17.0  +0.00  whoosh plank (zoom)
+6:59.467  ui      -10.7  +0.18  pop 654Hz
+7:00.400  ui      -17.9  +0.05  tick
+7:00.533  ui      -18.1  +0.14  tick
+7:00.767  ui      -17.9  +0.23  tick
+7:01.567  ui      -18.2  +0.23  tick
+7:02.033  ui      -17.9  -0.28  tick
+7:02.400  ui      -18.3  +0.23  tick
+7:03.233  ui      -17.8  +0.23  tick
+7:04.067  ui      -17.5  +0.23  tick
+7:04.900  ui      -18.3  +0.23  tick
+7:05.100  ui      -18.3  -0.32  tick
+7:05.667  ui      -17.5  +0.23  tick
+7:06.533  ui      -17.9  +0.23  tick
+7:07.167  hits    -19.0  +0.00  soft sub
+7:07.233  whoosh  -27.0  +0.00  whoosh body
+7:07.233  whoosh  -17.0  +0.00  whoosh stick (zoom)
+7:07.633  ui      -17.5  -0.41  tick
+7:08.167  ui      -11.5  -0.20  pop 588Hz
+7:08.433  ui      -10.9  +0.23  pop 665Hz
+7:08.667  ui      -11.2  +0.32  pop 768Hz
+7:09.000  ui      -11.5  -0.14  pop 882Hz
+7:09.833  ui      -10.8  -0.28  card land
+7:10.667  ui      -11.4  -0.41  pop 1153Hz
+7:11.500  ui      -11.1  -0.14  pop 517Hz
+7:11.800  ui      -10.8  +0.23  pop 576Hz
+7:12.067  ui      -10.5  +0.32  pop 670Hz
+7:12.333  ui      -10.4  -0.28  card land
+7:13.167  ui      -11.5  -0.41  pop 870Hz
+7:14.000  ui      -11.5  -0.14  pop 1031Hz
+7:14.800  ui      -10.9  -0.28  card land
+7:15.667  ui      -10.6  -0.41  pop 520Hz
+7:16.500  ui      -11.4  -0.14  pop 594Hz
+7:17.333  ui      -10.3  -0.28  card land
+7:18.167  ui      -11.4  -0.41  pop 776Hz
+7:18.767  hits    -19.0  +0.00  soft sub
+7:18.833  whoosh  -17.0  +0.00  whoosh airy (zoom)
+7:18.833  whoosh  -27.0  +0.00  whoosh body
+7:19.400  ui      -10.4  -0.23  card land
+7:20.133  ui      -10.9  -0.21  pop 660Hz
+7:20.333  ui      -11.5  -0.08  pop 796Hz
+7:21.300  ui      -10.9  +0.18  card land
+7:22.133  ui      -10.7  +0.20  pop 1059Hz
+7:22.333  ui      -18.3  +0.41  tick
+7:23.233  ui      -18.5  +0.00  tick
+7:23.267  hits    -20.0  +0.00  suck-in
+7:23.333  hits    -15.0  +0.00  big sub
+7:23.400  whoosh  -27.0  +0.00  whoosh body
+7:23.400  whoosh  -17.0  +0.00  whoosh cloth (zoom)
+7:25.167  ui      -10.0  +0.06  card land
+7:28.300  hits    -20.0  +0.00  suck-in
+7:28.367  hits    -15.0  +0.00  big sub
+7:28.433  whoosh  -27.0  +0.00  whoosh body
+7:28.433  whoosh  -17.0  +0.00  whoosh sweep (zoom)
+7:28.900  ui      -17.6  +0.14  tick
+7:29.767  ui      -18.2  +0.14  tick
+7:30.867  hits    -19.0  +0.00  soft sub
+7:30.933  whoosh  -27.0  +0.00  whoosh body
+7:30.933  whoosh  -17.0  +0.00  whoosh hand (zoom)
+7:31.233  ui      -10.5  +0.32  card land
+7:31.633  ui      -10.8  -0.26  card land
+7:32.433  ui      -11.0  -0.20  pop 796Hz
+7:34.233  ui      -10.7  +0.37  card land
+7:34.767  ui      -10.6  -0.28  pop 1047Hz
+7:35.167  ui      -11.5  +0.28  pop 1198Hz
+7:35.300  ui      -10.9  +0.41  pop 514Hz
+7:38.667  hits    -19.0  +0.00  soft sub
+7:38.733  whoosh  -17.0  +0.00  whoosh blade (zoom)
+7:38.733  whoosh  -27.0  +0.00  whoosh body
+7:39.833  ui      -11.0  -0.05  pop 586Hz
+7:40.333  ui      -10.5  +0.18  pop 671Hz
+7:40.933  ui      -18.3  +0.18  tick
+7:41.533  ui      -18.1  +0.18  tick
+7:42.133  ui      -17.9  +0.18  tick
+7:42.633  ui      -10.3  +0.10  card land
+7:43.133  ui      -17.7  +0.23  tick
+7:43.867  ui      -18.5  +0.18  tick
+7:44.267  hits    -19.0  +0.00  soft sub
+7:44.333  whoosh  -27.0  +0.00  whoosh body
+7:44.333  whoosh  -17.0  +0.00  whoosh swish (rise)
+7:45.733  ui      -10.8  -0.23  card land
+7:46.033  ui      -17.5  +0.05  tick
+7:46.200  ui      -10.9  +0.18  card land
+7:46.900  ui      -10.8  -0.09  pop 864Hz
+7:47.033  ui      -18.5  +0.14  tick
+7:48.000  ui      -18.0  -0.05  tick
+7:48.267  ui      -18.0  -0.23  tick
+7:49.000  hits    -19.0  +0.00  soft sub
+7:49.067  whoosh  -27.0  +0.00  whoosh body
+7:49.067  whoosh  -17.0  +0.00  whoosh soft (zoom)
+7:50.933  ui      -18.2  +0.05  tick
+7:51.133  ui      -18.3  +0.14  tick
+7:52.700  ui      -10.6  -0.05  pop 799Hz
+7:52.933  ui      -11.0  +0.09  pop 893Hz
+7:55.067  ui      -18.2  -0.05  tick
+7:55.333  ui      -18.2  +0.14  tick
+7:55.567  ui      -17.8  +0.23  tick
+7:55.800  ui      -17.9  +0.32  tick
+7:56.533  hits    -19.0  +0.00  soft sub
+7:56.600  whoosh  -27.0  +0.00  whoosh body
+7:56.600  whoosh  -17.0  +0.00  whoosh swish (zoom)
+7:57.100  ui      -10.6  -0.05  pop 577Hz
+7:57.333  ui      -11.0  +0.05  pop 656Hz
+7:57.567  ui      -11.1  +0.14  pop 770Hz
+7:58.700  ui      -17.9  -0.23  tick
+7:58.900  ui      -18.4  +0.23  tick
+7:59.700  ui      -10.5  -0.23  pop 1198Hz
+7:59.867  ui      -10.6  +0.05  pop 530Hz
+8:00.700  ui      -17.5  +0.14  tick
+8:01.033  hits    -19.0  +0.00  soft sub
+8:01.100  whoosh  -27.0  +0.00  whoosh body
+8:01.100  whoosh  -17.0  +0.00  whoosh plank (zoom)
+8:02.767  ui      -10.8  +0.10  card land
+8:03.167  ui      -10.9  +0.23  pop 588Hz
+8:03.967  ui      -11.3  +0.32  pop 660Hz
+8:06.100  ui      -10.9  +0.01  card land
+8:10.333  ui      -10.2  +0.05  card land
+8:10.533  ui      -11.5  +0.14  pop 1037Hz
+8:10.633  whoosh  -27.0  +0.00  to-face swish
+8:11.567  face    -14.0  +0.35  face thock "LUNGES"
+8:12.933  face    -14.0  +0.35  face thock "What do I do?"
+8:14.167  hits    -16.0  +0.00  from-face sub
+8:14.200  whoosh  -17.0  +0.00  whoosh airy
+8:14.267  ui      -10.9  +0.18  card land
+8:14.400  ui      -11.1  -0.28  pop 586Hz
+8:16.333  ui      -18.3  -0.32  tick
+8:17.933  ui      -11.2  +0.23  pop 781Hz
+8:20.800  ui      -11.0  +0.41  pop 895Hz
+8:22.000  ui      -10.3  +0.07  card land
+8:22.867  ui      -10.6  +0.14  pop 1170Hz
+8:23.200  ui      -17.6  +0.23  tick
+8:24.267  hits    -19.0  +0.00  soft sub
+8:24.333  whoosh  -27.0  +0.00  whoosh body
+8:24.333  whoosh  -17.0  +0.00  whoosh stick (zoom)
+8:24.900  ui      -17.8  -0.41  tick
+8:27.633  ui      -18.4  -0.32  tick
+8:27.867  ui      -10.5  -0.41  pop 769Hz
+8:29.100  ui      -17.5  -0.41  tick
+8:31.067  ui      -18.5  -0.41  tick
+8:32.767  hits    -19.0  +0.00  soft sub
+8:32.833  whoosh  -27.0  +0.00  whoosh body
+8:32.833  whoosh  -17.0  +0.00  whoosh swish (rise)
+8:33.300  ui      -18.3  -0.05  tick
+8:33.533  ui      -18.4  +0.05  tick
+8:34.867  ui      -10.9  -0.32  pop 874Hz
+8:35.333  ui      -11.4  +0.05  pop 1060Hz
+8:35.567  ui      -10.9  +0.25  pop 1158Hz
+8:35.867  ui      -18.0  +0.05  tick
+8:36.200  ui      -18.1  -0.09  tick
+8:36.733  ui      -17.6  +0.05  tick
+8:37.533  ui      -18.0  +0.09  tick
+8:37.833  hits    -20.0  +0.00  suck-in
+8:37.900  hits    -15.0  +0.00  big sub
+8:37.967  whoosh  -17.0  +0.00  whoosh airy (zoom)
+8:37.967  whoosh  -27.0  +0.00  whoosh body
+8:38.267  ui      -11.4  +0.41  pop 589Hz
+8:40.133  ui      -17.8  +0.41  tick
+8:40.367  ui      -18.2  +0.41  tick
+8:40.567  ui      -17.8  +0.41  tick
+8:40.833  ui      -18.1  +0.41  tick
+8:44.567  ui      -17.7  +0.41  tick
+8:45.167  ui      -18.3  +0.41  tick
+8:45.867  ui      -17.8  +0.14  tick
+8:46.600  ui      -11.0  +0.23  pop 669Hz
+8:46.733  ui      -10.5  -0.25  card land
+8:46.967  ui      -10.1  -0.27  card land
+8:47.200  ui      -11.1  -0.32  pop 1065Hz
+8:47.433  ui      -10.1  -0.23  card land
+8:47.667  ui      -10.4  -0.25  card land
+8:47.900  ui      -10.5  -0.27  card land
+8:48.133  ui      -10.8  -0.27  card land
+8:48.333  ui      -10.7  -0.29  card land
+8:48.600  ui      -10.1  -0.25  card land
+8:48.833  ui      -10.4  -0.30  card land
+8:49.067  ui      -10.0  -0.23  card land
+8:49.300  ui      -10.1  -0.26  card land
+8:49.533  ui      -10.2  -0.21  card land
+8:49.733  ui      -10.1  -0.26  card land
+8:50.000  ui      -10.2  -0.24  card land
+8:50.167  ui      -10.9  -0.31  card land
+8:50.467  ui      -10.5  -0.25  card land
+8:50.700  ui      -10.1  -0.25  card land
+8:50.933  ui      -10.0  -0.22  card land
+8:51.067  ui      -10.2  -0.35  card land
+8:51.367  ui      -10.4  -0.32  card land
+8:51.633  ui      -10.2  -0.28  card land
+8:51.867  ui      -10.8  -0.36  pop 869Hz
+8:52.100  ui      -10.7  -0.27  card land
+8:52.267  ui      -10.4  -0.31  card land
+8:52.567  ui      -11.0  -0.29  card land
+8:52.800  ui      -10.2  -0.28  card land
+8:52.967  ui      -11.0  -0.34  pop 666Hz
+8:53.167  ui      -10.7  -0.28  card land
+8:53.467  ui      -10.5  -0.25  card land
+8:53.733  ui      -11.4  -0.36  pop 1044Hz
+8:53.967  ui      -10.6  -0.24  card land
+8:54.200  ui      -10.5  -0.36  pop 520Hz
+8:54.367  ui      -10.6  -0.25  card land
+8:54.667  ui      -10.3  -0.32  card land
+8:54.900  ui      -10.2  -0.25  card land
+8:55.133  ui      -10.7  -0.28  card land
+8:55.267  ui      -10.7  -0.28  pop 1038Hz
+8:55.567  ui      -10.4  -0.27  card land
+8:55.800  hits    -19.0  +0.00  soft sub
+8:55.867  whoosh  -27.0  +0.00  whoosh body
+8:55.867  whoosh  -17.0  +0.00  whoosh cloth (zoom)
+8:56.433  ui      -18.4  -0.14  tick
+8:57.167  ui      -18.4  -0.14  tick
+8:57.800  ui      -10.0  +0.18  card land
+8:57.868  typing  -22.7  +0.10  key
+8:57.993  typing  -23.0  +0.10  key
+8:58.118  typing  -22.0  +0.10  space
+8:58.243  typing  -23.3  +0.10  key
+8:58.285  typing  -22.0  +0.10  space
+8:58.410  typing  -23.3  +0.10  key
+8:58.493  typing  -22.0  +0.10  space
+8:58.618  typing  -23.7  +0.10  key
+8:58.660  typing  -22.0  +0.10  space
+8:58.785  typing  -23.0  +0.10  key
+8:59.400  ui      -11.4  +0.02  pop 1063Hz
+9:00.133  ui      -11.0  +0.02  pop 1157Hz
+9:00.867  ui      -11.3  -0.23  pop 521Hz
+9:01.633  ui      -17.9  +0.14  tick
+9:02.367  ui      -17.7  +0.14  tick
+9:02.633  hits    -19.0  +0.00  soft sub
+9:02.700  whoosh  -27.0  +0.00  whoosh body
+9:02.700  whoosh  -17.0  -0.25  whoosh stick (push)
+9:03.267  ui      -11.3  +0.32  pop 659Hz
+9:04.333  ui      -17.5  +0.32  tick
+9:04.567  ui      -11.4  +0.18  pop 880Hz
+9:06.267  ui      -18.1  +0.23  tick
+9:07.133  ui      -18.2  +0.28  tick
+9:07.733  ui      -18.2  +0.23  tick
+9:08.500  hits    -19.0  +0.00  soft sub
+9:08.567  whoosh  -27.0  +0.00  whoosh body
+9:08.567  whoosh  -17.0  +0.00  whoosh sweep (zoom)
+9:08.967  ui      -10.6  -0.18  pop 578Hz
+9:09.133  ui      -11.4  -0.05  pop 665Hz
+9:09.367  ui      -18.2  +0.05  tick
+9:10.500  ui      -10.6  +0.14  pop 896Hz
+9:10.867  hits    -19.0  +0.00  soft sub
+9:10.933  whoosh  -27.0  +0.00  whoosh body
+9:10.933  whoosh  -17.0  +0.00  whoosh hand (zoom)
+9:11.600  ui      -18.2  +0.09  tick
+9:12.133  ui      -11.1  -0.02  pop 799Hz
+9:12.633  ui      -10.7  +0.00  pop 864Hz
+9:13.267  ui      -10.1  +0.01  card land
+9:13.433  ui      -17.8  +0.00  tick
+9:13.600  ui      -10.7  -0.05  pop 520Hz
+9:17.867  ui      -18.4  +0.00  tick
+9:18.200  hits    -20.0  +0.00  suck-in
+9:18.267  hits    -15.0  +0.00  big sub
+9:18.333  whoosh  -17.0  +0.00  whoosh blade (zoom)
+9:18.333  whoosh  -27.0  +0.00  whoosh body
+9:18.633  ui      -11.4  +0.32  pop 585Hz
+9:18.800  ui      -17.5  +0.14  tick
+9:20.133  ui      -10.5  -0.28  card land
+9:21.033  ui      -11.2  -0.18  pop 898Hz
+9:22.067  ui      -11.1  +0.18  pop 1039Hz
+9:22.967  ui      -11.4  +0.23  pop 1195Hz
+9:23.100  ui      -11.5  +0.38  pop 532Hz
+9:27.933  hits    -19.0  +0.00  soft sub
+9:28.000  whoosh  -27.0  +0.00  whoosh body
+9:28.000  whoosh  -17.0  +0.00  whoosh swish (rise)
+9:28.533  ui      -10.4  +0.14  card land
+9:29.200  ui      -11.5  -0.11  pop 578Hz
+9:29.400  ui      -18.0  +0.09  tick
+9:30.333  ui      -18.0  -0.14  tick
+9:30.500  hits    -20.0  +0.00  suck-in
+9:30.567  hits    -15.0  +0.00  big sub
+9:30.633  whoosh  -27.0  +0.00  whoosh body
+9:30.633  whoosh  -17.0  +0.00  whoosh soft (zoom)
+9:31.000  ui      -10.8  -0.32  pop 527Hz
+9:31.300  ui      -18.5  -0.23  tick
+9:31.467  ui      -11.3  +0.00  pop 670Hz
+9:33.267  ui      -18.0  -0.23  tick
+9:33.500  ui      -18.4  -0.14  tick
+9:39.000  ui      -11.3  -0.41  pop 1043Hz
+9:39.200  ui      -11.0  -0.32  pop 1185Hz
+9:39.700  ui      -10.8  -0.05  pop 520Hz
+9:41.600  hits    -19.0  +0.00  soft sub
+9:41.667  whoosh  -27.0  +0.00  whoosh body
+9:41.667  whoosh  -17.0  -0.25  whoosh stick (push)
+9:42.067  ui      -18.4  -0.41  tick
+9:44.600  ui      -10.5  +0.29  pop 769Hz
+9:47.733  hits    -19.0  +0.00  soft sub
+9:47.800  whoosh  -27.0  +0.00  whoosh body
+9:47.800  whoosh  -17.0  +0.00  whoosh swish (zoom)
+9:48.100  ui      -10.7  +0.21  pop 651Hz
+9:48.267  ui      -11.0  -0.18  pop 788Hz
+9:49.133  ui      -10.5  -0.11  pop 887Hz
+9:49.333  ui      -17.8  -0.05  tick
+9:50.300  ui      -10.5  +0.21  card land
+9:51.300  ui      -11.0  +0.29  pop 519Hz
+9:51.433  ui      -18.3  +0.41  tick
+9:54.867  ui      -18.1  +0.05  tick
+9:55.367  hits    -19.0  +0.00  soft sub
+9:55.433  whoosh  -27.0  +0.00  whoosh body
+9:55.433  whoosh  -17.0  +0.00  whoosh plank (zoom)
+9:56.100  ui      -18.2  -0.05  tick
+9:56.333  ui      -10.7  +0.08  pop 584Hz
+9:56.833  ui      -17.9  +0.23  tick
+9:57.233  ui      -11.1  +0.05  pop 786Hz
+9:59.567  ui      -11.1  +0.07  pop 885Hz
+9:59.833  ui      -11.4  +0.23  pop 1066Hz
+10:00.233  ui      -17.8  -0.14  tick
+10:00.500  ui      -10.9  +0.18  pop 531Hz
+10:01.100  ui      -18.2  +0.05  tick
+10:03.167  ui      -18.2  +0.05  tick
+10:03.900  hits    -19.0  +0.00  soft sub
+10:03.967  whoosh  -27.0  +0.00  whoosh body
+10:03.967  whoosh  -17.0  +0.00  whoosh stick (zoom)
+10:04.367  ui      -10.5  +0.00  card land
+10:06.233  ui      -10.9  +0.00  card land
+10:07.467  ui      -10.7  +0.18  pop 886Hz
+10:10.100  hits    -19.0  +0.00  soft sub
+10:10.167  whoosh  -17.0  +0.00  whoosh airy (zoom)
+10:10.167  whoosh  -27.0  +0.00  whoosh body
+10:10.633  ui      -17.8  -0.37  tick
+10:10.900  ui      -18.4  -0.23  tick
+10:11.133  ui      -10.9  -0.14  pop 662Hz
+10:12.867  ui      -11.1  -0.37  pop 775Hz
+10:13.100  ui      -11.0  -0.23  pop 889Hz
+10:14.200  ui      -11.1  -0.41  pop 1029Hz
+10:14.367  ui      -17.9  -0.05  tick
+10:15.800  whoosh  -27.0  +0.00  to-face swish
+10:15.967  face    -22.0  +0.35  face tick "So that's it."
+10:17.400  face    -14.0  +0.35  face thock "I won't give up."
+10:18.500  hits    -16.0  +0.00  from-face sub
+10:18.533  whoosh  -17.0  +0.00  whoosh sweep
+10:18.967  ui      -10.6  -0.05  pop 597Hz
+10:19.433  ui      -10.7  +0.14  pop 653Hz
+10:19.700  ui      -10.3  -0.05  card land
+10:19.933  ui      -10.5  +0.18  card land
+10:20.333  ui      -17.8  -0.32  tick
+10:21.067  ui      -10.8  +0.12  pop 1169Hz
+10:21.533  hits    -19.0  +0.00  soft sub
+10:21.600  whoosh  -27.0  +0.00  whoosh body
+10:21.600  whoosh  -17.0  +0.00  whoosh swish (rise)
+10:22.133  ui      -10.8  -0.14  pop 584Hz
+10:22.367  ui      -11.0  +0.09  pop 661Hz
+10:24.767  ui      -18.5  -0.05  tick
+10:25.033  ui      -18.3  +0.14  tick
+10:26.900  hits    -19.0  +0.00  soft sub
+10:26.967  whoosh  -27.0  +0.00  whoosh body
+10:26.967  whoosh  -17.0  +0.00  whoosh cloth (zoom)
+10:27.267  ui      -11.1  +0.23  pop 577Hz
+10:27.433  ui      -10.1  -0.26  card land
+10:28.233  ui      -11.4  -0.18  pop 788Hz
+10:28.367  ui      -17.6  -0.05  tick
+10:30.533  ui      -10.9  +0.21  card land
+10:31.367  ui      -18.4  +0.09  tick
+10:31.533  ui      -18.2  +0.28  tick
+10:31.667  ui      -17.8  +0.41  tick
+10:33.400  hits    -20.0  +0.00  suck-in
+10:33.467  hits    -15.0  +0.00  big sub
+10:33.533  whoosh  -27.0  +0.00  whoosh body
+10:33.533  whoosh  -17.0  +0.00  whoosh sweep (zoom)
+10:40.100  ui      -10.5  +0.05  pop 520Hz
+10:40.367  ui      -10.9  +0.20  card land
+10:40.533  ui      -11.1  +0.41  pop 654Hz
+10:41.000  ui      -10.8  +0.18  pop 772Hz
+10:41.167  ui      -11.2  +0.28  pop 891Hz
+10:41.433  ui      -10.9  +0.28  pop 1062Hz

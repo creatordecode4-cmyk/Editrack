@@ -1,0 +1,354 @@
+"""SFX pass for the GTA-6-on-mobile edit (no music).
+Palette: hard UI pops (real lip pop + tonal body on a pentatonic ladder), key-top ticks for small parts and words,
+table-knock card landings, real-recording whooshes rotated by type on every scene change, soft subs on cuts,
+mechanical keys for typing, and a low thock under the hero word on the talking-head shots.
+Cue times come from the rendered picture (frame-diff onsets, sfx/events.json) and from the storyboard code
+(scene starts, typing runs, face keywords)."""
+import json, re, sys
+import numpy as np, soundfile as sf
+from scipy.signal import butter, sosfilt, resample_poly
+from earshot import sounds
+
+SR = 48000
+FPS = 30
+rng = np.random.default_rng(7)
+ROOT = 'sfx'
+S = json.load(open(f'{ROOT}/scenes.json'))
+EV = json.load(open(f'{ROOT}/events.json'))
+TY = json.load(open(f'{ROOT}/typing.json'))
+voice, vsr = sf.read('public/audio.wav')
+assert vsr == SR
+N = len(voice)
+
+# ---------------- helpers ----------------
+def mono(y):
+    y = np.asarray(y, dtype=np.float64)
+    return y.mean(axis=1) if y.ndim > 1 else y
+
+def take(design, seed, maxdur=None):
+    y, m = sounds.render(design, seed=seed)
+    sr = m.get('sr', SR)
+    y = mono(y)
+    if sr != SR:
+        y = resample_poly(y, SR, sr)
+    if maxdur:
+        n = int(maxdur * SR)
+        if len(y) > n:
+            y = y[:n].copy()
+            f = min(len(y), int(0.03 * SR))
+            y[-f:] *= np.linspace(1, 0, f)
+    return y / (np.abs(y).max() + 1e-9)
+
+def filt(y, kind, fc, order=4):
+    sos = butter(order, fc, btype=kind, fs=SR, output='sos')
+    return sosfilt(sos, y)
+
+def pitch(y, semis):
+    if abs(semis) < 0.01:
+        return y
+    r = 2 ** (semis / 12)
+    up, down = int(round(1000 / r)), 1000
+    return resample_poly(y, up, down)
+
+def peak_at(y):
+    e = np.abs(y)
+    return int(np.argmax(e))
+
+def attack_at(y):
+    e = np.abs(y)
+    return int(np.argmax(e > 0.25 * e.max()))
+
+def norm(y):
+    return y / (np.abs(y).max() + 1e-9)
+
+# ---------------- sound bank ----------------
+print('rendering bank...', flush=True)
+BANK = {}
+def bank(name, design, n=6, maxdur=None, post=None):
+    BANK[name] = []
+    for s in range(1, n + 1):
+        y = take(design, s, maxdur)
+        if post:
+            y = norm(post(y))
+        BANK[name].append(y)
+
+bank('lip', 'pop/mouth', 6, 0.12)
+bank('keytop', 'tick/key', 2)
+bank('cursor', 'click/cursor', 1)
+bank('trackpad', 'click/trackpad', 2, 0.12)
+bank('knock', 'knock/table', 5, 0.25)
+bank('thumpsoft', 'thump/soft', 6)
+bank('door', 'thump/door', 2)
+bank('book', 'thump/book', 1)
+bank('mech', 'keyboard/mechanical', 6, 0.16)
+bank('laptop', 'keyboard/laptop', 6, 0.14)
+bank('space', 'keyboard/space', 2, 0.22)
+bank('suck', 'impact/suck', 2, 0.75)
+# transition whooshes: each type its own family (real recordings), trimmed and shaped
+W_TYPES = {
+    'airy': ('whoosh/airy', 0.44, None),
+    'sweep': ('whoosh/sweep', 0.42, None),
+    'cloth': ('whoosh/cloth', 0.39, None),
+    'hand': ('swipe/hand', 0.48, None),
+    'soft': ('whoosh/soft', 0.38, None),
+    'blade': ('whoosh/blade', 0.40, None),
+    'stick': ('whoosh/stick', 0.32, None),
+    'swish': ('swish/fast', 0.48, None),
+    'plank': ('whoosh/plank', 0.35, None),
+}
+for k, (d, md, _) in W_TYPES.items():
+    bank('w_' + k, d, 3, md, post=lambda y: filt(y, 'highpass', 140, 2))
+bank('body', 'pro_whoosh_big/swell', 3, 0.73, post=lambda y: filt(y, 'lowpass', 900, 2))
+
+def hard_pop(freq, seed):
+    """3 ms click + tonal body that drops into pitch + real lip pop, lightly saturated."""
+    n = int(0.09 * SR)
+    t = np.arange(n) / SR
+    r = np.random.default_rng(seed)
+    click = filt(r.standard_normal(int(0.004 * SR)), 'highpass', 2500, 2) * np.linspace(1, 0, int(0.004 * SR)) ** 2
+    f = freq * (1 + 0.6 * np.exp(-t / 0.006))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    body = (np.sin(ph) + 0.25 * np.sin(2 * ph)) * np.exp(-t / 0.0075)
+    body[: int(0.0015 * SR)] *= np.linspace(0, 1, int(0.0015 * SR))
+    y = 0.55 * body
+    y[: len(click)] += 0.7 * click
+    lip = BANK['lip'][seed % len(BANK['lip'])]
+    a = attack_at(lip)
+    L = lip[a:a + int(0.03 * SR)].copy()
+    L *= np.exp(-np.arange(len(L)) / (0.008 * SR))
+    y[: len(L)] += 0.35 * L
+    y = np.tanh(2.2 * y) / np.tanh(2.2)
+    return norm(y)
+
+def card_land(seed):
+    """card / panel landing: table knock + soft thump + a low pop."""
+    k = BANK['knock'][seed % 5]
+    k = k[attack_at(k):]
+    th = BANK['thumpsoft'][seed % 6]
+    th = th[attack_at(th):]
+    p = hard_pop(392.0 * 2 ** (rng.uniform(-0.3, 0.3) / 12), seed + 50)
+    n = max(len(k), len(th), len(p))
+    y = np.zeros(n)
+    y[: len(k)] += 0.8 * k
+    y[: len(th)] += 0.6 * th
+    y[: len(p)] += 0.5 * p
+    return norm(np.tanh(1.5 * y))
+
+def tick(seed):
+    k = BANK['keytop'][seed % 2]
+    k = k[attack_at(k):]
+    n = int(0.03 * SR)
+    t = np.arange(n) / SR
+    ping = np.sin(2 * np.pi * 2400 * t) * np.exp(-t / 0.0045)
+    y = np.zeros(max(n, len(k)))
+    y[: len(k)] += k
+    y[:n] += 0.35 * ping
+    return norm(y)
+
+def sub_hit(seed, heavy=False):
+    n = int((0.42 if heavy else 0.3) * SR)
+    t = np.arange(n) / SR
+    f = 48 + 52 * np.exp(-t / 0.05)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = np.sin(ph) * np.exp(-t / (0.16 if heavy else 0.11))
+    s[: int(0.004 * SR)] *= np.linspace(0, 1, int(0.004 * SR))
+    s = np.tanh(1.8 * s)
+    d = BANK['door'][seed % 2]
+    d = d[attack_at(d):]
+    y = np.zeros(max(n, len(d)))
+    y[:n] += s
+    y[: len(d)] += (0.55 if heavy else 0.4) * filt(d, 'lowpass', 600, 2)
+    return norm(y)
+
+def thock(seed):
+    """low door-knock under a hero word (talking-head shots)"""
+    k = BANK['knock'][seed % 5]
+    k = pitch(k[attack_at(k):], -5)
+    b = BANK['book'][0]
+    b = b[attack_at(b):]
+    y = np.zeros(max(len(k), len(b)))
+    y[: len(k)] += k
+    y[: len(b)] += 0.5 * b
+    return norm(filt(y, 'lowpass', 2600, 2))
+
+# ---------------- stems + placement ----------------
+STEMS = {k: np.zeros((N, 2)) for k in ['whoosh', 'hits', 'ui', 'typing', 'face']}
+CUES = []
+
+def place(stem, y, t_attack_s, align, gain_db, pan=0.0, name=''):
+    """align='attack' puts the sound's attack on t; align='peak' puts its loudest point on t."""
+    off = attack_at(y) if align == 'attack' else peak_at(y)
+    i0 = int(round(t_attack_s * SR)) - off
+    g = 10 ** (gain_db / 20)
+    gl = g * (1 - max(0.0, pan) * 0.7)
+    gr = g * (1 - max(0.0, -pan) * 0.7)
+    s0 = max(0, i0)
+    s1 = min(N, i0 + len(y))
+    if s1 <= s0:
+        return
+    seg = y[s0 - i0: s1 - i0]
+    STEMS[stem][s0:s1, 0] += seg * gl
+    STEMS[stem][s0:s1, 1] += seg * gr
+    CUES.append((t_attack_s, stem, name, gain_db, pan))
+
+fr = lambda f: f / FPS
+PENTA = [0, 2, 4, 7, 9]  # major pentatonic steps
+def ladder(idx, base=523.25):
+    o, d = divmod(idx, 5)
+    return base * 2 ** ((12 * o + PENTA[d]) / 12)
+
+# 1) scene changes
+bg_prev = None
+w_order = ['airy', 'cloth', 'sweep', 'hand', 'blade', 'soft', 'swish', 'plank', 'stick']
+wi = 0
+last_w = None
+for k, sc in enumerate(S):
+    if k == 0:
+        continue
+    st = sc['start']
+    prev = S[k - 1]
+    big = sc['type'] in ('ChapterTitle', 'Steps', 'Chapters', 'EndCard') or (sc['bg'] is not None and sc['bg'] != bg_prev)
+    if sc['bg']:
+        bg_prev = sc['bg']
+    if sc['type'] == 'Face':
+        # cut back to the talking head: only a quiet air swish that ends on the cut
+        place('whoosh', BANK['w_soft'][k % 3], fr(st), 'peak', -27, 0, 'to-face swish')
+        continue
+    if prev['type'] == 'Face':
+        # talking head -> full-screen graphic: thump + whoosh
+        place('hits', sub_hit(k, heavy=True), fr(st + 1), 'attack', -16, 0, 'from-face sub')
+        w = 'airy' if last_w != 'airy' else 'sweep'
+        place('whoosh', BANK['w_' + w][k % 3], fr(st + 2), 'peak', -17, 0, f'whoosh {w}')
+        last_w = w
+        continue
+    # regular zoom / rise / push transition: whoosh type rotates so neighbours never repeat
+    enter = sc['enter'] or 'zoom'
+    if enter == 'push':
+        w = 'stick' if last_w != 'stick' else 'blade'
+    elif enter == 'rise':
+        w = 'swish' if last_w != 'swish' else 'hand'
+    else:
+        w = w_order[wi % len(w_order)]
+        wi += 1
+        if w == last_w:
+            w = w_order[wi % len(w_order)]
+            wi += 1
+    last_w = w
+    pan = {'push': -0.25, 'rise': 0.0}.get(enter, 0.0)
+    place('whoosh', BANK['w_' + w][k % 3], fr(st + 4), 'peak', -17, pan, f'whoosh {w} ({enter})')
+    place('whoosh', BANK['body'][k % 3], fr(st + 4), 'peak', -27, 0, 'whoosh body')
+    if big:
+        place('hits', BANK['suck'][k % 2], fr(st), 'peak', -20, 0, 'suck-in')
+        place('hits', sub_hit(k, heavy=True), fr(st + 2), 'attack', -15, 0, 'big sub')
+    else:
+        place('hits', sub_hit(k), fr(st + 2), 'attack', -19, 0, 'soft sub')
+
+# 2) UI element onsets from the picture
+TYPING_SPANS = []
+for t in TY:
+    n = len(t['text'])
+    TYPING_SPANS.append((t['from'], t['from'] + n * t['cps'] / 1.6 + 2))
+def in_typing(f):
+    return any(a - 2 <= f <= b + 2 for a, b in TYPING_SPANS)
+
+ev = sorted(EV, key=lambda e: e['f'])
+merged = []
+for e in ev:
+    if merged and e['f'] - merged[-1]['f'] <= 3 and e['scene'] == merged[-1]['scene']:
+        m = merged[-1]
+        if e['mass'] > m['mass']:
+            e2 = dict(e); e2['f'] = m['f']; e2['n'] = max(e['n'], m['n']); merged[-1] = e2
+        continue
+    merged.append(e)
+scene_idx = {}
+for e in merged:
+    f = e['f']
+    if in_typing(f) and e['n'] <= 2:
+        continue  # the keys carry the typing
+    k = e['scene']
+    i = scene_idx.get(k, int(rng.integers(0, 3)))
+    scene_idx[k] = i + 1
+    pan = float(np.clip((e['x'] - 0.5) * 1.1, -0.55, 0.55))
+    jit = rng.uniform(-0.5, 0.5)
+    if e['n'] >= 8 or e['mass'] > 60:
+        place('ui', card_land(int(f)), fr(f + 1), 'attack', -10.5 + jit, pan, 'card land')
+    elif e['n'] >= 3 or e['pk'] > 9:
+        fq = ladder(i % 7) * 2 ** (rng.uniform(-0.35, 0.35) / 12)
+        place('ui', hard_pop(fq, int(f)), fr(f + 1), 'attack', -11 + jit, pan, f'pop {fq:.0f}Hz')
+    else:
+        place('ui', tick(int(f)), fr(f + 1), 'attack', -18 + jit, pan, 'tick')
+
+# 3) typing runs (at most 10 keys a second; space bar has its own sound)
+for t in TY:
+    text = t['text']
+    last = -99
+    kk = 0
+    for c, ch in enumerate(text):
+        f = t['from'] + c * t['cps'] / 1.6
+        if ch == ' ':
+            place('typing', BANK['space'][kk % 2], fr(f), 'attack', -22, 0.1, 'space')
+            last = f
+            continue
+        if f - last < 3:
+            continue
+        d = BANK['mech'][kk % 6] if kk % 3 else BANK['laptop'][kk % 6]
+        place('typing', d, fr(f), 'attack', -23 + rng.uniform(-1, 1), 0.1, 'key')
+        last = f
+        kk += 1
+
+# 4) talking-head keywords: a low thock under the hero word, a tiny tick for the small line
+src = open('src/FaceWords.tsx').read()
+for m in re.finditer(r"\{t: (\d+), text: [\"'](.+?)[\"'], kind: '(\w+)'", src):
+    f, text, kind = int(m.group(1)), m.group(2), m.group(3)
+    if kind == 'sans':
+        place('face', tick(f), fr(f + 1), 'attack', -22, 0.35, f'face tick "{text}"')
+    else:
+        place('face', thock(f), fr(f + 2), 'attack', -14, 0.35, f'face thock "{text}"')
+
+# ---------------- mix + master ----------------
+GAIN = {'whoosh': 0.0, 'hits': 0.0, 'ui': 0.0, 'typing': 0.0, 'face': 0.0}
+sfx = sum(STEMS[k] * 10 ** (GAIN[k] / 20) for k in STEMS)
+import pyloudnorm as pl
+meter = pl.Meter(SR)
+lv = meter.integrated_loudness(voice)
+ls = meter.integrated_loudness(sfx)
+trim = float(sys.argv[1]) if len(sys.argv) > 1 else 3.0  # fixed: family levels above are set by measured margin over the voice
+sfx *= 10 ** (trim / 20)
+print(f'voice {lv:.1f} LUFS, sfx stem {ls:.1f} -> {ls + trim:.1f} LUFS (trim {trim:+.1f} dB)')
+mix = voice + sfx
+
+def limiter(x, ceil_db=-3.0, look=0.003, rel=0.08):
+    """4x-oversampled peak detection, look-ahead gain computer, smooth release."""
+    ceil = 10 ** (ceil_db / 20)
+    up = resample_poly(np.abs(x).max(axis=1), 4, 1)
+    pk = up.reshape(-1, 4).max(axis=1)[: len(x)]
+    if len(pk) < len(x):
+        pk = np.pad(pk, (0, len(x) - len(pk)))
+    need = np.minimum(1.0, ceil / np.maximum(pk, 1e-9))
+    L = int(look * SR)
+    from scipy.ndimage import minimum_filter1d
+    g = minimum_filter1d(need, size=2 * L + 1)
+    a = np.exp(-1 / (rel * SR))
+    out = np.empty_like(g)
+    cur = 1.0
+    for i in range(len(g)):  # release smoothing (attack is instant thanks to the look-ahead window)
+        cur = g[i] if g[i] < cur else a * cur + (1 - a) * g[i]
+        out[i] = cur
+    return x * out[:, None], out
+
+lufs = meter.integrated_loudness(mix)
+mix *= 10 ** ((-14.0 - lufs) / 20)
+mix, g = limiter(mix)
+gr = -20 * np.log10(g.min())
+worst = np.argsort(g)[:1][0] / SR
+print(f'limiter max {gr:.2f} dB at {worst:.2f}s; final {meter.integrated_loudness(mix):.2f} LUFS')
+sf.write(f'{ROOT}/mix.wav', mix.astype(np.float32), SR, subtype='FLOAT')
+for k in STEMS:
+    sf.write(f'{ROOT}/stem_{k}.wav', (STEMS[k] * 10 ** (trim / 20) * 10 ** ((-14.0 - lufs) / 20)).astype(np.float32), SR, subtype='FLOAT')
+CUES.sort()
+with open(f'{ROOT}/cue_sheet.txt', 'w') as fh:
+    fh.write('time      stem    level  pan   sound\n')
+    for t, stem, name, gdb, pan in CUES:
+        fh.write(f'{int(t // 60)}:{t % 60:06.3f}  {stem:7s} {gdb:+5.1f}  {pan:+.2f}  {name}\n')
+from collections import Counter
+print(len(CUES), 'cues', f'{len(CUES) / (N / SR):.2f}/s', Counter(c[1] for c in CUES))
