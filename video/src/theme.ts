@@ -9,6 +9,7 @@ export const E = {
   quint: Easing.bezier(0.22, 1, 0.36, 1),
   inOut: Easing.bezier(0.65, 0, 0.35, 1),
   back: Easing.bezier(0.34, 1.45, 0.64, 1),
+  rise: Easing.bezier(0.18, 0.9, 0.22, 1), // text rising out of its mask
   heavy: Easing.bezier(0.2, 1.1, 0.3, 1), // big cards: long, soft landing, tiny overshoot
   in: Easing.bezier(0.6, 0, 0.9, 0.5),
   lin: Easing.linear,

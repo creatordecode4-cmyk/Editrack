@@ -102,7 +102,7 @@ export const STORY: Scene[] = [
   {i: 128, type: 'PhoneLag', bg: 'dark'},
   {i: 131, type: 'Chat', p: {title: "I couldn't record it. So…", chatName: 'my game chat', minH: 230, msgs: [{who: 'me', t: 'Record the game for me.', at: 0.3, typed: true}, {who: 'ai', t: 'Recording the gameplay…', at: 0.8}]}},
   {i: 132, type: 'Hero', enter: 'push', p: {asset: 'A01', side: 'l', w: 960, h: 540, tw: 560, kicker: 'SCREEN RECORDING', lines: [['The game,', 0.05, 76], ['*recorded by Claude.', 0.25, 84]], badge: {t: 'Gameplay', icon: 'play', at: 0.4}}},
-  {i: 133, type: 'Statement', noCap: true, p: {lines: [['But I *tried.', 0.08, 190]]}},
+  {i: 133, type: 'Statement', noCap: true, p: {lines: [['But I *tried.', 0.03, 190]]}},
   {i: 133.25, type: 'Days', noCap: true, p: {big: '7–8', label: 'days, at least', kicker: 'STEP 4 TOOK', total: 8, filled: 8, half: true, at: 0.5, step: 5}},
 
   /* ───────────── OUTRO ───────────── */

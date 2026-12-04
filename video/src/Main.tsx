@@ -55,6 +55,7 @@ const build = (): {scenes: Built[]; bgCues: BgCue[]} => {
   return {scenes, bgCues};
 };
 const {scenes: SCENES, bgCues: BG} = build();
+const STARTS = SCENES.filter((s) => s.k > 0 && s.type !== 'Face').map((s) => s.start);
 
 export const Main: React.FC = () => {
   const f = useCurrentFrame();
@@ -77,7 +78,7 @@ export const Main: React.FC = () => {
 
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <BackgroundTrack cues={BG} f={f} />
+      <BackgroundTrack cues={BG} f={f} starts={STARTS} />
       {/* scenes, newest underneath so the outgoing one zooms away on top */}
       {[...SCENES].reverse().map((s) => {
         const Comp = REG[s.type];

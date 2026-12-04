@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, OffthreadVideo, Sequence, staticFile} from 'remotion';
 import {a, E, HAND, MONO, SANS, Tone} from '../theme';
-import {Asset, Center, Chip, Ghost, Glass, Icon, IconDot, Pop, Words, bob} from '../lib';
+import {Asset, Center, Chip, Ghost, Glass, GlowBorder, Icon, IconDot, Pop, Pulse, Words, bob} from '../lib';
 import {SP, spread} from './types';
 import {Framed, LinesBlock} from './basic';
 
@@ -176,8 +176,22 @@ export const Steps: React.FC<SP> = ({f, tone, T, p}) => {
   const firstAt = build ? T(at[0]) : -30;
   const lastAt = build ? T(at[4]) : 0;
   const line = build ? a(f, firstAt, Math.max(lastAt - firstAt, 10), 0, 1, E.inOut) : 1;
+  // camera: drifts towards the step being explained, pulls back for the full plan
+  const cx = (k: number) => k * (tw + gap) + tw / 2 - total / 2;
+  let camX = 0;
+  let camZ = 0;
+  if (build) {
+    at.forEach((c, k) => {
+      const pk = a(f, T(c) - 4, 28, 0, 1, E.inOut);
+      camX += (cx(k) - camX) * pk;
+      camZ = Math.max(camZ, pk);
+    });
+    const back = a(f, allAt - 8, 30, 0, 1, E.inOut);
+    camX *= 1 - back;
+    camZ *= 1 - back;
+  }
   return (
-    <Center style={{paddingBottom: 100}} gap={44}>
+    <Center style={{paddingBottom: 100, transform: `scale(${1 + 0.04 * camZ}) translateX(${-camX * 0.12}px)`, transformOrigin: '50% 46%'}} gap={44}>
       <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16}}>
         <Pop f={f} at={build ? T(0) - 3 : 0} w="light">
           <Chip tone={tone} size={24} mono>
@@ -206,12 +220,14 @@ export const Steps: React.FC<SP> = ({f, tone, T, p}) => {
           const tick = !build && k === p.done - 1 ? a(f, doneAt, 14, 0, 1, E.back) : isDone ? 1 : 0;
           return (
             <Pop key={k} f={f} at={st} y={60} s={0.82} w="heavy" style={{position: 'absolute', left: k * (tw + gap), top: 0, width: tw}}>
-              <div style={{transform: `translateY(${-14 * hot}px) scale(${1 + 0.05 * hot})`}}>
-                <Glass tone={tone} r={40} pad="30px 20px 26px" shine={build ? (f < allAt ? a(f, st + 8, 30, 0, 1, E.inOut) : a(f, allAt + k * 4, 28, 0, 1, E.inOut)) : undefined} style={{boxShadow: `${tone.cardShadow}, 0 0 0 ${3 * hot}px ${tone.accentSolid}, 0 0 ${60 * hot}px -8px ${tone.accentSolid}`}}>
+              <div style={{position: 'relative', transform: `translateY(${-14 * hot}px) scale(${1 + 0.05 * hot})`}}>
+                <GlowBorder f={f} tone={tone} r={40} o={hot} />
+                <Glass tone={tone} r={40} pad="30px 20px 26px" shine={build ? (f < allAt ? a(f, st + 8, 30, 0, 1, E.inOut) : a(f, allAt + k * 4, 28, 0, 1, E.inOut)) : undefined} style={{boxShadow: `${tone.cardShadow}, 0 0 ${60 * hot}px -8px ${tone.accentSolid}`}}>
                   <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18}}>
                     <div style={{position: 'relative'}}>
                       <IconDot n={s.icon} tone={tone} size={150} solid={build ? true : isDone || k === focusK} />
                       <div style={{position: 'absolute', right: -14, bottom: -10}}>
+                        {!build && k === p.done - 1 ? <Pulse f={f} at={doneAt + 3} color="#12B76A" size={58} grow={2.6} dur={24} /> : null}
                         <Mark ok s={tick} size={58} />
                       </div>
                     </div>
@@ -231,8 +247,8 @@ export const Steps: React.FC<SP> = ({f, tone, T, p}) => {
               const s1 = k < 4 ? T(at[k + 1]) : allAt;
               const o = 1 - a(f, s1 - 4, 6, 0, 1);
               return f >= s0 - 2 && o > 0 ? (
-                <div key={k} style={{position: 'absolute', inset: 0, opacity: o}}>
-                  <Words text={s.d} f={f} times={spread(s.d, s0, s0 + 22)} size={50} weight={600} tone={tone} />
+                <div key={k} style={{position: 'absolute', inset: 0, opacity: o, transform: `translateX(${cx(k)}px)`}}>
+                  <Words text={s.d} f={f} times={spread(s.d, s0, s0 + 22)} size={50} weight={600} tone={tone} style={{whiteSpace: 'nowrap'}} />
                 </div>
               ) : null;
             })
@@ -644,7 +660,8 @@ export const Days: React.FC<SP> = ({f, tone, T, p}) => {
           </Chip>
         </Pop>
       ) : null}
-      <Pop f={f} at={lead ? t0 + 8 : at} s={0.7} dur={18}>
+      <Pop f={f} at={lead ? t0 + 8 : at} s={0.7} dur={18} style={{position: 'relative'}}>
+        <Pulse f={f} at={at} color={tone.accentSolid} size={360} grow={2.2} dur={30} />
         <div style={{fontFamily: SANS, fontWeight: 800, fontSize: 280, lineHeight: 1, letterSpacing: '-0.05em', fontVariantNumeric: 'tabular-nums', backgroundImage: tone.accent, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', padding: '0 20px', opacity: f >= at || !lead ? 1 : 0.42, transform: `scale(${1 + hit * 0.08})`}}>{big}</div>
       </Pop>
       <Words text={p.label} f={f} at={at + 8} stagger={3} size={66} tone={tone} />

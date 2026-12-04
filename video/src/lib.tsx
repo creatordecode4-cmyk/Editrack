@@ -134,7 +134,60 @@ export const bob = (f: number, k = 0, amp = 4) => Math.sin(f / 36 + k * 1.9) * a
                      ^word  = accent highlight box
                      ~word  = dimmed connector word
                      |      = line break
+   Motion (one system for the whole video):
+     normal words  – rise out of a mask while the blur clears, overlapping cascade
+     *accent words – letter by letter, flying in from "near the camera" (big + blurred -> sharp),
+                     then one light bar sweeps across the finished word
+     ^box words    – the box wipes in and the word lands with a damped bounce
 */
+const seedRnd = (n: number) => {
+  const x = Math.sin(n * 91.7 + 13.3) * 43758.5453;
+  return x - Math.floor(x);
+};
+const Accent: React.FC<{word: string; f: number; t0: number; size: number; tone: Tone}> = ({word, f, t0, size, tone}) => {
+  const letters = Array.from(word);
+  const n = letters.length;
+  const st = Math.min(1.5, 9 / n);
+  const sAt = t0 + n * st + 15;
+  const sweeping = f >= sAt && f <= sAt + 22;
+  const c = a(f, sAt, 22, -14, 114, E.inOut);
+  const bw = tone.dark ? 9 : 8;
+  const img = sweeping ? `linear-gradient(100deg, transparent ${c - bw}%, ${tone.dark ? 'rgba(255,255,255,0.96)' : 'rgba(255,176,92,0.98)'} ${c}%, transparent ${c + bw}%), ${tone.accent}` : tone.accent;
+  return (
+    <span style={{display: 'inline-block', whiteSpace: 'nowrap', marginRight: '0.26em', paddingRight: '0.06em', fontFamily: SERIF, fontStyle: 'italic', fontWeight: 400, fontSize: size * 1.12, letterSpacing: '-0.01em'}}>
+      {letters.map((ch, j) => {
+        const d = Math.max(0, (j + (seedRnd(j * 7.3 + n) - 0.5) * 1.7) * st);
+        const p = a(f, t0 + d, 16, 0, 1, E.heavy);
+        const o = a(f, t0 + d, 6, 0, 1, E.lin);
+        const b = a(f, t0 + d, 11, size * 0.17, 0, E.out);
+        return (
+          <span
+            key={j}
+            style={{
+              display: 'inline-block',
+              whiteSpace: 'pre',
+              padding: '0 0.12em 0.12em 0.04em',
+              margin: '0 -0.12em -0.12em -0.04em',
+              backgroundImage: img,
+              backgroundSize: `${n * 100}% 100%`,
+              backgroundPosition: `${n > 1 ? (j / (n - 1)) * 100 : 0}% 0`,
+              backgroundRepeat: 'no-repeat',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+              opacity: o,
+              transform: `translateY(${(1 - p) * 0.3}em) scale(${1 + (1 - p) * 0.75}) rotate(${(1 - p) * (j % 2 ? 7 : -7)}deg)`,
+              filter: b > 0.3 ? `blur(${b}px)` : undefined,
+            }}
+          >
+            {ch}
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
 export const Words: React.FC<{
   text: string;
   f: number;
@@ -149,8 +202,7 @@ export const Words: React.FC<{
   lh?: number;
   track?: number;
   style?: React.CSSProperties;
-  rise?: number;
-}> = ({text, f, at = 0, stagger = 3, times, size, weight = 700, tone, color, align = 'center', lh = 1.08, track = -0.03, style, rise = 0.32}) => {
+}> = ({text, f, at = 0, stagger = 3, times, size, weight = 700, tone, color, align = 'center', lh = 1.08, track = -0.03, style}) => {
   const toks = text.split(/\s+/).filter(Boolean);
   let wi = 0;
   return (
@@ -170,46 +222,19 @@ export const Words: React.FC<{
         if (tk === '|') return <br key={k} />;
         const idx = wi++;
         const t0 = times ? times[Math.min(idx, times.length - 1)] : at + idx * stagger;
-        const o = a(f, t0, 7, 0, 1, E.out);
-        const y = a(f, t0, 12, size * rise, 0, E.out);
-        const b = a(f, t0, 9, size * 0.14, 0, E.out);
         const kind = tk[0] === '*' ? 'acc' : tk[0] === '^' ? 'box' : tk[0] === '~' ? 'dim' : 'n';
         const w = kind === 'n' ? tk : tk.slice(1);
-        const word = w.replace(/_/g, ' ');
-        const base: React.CSSProperties = {
-          display: 'inline-block',
-          opacity: o,
-          transform: `translateY(${y}px)`,
-          filter: b > 0.3 ? `blur(${b}px)` : undefined,
-          marginRight: '0.26em',
-          whiteSpace: 'pre',
-        };
-        if (kind === 'acc')
-          return (
-            <span
-              key={k}
-              style={{
-                ...base,
-                fontFamily: SERIF,
-                fontStyle: 'italic',
-                fontWeight: 400,
-                fontSize: size * 1.12,
-                letterSpacing: '-0.01em',
-                backgroundImage: tone.accent,
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                color: 'transparent',
-                paddingRight: '0.08em',
-                paddingBottom: '0.08em',
-              }}
-            >
-              {word}
-            </span>
-          );
+        const word = w.replace(/_/g, ' ');
+        if (kind === 'acc') return <Accent key={k} word={word} f={f} t0={t0} size={size} tone={tone} />;
+        const p = a(f, t0, 15, 0, 1, E.rise);
+        const o = a(f, t0, 5, 0, 1, E.lin);
+        const b = a(f, t0, 10, size * 0.1, 0, E.out);
         if (kind === 'box') {
           const bx = a(f, t0 + 1, 10, 0, 1, E.out);
+          const u = (f - t0) / 20;
+          const sc = u <= 0 ? 0.82 : 1 - Math.exp(-6 * u) * Math.cos(10 * u) * 0.18;
           return (
-            <span key={k} style={{...base, position: 'relative', padding: '0 0.22em', marginRight: '0.3em', color: tone.accentInk}}>
+            <span key={k} style={{display: 'inline-block', position: 'relative', padding: '0 0.22em', marginRight: '0.3em', whiteSpace: 'pre', color: tone.accentInk, opacity: o, transform: `scale(${sc})`}}>
               <span
                 style={{
                   position: 'absolute',
@@ -221,18 +246,57 @@ export const Words: React.FC<{
                   boxShadow: `0 ${size * 0.12}px ${size * 0.5}px -${size * 0.12}px ${tone.accentSolid}`,
                 }}
               />
-              <span style={{position: 'relative'}}>{word}</span>
+              <span style={{position: 'relative', display: 'inline-block', transform: `translateY(${(1 - p) * 0.35}em)`}}>{word}</span>
             </span>
           );
         }
         return (
-          <span key={k} style={{...base, color: kind === 'dim' ? tone.sub : undefined, fontWeight: kind === 'dim' ? Math.min(weight, 500) : weight}}>
-            {word}
+          <span key={k} style={{display: 'inline-block', clipPath: 'inset(-0.4em -0.3em -0.2em -0.3em)', marginRight: '0.26em', whiteSpace: 'pre'}}>
+            <span
+              style={{
+                display: 'inline-block',
+                opacity: o,
+                transform: `translateY(${(1 - p) * 1.25}em) rotate(${(1 - p) * 5}deg)`,
+                transformOrigin: '0% 100%',
+                filter: b > 0.3 ? `blur(${b}px)` : undefined,
+                color: kind === 'dim' ? tone.sub : undefined,
+                fontWeight: kind === 'dim' ? Math.min(weight, 500) : weight,
+              }}
+            >
+              {word}
+            </span>
           </span>
         );
       })}
     </div>
   );
+};
+
+/* ---------- Rotating light that runs around the border of the active card ---------- */
+export const GlowBorder: React.FC<{f: number; tone: Tone; r: number; o: number; w?: number; speed?: number}> = ({f, tone, r, o, w = 3.5, speed = 4.2}) =>
+  o <= 0.01 ? null : (
+    <div
+      style={{
+        position: 'absolute',
+        inset: -w,
+        borderRadius: r + w,
+        padding: w,
+        background: `conic-gradient(from ${f * speed}deg, transparent 0deg, transparent 190deg, ${tone.accentSolid} 285deg, #ffffff 335deg, transparent 360deg)`,
+        WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+        WebkitMaskComposite: 'xor',
+        maskComposite: 'exclude',
+        opacity: o,
+        pointerEvents: 'none',
+        boxSizing: 'border-box',
+      }}
+    />
+  );
+
+/* ---------- One ring that pulses outward when something lands ---------- */
+export const Pulse: React.FC<{f: number; at: number; color: string; size: number; dur?: number; grow?: number; w?: number}> = ({f, at, color, size, dur = 26, grow = 1.9, w = 3}) => {
+  if (f < at || f > at + dur) return null;
+  const p = a(f, at, dur, 0, 1, E.out);
+  return <div style={{position: 'absolute', left: '50%', top: '50%', width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, borderRadius: '50%', border: `${w}px solid ${color}`, transform: `scale(${1 + (grow - 1) * p})`, opacity: (1 - p) * 0.8, pointerEvents: 'none'}} />;
 };
 
 /* ---------- Small pill ---------- */

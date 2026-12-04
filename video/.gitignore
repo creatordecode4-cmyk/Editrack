@@ -3,4 +3,4 @@ out
 public/raw.mp4
 public/audio.wav
 *.log
-build
+build*

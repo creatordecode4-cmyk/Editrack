@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {a, E, MONO, SANS, SERIF} from '../theme';
-import {Asset, Center, Chip, Ghost, Glass, Icon, IconDot, Pop, Words, bob} from '../lib';
+import {Asset, Center, Chip, Ghost, Glass, GlowBorder, Icon, IconDot, Pop, Pulse, Words, bob} from '../lib';
 import {SP, spread} from './types';
 
 type Line = [string, number?, number?]; // text, cue, size
@@ -23,7 +23,7 @@ export const Statement: React.FC<SP> = (sp) => {
   return (
     <Center gap={34}>
       {p.icon ? (
-        <Pop f={f} at={T(p.iconAt ?? 0) - 2} s={0.4} y={0}>
+        <Pop f={f} at={T(p.iconAt ?? 0) - 2} s={0.3} y={0} rot={-35} dur={20}>
           <IconDot n={p.icon} tone={tone} size={112} />
         </Pop>
       ) : null}
@@ -113,7 +113,9 @@ export const BigNumber: React.FC<SP> = ({f, tone, T, p}) => {
           </Chip>
         </Pop>
       ) : null}
-      <Pop f={f} at={p.text ? at : t0} s={0.7} y={20} dur={18}>
+      <Pop f={f} at={p.text ? at : t0} s={0.7} y={20} dur={18} style={{position: 'relative'}}>
+        <Pulse f={f} at={land - 1} color={tone.accentSolid} size={420} grow={2.1} dur={30} />
+        <Pulse f={f} at={land + 5} color={tone.accentSolid} size={420} grow={1.6} dur={30} w={2} />
         <div
           style={{
             fontFamily: SANS,
@@ -218,7 +220,9 @@ export const Flow: React.FC<SP> = ({f, tone, T, p}) => {
           const glow = a(f, at, 10, 0, 1) * (active ? 1 : Math.max(0, 1 - a(f, next, 10, 0, 1)));
           return (
             <Pop key={k} f={f} at={at} y={46} s={0.84} w="heavy" style={{position: 'absolute', left: k * (tw + gap), top: 0, width: tw, height: p.h ?? 380}}>
-              <Glass tone={tone} r={36} pad={nd.asset ? 12 : 26} shine={a(f, at + 8, 30, 0, 1, E.inOut)} style={{height: '100%', transform: `translateY(${bob(f, k, 3)}px)`, boxSizing: 'border-box', boxShadow: `${tone.cardShadow}, 0 0 0 ${3 * glow}px ${tone.accentSolid}, 0 0 ${50 * glow}px -6px ${tone.accentSolid}`}}>
+              <div style={{position: 'relative', height: '100%', transform: `translateY(${bob(f, k, 3)}px)`}}>
+              <GlowBorder f={f} tone={tone} r={36} o={glow} />
+              <Glass tone={tone} r={36} pad={nd.asset ? 12 : 26} shine={a(f, at + 8, 30, 0, 1, E.inOut)} style={{height: '100%', boxSizing: 'border-box', boxShadow: `${tone.cardShadow}, 0 0 ${50 * glow}px -6px ${tone.accentSolid}`}}>
                 <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, height: (p.h ?? 380) - (nd.asset ? 28 : 56), textAlign: 'center'}}>
                   {nd.asset ? <Asset id={nd.asset} f={f} r={26} style={{width: '100%', flex: 1}} /> : <IconDot n={nd.icon} tone={tone} size={n <= 3 ? 124 : 104} />}
                   <div>
@@ -228,6 +232,7 @@ export const Flow: React.FC<SP> = ({f, tone, T, p}) => {
                   </div>
                 </div>
               </Glass>
+              </div>
             </Pop>
           );
         })}
@@ -369,7 +374,8 @@ export const Prompt: React.FC<SP> = ({f, tone, T, p}) => {
     <Center style={{paddingBottom: 110}}>
       <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 34, transform: `translateY(${hasRes ? (1 - up) * 150 : 0}px)`}}>
         {p.title ? <Words text={p.title} f={f} at={Math.min(at - 6, T(0) + 2)} stagger={3} size={p.tsize ?? 62} tone={tone} /> : null}
-        <Pop f={f} at={Math.min(at - 8, T(0) + 4)} y={60} s={0.9} w="heavy">
+        <Pop f={f} at={Math.min(at - 8, T(0) + 4)} y={60} s={0.9} w="heavy" style={{position: 'relative'}}>
+          <GlowBorder f={f} tone={tone} r={48} o={a(f, at + 2, 10, 0, 1) * (1 - a(f, rAt - 6, 12, 0, 1))} />
           <Glass tone={tone} r={48} pad="24px 30px" style={{width: p.w ?? 1180}} shine={a(f, at, 30, 0, 1)}>
             <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
               <Chip tone={tone} size={24} solid>
