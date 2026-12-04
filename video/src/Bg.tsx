@@ -7,7 +7,7 @@ import {BgName, a, E} from './theme';
    dark and sky are built here in the same structure. On top: a slow flow of the mesh itself,
    one drifting light, dust in three depth tiers and a little static grain against banding. */
 type Mesh = {tl: string; tr: string; bl: string; br: string};
-const MESH: Record<BgName, Mesh> = {
+const MESH: Partial<Record<BgName, Mesh>> = {
   blue: {tl: '#625ae0', tr: '#eae8fa', bl: '#e8e6f8', br: '#6859e1'},
   pink: {tl: '#ca8abb', tr: '#f7f1f6', bl: '#f6ebf3', br: '#d0a3c7'},
   purple: {tl: '#9456d0', tr: '#f2ecf7', bl: '#b7aec0', br: '#a681d2'},
@@ -45,9 +45,34 @@ const Grain: React.FC<{o: number}> = ({o}) => (
   </AbsoluteFill>
 );
 
-export const BgLayer: React.FC<{name: BgName; f: number; travel?: number}> = ({name, f, travel = 0}) => {
+// the creator's own still backgrounds (rotated to landscape, same 16:9 ratio, so nothing is stretched)
+const PLATE: Partial<Record<BgName, string>> = {peach: 'bg/peach.jpg', rose: 'bg/rose.jpg'};
+
+const PlateLayer: React.FC<{file: string; f: number; travel: number}> = ({file, f, travel}) => {
   const t = f / 30;
-  const m = MESH[name];
+  const tr = travel / 92;
+  // slow breathing drift, plus a small shift at every scene change
+  const sc = 1.1 + Math.sin(t * 0.13) * 0.025;
+  const x = Math.sin(t * 0.11) * 34 + Math.sin(tr * 0.8) * 22;
+  const y = Math.cos(t * 0.09) * 20 + Math.cos(tr * 0.6) * 14;
+  return (
+    <AbsoluteFill style={{overflow: 'hidden', background: '#f3dccf'}}>
+      <Img src={staticFile(file)} style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: `translate(${x}px, ${y}px) scale(${sc})`}} />
+      {DUST.map((d, k) => {
+        const yy = (((d.y - f * d.v - travel * 0.4) % 1200) + 1200) % 1200 - 60;
+        const tw = 0.6 + 0.4 * Math.sin(t * 0.9 + d.ph);
+        return <div key={k} style={{position: 'absolute', left: d.x + Math.sin(t * 0.3 + d.ph) * 18, top: yy, width: d.s * 2, height: d.s * 2, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,1) 0%, transparent 100%)', opacity: 0.55 * tw * (d.near ? 0.42 : 1)}} />;
+      })}
+      <Grain o={0.12} />
+    </AbsoluteFill>
+  );
+};
+
+export const BgLayer: React.FC<{name: BgName; f: number; travel?: number}> = ({name, f, travel = 0}) => {
+  const plate = PLATE[name];
+  if (plate) return <PlateLayer file={plate} f={f} travel={travel} />;
+  const t = f / 30;
+  const m = MESH[name] ?? MESH.purple!;
   const dark = name === 'dark';
   const tr = travel / 92; // number of scene changes so far (fractional while one is happening)
   // the mesh itself flows: its ramps slide a few percent, and a little more at every scene change
@@ -92,7 +117,7 @@ export const BackgroundTrack: React.FC<{cues: BgCue[]; f: number; starts?: numbe
   for (let k = 0; k < cues.length; k++) if (cues[k].from <= f) i = k;
   const cur = cues[i];
   const prev = i > 0 ? cues[i - 1] : null;
-  const X = 16;
+  const X = 30; // one second cross-dissolve between background colours
   const p = prev ? a(f, cur.from, X, 0, 1, E.inOut) : 1;
   const travel = travelAt(f, starts);
   return (

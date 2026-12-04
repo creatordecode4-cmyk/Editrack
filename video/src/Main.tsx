@@ -33,7 +33,7 @@ const build = (): {scenes: Built[]; bgCues: BgCue[]} => {
   const scenes = STORY.map((s, k) => {
     if (s.bg && (s.bg !== bg || k === 0)) {
       bg = s.bg;
-      bgCues.push({from: Math.max(0, starts[k] - 3), name: bg});
+      bgCues.push({from: Math.max(0, starts[k] - 15), name: bg}); // 30-frame dissolve centred on the cut
     }
     const start = starts[k];
     const end = k < STORY.length - 1 ? starts[k + 1] : TOTAL;

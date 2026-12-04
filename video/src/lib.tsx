@@ -154,7 +154,7 @@ const Accent: React.FC<{word: string; f: number; t0: number; size: number; tone:
   const sweeping = f >= sAt && f <= sAt + 22;
   const c = a(f, sAt, 22, -14, 114, E.inOut);
   const bw = tone.dark ? 9 : 8;
-  const img = sweeping ? `linear-gradient(100deg, transparent ${c - bw}%, ${tone.dark ? 'rgba(255,255,255,0.96)' : 'rgba(214,196,255,0.96)'} ${c}%, transparent ${c + bw}%), ${tone.accent}` : tone.accent;
+  const img = sweeping ? `linear-gradient(100deg, transparent ${c - bw}%, ${tone.glint} ${c}%, transparent ${c + bw}%), ${tone.accent}` : tone.accent;
   return (
     <span style={{display: 'inline-block', whiteSpace: 'nowrap', marginRight: '0.26em', paddingRight: '0.06em', fontFamily: SERIF, fontStyle: 'italic', fontWeight: 400, fontSize: size * 1.12, letterSpacing: '-0.01em'}}>
       {letters.map((ch, j) => {
@@ -449,7 +449,7 @@ export const IconDot: React.FC<{n: string; tone: Tone; size?: number; solid?: bo
 
 /* ---------- Scene shell: continuous zoom-through / push transitions ---------- */
 export type Trans = 'zoom' | 'push' | 'rise' | 'drop' | 'cut' | 'iris';
-export const EXIT = 9;
+export const EXIT = 12; // exit overlaps the next scene by 0.4 s
 export const Shell: React.FC<{
   f: number;
   dur: number; // frames this scene owns; the exit plays over the EXIT frames after it
@@ -460,17 +460,17 @@ export const Shell: React.FC<{
   first?: boolean;
   last?: boolean;
 }> = ({f, dur, enter = 'zoom', exit = 'zoom', cam = 0.035, children, first, last}) => {
-  const IN = 15;
+  const IN = 18;
   const pin = first || enter === 'cut' ? 1 : a(f, 0, IN, 0, 1, E.out);
-  const pout = last || exit === 'cut' ? 0 : a(f, dur, EXIT, 0, 1, E.in);
+  const pout = last || exit === 'cut' ? 0 : a(f, dur, EXIT, 0, 1, E.inOut);
   if (exit === 'cut' && f >= dur) return null;
   let tx = 0,
     ty = 0,
     sc = 1 + cam * (f / Math.max(dur, 1));
   let blur = 0;
   if (enter === 'zoom') {
-    sc *= 0.88 + 0.12 * pin;
-    blur += (1 - pin) * 16;
+    sc *= 0.9 + 0.1 * pin;
+    blur += (1 - pin) * 12;
   } else if (enter === 'push') {
     tx += (1 - pin) * 260;
     blur += (1 - pin) * 10;
@@ -484,8 +484,8 @@ export const Shell: React.FC<{
     sc *= 1.06 - 0.06 * pin;
   }
   if (exit === 'zoom') {
-    sc *= 1 + pout * 0.16;
-    blur += pout * 18;
+    sc *= 1 + pout * 0.12;
+    blur += pout * 14;
   } else if (exit === 'push') {
     tx -= pout * 260;
     blur += pout * 10;

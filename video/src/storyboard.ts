@@ -61,7 +61,7 @@ export const STORY: Scene[] = [
   {i: 69, type: 'Steps', noCap: true, p: {done: 2, doneAt: 0.5, focus: 3, focusAt: 1.2, title: 'Step 2 *complete', kicker: 'PROGRESS'}},
 
   /* ───────────── STEP 3 · ANIMATE ───────────── */
-  {i: 71, type: 'ChapterTitle', bg: 'dark', noCap: true, p: {n: 3, title: '*Animate', sub: 'Put the story in the game. Make it playable.', subAt: 0.42}},
+  {i: 71, type: 'ChapterTitle', bg: 'rose', noCap: true, p: {n: 3, title: '*Animate', sub: 'Put the story in the game. Make it playable.', subAt: 0.42}},
   {i: 72, type: 'Statement', noCap: true, p: {chip: 'BEFORE BUILDING', lines: [['I did *one thing.', 0.1, 130], ['Do it in ^every repository.', 1.1, 76]]}},
   {i: 74, type: 'Repo', enter: 'push'},
   {i: 78, type: 'Flow', p: {title: 'Set it up *first', h: 340, nodes: [{icon: 'git', label: 'New GitHub repo', at: 0.3}, {icon: 'spark', label: 'Open Claude', at: 1.1}, {icon: 'code', label: 'Add Ponytail', sub: 'installed', at: 2.1}]}},
@@ -99,7 +99,7 @@ export const STORY: Scene[] = [
   {i: 124, type: 'BugDemo', p: {n: 2, kind: 'broken', title: 'Movement & *posture', demoAt: 1.05, notes: [['Talks and moves… all wrong.', 1.17], ['Body posture: terrible.', 1.8]]}},
   {i: 126, type: 'CubeCurve', p: {title: 'Bug 03: ^curves + detailing', morphAt: 0.3}},
   {i: 126.84, type: 'Statement', noCap: true, enter: 'rise', p: {icon: 'warn', iconAt: 1, lines: [['That part was working…', 0.86, 76], ['but *problems kept coming.', 1, 110]]}},
-  {i: 128, type: 'PhoneLag', bg: 'dark'},
+  {i: 128, type: 'PhoneLag', bg: 'peach'},
   {i: 131, type: 'Chat', p: {title: "I couldn't record it. So…", chatName: 'my game chat', minH: 230, msgs: [{who: 'me', t: 'Record the game for me.', at: 0.3, typed: true}, {who: 'ai', t: 'Recording the gameplay…', at: 0.8}]}},
   {i: 132, type: 'Hero', enter: 'push', p: {asset: 'A01', side: 'l', w: 960, h: 540, tw: 560, kicker: 'SCREEN RECORDING', lines: [['The game,', 0.05, 76], ['*recorded by Claude.', 0.25, 84]], badge: {t: 'Gameplay', icon: 'play', at: 0.4}}},
   {i: 133, type: 'Statement', noCap: true, p: {lines: [['But I *tried.', 0.03, 190]]}},
