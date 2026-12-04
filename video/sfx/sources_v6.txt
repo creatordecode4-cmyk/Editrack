@@ -1,0 +1,17 @@
+Sound sources, v6 (no music). Hybrid: an own-designed kit + Mixkit recordings.
+
+OWN-DESIGNED KIT (sfx/kit6.py) -- layered from takes of recorded things, no bare oscillators
+pop (6-note ladder)   recorded pop re-pitched to A-major pentatonic + bubble-wrap crack + fingertip weight, light saturation
+landing (card/panel)  knuckle on wood + soft low thump + paper flick, 50 ms air puff leading in
+tick (runs, nodes)    small switch, 7 ms decay, +0.35 semitone per step
+success               two glasses touched over a warm notification tone, small hall
+whoosh zoom/rise/push/soft   pink noise through a moving band + recorded air swell; shape follows the move
+                      (rise climbs, push pans across the screen, zoom opens and closes)
+chapter swell         reversed room tail of the impact + reverse cymbal, ends on the cut
+chapter impact        door thump + slam layers over a saturated falling sub, small room
+one small room (-21 dB send) on every UI sound so designed and recorded sounds sit in the same space
+
+MIXKIT RECORDINGS (free licence, mixkit.co)
+message pop 2364 | chapter check 1119 | click error 2857 | warning pop 2925 | tight bass hit 2112 | glitch 1044
+page turn 2379 | fire whoosh 1328 | typing 1387, 2532
+whooshes 168, 166, 1491, 3115, 2632, 3114, 1467, 174, 1469 (alternate with the designed ones)
