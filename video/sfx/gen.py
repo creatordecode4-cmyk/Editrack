@@ -100,6 +100,32 @@ for k, (d, md, _) in W_TYPES.items():
     bank('w_' + k, d, 3, md, post=lambda y: filt(y, 'highpass', 140, 2))
 bank('body', 'pro_whoosh_big/swell', 3, 0.73, post=lambda y: filt(y, 'lowpass', 900, 2))
 
+# ---- Mixkit (free licence, mixkit.co) takes, kept out of git; trimmed around their onset / peak ----
+MK = 'sfx/mixkit'
+def mk(i, mode='onset', pre=0.005, post=0.25):
+    y, sr = sf.read(f'{MK}/{i}.wav')
+    y = mono(y)
+    if sr != SR:
+        y = resample_poly(y, SR // 300, sr // 300) if sr % 300 == 0 else resample_poly(y, 160, 147)
+    e = np.abs(y)
+    ref = int(np.argmax(e > 0.1 * e.max())) if mode == 'onset' else int(np.argmax(e))
+    a = max(0, ref - int(pre * SR))
+    y = y[a: ref + int(post * SR)].copy()
+    fi = min(int(0.002 * SR), len(y) // 4)
+    y[:fi] *= np.linspace(0, 1, fi)
+    fo = min(int(0.04 * SR), len(y) // 3)
+    y[-fo:] *= np.linspace(1, 0, fo)
+    return norm(y)
+BANK['mk_pop'] = [mk(3005, post=0.08), mk(2925, post=0.06), mk(2364, post=0.07)]
+BANK['mk_tick'] = [mk(2585, post=0.04), mk(2568, post=0.05), mk(1119, post=0.05)]
+BANK['mk_dev'] = [mk(269, post=0.12)]
+BANK['mk_key'] = [mk(3124, post=0.06)]
+for name, i, pre, post in [('mk_quick', 168, 0.18, 0.2), ('mk_wind', 3115, 0.06, 0.25), ('mk_sweep', 1467, 0.08, 0.28),
+                           ('mk_air', 174, 0.2, 0.15), ('mk_cine', 1491, 0.09, 0.18)]:
+    base = filt(mk(i, 'peak', pre, post), 'highpass', 140, 2)
+    BANK['w_' + name] = [norm(pitch(base, d)) for d in (-0.6, 0.0, 0.6)]
+BANK['mk_big'] = [norm(filt(mk(2908, 'peak', 0.45, 0.45), 'highpass', 90, 2))]
+
 def hard_pop(freq, seed):
     """3 ms click + tonal body that drops into pitch + real lip pop, lightly saturated."""
     n = int(0.09 * SR)
@@ -112,13 +138,16 @@ def hard_pop(freq, seed):
     body[: int(0.0015 * SR)] *= np.linspace(0, 1, int(0.0015 * SR))
     y = 0.55 * body
     y[: len(click)] += 0.7 * click
-    lip = BANK['lip'][seed % len(BANK['lip'])]
-    a = attack_at(lip)
-    L = lip[a:a + int(0.03 * SR)].copy()
-    L *= np.exp(-np.arange(len(L)) / (0.008 * SR))
-    y[: len(L)] += 0.35 * L
-    y = np.tanh(2.2 * y) / np.tanh(2.2)
-    return norm(y)
+    semis = float(np.clip(12 * np.log2(freq / 523.25), -5, 10)) * 0.5
+    mp = pitch(BANK['mk_pop'][seed % 3], semis)
+    mp = mp[attack_at(mp):].copy()
+    tt = np.arange(len(mp)) / SR
+    mp *= np.where(tt < 0.008, 1.0, np.exp(-(tt - 0.008) / 0.009))  # keep the pop's snap, cut its ring: hard UI
+    out = np.zeros(max(n, len(mp)))
+    out[:n] += 0.6 * y
+    out[: len(mp)] += 0.8 * mp
+    out = np.tanh(2.0 * out) / np.tanh(2.0)
+    return norm(out)
 
 def card_land(seed):
     """card / panel landing: table knock + soft thump + a low pop."""
@@ -132,10 +161,16 @@ def card_land(seed):
     y[: len(k)] += 0.8 * k
     y[: len(th)] += 0.6 * th
     y[: len(p)] += 0.5 * p
-    return norm(np.tanh(1.5 * y))
+    d = BANK['mk_dev'][0]
+    d = d[attack_at(d):]
+    y2 = np.zeros(max(len(y), len(d)))
+    y2[: len(y)] += y
+    y2[: len(d)] += 0.45 * d
+    return norm(np.tanh(1.5 * y2))
 
 def tick(seed):
-    k = BANK['keytop'][seed % 2]
+    pool = BANK['keytop'] + BANK['mk_tick']
+    k = pool[seed % len(pool)]
     k = k[attack_at(k):]
     n = int(0.03 * SR)
     t = np.arange(n) / SR
@@ -199,7 +234,7 @@ def ladder(idx, base=523.25):
 
 # 1) scene changes
 bg_prev = None
-w_order = ['airy', 'cloth', 'sweep', 'hand', 'blade', 'soft', 'swish', 'plank', 'stick']
+w_order = ['mk_quick', 'airy', 'mk_sweep', 'cloth', 'mk_wind', 'hand', 'mk_cine', 'sweep', 'mk_air', 'soft']
 wi = 0
 last_w = None
 for k, sc in enumerate(S):
@@ -226,7 +261,7 @@ for k, sc in enumerate(S):
     if enter == 'push':
         w = 'stick' if last_w != 'stick' else 'blade'
     elif enter == 'rise':
-        w = 'swish' if last_w != 'swish' else 'hand'
+        w = 'swish' if last_w != 'swish' else 'mk_air'
     else:
         w = w_order[wi % len(w_order)]
         wi += 1
@@ -235,10 +270,11 @@ for k, sc in enumerate(S):
             wi += 1
     last_w = w
     pan = {'push': -0.25, 'rise': 0.0}.get(enter, 0.0)
-    place('whoosh', BANK['w_' + w][k % 3], fr(st + 4), 'peak', -17, pan, f'whoosh {w} ({enter})')
+    place('whoosh', BANK['w_' + w][k % 3], fr(st + 4), 'peak', -20, pan, f'whoosh {w} ({enter})')
     place('whoosh', BANK['body'][k % 3], fr(st + 4), 'peak', -27, 0, 'whoosh body')
     if big:
         place('hits', BANK['suck'][k % 2], fr(st), 'peak', -20, 0, 'suck-in')
+        place('whoosh', BANK['mk_big'][0], fr(st + 3), 'peak', -21, 0, 'big transition whoosh')
         place('hits', sub_hit(k, heavy=True), fr(st + 2), 'attack', -15, 0, 'big sub')
     else:
         place('hits', sub_hit(k), fr(st + 2), 'attack', -19, 0, 'soft sub')
@@ -274,7 +310,7 @@ for e in merged:
         place('ui', card_land(int(f)), fr(f + 1), 'attack', -10.5 + jit, pan, 'card land')
     elif e['n'] >= 3 or e['pk'] > 9:
         fq = ladder(i % 7) * 2 ** (rng.uniform(-0.35, 0.35) / 12)
-        place('ui', hard_pop(fq, int(f)), fr(f + 1), 'attack', -11 + jit, pan, f'pop {fq:.0f}Hz')
+        place('ui', hard_pop(fq, int(f)), fr(f + 1), 'attack', -11.5 + jit, pan, f'pop {fq:.0f}Hz')
     else:
         place('ui', tick(int(f)), fr(f + 1), 'attack', -18 + jit, pan, 'tick')
 
@@ -291,7 +327,7 @@ for t in TY:
             continue
         if f - last < 3:
             continue
-        d = BANK['mech'][kk % 6] if kk % 3 else BANK['laptop'][kk % 6]
+        d = BANK['mech'][kk % 6] if kk % 3 == 1 else (BANK['laptop'][kk % 6] if kk % 3 == 2 else pitch(BANK['mk_key'][0], rng.uniform(-1, 1)))
         place('typing', d, fr(f), 'attack', -23 + rng.uniform(-1, 1), 0.1, 'key')
         last = f
         kk += 1
