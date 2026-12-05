@@ -1,21 +1,25 @@
 #!/bin/bash
-# Re-render only the talking-head scenes (after a change to the face footage or its titles) and lay them over a master.
-#   edit/render_faces.sh MASTER.mp4 AUDIO.wav OUT.mp4
+# Re-render only the talking-head scenes (after a change to the face footage or its titles) and cut them into a master.
+#   edit/render_faces.sh MASTER.mp4 AUDIO.wav OUT.mp4        (SKIP_RENDER=1 reuses out/face_g*.mp4)
+# The master is cut by frame number and joined with the new clips: an overlay timed in seconds slipped by a frame or two.
 set -e
 cd "$(dirname "$0")/.."
 MASTER=$1; AUDIO=$2; OUT=$3
 RANGES="1187:1253 2150:2249 9865:9968 14719:14823 18474:18553"
-k=0; INS=(-i "$MASTER"); FC=""; CUR="0:v"
+N=$(echo $RANGES | wc -w)
+NORM="fps=30,format=yuv420p,setsar=1,setpts=PTS-STARTPTS"
+k=0; INS=(-i "$MASTER"); FC="[0:v]split=$((N+1))"; for i in $(seq 0 $N); do FC+="[s$i]"; done; FC+=";"
+JOIN=""; PREV=0
 for r in $RANGES; do
   k=$((k+1)); a=${r%:*}; b=${r#*:}
-  if [ $k = 1 ]; then REBUNDLE=1 CRF=12 node edit/render.mjs $a $b out/face_g$k.mp4; else CRF=12 node edit/render.mjs $a $b out/face_g$k.mp4; fi
+  if [ -z "$SKIP_RENDER" ]; then
+    if [ $k = 1 ]; then REBUNDLE=1 CRF=12 node edit/render.mjs $a $b out/face_g$k.mp4; else CRF=12 node edit/render.mjs $a $b out/face_g$k.mp4; fi
+  fi
   INS+=(-i out/face_g$k.mp4)
-  T=$(python3 -c "print(f'{$a/30:.5f}')")
-  T0=$(python3 -c "print(f'{($a-0.5)/30:.5f}')"); T1=$(python3 -c "print(f'{($b+0.5)/30:.5f}')")
-  # enable by time: between(n,..) is silently ignored by overlay here
-  FC+="[$k:v]setpts=PTS-STARTPTS+$T/TB[g$k];[$CUR][g$k]overlay=eof_action=pass:enable='between(t,$T0,$T1)'[v$k];"
-  CUR="v$k"
+  FC+="[s$((k-1))]trim=start_frame=$PREV:end_frame=$a,$NORM[m$((k-1))];[$k:v]trim=end_frame=$((b-a+1)),$NORM[g$k];"
+  JOIN+="[m$((k-1))][g$k]"; PREV=$((b+1))
 done
-ffmpeg -v error -y "${INS[@]}" -i "$AUDIO" -filter_complex "${FC%;}" -map "[$CUR]" -map $((k+1)):a -c:v libx264 -crf 21 -preset medium -pix_fmt yuv420p \
+FC+="[s$N]trim=start_frame=$PREV,$NORM[m$N];$JOIN[m$N]concat=n=$((2*N+1)):v=1:a=0[v]"
+ffmpeg -v error -y "${INS[@]}" -i "$AUDIO" -filter_complex "$FC" -map "[v]" -map $((N+1)):a -c:v libx264 -crf 21 -preset medium -pix_fmt yuv420p \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 320k -ar 48000 -movflags +faststart "$OUT"
 echo "DONE $OUT"
