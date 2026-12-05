@@ -4,7 +4,7 @@
   Clay section (out/clay_seg.mp4 = Main frames 6540-7680) replaces the same frames, video only.
 In the input video, master frame m (m >= 37) sits at m + 386 (the creator montage); its audio runs one frame late
 there, so one silent audio frame right after the montage (master 1.2 s) is dropped to bring it back in sync.
-Insert audio: PC = crickets bed + slow sad trombone (Mixkit 2416, 472); Mobile = his phone-clip voice + fail tone (Mixkit 2876).
+Insert audio: PC = crickets bed + slow sad trombone (Mixkit 2416, 472); Mobile = his phone-clip voice only.
 usage: python3 edit/splice_inserts.py IN.mp4 OUT.mp4"""
 import subprocess, sys
 
@@ -14,13 +14,13 @@ P, Q = 255 + SHIFT, 348 + SHIFT                  # replaced frames
 M_END = 36 + 387                                 # first frame after the montage
 C0, C1 = 6540 + SHIFT, 7680 + SHIFT              # clay section (inclusive)
 PC_N, MOB_N = 160, 164                            # keep in sync with src/Inserts.tsx
-TROMBONE_AT, MIN, FAKE_AT = 24, 10, 106
+TROMBONE_AT, MIN = 24, 10
 MK = '/tmp/claude-0/-home-user-Editrack/b6b96fe1-b45a-55aa-967e-efdf4954f104/scratchpad/mk'
 
 NORM = 'fps=30,format=yuv420p,setsar=1,setpts=PTS-STARTPTS'
 A = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo'
 ins = ['-i', src, '-i', 'out/ins_pc.mp4', '-i', 'out/ins_mob.mp4', '-i', 'out/clay_seg.mp4',
-       '-i', f'{MK}/2416.wav', '-i', f'{MK}/472.wav', '-i', 'sfx/mobile_voice_raw.wav', '-i', f'{MK}/2876.wav']
+       '-i', f'{MK}/2416.wav', '-i', f'{MK}/472.wav', '-i', 'sfx/mobile_voice_raw.wav']
 t = lambda fr: f'{fr / FPS:.6f}'
 fc = [
     '[0:v]split=4[s0][s1][s2][s3]',
@@ -41,12 +41,11 @@ fc = [
     f'[5:a]atrim=duration=4.6,{A},asetpts=PTS-STARTPTS,volume=-8.5dB,afade=t=out:st=4.1:d=0.5,adelay={round(TROMBONE_AT / FPS * 1000)}:all=1[tb]',
     f'anullsrc=r=48000:cl=stereo,atrim=duration={t(PC_N)}[z1]',
     '[z1][cr][tb]amix=inputs=3:normalize=0:duration=first[a1]',
-    # Mobile insert: his voice from the clip (cleaned, levelled), fail tone on the FAKE stamp
+    # Mobile insert: his voice from the clip (cleaned, levelled)
     f'[6:a]{A},afftdn=nf=-35,highpass=f=100,loudnorm=I=-16:TP=-2:LRA=7,{A},atrim=duration={t(MOB_N - MIN)},asetpts=PTS-STARTPTS,'
     f'afade=t=in:d=0.04,afade=t=out:st={t(MOB_N - MIN - 6)}:d=0.2,adelay={round(MIN / FPS * 1000)}:all=1[mv]',
-    f'[7:a]{A},volume=-5dB,adelay={round(FAKE_AT / FPS * 1000)}:all=1[ft]',
     f'anullsrc=r=48000:cl=stereo,atrim=duration={t(MOB_N)}[z2]',
-    '[z2][mv][ft]amix=inputs=3:normalize=0:duration=first[a3]',
+    '[z2][mv]amix=inputs=2:normalize=0:duration=first[a3]',
     '[a0][a1][a2][a3][a4]concat=n=5:v=0:a=1[a]',
 ]
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(fc), '-map', '[v]', '-map', '[a]',

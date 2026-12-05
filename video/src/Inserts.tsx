@@ -39,6 +39,9 @@ export const PcSad: React.FC = () => {
   const out = a(f, PC_FRAMES - OUT - 4, OUT, 0, 1, E.in);
   const sad = a(f, 30, 90, 0, 1, E.inOut) * (1 - out); // the mood drains: cards lose colour, edges darken
   const head = a(f, 6, 12, 0, 1, E.out) * (1 - out);
+  // camera: slow pan right-to-left with a push-in and a gentle sway
+  const cam = a(f, 0, PC_FRAMES, 0, 1, E.inOut);
+  const panX = 50 - 100 * cam, sway = Math.sin(f / 21) * 4, push = 1 + 0.07 * cam, camR = Math.sin(f / 33) * 0.4;
   return (
     <AbsoluteFill style={{background: '#e8e6f8', overflow: 'hidden'}}>
       <Base f={f} total={PC_FRAMES} src="inserts/base_255.png" />
@@ -55,7 +58,7 @@ export const PcSad: React.FC = () => {
         const y = c.y + (1 - pin) * 760 - lift * 70;
         const sc = c.s * (0.9 + 0.1 * pin) * (1 + drift);
         return (
-          <div key={i} style={{position: 'absolute', left: c.x - CW / 2, top: y - CH / 2, width: CW, height: CH, transform: `rotate(${rot}deg) scale(${sc})`, opacity: Math.min(1, pin * 2) * (1 - lift), zIndex: i}}>
+          <div key={i} style={{position: 'absolute', left: c.x - CW / 2 + panX * (i === 2 ? 1 : 0.55) + (c.x - 960) * (push - 1), top: y - CH / 2 + sway * (i === 2 ? 1 : 0.6) + (c.y - 540) * (push - 1), width: CW, height: CH, transform: `rotate(${rot + camR}deg) scale(${sc * push})`, opacity: Math.min(1, pin * 2) * (1 - lift), zIndex: i}}>
             <div style={{position: 'absolute', inset: 0, borderRadius: 18, overflow: 'hidden', border: '5px solid rgba(255,255,255,0.96)', background: '#222',
               boxShadow: `0 2px 4px rgba(${tone.sh},0.12), 0 24px 50px -16px rgba(${tone.sh},0.5), 0 60px 110px -40px rgba(${tone.sh},0.5)`}}>
               <Img src={staticFile(c.src)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: `saturate(${1 - 0.55 * sad}) brightness(${1 - 0.08 * sad})`}} />
@@ -81,7 +84,7 @@ export const MOB_FRAMES = MIN + MOB_CLIP + OUT;
 const QUERY = 'GTA 6 mod APK download';
 // word start times (clip seconds) while he says it, measured from the clip's speech (0.2 s - 2.8 s)
 const WORDS_AT = [0.25, 0.7, 1.2, 1.7, 2.2];
-export const FAKE_AT = MIN + 96; // "no such thing" stamp, with the funny fail tone (used by the audio mix)
+const PUNCH_AT = 2.2; // clip second of "download": the camera punches in on his hand and phone
 const VW = 1380, VH = VW * 9 / 16;
 
 export const MobileClip: React.FC = () => {
@@ -92,14 +95,21 @@ export const MobileClip: React.FC = () => {
   const words = QUERY.split(' ');
   const shown = words.slice(0, WORDS_AT.filter((w) => t >= w).length).join(' ');
   const typing = Math.floor(f / 8) % 2 === 0 && shown.length < QUERY.length;
-  const stamp = a(f, FAKE_AT, 10, 0, 1, E.back);
+  // camera: slow push-in with a little handheld drift, then a punch-in on "download"
+  const push = a(f, 0, MOB_FRAMES, 0, 1, E.inOut);
+  const camX = Math.sin(f / 23) * 7 + Math.sin(f / 9.7) * 2;
+  const camY = Math.cos(f / 19) * 5 + Math.sin(f / 8.3) * 1.5;
+  const camR = Math.sin(f / 31) * 0.35;
+  const punch = a(f, MIN + PUNCH_AT * 30, 7, 0, 1, E.out);
   const vid = <OffthreadVideo src={staticFile('inserts/mobile.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />;
   return (
     <AbsoluteFill style={{background: '#e8e6f8', overflow: 'hidden'}}>
       <Base f={f} total={MOB_FRAMES} src="inserts/base_348.png" />
+      <AbsoluteFill style={{transform: `translate(${camX}px, ${camY}px) scale(${1 + 0.06 * push}) rotate(${camR}deg)`}}>
       <div style={{position: 'absolute', left: 960 - VW / 2, top: 600 - VH / 2, width: VW, height: VH, transform: `translateY(${(1 - pin) * 700 - out * 60}px) scale(${(0.92 + 0.08 * pin) * (1 + 0.06 * out)}) rotate(${(1 - pin) * -4}deg)`, opacity: Math.min(1, pin * 2) * (1 - out)}}>
         <div style={{position: 'absolute', inset: 0, borderRadius: 22, overflow: 'hidden', border: '5px solid rgba(255,255,255,0.96)', background: '#1b1530',
           boxShadow: `0 2px 4px rgba(${tone.sh},0.1), 0 24px 50px -16px rgba(${tone.sh},0.45), 0 60px 110px -40px rgba(${tone.sh},0.45)`}}>
+          <AbsoluteFill style={{transformOrigin: '50% 80%', transform: `scale(${1 + 0.22 * punch})`}}>
           {f < MIN ? (
             <Freeze frame={0}>{vid}</Freeze>
           ) : f >= MIN + MOB_CLIP ? (
@@ -107,6 +117,7 @@ export const MobileClip: React.FC = () => {
           ) : (
             <Sequence from={MIN} layout="none">{vid}</Sequence>
           )}
+          </AbsoluteFill>
         </div>
         {/* search bar riding on the card's top edge, typed word by word as he says it */}
         <div style={{position: 'absolute', left: '50%', top: -58, transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 18, padding: '20px 34px', minWidth: 760,
@@ -114,14 +125,8 @@ export const MobileClip: React.FC = () => {
           <svg width={42} height={42} viewBox="0 0 24 24" fill="none" stroke="#6b6790" strokeWidth={2.4} strokeLinecap="round"><circle cx={10.5} cy={10.5} r={6.5} /><path d="M15.5 15.5L21 21" /></svg>
           <span>{shown}<span style={{opacity: typing ? 1 : 0, color: tone.accentSolid}}>|</span></span>
         </div>
-        {/* the joke: GTA 6 is not out, so every "GTA 6 APK" is fake */}
-        <div style={{position: 'absolute', right: -30, bottom: 60, transform: `rotate(-8deg) scale(${stamp * (1 + 0.15 * (1 - a(f, FAKE_AT + 6, 8)))})`, opacity: stamp > 0.02 ? 1 : 0,
-          background: '#E5484D', color: '#fff', fontFamily: SANS, fontWeight: 800, fontSize: 52, padding: '14px 34px', borderRadius: 18, border: '4px solid #fff',
-          boxShadow: '0 18px 36px -10px rgba(170,30,40,0.6)', letterSpacing: '-0.01em'}}>
-          100% FAKE
-          <div style={{fontFamily: MONO, fontSize: 22, fontWeight: 600, opacity: 0.9, marginTop: 2, letterSpacing: '0.04em'}}>GTA 6 IS NOT ON MOBILE</div>
-        </div>
       </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
