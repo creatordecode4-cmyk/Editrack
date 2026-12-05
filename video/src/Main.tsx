@@ -6,6 +6,7 @@ import {EXIT, Shell} from './lib';
 import {Captions} from './Captions';
 import {FaceWords} from './FaceWords';
 import {Hud} from './Hud';
+import {camera} from './camera';
 import {CHAPTERS, STORY} from './storyboard';
 import data from './data/captions.json';
 import * as B from './scenes/basic';
@@ -110,10 +111,13 @@ const SceneHost: React.FC<{s: Built; Comp: React.FC<any>; enter: any; exit: any;
   const f = useCurrentFrame();
   const T = (x: number) => cue(s.base + x) - s.start;
   const tone = TONES[face ? 'dark' : s.bg];
+  const c = camera(s.type, s.p, f, s.dur, T); // scene-aware camera (src/camera.ts)
   return (
-    <Shell f={f} dur={s.dur} enter={enter} exit={exit} first={first} last={last} cam={face ? 0 : 0.035}>
-      <AbsoluteFill style={{transform: `scale(${s.p.zoom ?? ZOOM[s.type] ?? 1})`, transformOrigin: '50% 485px'}}>
-        <Comp f={f} dur={s.dur} tone={tone} T={T} p={s.p} />
+    <Shell f={f} dur={s.dur} enter={enter} exit={exit} first={first} last={last} cam={0}>
+      <AbsoluteFill style={{transform: `translate(${c.tx}px, ${c.ty}px) scale(${c.s})`, transformOrigin: c.origin}}>
+        <AbsoluteFill style={{transform: `scale(${s.p.zoom ?? ZOOM[s.type] ?? 1})`, transformOrigin: '50% 485px'}}>
+          <Comp f={f} dur={s.dur} tone={tone} T={T} p={s.p} />
+        </AbsoluteFill>
       </AbsoluteFill>
     </Shell>
   );
