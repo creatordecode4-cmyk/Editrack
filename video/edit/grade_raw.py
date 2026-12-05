@@ -62,8 +62,9 @@ def mattes(img):
     mx, mn = img.max(axis=-1), img.min(axis=-1)
     s = (mx - mn) / np.maximum(mx, 1e-4)
     wall = sstep(b - r, -0.01, 0.05) * sstep(y, 0.45, 0.60)          # bright and blue-ish = the wall
-    subject = blur(sstep(blur(1 - wall, 5), 0.45, 0.85), 3)            # tight to his outline: no bright ring around him
-    pool = np.clip(blur(subject, 110) * 1.5, 0, 1)                      # very wide falloff: a pool of light on the wall behind him
+    soft = blur(1 - wall, 5)
+    subject = blur(sstep(soft, 0.62, 0.97), 2)                          # pulled just inside his outline: the camera's own sharpening rim stays wall
+    pool = np.clip(blur(blur(sstep(soft, 0.45, 0.85), 3), 110) * 1.5, 0, 1)   # very wide falloff: a pool of light on the wall behind him
     # skin = anything on him that is redder than it is green (face, neck, hands); the olive shirt has r ~ g, hair is too dark
     skin = sstep(r - g, 0.004, 0.035) * sstep(r - b, 0.03, 0.09) * sstep(y, 0.20, 0.32) * (1 - sstep(y, 0.86, 0.95))
     skin = blur(skin, 9)
