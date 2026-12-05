@@ -8,6 +8,7 @@ sfx/*.wav
 sfx/*.npy
 sfx/*.cjs
 sfx/mixkit/
+sfx/mixkit_music/
 __pycache__/
 public/raw_graded.mp4
 public/.grade_tmp/
