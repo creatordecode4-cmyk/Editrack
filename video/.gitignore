@@ -9,3 +9,5 @@ sfx/*.npy
 sfx/*.cjs
 sfx/mixkit/
 __pycache__/
+public/raw_graded.mp4
+public/.grade_tmp/
