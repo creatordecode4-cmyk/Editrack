@@ -8,6 +8,7 @@ import '@fontsource/jetbrains-mono/700.css';
 import '@fontsource/caveat/700.css';
 import {Main, TOTAL} from './Main';
 import {Intro, INTRO_FRAMES} from './Intro';
+import {MobileClip, MOB_FRAMES, PC_FRAMES, PcSad} from './Inserts';
 import {FPS, H, W} from './theme';
 
 const FontGate: React.FC<{C?: React.FC}> = ({C = Main}) => {
@@ -26,11 +27,15 @@ const FontGate: React.FC<{C?: React.FC}> = ({C = Main}) => {
   return <C />;
 };
 const IntroGate: React.FC = () => <FontGate C={Intro} />;
+const PcGate: React.FC = () => <FontGate C={PcSad} />;
+const MobGate: React.FC = () => <FontGate C={MobileClip} />;
 
 export const Root: React.FC = () => (
   <>
     <Composition id="Main" component={FontGate} width={W} height={H} fps={FPS} durationInFrames={TOTAL} />
     <Composition id="Intro" component={IntroGate} width={W} height={H} fps={FPS} durationInFrames={INTRO_FRAMES} />
+    <Composition id="PcSad" component={PcGate} width={W} height={H} fps={FPS} durationInFrames={PC_FRAMES} />
+    <Composition id="Mobile" component={MobGate} width={W} height={H} fps={FPS} durationInFrames={MOB_FRAMES} />
   </>
 );
 

@@ -915,7 +915,7 @@ export const Face: React.FC<SP> = ({f, dur, p}) => {
       <AbsoluteFill style={{transform: `scale(${sc})`}}>
         {pieces.map((pc, k) => (
           <Sequence key={k} from={pc.from} durationInFrames={pc.dur} layout="none">
-            <OffthreadVideo src={staticFile('raw_graded.mp4')} trimBefore={pc.raw} muted style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover'}} />
+            <OffthreadVideo src={staticFile('raw.mp4')} trimBefore={pc.raw} muted style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover'}} />
           </Sequence>
         ))}
       </AbsoluteFill>

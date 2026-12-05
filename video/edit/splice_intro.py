@@ -1,7 +1,7 @@
 """Cut the "everyone says GTA 6" montage (out/intro_montage.mp4) into the master right after
 his own "GTA 6." line: master frames [0, AT) + montage + master frames [AT+1, end).
 The montage starts and ends on a still of master frame AT, so that frame is replaced, not repeated.
-Audio: master audio split at AT/30 s, with the creators' lines (each at its own start and gain) in between.
+Audio: master audio split at AT/30 s (the replaced frame's audio dropped too), with the creators' lines (each at its own start and gain) in between.
 usage: python3 edit/splice_intro.py MASTER OUT"""
 import json, subprocess, sys
 
@@ -22,7 +22,7 @@ fc = [f'[0:v]split[va][vb]', f'[va]trim=end_frame={AT},{norm}[v0]', f'[1:v]{norm
       '[v0][v1][v2]concat=n=3:v=1:a=0[v]']
 A = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo'
 fc += ['[0:a]asplit[aa][ab]', f'[aa]atrim=end={cut},{A},asetpts=PTS-STARTPTS,afade=t=out:st={cut - 0.01}:d=0.01[a0]',
-       f'[ab]atrim=start={cut},{A},asetpts=PTS-STARTPTS,afade=t=in:d=0.01[a2]']
+       f'[ab]atrim=start={cut + 1 / FPS},{A},asetpts=PTS-STARTPTS,afade=t=in:d=0.01[a2]']
 mix = []
 for k, (c, s) in enumerate(zip(clips, starts)):
     d = c['dur'] / FPS
