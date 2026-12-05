@@ -9,7 +9,7 @@ import intro from './data/intro.json';
    the frame softens and sinks back, five creator cards land in a row one by one (each plays its
    own "GTA 6" line with sound), then the cards lift away and the frame comes back into focus. */
 
-type Clip = {file: string; name: string; from: number; dur: number; gain?: number};
+type Clip = {file: string; name: string; from: number; dur: number; gain?: number; tile?: number};
 const CLIPS = intro.clips as Clip[];
 const tone = TONES.blue;
 
@@ -67,7 +67,7 @@ const Card: React.FC<{i: number; f: number}> = ({i, f}) => {
         {f < s ? (
           <Freeze frame={c.from}>{vid}</Freeze>
         ) : f >= e ? (
-          <Freeze frame={c.from + c.dur - 1}>{vid}</Freeze>
+          <Freeze frame={c.from + (c.tile ?? c.dur - 1)}>{vid}</Freeze>
         ) : (
           <Sequence from={s - c.from} layout="none">
             {vid}
@@ -87,7 +87,7 @@ const Card: React.FC<{i: number; f: number}> = ({i, f}) => {
 
 export const Intro: React.FC = () => {
   const f = useCurrentFrame();
-  const back = a(f, 0, IN, 0, 1, E.inOut) * (1 - a(f, INTRO_FRAMES - OUT + 4, OUT - 4, 0, 1, E.inOut));
+  const back = a(f, 0, IN, 0, 1, E.inOut) * (1 - a(f, INTRO_FRAMES - OUT + 4, OUT - 5, 0, 1, E.inOut));
   const head = a(f, IN - 2, 12, 0, 1, E.out) * (1 - a(f, LAST_END + HOLD - 2, 12, 0, 1, E.inOut));
   return (
     <AbsoluteFill style={{background: '#e8e6f8', overflow: 'hidden'}}>

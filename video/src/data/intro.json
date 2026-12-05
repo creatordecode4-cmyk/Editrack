@@ -1,10 +1,54 @@
 {
-  "note": "Creator clips for the GTA 6 montage (files in public/intro/). from/dur in frames at 30 fps; filled in once the clips are cut.",
-  "clips": [
-    {"file": "mrbeast.mp4", "name": "MrBeast", "from": 0, "dur": 34},
-    {"file": "techno.mp4", "name": "Techno Gamerz", "from": 0, "dur": 34},
-    {"file": "carry.mp4", "name": "CarryMinati", "from": 0, "dur": 34},
-    {"file": "speed.mp4", "name": "IShowSpeed", "from": 0, "dur": 34},
-    {"file": "mythpat.mp4", "name": "Mythpat", "from": 0, "dur": 34}
-  ]
+ "note": "Creator clips for the GTA 6 montage (files in public/intro/, git-ignored). from/dur in frames at 30 fps; gain brings each line to about -17 LUFS. Built by edit/intro_clips.py.",
+ "clips": [
+  {
+   "file": "mrbeast.mp4",
+   "name": "MrBeast",
+   "from": 0,
+   "dur": 52,
+   "gain": 0.513,
+   "said": "in GTA 6."
+  },
+  {
+   "file": "techno.mp4",
+   "name": "Techno Gamerz",
+   "from": 0,
+   "dur": 53,
+   "gain": 0.881,
+   "said": "aap sabhi ka GTA 6"
+  },
+  {
+   "file": "carry.mp4",
+   "name": "CarryMinati",
+   "from": 0,
+   "dur": 61,
+   "gain": 1.738,
+   "said": "the gameplay of GTA 6."
+  },
+  {
+   "file": "speed.mp4",
+   "name": "IShowSpeed",
+   "from": 0,
+   "dur": 54,
+   "gain": 0.684,
+   "said": "watch GTA 6!"
+  },
+  {
+   "file": "mythpat.mp4",
+   "name": "Mythpat",
+   "from": 0,
+   "dur": 68,
+   "gain": 1.23,
+   "said": "GTA 6 ka trailer aa chuka hai",
+   "tile": 20
+  },
+  {
+   "file": "penguin.mp4",
+   "name": "penguinz0",
+   "from": 0,
+   "dur": 37,
+   "gain": 0.716,
+   "said": "GTA 6."
+  }
+ ]
 }
