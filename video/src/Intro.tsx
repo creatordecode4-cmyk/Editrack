@@ -15,7 +15,7 @@ const tone = TONES.blue;
 
 export const IN = 12; // frames for the base frame to sink back
 const GAP = 2; // frames between one line ending and the next card's line starting
-const LAND = 10; // a card starts flying in this many frames before its line
+const LAND = 9; // a card starts flying in this many frames before its line
 const HOLD = 14; // all five visible together
 const OUT = 22; // cards lift away, base frame returns
 
@@ -24,46 +24,49 @@ export const STARTS = CLIPS.reduce<number[]>((acc, c, i) => [...acc, i === 0 ? I
 const LAST_END = STARTS[STARTS.length - 1] + CLIPS[CLIPS.length - 1].dur;
 export const INTRO_FRAMES = LAST_END + HOLD + OUT;
 
-const CW = 300; // card size in the row (9:16)
-const CH = Math.round((CW * 16) / 9);
-const GAPX = 34;
 const N = CLIPS.length;
-const ROW = N * CW + (N - 1) * GAPX;
-const slotX = (i: number) => 960 - ROW / 2 + i * (CW + GAPX) + CW / 2;
-const CY = 520;
+// grid the cards settle into (16:9 tiles): 3 on top, the rest centred below
+const TW = 560, TH = 315, TG = 40;
+const slot = (i: number) => {
+  const top = Math.min(3, N);
+  const row = i < top ? 0 : 1;
+  const inRow = row === 0 ? top : N - top;
+  const j = row === 0 ? i : i - top;
+  return {x: 960 + (j - (inRow - 1) / 2) * (TW + TG), y: (N > 3 ? 345 : 540) + row * (TH + TG + 30)};
+};
+// the speaking card: big, centred
+const BW = 1280;
+const BIG = {x: 960, y: 540, s: BW / TW};
 
 const Card: React.FC<{i: number; f: number}> = ({i, f}) => {
   const c = CLIPS[i];
   const s = STARTS[i];
   const e = s + c.dur;
-  const outAt = LAST_END + HOLD; // all leave together, from the centre outwards
-  const stagger = Math.abs(i - (N - 1) / 2) * 2;
-  // fly in from below, land with a soft overshoot
-  const pin = a(f, s - LAND, LAND + 6, 0, 1, E.heavy);
-  // speaking card is lifted and fully lit, the others sit back
-  const lit = a(f, s - 4, 6, 0, 1, E.out) * (1 - a(f, e, 8, 0, 1, E.inOut));
-  const done = f >= e;
-  const pout = a(f, outAt + stagger, OUT - 6, 0, 1, E.in);
-  const scale = (0.82 + 0.18 * pin) * (1 + 0.14 * lit) * (1 + 0.12 * pout);
-  const y = CY + (1 - pin) * 620 - lit * 18 + pout * -40;
-  const rot = (1 - pin) * (i % 2 ? 7 : -7);
-  const op = Math.min(1, pin * 1.6) * (1 - pout);
-  const dim = done ? 0.86 : 1;
   if (f < s - LAND) return null;
+  const pin = a(f, s - LAND, LAND + 4, 0, 1, E.heavy); // flies up into the centre
+  const toSlot = a(f, e - 2, 12, 0, 1, E.inOut); // after its line it shrinks into its tile
+  const outAt = LAST_END + HOLD + Math.abs(i - (N - 1) / 2) * 2;
+  const pout = a(f, outAt, OUT - 8, 0, 1, E.in);
+  const sl = slot(i);
+  const x = BIG.x + (sl.x - BIG.x) * toSlot;
+  const y = BIG.y + (1 - pin) * 700 + (sl.y - BIG.y) * toSlot - pout * 60;
+  const sc = (BIG.s + (1 - BIG.s) * toSlot) * (0.9 + 0.1 * pin) * (1 + 0.1 * pout);
+  const rot = (1 - pin) * (i % 2 ? 5 : -5);
+  const op = Math.min(1, pin * 1.8) * (1 - pout);
+  const speaking = toSlot < 0.5;
   const vid = <OffthreadVideo src={staticFile(`intro/${c.file}`)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />;
   return (
-    <div style={{position: 'absolute', left: slotX(i) - CW / 2, top: y - CH / 2, width: CW, height: CH, transform: `rotate(${rot}deg) scale(${scale})`, opacity: op, zIndex: lit > 0.01 ? 10 : 1}}>
+    <div style={{position: 'absolute', left: x - TW / 2, top: y - TH / 2, width: TW, height: TH, transform: `rotate(${rot}deg) scale(${sc})`, opacity: op, zIndex: speaking ? 20 + i : 1 + i}}>
       <div
         style={{
-          position: 'absolute', inset: 0, borderRadius: 30, overflow: 'hidden', background: '#1b1530',
-          border: '6px solid rgba(255,255,255,0.92)',
-          boxShadow: `0 2px 4px rgba(${tone.sh},0.1), 0 24px 50px -16px rgba(${tone.sh},${0.35 + 0.2 * lit}), 0 60px 110px -40px rgba(${tone.sh},0.45)`,
-          filter: `saturate(${dim}) brightness(${0.94 + 0.06 * (1 - (done ? 1 : 0)) + 0.04 * lit})`,
+          position: 'absolute', inset: 0, borderRadius: 14 + 6 * toSlot, overflow: 'hidden', background: '#1b1530',
+          border: `${2.5 + 2.5 * toSlot}px solid rgba(255,255,255,0.94)`,
+          boxShadow: `0 2px 4px rgba(${tone.sh},0.1), 0 20px 44px -16px rgba(${tone.sh},0.42), 0 50px 100px -40px rgba(${tone.sh},0.45)`,
         }}
       >
         {f < s ? (
           <Freeze frame={c.from}>{vid}</Freeze>
-        ) : done ? (
+        ) : f >= e ? (
           <Freeze frame={c.from + c.dur - 1}>{vid}</Freeze>
         ) : (
           <Sequence from={s - c.from} layout="none">
@@ -71,10 +74,12 @@ const Card: React.FC<{i: number; f: number}> = ({i, f}) => {
           </Sequence>
         )}
       </div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: CH + 22, display: 'flex', justifyContent: 'center', opacity: a(f, s - 2, 8)}}>
-        <Chip tone={tone} size={22} solid={lit > 0.5} style={{fontWeight: 700}}>
-          {c.name}
-        </Chip>
+      {/* name: sits inside the big card's corner while speaking, under the tile afterwards */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: TH + 14, display: 'flex', justifyContent: 'center', opacity: a(f, e, 8) * (1 - pout)}}>
+        <Chip tone={tone} size={20} style={{fontWeight: 700}}>{c.name}</Chip>
+      </div>
+      <div style={{position: 'absolute', left: 14, bottom: 14, transformOrigin: 'left bottom', transform: `scale(${1 / BIG.s})`, opacity: a(f, s - 2, 6) * (1 - a(f, e - 4, 5))}}>
+        <Chip tone={tone} size={34} solid style={{fontWeight: 700}}>{c.name}</Chip>
       </div>
     </div>
   );
