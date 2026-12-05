@@ -1,32 +1,22 @@
-"""Cut three panels out of the "PC gamer waiting" collage and put a "GTA 6 / not on PC" screen on their green monitors.
-usage: python3 edit/pc_cards.py COLLAGE.png   -> public/pc/pc{1,2,3}.png (2x upscaled)"""
+"""Cut three panels out of the "PC gamer waiting" collage and put the GTA 6 cover on their green monitors.
+usage: python3 edit/pc_cards.py COLLAGE.png   (run edit/clean_mark.py on the collage first: logo at 1256,648 r 60)
+         -> public/pc/pc{1,2,3}.png (2x upscaled)"""
 import sys
 import numpy as np
 from scipy import ndimage
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageFilter
 
 src = Image.open(sys.argv[1]).convert('RGB')
 PANELS = {'pc1': (921, 388, 1376, 768), 'pc2': (921, 0, 1376, 379), 'pc3': (0, 388, 455, 768)}  # slumped, chin on hand, sitting
 UP = 2
-BOLD = '/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf'
-MONO = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf'
 
 def screen(w, h):
-    """what the monitor shows: a dark launcher page, GTA 6 title, red NOT ON PC badge"""
-    s = Image.new('RGB', (w, h), (14, 12, 28))
-    px = np.asarray(s).astype(float)
-    yy, xx = np.mgrid[0:h, 0:w]
-    glow = np.exp(-(((xx - w * 0.5) / (w * 0.6)) ** 2 + ((yy - h * 0.35) / (h * 0.6)) ** 2))
-    px += glow[..., None] * np.array([90, 40, 120])
-    s = Image.fromarray(np.clip(px, 0, 255).astype(np.uint8))
-    d = ImageDraw.Draw(s)
-    f1 = ImageFont.truetype(BOLD, int(h * 0.30))
-    d.text((w / 2, h * 0.36), 'GTA 6', font=f1, fill=(255, 255, 255), anchor='mm')
-    f2 = ImageFont.truetype(MONO, int(h * 0.11))
-    bw, bh = w * 0.62, h * 0.2
-    d.rounded_rectangle((w / 2 - bw / 2, h * 0.62, w / 2 + bw / 2, h * 0.62 + bh), radius=bh / 2, fill=(229, 72, 77))
-    d.text((w / 2, h * 0.62 + bh / 2), 'NOT ON PC', font=f2, fill=(255, 255, 255), anchor='mm')
-    return s
+    """what the monitor shows: the GTA 6 cover art, filling the screen, a touch of screen glow"""
+    s = Image.open('public/img/gta6.jpg').convert('RGB')
+    k = max(w / s.width, h / s.height)
+    s = s.resize((round(s.width * k), round(s.height * k)), Image.LANCZOS)
+    s = s.crop(((s.width - w) // 2, (s.height - h) // 2, (s.width - w) // 2 + w, (s.height - h) // 2 + h))
+    return Image.fromarray(np.clip(np.asarray(s).astype(float) * 1.06 + 6, 0, 255).astype(np.uint8))
 
 for name, box in PANELS.items():
     im = src.crop(box)
@@ -44,7 +34,7 @@ for name, box in PANELS.items():
     tl, br = pts[(xs + ys).argmin()], pts[(xs + ys).argmax()]
     tr, bl = pts[(xs - ys).argmax()], pts[(ys - xs).argmax()]
     x0, y0, x1, y1 = xs.min(), ys.min(), xs.max(), ys.max()
-    SW, SH = 800, 450
+    SW, SH = 739 * 2, 415 * 2
     scr = screen(SW, SH)
     def coeffs(dst, srcq):  # PIL perspective: maps output (dst) pixel -> input (src) pixel
         A, B = [], []

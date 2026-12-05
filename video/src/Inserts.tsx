@@ -31,8 +31,30 @@ const PC = [
   {src: 'pc/pc1.png', x: 960, y: 585, r: -1.5, s: 1, at: 22},
 ];
 const CW = 700, CH = 585; // card size (images are 910x760)
+export const SNORE_AT = 46; // the Zzz start, with a snore (used by the audio mix)
 export const TROMBONE_AT = 24; // sad trombone starts as the front card lands (used by the audio mix)
 export const PC_FRAMES = 160;
+
+/** three Z's drift up from his head (card coords: head near 100,120), one after another, looping */
+const Zzz: React.FC<{f: number; fade: number}> = ({f, fade}) => {
+  if (f < 0) return null;
+  return (
+    <>
+      {[0, 1, 2].map((k) => {
+        const life = (f - k * 9) % 54;
+        if (f - k * 9 < 0) return null;
+        const p = life / 54;
+        const op = Math.min(1, p * 5) * Math.min(1, (1 - p) * 3) * fade;
+        return (
+          <div key={k} style={{position: 'absolute', left: 120 + k * 34 + p * 50 + Math.sin(p * 6 + k) * 10, top: 70 - k * 38 - p * 90, fontFamily: HAND, fontWeight: 700,
+            fontSize: 66 + k * 24, color: '#fff', opacity: op, textShadow: `0 3px 10px rgba(${tone.sh},0.55)`, transform: `rotate(${-12 + k * 6}deg)`}}>
+            z
+          </div>
+        );
+      })}
+    </>
+  );
+};
 
 export const PcSad: React.FC = () => {
   const f = useCurrentFrame();
@@ -64,6 +86,7 @@ export const PcSad: React.FC = () => {
               <Img src={staticFile(c.src)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: `saturate(${1 - 0.55 * sad}) brightness(${1 - 0.08 * sad})`}} />
               <div style={{position: 'absolute', inset: 0, background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(10,14,40,${0.45 * sad}) 100%)`}} />
             </div>
+            {i === 2 ? <Zzz f={f - SNORE_AT} fade={1 - out} /> : null}
           </div>
         );
       })}
@@ -84,6 +107,7 @@ export const MOB_FRAMES = MIN + MOB_CLIP + OUT;
 const QUERY = 'GTA 6 mod APK download';
 // word start times (clip seconds) while he says it, measured from the clip's speech (0.2 s - 2.8 s)
 const WORDS_AT = [0.25, 0.7, 1.2, 1.7, 2.2];
+export const STUCK_AT = 104; // the download bar freezes at 99% here, with a falling cartoon whistle (used by the audio mix)
 const PUNCH_AT = 2.2; // clip second of "download": the camera punches in on his hand and phone
 const VW = 1380, VH = VW * 9 / 16;
 
@@ -101,6 +125,10 @@ export const MobileClip: React.FC = () => {
   const camY = Math.cos(f / 19) * 5 + Math.sin(f / 8.3) * 1.5;
   const camR = Math.sin(f / 31) * 0.35;
   const punch = a(f, MIN + PUNCH_AT * 30, 7, 0, 1, E.out);
+  const dl = a(f, 80, 10, 0, 1, E.back); // download chip pops up after "download"
+  const pct = Math.round(a(f, 84, STUCK_AT - 84, 0, 99, E.out));
+  const stuck = f >= STUCK_AT;
+  const shake = stuck ? Math.sin((f - STUCK_AT) * 1.9) * 7 * Math.max(0, 1 - (f - STUCK_AT) / 12) : 0;
   const vid = <OffthreadVideo src={staticFile('inserts/mobile.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />;
   return (
     <AbsoluteFill style={{background: '#e8e6f8', overflow: 'hidden'}}>
@@ -124,6 +152,20 @@ export const MobileClip: React.FC = () => {
           background: '#fff', borderRadius: 60, boxShadow: `0 16px 40px -12px rgba(${tone.sh},0.5)`, fontFamily: SANS, fontSize: 46, fontWeight: 600, color: '#1d1a2e', letterSpacing: '-0.02em'}}>
           <svg width={42} height={42} viewBox="0 0 24 24" fill="none" stroke="#6b6790" strokeWidth={2.4} strokeLinecap="round"><circle cx={10.5} cy={10.5} r={6.5} /><path d="M15.5 15.5L21 21" /></svg>
           <span>{shown}<span style={{opacity: typing ? 1 : 0, color: tone.accentSolid}}>|</span></span>
+        </div>
+        {/* the joke: the "mod APK" download races to 99%… and stays there */}
+        <div style={{position: 'absolute', left: '50%', bottom: 44, width: 640, marginLeft: -320, transform: `translate(${shake}px, ${(1 - dl) * 40}px) scale(${0.9 + 0.1 * dl})`, opacity: Math.min(1, dl * 2),
+          background: 'rgba(255,255,255,0.97)', borderRadius: 28, padding: '22px 30px 24px', boxShadow: `0 18px 40px -12px rgba(${tone.sh},0.55)`, fontFamily: SANS}}>
+          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 34, fontWeight: 700, color: '#1d1a2e', letterSpacing: '-0.02em'}}>
+            <span>GTA6_mod.apk</span>
+            <span style={{fontFamily: MONO, fontSize: 32, color: tone.accentSolid, opacity: stuck && Math.floor((f - STUCK_AT) / 9) % 2 ? 0.35 : 1}}>{pct}%</span>
+          </div>
+          <div style={{marginTop: 14, height: 16, borderRadius: 8, background: '#e9e6f6', overflow: 'hidden'}}>
+            <div style={{width: `${pct}%`, height: '100%', borderRadius: 8, background: tone.accent}} />
+          </div>
+          <div style={{marginTop: 10, fontFamily: HAND, fontSize: 38, fontWeight: 700, color: '#6b6790', opacity: a(f, STUCK_AT + 10, 8), transform: `rotate(-1.5deg)`}}>
+            stuck at 99%… forever
+          </div>
         </div>
       </div>
       </AbsoluteFill>
