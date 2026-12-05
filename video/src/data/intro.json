@@ -1,0 +1,10 @@
+{
+  "note": "Creator clips for the GTA 6 montage (files in public/intro/). from/dur in frames at 30 fps; filled in once the clips are cut.",
+  "clips": [
+    {"file": "mrbeast.mp4", "name": "MrBeast", "from": 0, "dur": 36},
+    {"file": "techno.mp4", "name": "Techno Gamerz", "from": 0, "dur": 36},
+    {"file": "carry.mp4", "name": "CarryMinati", "from": 0, "dur": 36},
+    {"file": "speed.mp4", "name": "IShowSpeed", "from": 0, "dur": 36},
+    {"file": "mythpat.mp4", "name": "Mythpat", "from": 0, "dur": 36}
+  ]
+}

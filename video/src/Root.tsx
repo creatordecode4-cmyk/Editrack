@@ -7,9 +7,10 @@ import '@fontsource/jetbrains-mono/600.css';
 import '@fontsource/jetbrains-mono/700.css';
 import '@fontsource/caveat/700.css';
 import {Main, TOTAL} from './Main';
+import {Intro, INTRO_FRAMES} from './Intro';
 import {FPS, H, W} from './theme';
 
-const FontGate: React.FC = () => {
+const FontGate: React.FC<{C?: React.FC}> = ({C = Main}) => {
   const [h] = useState(() => delayRender('fonts'));
   useEffect(() => {
     Promise.all([
@@ -22,7 +23,14 @@ const FontGate: React.FC = () => {
       .catch(() => undefined)
       .then(() => continueRender(h));
   }, [h]);
-  return <Main />;
+  return <C />;
 };
+const IntroGate: React.FC = () => <FontGate C={Intro} />;
 
-export const Root: React.FC = () => <Composition id="Main" component={FontGate} width={W} height={H} fps={FPS} durationInFrames={TOTAL} />;
+export const Root: React.FC = () => (
+  <>
+    <Composition id="Main" component={FontGate} width={W} height={H} fps={FPS} durationInFrames={TOTAL} />
+    <Composition id="Intro" component={IntroGate} width={W} height={H} fps={FPS} durationInFrames={INTRO_FRAMES} />
+  </>
+);
+
