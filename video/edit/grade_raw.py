@@ -11,7 +11,9 @@ Grade, in order (correct first, then look):
   4 subject matte = everything that is not the wall (keyed from colour, so it follows him with no tracking):
       inside: midtones up with blacks pinned; outside (wall): slightly darker and calmer
   5 skin qualifier (hue / saturation / luma key): warmer and more saturated, towards the skin line
-  6 mild sharpening (ffmpeg unsharp on encode)
+  6 cinematic look: deeper S-curve, wall pulled down and pushed cool / teal against the warm skin (colour contrast),
+      cool tint in the shadows, soft vignette, fine film grain
+  7 mild sharpening (ffmpeg unsharp on encode)
 
   python3 edit/grade_raw.py still RAW.mp4 FRAME OUT.png [--mattes]
   python3 edit/grade_raw.py build RAW.mp4 edit/face_pieces.json public/raw_graded.mp4
@@ -29,11 +31,16 @@ def curve(points):
     lut = PchipInterpolator(xs, ys)(np.linspace(0, 1, 1024)).astype(np.float32)
     return lambda v: lut[np.clip((v * 1023).astype(np.int32), 0, 1023)]
 
-BASE = curve([(0, 0), (0.11, 0.05), (0.5, 0.52), (0.84, 0.865), (1, 1)])
-LIFT = curve([(0, 0), (0.06, 0.05), (0.3, 0.375), (0.52, 0.615), (0.8, 0.865), (1, 1)])
+BASE = curve([(0, 0), (0.11, 0.04), (0.3, 0.265), (0.5, 0.52), (0.84, 0.87), (1, 1)])   # S-curve
+LIFT = curve([(0, 0), (0.06, 0.045), (0.3, 0.365), (0.52, 0.61), (0.8, 0.86), (1, 0.985)])
 WB = np.array([1.02, 0.995, 0.985], dtype=np.float32)          # gentle warm, whole frame
 SKIN_GAIN = np.array([1.04, 0.99, 0.965], dtype=np.float32)   # skin: towards red, off the green / yellow side
-SKIN_SAT, BODY_SAT, WALL_SAT, WALL_GAMMA = 1.14, 1.10, 0.90, 0.84
+SKIN_SAT, BODY_SAT, WALL_SAT, WALL_GAMMA, WALL_NEAR = 1.14, 1.06, 0.80, 0.62, 0.80
+WALL_TINT = np.array([0.925, 1.0, 1.005], dtype=np.float32)     # lilac wall -> cooler, towards teal
+SHADOW_TINT = np.array([-0.012, 0.004, 0.016], dtype=np.float32)  # cool shadows (hair, shirt folds)
+VIG = 0.22                                                       # corner darkening
+_yy, _xx = np.mgrid[0:H, 0:W].astype(np.float32)
+VIGNETTE = 1 - VIG * np.clip((((_xx - W / 2) / (W / 2)) ** 2 + ((_yy - H * 0.45) / (H / 2)) ** 2) / 2, 0, 1) ** 1.3
 
 def sat(img, s):
     y = (img @ LUMA)[..., None]
@@ -55,25 +62,29 @@ def mattes(img):
     mx, mn = img.max(axis=-1), img.min(axis=-1)
     s = (mx - mn) / np.maximum(mx, 1e-4)
     wall = sstep(b - r, -0.01, 0.05) * sstep(y, 0.45, 0.60)          # bright and blue-ish = the wall
-    subject = blur(1 - wall, 5)
-    subject = np.clip(blur(sstep(subject, 0.35, 0.75), 16) * 1.15, 0, 1)   # soft, slightly spilling: reads as light on him
+    subject = blur(sstep(blur(1 - wall, 5), 0.45, 0.85), 3)            # tight to his outline: no bright ring around him
+    pool = np.clip(blur(subject, 110) * 1.5, 0, 1)                      # very wide falloff: a pool of light on the wall behind him
     # skin = anything on him that is redder than it is green (face, neck, hands); the olive shirt has r ~ g, hair is too dark
     skin = sstep(r - g, 0.004, 0.035) * sstep(r - b, 0.03, 0.09) * sstep(y, 0.20, 0.32) * (1 - sstep(y, 0.86, 0.95))
     skin = blur(skin, 9)
-    return subject, skin
+    return subject, skin, pool
 
 def grade(img, want_mattes=False):
     """img: float32 RGB 0..1 (H, W, 3) -> graded"""
     x = BASE(img) * WB
-    subject, skin = mattes(x)
+    subject, skin, pool = mattes(x)
     y = (x @ LUMA)[..., None]
     lifted = x * (LIFT(y) / np.maximum(y, 1e-4))            # lift luma, keep the colour ratios
     lifted = sat(lifted, BODY_SAT)
-    wallv = sat(np.clip(x, 0, 1) ** (1 / WALL_GAMMA), WALL_SAT)
+    xc = np.clip(x, 0, 1)
+    wallv = xc ** (1 / WALL_GAMMA) + (xc ** (1 / WALL_NEAR) - xc ** (1 / WALL_GAMMA)) * pool[..., None]   # darker far from him
+    wallv = sat(wallv, WALL_SAT) * WALL_TINT
     out = wallv + (lifted - wallv) * subject[..., None]
     warm = sat(out * SKIN_GAIN, SKIN_SAT)
     out = out + (warm - out) * (skin * subject)[..., None]
-    out = np.clip(out, 0, 1)
+    yo = (out @ LUMA)[..., None]
+    out = out + SHADOW_TINT * (1 - sstep(yo, 0.05, 0.40)) * sstep(yo, 0.0, 0.05)
+    out = np.clip(out * VIGNETTE[..., None], 0, 1)
     return (out, subject, skin) if want_mattes else out
 
 def read_frames(raw, start, n):
@@ -107,7 +118,7 @@ if __name__ == '__main__':
             a, n = max(0, pc['raw'] - PAD), pc['dur'] + 2 * PAD
             seg = f'{tmp}/g{k}.mkv'
             enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                                    '-vf', 'unsharp=5:5:0.4:5:5:0', '-c:v', 'libx264', '-crf', '8', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+                                    '-vf', 'unsharp=5:5:0.4:5:5:0,noise=alls=5:allf=t+u', '-c:v', 'libx264', '-crf', '8', '-preset', 'medium', '-pix_fmt', 'yuv420p',
                                     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', seg], stdin=subprocess.PIPE)
             cnt = 0
             for img in read_frames(raw, a, n):
