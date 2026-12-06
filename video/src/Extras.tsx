@@ -293,7 +293,7 @@ const Kid: React.FC<{f: number; prop: 'phone' | 'notebook'; look: number}> = ({f
 };
 
 export type ToonProps = {
-  icons: {kind: IconKind; side: -1 | 1; at: number; swapTo?: IconKind; swapAt?: number; x?: number; y?: number; enter?: 'pop' | 'drop' | 'slide' | 'spin'; size?: number}[];
+  icons: {kind: IconKind; side: -1 | 1; at: number; swapTo?: IconKind; swapAt?: number; x?: number; y?: number; enter?: 'pop' | 'drop' | 'slide' | 'spin'; size?: number; link?: number[]}[];
   prop?: 'phone' | 'notebook';
   bg?: string;
   vid?: string;
@@ -351,6 +351,25 @@ export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg, vid, cam =
         <div style={{position: 'absolute', left: -100, top: 965, width: W + 200, height: 300, background: 'linear-gradient(180deg,#3a2a3e,#1c1426)', boxShadow: '0 -8px 30px rgba(0,0,0,.5)'}} />
           </>
         )}
+        {/* glowing connector lines between linked icons (reference style) */}
+        <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
+          {icons.flatMap((ic, i) =>
+            (ic.link ?? []).map((j) => {
+              const o = icons[j];
+              const t = f - Math.max(ic.at, o.at) - 6;
+              if (t < 0 || ic.x === undefined || o.x === undefined) return null;
+              const x1 = ic.x, y1 = ic.y ?? 0, x2 = o.x, y2 = o.y ?? 0;
+              const len = Math.hypot(x2 - x1, y2 - y1);
+              const d = a(t, 0, 16, len, 0, E.quint);
+              return (
+                <g key={`${i}-${j}`}>
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ffb46a" strokeWidth={14} strokeLinecap="round" opacity={0.25} strokeDasharray={len} strokeDashoffset={d} style={{filter: 'blur(8px)'}} />
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ffe2c2" strokeWidth={5} strokeLinecap="round" strokeDasharray={len} strokeDashoffset={d} />
+                </g>
+              );
+            }),
+          )}
+        </svg>
         {/* icons */}
         {icons.map((ic, i) => {
           const t = f - ic.at;
