@@ -292,11 +292,20 @@ const Kid: React.FC<{f: number; prop: 'phone' | 'notebook'; look: number}> = ({f
   );
 };
 
-export type ToonProps = {icons: {kind: IconKind; side: -1 | 1; at: number; swapTo?: IconKind; swapAt?: number}[]; prop?: 'phone' | 'notebook'; bg?: string};
+export type ToonProps = {
+  icons: {kind: IconKind; side: -1 | 1; at: number; swapTo?: IconKind; swapAt?: number; x?: number; y?: number; enter?: 'pop' | 'drop' | 'slide' | 'spin'; size?: number}[];
+  prop?: 'phone' | 'notebook';
+  bg?: string;
+  cam?: 'in' | 'out' | 'panL' | 'panR' | 'tiltUp' | 'shake';
+  pulse?: string;
+};
 export const TOON_FRAMES = 150;
-export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg}) => {
+export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg, cam = 'in', pulse}) => {
   const f = useCurrentFrame();
-  const zoom = a(f, 0, TOON_FRAMES, 1.0, 1.1, E.lin);
+  const p = f / TOON_FRAMES;
+  const zoom = cam === 'out' ? 1.2 - 0.14 * p : cam === 'in' ? 1.04 + 0.1 * p : cam === 'shake' ? 1.1 + 0.03 * p : 1.12;
+  const camX = cam === 'panL' ? 60 - 120 * p : cam === 'panR' ? -60 + 120 * p : cam === 'shake' ? Math.sin(f * 1.7) * 5 * Math.max(0, Math.sin(f / 12)) : 0;
+  const camY = cam === 'tiltUp' ? -50 + 100 * p : cam === 'shake' ? Math.cos(f * 2.1) * 4 * Math.max(0, Math.sin(f / 12)) : 0;
   // look toward the newest icon
   let look = 0;
   icons.forEach((ic) => {
@@ -305,9 +314,9 @@ export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg}) => {
   look = Math.max(-1, Math.min(1, look));
   return (
     <AbsoluteFill style={{background: '#0b0a1a', overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 45%'}}>
+      <AbsoluteFill style={{transform: `translate(${camX}px, ${camY}px) scale(${zoom})`, transformOrigin: '50% 45%'}}>
         {bg ? (
-          <Img src={staticFile(bg)} style={{width: W, height: H, objectFit: 'cover', transform: `translateY(${Math.sin(f / 24) * 3}px) scale(1.02)`}} />
+          <Img src={staticFile(bg)} style={{width: W, height: H, objectFit: 'cover'}} />
         ) : (
           <>
         {/* room */}
@@ -343,19 +352,26 @@ export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg}) => {
         {icons.map((ic, i) => {
           const t = f - ic.at;
           if (t < 0) return null;
-          const s = a(t, 0, 16, 0, 1, E.back);
+          const en = ic.enter ?? 'pop';
+          const size = ic.size ?? 210;
+          const s = en === 'pop' || en === 'spin' ? a(t, 0, 16, 0, 1, E.back) : a(t, 0, 8, 0.6, 1);
           const fl = Math.sin((f + i * 30) / 16) * 12;
-          const x = W / 2 + ic.side * (bg ? 640 : 560) - 105 + a(t, 0, 16, -ic.side * 260, 0);
           const row = icons.slice(0, i).filter((o) => o.side === ic.side).length;
-          const y = 250 + (ic.side > 0 ? 110 : 0) + row * 270 + fl + a(t, 0, 16, 240, 0);
+          const tx = ic.x ?? W / 2 + ic.side * (bg ? 640 : 560);
+          const ty = ic.y ?? 355 + (ic.side > 0 ? 110 : 0) + row * 270;
+          const x = tx - size / 2 + (en === 'slide' ? a(t, 0, 20, ic.side * 700, 0, E.quint) : en === 'pop' ? a(t, 0, 16, -ic.side * 200, 0) : 0);
+          const y = ty - size / 2 + fl + (en === 'drop' ? a(t, 0, 22, -700, 0, E.back) : en === 'pop' ? a(t, 0, 16, 200, 0) : 0);
+          const spin = en === 'spin' ? a(t, 0, 22, -220, 0) : 0;
+          const o = a(t, 0, 5, 0, 1, E.lin);
           const swapped = ic.swapTo && ic.swapAt !== undefined && f >= ic.swapAt;
           const sw = ic.swapAt !== undefined ? 1 - 0.35 * Math.max(0, 1 - Math.abs(f - ic.swapAt) / 5) : 1;
           return (
-            <div key={i} style={{position: 'absolute', left: x, top: y, transform: `scale(${s * sw}) rotate(${ic.side * -6 + fl * 0.3}deg)`}}>
-              <Tile kind={swapped ? (ic.swapTo as IconKind) : ic.kind} size={210} />
+            <div key={i} style={{position: 'absolute', left: x, top: y, opacity: o, transform: `scale(${s * sw}) rotate(${ic.side * -6 + fl * 0.3 + spin}deg)`}}>
+              <Tile kind={swapped ? (ic.swapTo as IconKind) : ic.kind} size={size} />
             </div>
           );
         })}
+        {pulse && <AbsoluteFill style={{background: pulse, mixBlendMode: 'screen', opacity: 0.18 + 0.14 * Math.sin(f / 5)}} />}
         {/* vignette */}
         <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(4,3,12,.6) 100%)'}} />
       </AbsoluteFill>
