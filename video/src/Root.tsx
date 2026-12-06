@@ -10,6 +10,7 @@ import {Main, TOTAL} from './Main';
 import {Intro, INTRO_FRAMES} from './Intro';
 import {MobileClip, MOB_FRAMES, PC_FRAMES, PcSad} from './Inserts';
 import {FPS, H, W} from './theme';
+import {GHS_FRAMES, GitHubSaaS} from './GitHubSaaS';
 import {BAD_PER, BadResults, GH_FRAMES, GOOD_PER, GitHubSteps, GoodResults, TOON_FRAMES, Toon, ToonProps} from './Extras';
 
 const TOONS: Record<string, ToonProps> = {
@@ -48,6 +49,7 @@ export const Root: React.FC = () => (
     <Composition id="BadResults" component={BadResults} width={W} height={H} fps={FPS} durationInFrames={BAD_PER * 2} />
     <Composition id="GoodResults" component={GoodResults} width={W} height={H} fps={FPS} durationInFrames={GOOD_PER * 7} />
     <Composition id="GitHubSteps" component={() => <FontGate C={GitHubSteps} />} width={W} height={H} fps={FPS} durationInFrames={GH_FRAMES} />
+    <Composition id="GitHubSaaS" component={() => <FontGate C={GitHubSaaS} />} width={W} height={H} fps={FPS} durationInFrames={GHS_FRAMES} />
     {Object.entries(TOONS).map(([id, p]) => (
       <Composition key={id} id={id} component={Toon} defaultProps={p} width={W} height={H} fps={FPS} durationInFrames={TOON_FRAMES} />
     ))}
