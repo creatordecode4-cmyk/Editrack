@@ -292,9 +292,9 @@ const Kid: React.FC<{f: number; prop: 'phone' | 'notebook'; look: number}> = ({f
   );
 };
 
-export type ToonProps = {icons: {kind: IconKind; side: -1 | 1; at: number; swapTo?: IconKind; swapAt?: number}[]; prop?: 'phone' | 'notebook'};
+export type ToonProps = {icons: {kind: IconKind; side: -1 | 1; at: number; swapTo?: IconKind; swapAt?: number}[]; prop?: 'phone' | 'notebook'; bg?: string};
 export const TOON_FRAMES = 150;
-export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone'}) => {
+export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg}) => {
   const f = useCurrentFrame();
   const zoom = a(f, 0, TOON_FRAMES, 1.0, 1.1, E.lin);
   // look toward the newest icon
@@ -306,6 +306,10 @@ export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone'}) => {
   return (
     <AbsoluteFill style={{background: '#0b0a1a', overflow: 'hidden'}}>
       <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 45%'}}>
+        {bg ? (
+          <Img src={staticFile(bg)} style={{width: W, height: H, objectFit: 'cover', transform: `translateY(${Math.sin(f / 24) * 3}px) scale(1.02)`}} />
+        ) : (
+          <>
         {/* room */}
         <AbsoluteFill style={{background: 'linear-gradient(180deg, #151233 0%, #1d1740 55%, #120f28 100%)'}} />
         <div style={{position: 'absolute', left: 120, top: 110, width: 430, height: 520, borderRadius: 14, background: 'linear-gradient(180deg,#1f2a5c,#141a3d)', boxShadow: '0 0 0 10px #0f0d24', opacity: 0.9}}>
@@ -333,13 +337,15 @@ export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone'}) => {
         </div>
         {/* desk */}
         <div style={{position: 'absolute', left: -100, top: 965, width: W + 200, height: 300, background: 'linear-gradient(180deg,#3a2a3e,#1c1426)', boxShadow: '0 -8px 30px rgba(0,0,0,.5)'}} />
+          </>
+        )}
         {/* icons */}
         {icons.map((ic, i) => {
           const t = f - ic.at;
           if (t < 0) return null;
           const s = a(t, 0, 16, 0, 1, E.back);
           const fl = Math.sin((f + i * 30) / 16) * 12;
-          const x = W / 2 + ic.side * 560 - 105 + a(t, 0, 16, -ic.side * 260, 0);
+          const x = W / 2 + ic.side * (bg ? 640 : 560) - 105 + a(t, 0, 16, -ic.side * 260, 0);
           const row = icons.slice(0, i).filter((o) => o.side === ic.side).length;
           const y = 250 + (ic.side > 0 ? 110 : 0) + row * 270 + fl + a(t, 0, 16, 240, 0);
           const swapped = ic.swapTo && ic.swapAt !== undefined && f >= ic.swapAt;
