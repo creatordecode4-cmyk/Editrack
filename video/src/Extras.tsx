@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
 import {E, H, W, a} from './theme';
 
 /* ---------------------------------------------------------------- image inserts */
@@ -296,11 +296,12 @@ export type ToonProps = {
   icons: {kind: IconKind; side: -1 | 1; at: number; swapTo?: IconKind; swapAt?: number; x?: number; y?: number; enter?: 'pop' | 'drop' | 'slide' | 'spin'; size?: number}[];
   prop?: 'phone' | 'notebook';
   bg?: string;
+  vid?: string;
   cam?: 'in' | 'out' | 'panL' | 'panR' | 'tiltUp' | 'shake';
   pulse?: string;
 };
 export const TOON_FRAMES = 150;
-export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg, cam = 'in', pulse}) => {
+export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg, vid, cam = 'in', pulse}) => {
   const f = useCurrentFrame();
   const p = f / TOON_FRAMES;
   const zoom = cam === 'out' ? 1.2 - 0.14 * p : cam === 'in' ? 1.04 + 0.1 * p : cam === 'shake' ? 1.1 + 0.03 * p : 1.12;
@@ -315,7 +316,9 @@ export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg, cam = 'in'
   return (
     <AbsoluteFill style={{background: '#0b0a1a', overflow: 'hidden'}}>
       <AbsoluteFill style={{transform: `translate(${camX}px, ${camY}px) scale(${zoom})`, transformOrigin: '50% 45%'}}>
-        {bg ? (
+        {vid ? (
+          <OffthreadVideo src={staticFile(vid)} muted style={{width: W, height: H, objectFit: 'cover'}} />
+        ) : bg ? (
           <Img src={staticFile(bg)} style={{width: W, height: H, objectFit: 'cover'}} />
         ) : (
           <>
