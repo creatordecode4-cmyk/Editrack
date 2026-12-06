@@ -13,11 +13,11 @@ import {FPS, H, W} from './theme';
 import {BAD_PER, BadResults, GH_FRAMES, GOOD_PER, GitHubSteps, GoodResults, TOON_FRAMES, Toon, ToonProps} from './Extras';
 
 const TOONS: Record<string, ToonProps> = {
-  ToonClaude: {bg: 'extras/scene1.jpg', cam: 'panR', icons: [{kind: 'question', side: -1, at: 20, swapTo: 'claude', swapAt: 62, x: 500, y: 350, enter: 'pop', size: 230}, {kind: 'bulb', side: -1, at: 88, x: 840, y: 190, enter: 'spin', size: 170}]},
-  ToonGemini: {bg: 'extras/scene2.jpg', cam: 'in', icons: [{kind: 'claude', side: 1, at: 18, x: 1230, y: 360, enter: 'slide', size: 230}, {kind: 'gemini', side: 1, at: 60, x: 1590, y: 620, enter: 'slide', size: 230}]},
-  ToonBlender: {bg: 'extras/scene3.jpg', cam: 'out', icons: [{kind: 'claude', side: -1, at: 20, x: 400, y: 430, enter: 'drop'}, {kind: 'blender', side: 1, at: 48, x: 1500, y: 470, enter: 'drop'}, {kind: 'bulb', side: -1, at: 90, x: 672, y: 215, enter: 'spin', size: 170}]},
-  ToonGitHub: {bg: 'extras/scene4.jpg', cam: 'tiltUp', icons: [{kind: 'github', side: -1, at: 22, x: 560, y: 270, enter: 'drop', size: 230}, {kind: 'claude', side: 1, at: 66, x: 1370, y: 250, enter: 'spin', size: 230}]},
-  ToonNotebook: {bg: 'extras/scene5.jpg', cam: 'shake', pulse: 'radial-gradient(circle at 50% 50%, rgba(255,40,40,0) 30%, rgba(255,30,30,.9) 100%)', icons: [{kind: 'bug', side: -1, at: 24, x: 340, y: 330, enter: 'pop'}, {kind: 'bug', side: 1, at: 52, x: 1400, y: 200, enter: 'drop', size: 170}, {kind: 'bug', side: -1, at: 80, x: 430, y: 640, enter: 'slide', size: 150}, {kind: 'bug', side: 1, at: 104, x: 1560, y: 660, enter: 'spin', size: 150}]},
+  ToonClaude: {bg: 'extras/scene1.jpg', vid: 'extras/scene1.mp4', cam: 'panR', icons: [{kind: 'question', side: -1, at: 20, swapTo: 'claude', swapAt: 62, x: 500, y: 350, enter: 'pop', size: 230}, {kind: 'bulb', side: -1, at: 88, x: 840, y: 190, enter: 'spin', size: 170}]},
+  ToonGemini: {bg: 'extras/scene2.jpg', vid: 'extras/scene2.mp4', cam: 'in', icons: [{kind: 'claude', side: 1, at: 18, x: 1230, y: 360, enter: 'slide', size: 230}, {kind: 'gemini', side: 1, at: 60, x: 1590, y: 620, enter: 'slide', size: 230}]},
+  ToonBlender: {bg: 'extras/scene3.jpg', vid: 'extras/scene3.mp4', cam: 'out', icons: [{kind: 'claude', side: -1, at: 20, x: 400, y: 430, enter: 'drop'}, {kind: 'blender', side: 1, at: 48, x: 1500, y: 470, enter: 'drop'}, {kind: 'bulb', side: -1, at: 90, x: 672, y: 215, enter: 'spin', size: 170}]},
+  ToonGitHub: {bg: 'extras/scene4.jpg', vid: 'extras/scene4.mp4', cam: 'tiltUp', icons: [{kind: 'github', side: -1, at: 22, x: 560, y: 270, enter: 'drop', size: 230}, {kind: 'claude', side: 1, at: 66, x: 1370, y: 250, enter: 'spin', size: 230}]},
+  ToonNotebook: {bg: 'extras/scene5.jpg', vid: 'extras/scene5.mp4', cam: 'shake', pulse: 'radial-gradient(circle at 50% 50%, rgba(255,40,40,0) 30%, rgba(255,30,30,.9) 100%)', icons: [{kind: 'bug', side: -1, at: 24, x: 340, y: 330, enter: 'pop'}, {kind: 'bug', side: 1, at: 52, x: 1400, y: 200, enter: 'drop', size: 170}, {kind: 'bug', side: -1, at: 80, x: 430, y: 640, enter: 'slide', size: 150}, {kind: 'bug', side: 1, at: 104, x: 1560, y: 660, enter: 'spin', size: 150}]},
 };
 
 const FontGate: React.FC<{C?: React.FC}> = ({C = Main}) => {
