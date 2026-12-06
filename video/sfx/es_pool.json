@@ -1,0 +1,1913 @@
+{
+"small": [
+{
+"id": "toggle/up",
+"member": null,
+"dur": 0.34
+},
+{
+"id": "toggle/down",
+"member": null,
+"dur": 0.34
+},
+{
+"id": "tap/tone",
+"member": null,
+"dur": 0.26
+},
+{
+"id": "tick/wood",
+"member": null,
+"dur": 0.15
+},
+{
+"id": "tick/glass",
+"member": null,
+"dur": 0.7
+},
+{
+"id": "tick/metal",
+"member": null,
+"dur": 0.44
+},
+{
+"id": "coin/cup",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.81
+},
+{
+"id": "key/table",
+"member": {
+"n": 3,
+"of": 3,
+"recording": "recording 3 of 3"
+},
+"dur": 0.87
+},
+{
+"id": "bubblewrap/pop",
+"member": {
+"n": 1,
+"of": 3,
+"recording": "recording 1 of 3"
+},
+"dur": 0.35
+},
+{
+"id": "pop/mouth",
+"member": {
+"n": 1,
+"of": 3,
+"recording": "recording 1 of 3"
+},
+"dur": 0.64
+},
+{
+"id": "glass/cheers",
+"member": {
+"n": 3,
+"of": 5,
+"recording": "recording 3 of 5"
+},
+"dur": 0.56
+},
+{
+"id": "glass/knock",
+"member": {
+"n": 1,
+"of": 2,
+"recording": "recording 1 of 2"
+},
+"dur": 1.3
+},
+{
+"id": "glass/tap",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.37
+},
+{
+"id": "click/mouse",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.36
+},
+{
+"id": "click/trackpad",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.24
+},
+{
+"id": "switch/wall",
+"member": {
+"n": 2,
+"of": 6,
+"recording": "recording 2 of 6"
+},
+"dur": 0.28
+},
+{
+"id": "switch/lamp",
+"member": {
+"n": 1,
+"of": 3,
+"recording": "recording 1 of 3"
+},
+"dur": 0.4
+},
+{
+"id": "switch/heater",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.57
+},
+{
+"id": "switch/electronic",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.57
+},
+{
+"id": "switch/industrial",
+"member": {
+"n": 1,
+"of": 3,
+"recording": "recording 1 of 3"
+},
+"dur": 2.7
+},
+{
+"id": "switch/panel",
+"member": {
+"n": 1,
+"of": 2,
+"recording": "recording 1 of 2"
+},
+"dur": 0.46
+},
+{
+"id": "switch/small",
+"member": {
+"n": 1,
+"of": 2,
+"recording": "recording 1 of 2"
+},
+"dur": 0.36
+},
+{
+"id": "switch/power_strip",
+"member": {
+"n": 3,
+"of": 3,
+"recording": "recording 3 of 3"
+},
+"dur": 0.32
+},
+{
+"id": "tap/fingertip",
+"member": {
+"n": 1,
+"of": 4,
+"recording": "recording 1 of 4"
+},
+"dur": 0.43
+},
+{
+"id": "glass/break",
+"member": {
+"n": 1,
+"of": 2,
+"recording": "recording 1 of 2"
+},
+"dur": 0.75
+},
+{
+"id": "clip/snap",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 1.18
+},
+{
+"id": "toggle/rocker_on",
+"member": null,
+"dur": 0.22
+},
+{
+"id": "toggle/rocker_off",
+"member": null,
+"dur": 0.25
+},
+{
+"id": "toggle/key_down",
+"member": null,
+"dur": 0.24
+},
+{
+"id": "toggle/key_up",
+"member": null,
+"dur": 0.22
+},
+{
+"id": "toggle/shutter_open",
+"member": null,
+"dur": 0.18
+},
+{
+"id": "toggle/shutter_shut",
+"member": null,
+"dur": 0.43
+},
+{
+"id": "coin/bright",
+"member": null,
+"dur": 0.69
+},
+{
+"id": "coin/soft",
+"member": null,
+"dur": 2.77
+},
+{
+"id": "menu/move",
+"member": null,
+"dur": 0.24
+},
+{
+"id": "menu/select",
+"member": null,
+"dur": 1.83
+},
+{
+"id": "menu/back",
+"member": null,
+"dur": 1.84
+},
+{
+"id": "coin/drop",
+"member": null,
+"dur": 0.96
+},
+{
+"id": "coin/flip",
+"member": null,
+"dur": 0.73
+},
+{
+"id": "glass/clink",
+"member": null,
+"dur": 0.77
+},
+{
+"id": "glass/set",
+"member": null,
+"dur": 0.36
+},
+{
+"id": "switch/light",
+"member": null,
+"dur": 0.25
+},
+{
+"id": "switch/push",
+"member": null,
+"dur": 0.32
+},
+{
+"id": "flick/thin",
+"member": {
+"n": 2,
+"of": 5,
+"recording": "recording 2 of 5"
+},
+"dur": 0.21
+},
+{
+"id": "flick/paper",
+"member": {
+"n": 3,
+"of": 3,
+"recording": "recording 3 of 3"
+},
+"dur": 0.87
+},
+{
+"id": "tick/soft",
+"member": {
+"n": 2,
+"of": 4,
+"recording": "recording 2 of 4"
+},
+"dur": 0.04
+},
+{
+"id": "pop/soft",
+"member": null,
+"dur": 0.26
+},
+{
+"id": "pop/bubble",
+"member": null,
+"dur": 0.31
+},
+{
+"id": "pop/pluck",
+"member": null,
+"dur": 0.29
+},
+{
+"id": "tick/key",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.05
+},
+{
+"id": "tick/switch",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.08
+},
+{
+"id": "click/cursor",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.13
+},
+{
+"id": "coin/chip",
+"member": null,
+"dur": 0.58
+},
+{
+"id": "menu/chip",
+"member": null,
+"dur": 0.19
+},
+{
+"id": "click/double",
+"member": null,
+"dur": 0.1
+},
+{
+"id": "click/snap",
+"member": null,
+"dur": 0.06
+},
+{
+"id": "click/soft",
+"member": null,
+"dur": 0.09
+},
+{
+"id": "click/thock",
+"member": null,
+"dur": 0.1
+},
+{
+"id": "click/tink",
+"member": null,
+"dur": 0.07
+},
+{
+"id": "drip/bloop",
+"member": null,
+"dur": 0.37
+},
+{
+"id": "drip/bubble",
+"member": null,
+"dur": 0.3
+},
+{
+"id": "drip/drop",
+"member": null,
+"dur": 0.32
+},
+{
+"id": "drip/plink",
+"member": null,
+"dur": 0.27
+},
+{
+"id": "drip/tiny",
+"member": null,
+"dur": 0.13
+},
+{
+"id": "hover_tick/air",
+"member": null,
+"dur": 0.07
+},
+{
+"id": "hover_tick/detent",
+"member": null,
+"dur": 0.08
+},
+{
+"id": "hover_tick/high",
+"member": null,
+"dur": 0.05
+},
+{
+"id": "hover_tick/mid",
+"member": null,
+"dur": 0.09
+},
+{
+"id": "hover_tick/ping",
+"member": null,
+"dur": 0.05
+},
+{
+"id": "mallet/celesta",
+"member": null,
+"dur": 0.4
+},
+{
+"id": "mallet/flourish",
+"member": null,
+"dur": 0.46
+},
+{
+"id": "mallet/glock",
+"member": null,
+"dur": 0.42
+},
+{
+"id": "mallet/marimba",
+"member": null,
+"dur": 0.54
+},
+{
+"id": "mallet/pluck",
+"member": null,
+"dur": 0.52
+},
+{
+"id": "mallet/up4",
+"member": null,
+"dur": 0.74
+},
+{
+"id": "pro_click/glass",
+"member": null,
+"dur": 0.05
+},
+{
+"id": "pro_click/mouse",
+"member": null,
+"dur": 0.04
+},
+{
+"id": "pro_click/snap",
+"member": null,
+"dur": 0.05
+},
+{
+"id": "pro_click/soft",
+"member": null,
+"dur": 0.05
+},
+{
+"id": "pro_click/tink",
+"member": null,
+"dur": 0.04
+},
+{
+"id": "pro_hover_tick/air",
+"member": null,
+"dur": 0.06
+},
+{
+"id": "pro_hover_tick/detent",
+"member": null,
+"dur": 0.04
+},
+{
+"id": "pro_hover_tick/glass",
+"member": null,
+"dur": 0.04
+},
+{
+"id": "pro_hover_tick/ping",
+"member": null,
+"dur": 0.04
+},
+{
+"id": "pro_hover_tick/soft",
+"member": null,
+"dur": 0.03
+},
+{
+"id": "pro_pop/bloop",
+"member": null,
+"dur": 0.12
+},
+{
+"id": "pro_pop/boop",
+"member": null,
+"dur": 0.12
+},
+{
+"id": "pro_pop/chirp",
+"member": null,
+"dur": 0.17
+},
+{
+"id": "pro_pop/double",
+"member": null,
+"dur": 0.16
+},
+{
+"id": "pro_pop/thup",
+"member": null,
+"dur": 0.1
+},
+{
+"id": "pro_pop/tink",
+"member": null,
+"dur": 0.09
+},
+{
+"id": "pro_pop_in/airy",
+"member": null,
+"dur": 0.17
+},
+{
+"id": "pro_pop_in/deep",
+"member": null,
+"dur": 0.18
+},
+{
+"id": "pro_pop_in/double",
+"member": null,
+"dur": 0.16
+},
+{
+"id": "pro_pop_in/knock",
+"member": null,
+"dur": 0.11
+},
+{
+"id": "pro_pop_in/round",
+"member": null,
+"dur": 0.17
+},
+{
+"id": "pro_tap/double",
+"member": null,
+"dur": 0.12
+},
+{
+"id": "pro_tap/finger",
+"member": null,
+"dur": 0.08
+},
+{
+"id": "pro_tap/glass",
+"member": null,
+"dur": 0.1
+},
+{
+"id": "pro_tap/knock",
+"member": null,
+"dur": 0.09
+},
+{
+"id": "pro_tap/soft",
+"member": null,
+"dur": 0.08
+},
+{
+"id": "shutter/dslr",
+"member": null,
+"dur": 0.23
+},
+{
+"id": "shutter/film",
+"member": null,
+"dur": 0.29
+},
+{
+"id": "shutter/mirror",
+"member": null,
+"dur": 0.35
+},
+{
+"id": "shutter/quick",
+"member": null,
+"dur": 0.15
+},
+{
+"id": "shutter/snap",
+"member": null,
+"dur": 0.14
+},
+{
+"id": "tap/finger",
+"member": null,
+"dur": 0.12
+},
+{
+"id": "tap/glass",
+"member": null,
+"dur": 0.14
+},
+{
+"id": "tap/knuckle",
+"member": null,
+"dur": 0.15
+},
+{
+"id": "tap/soft",
+"member": null,
+"dur": 0.13
+},
+{
+"id": "tap/table",
+"member": null,
+"dur": 0.13
+},
+{
+"id": "toggle/latch",
+"member": null,
+"dur": 0.21
+},
+{
+"id": "toggle/micro",
+"member": null,
+"dur": 0.1
+},
+{
+"id": "toggle/off",
+"member": null,
+"dur": 0.13
+},
+{
+"id": "toggle/on",
+"member": null,
+"dur": 0.14
+},
+{
+"id": "toggle/rocker",
+"member": null,
+"dur": 0.24
+},
+{
+"id": "ui_pop/blip",
+"member": null,
+"dur": 0.12
+},
+{
+"id": "ui_pop/boop",
+"member": null,
+"dur": 0.19
+},
+{
+"id": "ui_pop/fall",
+"member": null,
+"dur": 0.2
+},
+{
+"id": "ui_pop/soft",
+"member": null,
+"dur": 0.18
+},
+{
+"id": "ui_pop/step",
+"member": null,
+"dur": 0.18
+},
+{
+"id": "ui_pop/wide",
+"member": null,
+"dur": 0.18
+}
+],
+"land": [
+{
+"id": "land/concrete",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.33
+},
+{
+"id": "land/dirt",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.67
+},
+{
+"id": "land/grass",
+"member": {
+"n": 1,
+"of": 2,
+"recording": "recording 1 of 2"
+},
+"dur": 0.49
+},
+{
+"id": "land/wood",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.6
+},
+{
+"id": "knock/hollow",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.29
+},
+{
+"id": "book/shut",
+"member": {
+"n": 5,
+"of": 5,
+"recording": "recording 5 of 5"
+},
+"dur": 0.44
+},
+{
+"id": "book/place",
+"member": {
+"n": 1,
+"of": 2,
+"recording": "recording 1 of 2"
+},
+"dur": 0.33
+},
+{
+"id": "book/open",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 1.53
+},
+{
+"id": "knock/table",
+"member": {
+"n": 4,
+"of": 5,
+"recording": "recording 4 of 5"
+},
+"dur": 0.31
+},
+{
+"id": "land/soft",
+"member": null,
+"dur": 0.3
+},
+{
+"id": "land/heavy",
+"member": null,
+"dur": 0.83
+},
+{
+"id": "hit/punch",
+"member": null,
+"dur": 0.35
+},
+{
+"id": "hit/slap",
+"member": null,
+"dur": 0.21
+},
+{
+"id": "hit/metal",
+"member": null,
+"dur": 0.83
+},
+{
+"id": "hit/wood",
+"member": null,
+"dur": 0.28
+},
+{
+"id": "hit/crit",
+"member": null,
+"dur": 0.59
+},
+{
+"id": "book/close",
+"member": null,
+"dur": 0.4
+},
+{
+"id": "knock/door",
+"member": null,
+"dur": 0.67
+},
+{
+"id": "hit/drop",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.23
+},
+{
+"id": "thump/appear",
+"member": {
+"n": 2,
+"of": 8,
+"recording": "recording 2 of 8"
+},
+"dur": 0.06
+},
+{
+"id": "thump/soft",
+"member": {
+"n": 2,
+"of": 8,
+"recording": "recording 2 of 8"
+},
+"dur": 0.09
+},
+{
+"id": "knock/soft",
+"member": null,
+"dur": 0.27
+},
+{
+"id": "thump/door",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.2
+},
+{
+"id": "thump/book",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.16
+},
+{
+"id": "kick/soft",
+"member": {
+"n": 2,
+"of": 8,
+"recording": "recording 2 of 8"
+},
+"dur": 1.23
+},
+{
+"id": "kick/punch",
+"member": {
+"n": 7,
+"of": 8,
+"recording": "recording 7 of 8"
+},
+"dur": 0.72
+},
+{
+"id": "kick/deep",
+"member": {
+"n": 3,
+"of": 4,
+"recording": "recording 3 of 4"
+},
+"dur": 2.57
+},
+{
+"id": "snare/tight",
+"member": {
+"n": 4,
+"of": 6,
+"recording": "recording 4 of 6"
+},
+"dur": 0.65
+},
+{
+"id": "snare/fat",
+"member": {
+"n": 3,
+"of": 5,
+"recording": "recording 3 of 5"
+},
+"dur": 0.78
+},
+{
+"id": "kick/electro",
+"member": null,
+"dur": 1.31
+},
+{
+"id": "snare/electro",
+"member": null,
+"dur": 0.49
+},
+{
+"id": "snare/brush",
+"member": null,
+"dur": 0.35
+},
+{
+"id": "knock/desk",
+"member": null,
+"dur": 0.24
+},
+{
+"id": "knock/double",
+"member": null,
+"dur": 0.16
+},
+{
+"id": "knock/plastic",
+"member": null,
+"dur": 0.15
+},
+{
+"id": "knock/snap",
+"member": null,
+"dur": 0.13
+},
+{
+"id": "knock/wood",
+"member": null,
+"dur": 0.16
+}
+],
+"whoosh": [
+{
+"id": "whoosh/heavy",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.83
+},
+{
+"id": "whoosh/stick",
+"member": {
+"n": 3,
+"of": 5,
+"recording": "recording 3 of 5"
+},
+"dur": 0.32
+},
+{
+"id": "whoosh/rope",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.63
+},
+{
+"id": "whoosh/plank",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.35
+},
+{
+"id": "whoosh/pipe",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.72
+},
+{
+"id": "whoosh/spin",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 2.47
+},
+{
+"id": "swipe/hand",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.48
+},
+{
+"id": "whoosh/low",
+"member": {
+"n": 4,
+"of": 4,
+"recording": "recording 4 of 4"
+},
+"dur": 3.05
+},
+{
+"id": "whoosh/airy",
+"member": {
+"n": 1,
+"of": 4,
+"recording": "recording 1 of 4"
+},
+"dur": 0.44
+},
+{
+"id": "swish/fast",
+"member": {
+"n": 3,
+"of": 4,
+"recording": "recording 3 of 4"
+},
+"dur": 0.48
+},
+{
+"id": "pass/flyby",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 2.94
+},
+{
+"id": "pass/jet",
+"member": {
+"n": 1,
+"of": 2,
+"recording": "recording 1 of 2"
+},
+"dur": 5.4
+},
+{
+"id": "pass/car",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 4.57
+},
+{
+"id": "whoosh/pass",
+"member": null,
+"dur": 1.52
+},
+{
+"id": "whoosh/fast",
+"member": {
+"n": 2,
+"of": 3,
+"recording": "recording 2 of 3"
+},
+"dur": 0.24
+},
+{
+"id": "whoosh/soft",
+"member": {
+"n": 2,
+"of": 3,
+"recording": "recording 2 of 3"
+},
+"dur": 0.38
+},
+{
+"id": "whoosh/deep",
+"member": {
+"n": 4,
+"of": 4,
+"recording": "recording 4 of 4"
+},
+"dur": 2.17
+},
+{
+"id": "whoosh/long",
+"member": {
+"n": 4,
+"of": 4,
+"recording": "recording 4 of 4"
+},
+"dur": 3.21
+},
+{
+"id": "pass/air",
+"member": {
+"n": 4,
+"of": 4,
+"recording": "recording 4 of 4"
+},
+"dur": 1.92
+},
+{
+"id": "whoosh/blade",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.4
+},
+{
+"id": "whoosh/sweep",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.42
+},
+{
+"id": "whoosh/cloth",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.39
+},
+{
+"id": "pro_whoosh_big/gritty",
+"member": null,
+"dur": 0.88
+},
+{
+"id": "pro_whoosh_big/long",
+"member": null,
+"dur": 1.09
+},
+{
+"id": "pro_whoosh_big/reverse",
+"member": null,
+"dur": 1.05
+},
+{
+"id": "pro_whoosh_big/swell",
+"member": null,
+"dur": 0.73
+},
+{
+"id": "pro_whoosh_big/tonal",
+"member": null,
+"dur": 0.81
+},
+{
+"id": "pro_whoosh_big/windy",
+"member": null,
+"dur": 0.77
+},
+{
+"id": "swipe/cloth",
+"member": null,
+"dur": 0.73
+},
+{
+"id": "swipe/flick",
+"member": null,
+"dur": 0.71
+},
+{
+"id": "swipe/glide",
+"member": null,
+"dur": 0.67
+},
+{
+"id": "swipe/paper",
+"member": null,
+"dur": 0.62
+},
+{
+"id": "swipe/velvet",
+"member": null,
+"dur": 1.13
+},
+{
+"id": "swish/blade",
+"member": null,
+"dur": 0.37
+},
+{
+"id": "swish/bright",
+"member": null,
+"dur": 0.33
+},
+{
+"id": "swish/cane",
+"member": null,
+"dur": 0.82
+},
+{
+"id": "swish/flick",
+"member": null,
+"dur": 0.31
+},
+{
+"id": "swish/soft",
+"member": null,
+"dur": 0.81
+},
+{
+"id": "swish/stick",
+"member": null,
+"dur": 0.52
+},
+{
+"id": "swish/zing",
+"member": null,
+"dur": 0.55
+},
+{
+"id": "whoosh_big/cape",
+"member": null,
+"dur": 1.23
+},
+{
+"id": "whoosh_big/deep",
+"member": null,
+"dur": 2.1
+},
+{
+"id": "whoosh_big/gust",
+"member": null,
+"dur": 2.07
+},
+{
+"id": "whoosh_big/jet",
+"member": null,
+"dur": 1.55
+},
+{
+"id": "whoosh_big/reverse",
+"member": null,
+"dur": 1.46
+},
+{
+"id": "whoosh_big/swell",
+"member": null,
+"dur": 1.3
+},
+{
+"id": "whoosh_big/thump",
+"member": null,
+"dur": 1.01
+},
+{
+"id": "whoosh_big/thump_airy",
+"member": null,
+"dur": 0.89
+},
+{
+"id": "whoosh_big/thump_deep",
+"member": null,
+"dur": 1.3
+},
+{
+"id": "whoosh_fast/crisp",
+"member": null,
+"dur": 1.04
+},
+{
+"id": "whoosh_fast/heavy",
+"member": null,
+"dur": 0.69
+},
+{
+"id": "whoosh_fast/reverse",
+"member": null,
+"dur": 0.76
+},
+{
+"id": "whoosh_fast/sleeve",
+"member": null,
+"dur": 1.06
+},
+{
+"id": "whoosh_fast/tight",
+"member": null,
+"dur": 0.48
+},
+{
+"id": "whoosh_fast/whip",
+"member": null,
+"dur": 0.94
+},
+{
+"id": "whoosh_fast/whistle",
+"member": null,
+"dur": 1.05
+}
+],
+"glitch": [
+{
+"id": "glitch/short",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.31
+},
+{
+"id": "glitch/burst",
+"member": null,
+"dur": 0.72
+},
+{
+"id": "glitch/chirp",
+"member": null,
+"dur": 0.23
+},
+{
+"id": "glitch/crush",
+"member": null,
+"dur": 0.54
+},
+{
+"id": "glitch/data",
+"member": null,
+"dur": 0.49
+},
+{
+"id": "glitch/dropout",
+"member": null,
+"dur": 0.74
+},
+{
+"id": "glitch/hit",
+"member": null,
+"dur": 0.34
+},
+{
+"id": "glitch/mid",
+"member": null,
+"dur": 0.2
+},
+{
+"id": "glitch/scramble",
+"member": null,
+"dur": 0.57
+},
+{
+"id": "glitch/stutter",
+"member": null,
+"dur": 0.63
+},
+{
+"id": "pro_glitch/crunchy",
+"member": null,
+"dur": 0.7
+},
+{
+"id": "pro_glitch/data",
+"member": null,
+"dur": 0.67
+},
+{
+"id": "pro_glitch/fastroll",
+"member": null,
+"dur": 0.54
+},
+{
+"id": "pro_glitch/framelock",
+"member": null,
+"dur": 0.73
+},
+{
+"id": "pro_glitch/sparse",
+"member": null,
+"dur": 0.75
+},
+{
+"id": "pro_glitch/standard",
+"member": null,
+"dur": 0.68
+}
+],
+"good": [
+{
+"id": "success/rise",
+"member": null,
+"dur": 1.83
+},
+{
+"id": "success/fifth",
+"member": null,
+"dur": 1.18
+},
+{
+"id": "success/triad",
+"member": null,
+"dur": 1.7
+},
+{
+"id": "success/done",
+"member": null,
+"dur": 2.07
+},
+{
+"id": "notify/pair",
+"member": null,
+"dur": 1.9
+},
+{
+"id": "notify/lift",
+"member": null,
+"dur": 1.29
+},
+{
+"id": "notify/motif",
+"member": null,
+"dur": 2.67
+},
+{
+"id": "notify/single",
+"member": null,
+"dur": 1.3
+},
+{
+"id": "notify/knock",
+"member": null,
+"dur": 0.4
+},
+{
+"id": "notify/pop",
+"member": null,
+"dur": 0.54
+},
+{
+"id": "success/click",
+"member": null,
+"dur": 0.31
+},
+{
+"id": "success/shutter",
+"member": null,
+"dur": 0.35
+},
+{
+"id": "shine/air",
+"member": {
+"n": 2,
+"of": 4,
+"recording": "recording 2 of 4"
+},
+"dur": 0.44
+},
+{
+"id": "shine/glint",
+"member": null,
+"dur": 1.1
+},
+{
+"id": "shine/sweep",
+"member": null,
+"dur": 1.7
+},
+{
+"id": "shine/blade",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.35
+},
+{
+"id": "shine/match",
+"member": {
+"n": 1,
+"of": 1,
+"recording": "recording 1 of 1"
+},
+"dur": 0.33
+},
+{
+"id": "notify/mid_tine",
+"member": null,
+"dur": 0.41
+},
+{
+"id": "notify/mid_wood",
+"member": null,
+"dur": 0.31
+}
+],
+"swell": [
+{
+"id": "rise/reverse",
+"member": {
+"n": 2,
+"of": 4,
+"recording": "recording 2 of 4"
+},
+"dur": 1.49
+},
+{
+"id": "rise/air",
+"member": {
+"n": 2,
+"of": 4,
+"recording": "recording 2 of 4"
+},
+"dur": 2.48
+},
+{
+"id": "rise/tension",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 4.01
+},
+{
+"id": "rise/breath",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 1.5
+},
+{
+"id": "rise/hit",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 1.2
+},
+{
+"id": "riser/tone",
+"member": null,
+"dur": 3.55
+},
+{
+"id": "downlifter/air_fall",
+"member": null,
+"dur": 2.02
+},
+{
+"id": "downlifter/flange_air",
+"member": null,
+"dur": 2.95
+},
+{
+"id": "downlifter/shepard_fall",
+"member": null,
+"dur": 4.07
+},
+{
+"id": "downlifter/sub_sink",
+"member": null,
+"dur": 1.74
+},
+{
+"id": "downlifter/synth_fall",
+"member": null,
+"dur": 3.99
+},
+{
+"id": "downlifter/tape",
+"member": null,
+"dur": 1.68
+},
+{
+"id": "pro_riser/air_gate",
+"member": null,
+"dur": 1.2
+},
+{
+"id": "pro_riser/chop",
+"member": null,
+"dur": 1.0
+},
+{
+"id": "pro_riser/nblips",
+"member": null,
+"dur": 1.0
+},
+{
+"id": "pro_riser/nblips_hi",
+"member": null,
+"dur": 0.85
+},
+{
+"id": "pro_riser/roll",
+"member": null,
+"dur": 1.3
+},
+{
+"id": "reverse_swell/breath",
+"member": null,
+"dur": 1.24
+},
+{
+"id": "reverse_swell/cymbal",
+"member": null,
+"dur": 0.92
+},
+{
+"id": "reverse_swell/dark",
+"member": null,
+"dur": 0.92
+},
+{
+"id": "reverse_swell/ring",
+"member": null,
+"dur": 1.62
+},
+{
+"id": "reverse_swell/short",
+"member": null,
+"dur": 0.65
+},
+{
+"id": "riser/air",
+"member": null,
+"dur": 2.4
+},
+{
+"id": "riser/build",
+"member": null,
+"dur": 1.7
+},
+{
+"id": "riser/dark",
+"member": null,
+"dur": 0.95
+},
+{
+"id": "riser/rush",
+"member": null,
+"dur": 1.76
+},
+{
+"id": "riser/shepard",
+"member": null,
+"dur": 3.71
+},
+{
+"id": "riser/snatch",
+"member": null,
+"dur": 0.64
+},
+{
+"id": "riser/swell",
+"member": null,
+"dur": 2.2
+},
+{
+"id": "riser/tension",
+"member": null,
+"dur": 2.8
+}
+],
+"hit": [
+{
+"id": "boom/heavy",
+"member": {
+"n": 1,
+"of": 3,
+"recording": "recording 1 of 3"
+},
+"dur": 2.92
+},
+{
+"id": "boom/deep",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.33
+},
+{
+"id": "boom/short",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.29
+},
+{
+"id": "boom/door",
+"member": {
+"n": 2,
+"of": 5,
+"recording": "recording 2 of 5"
+},
+"dur": 0.29
+},
+{
+"id": "boom/wide",
+"member": {
+"n": 3,
+"of": 3,
+"recording": "recording 3 of 3"
+},
+"dur": 4.28
+},
+{
+"id": "impact/suck",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 1.0
+},
+{
+"id": "impact/car",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.53
+},
+{
+"id": "impact/slam",
+"member": {
+"n": 2,
+"of": 2,
+"recording": "recording 2 of 2"
+},
+"dur": 0.55
+},
+{
+"id": "cut_hit/air",
+"member": null,
+"dur": 0.55
+},
+{
+"id": "cut_hit/kick",
+"member": null,
+"dur": 0.27
+},
+{
+"id": "cut_hit/punch",
+"member": null,
+"dur": 0.28
+},
+{
+"id": "cut_hit/rumble",
+"member": null,
+"dur": 1.39
+},
+{
+"id": "cut_hit/sub",
+"member": null,
+"dur": 0.29
+},
+{
+"id": "impact/blast",
+"member": null,
+"dur": 5.28
+},
+{
+"id": "impact/classic",
+"member": null,
+"dur": 4.61
+},
+{
+"id": "impact/deep",
+"member": null,
+"dur": 5.95
+},
+{
+"id": "impact/metal",
+"member": null,
+"dur": 4.65
+},
+{
+"id": "impact/punch",
+"member": null,
+"dur": 2.71
+},
+{
+"id": "impact/swell",
+"member": null,
+"dur": 5.78
+},
+{
+"id": "pro_impact/air",
+"member": null,
+"dur": 0.85
+},
+{
+"id": "pro_impact/deep",
+"member": null,
+"dur": 1.3
+},
+{
+"id": "pro_impact/rumble",
+"member": null,
+"dur": 0.99
+},
+{
+"id": "pro_impact/short",
+"member": null,
+"dur": 0.67
+},
+{
+"id": "pro_impact/swell",
+"member": null,
+"dur": 1.11
+},
+{
+"id": "pro_sub_drop/bright",
+"member": null,
+"dur": 1.24
+},
+{
+"id": "pro_sub_drop/low",
+"member": null,
+"dur": 1.14
+},
+{
+"id": "pro_sub_drop/quick",
+"member": null,
+"dur": 0.99
+},
+{
+"id": "pro_sub_drop/ref",
+"member": null,
+"dur": 1.42
+},
+{
+"id": "pro_sub_drop/soft",
+"member": null,
+"dur": 1.47
+},
+{
+"id": "sub_drop/gritty",
+"member": null,
+"dur": 1.98
+},
+{
+"id": "sub_drop/long",
+"member": null,
+"dur": 2.06
+},
+{
+"id": "sub_drop/pro",
+"member": null,
+"dur": 1.92
+},
+{
+"id": "sub_drop/punch",
+"member": null,
+"dur": 0.91
+}
+]
+}

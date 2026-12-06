@@ -13,3 +13,5 @@ __pycache__/
 public/raw_graded.mp4
 public/.grade_tmp/
 public/intro/
+sfx/pools_v10.npz
+sfx/pools_build.log
