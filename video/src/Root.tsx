@@ -27,6 +27,15 @@ const TOONS: Record<string, ToonProps> = {
   ToonNotebook: {bg: 'extras/scene5.jpg', vid: 'extras/scene5.mp4', cam: 'shake', pulse: 'radial-gradient(circle at 50% 50%, rgba(255,40,40,0) 30%, rgba(255,30,30,.9) 100%)', icons: [{kind: 'bug', side: -1, at: 24, x: 340, y: 330, enter: 'pop'}, {kind: 'bug', side: 1, at: 52, x: 1400, y: 200, enter: 'drop', size: 170}, {kind: 'bug', side: -1, at: 80, x: 430, y: 640, enter: 'slide', size: 150}, {kind: 'bug', side: 1, at: 104, x: 1560, y: 660, enter: 'spin', size: 150}]},
 };
 
+// 8-second reference-style set (06-10): same night room, calm face, slow push-in
+const REF8_FRAMES = 240;
+const REF8: Record<string, ToonProps> = {
+  Ref06Building: {bg: 'extras/b06.jpg', vid: 'extras/b06.mp4', cam: 'in', icons: [
+    {kind: 'moon', side: -1, at: 18, x: 630, y: 330, enter: 'pop', size: 210, swaps: [{at: 54, to: 'sun'}, {at: 90, to: 'moon'}, {at: 146, to: 'sun'}, {at: 184, to: 'moon'}]},
+    {kind: 'cube', side: 1, at: 112, x: 1390, y: 290, enter: 'pop', size: 190},
+  ]},
+};
+
 const FontGate: React.FC<{C?: React.FC}> = ({C = Main}) => {
   const [h] = useState(() => delayRender('fonts'));
   useEffect(() => {
@@ -58,6 +67,9 @@ export const Root: React.FC = () => (
     <Composition id="GitHubSaaS" component={() => <FontGate C={GitHubSaaS} />} width={W} height={H} fps={FPS} durationInFrames={GHS_FRAMES} />
     {Object.entries(TOONS).map(([id, p]) => (
       <Composition key={id} id={id} component={Toon} defaultProps={p} width={W} height={H} fps={FPS} durationInFrames={TOON_FRAMES} />
+    ))}
+    {Object.entries(REF8).map(([id, p]) => (
+      <Composition key={id} id={id} component={Toon} defaultProps={p} width={W} height={H} fps={FPS} durationInFrames={REF8_FRAMES} />
     ))}
   </>
 );

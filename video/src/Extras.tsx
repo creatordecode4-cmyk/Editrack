@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {E, H, W, a} from './theme';
 
 /* ---------------------------------------------------------------- image inserts */
@@ -148,14 +148,22 @@ export const GitHubSteps: React.FC = () => {
 };
 
 /* ---------------------------------------------------------------- 2D cartoon of the creator */
-export type IconKind = 'claude' | 'gemini' | 'blender' | 'bulb' | 'question' | 'bug' | 'github';
-const Tile: React.FC<{kind: IconKind; size: number}> = ({kind, size}) => {
-  const C: Record<IconKind, [string, string]> = {
-    claude: ['#e58a66', '#c9603c'], gemini: ['#1b2440', '#0e1326'], blender: ['#f4f4f6', '#d5d8e0'], bulb: ['#ffd95a', '#f2a81d'],
-    question: ['#6b4fd8', '#40288f'], bug: ['#ef5a5a', '#a82222'], github: ['#2b3140', '#11151c'],
-  };
-  const [c0, c1] = C[kind];
-  const glow = kind === 'blender' ? '#ff9a3c' : kind === 'gemini' ? '#5aa2ff' : kind === 'github' ? '#9aa7c0' : c0;
+export type IconKind =
+  | 'claude' | 'gemini' | 'blender' | 'bulb' | 'question' | 'bug' | 'github'
+  | 'moon' | 'sun' | 'cube' | 'warning' | 'loading' | 'live' | 'controller' | 'chat' | 'plane';
+const TILE_C: Record<IconKind, [string, string]> = {
+  claude: ['#e58a66', '#c9603c'], gemini: ['#1b2440', '#0e1326'], blender: ['#f4f4f6', '#d5d8e0'], bulb: ['#ffd95a', '#f2a81d'],
+  question: ['#6b4fd8', '#40288f'], bug: ['#ef5a5a', '#a82222'], github: ['#2b3140', '#11151c'],
+  moon: ['#3d4ca3', '#1b225c'], sun: ['#ffcf4d', '#f28a1e'], cube: ['#4fb8ff', '#2a5fd6'], warning: ['#ff7448', '#c4291f'],
+  loading: ['#2f4080', '#151d42'], live: ['#3ddc84', '#14894b'], controller: ['#9b6bff', '#5a2fc4'], chat: ['#53a0ff', '#2a5ee0'],
+  plane: ['#3fd0e0', '#1580a8'],
+};
+const TILE_GLOW: Partial<Record<IconKind, string>> = {blender: '#ff9a3c', gemini: '#5aa2ff', github: '#9aa7c0', moon: '#8ea2ff', loading: '#6fb6ff'};
+/** prog: 0..1 fill of the loading ring; f: frame, for the small looping glyph motions (sun rays, live pulse, chat dots) */
+const Tile: React.FC<{kind: IconKind; size: number; prog?: number; f?: number}> = ({kind, size, prog = 0, f = 0}) => {
+  const [c0, c1] = TILE_C[kind];
+  const glow = TILE_GLOW[kind] ?? c0;
+  const ring = 2 * Math.PI * 30;
   return (
     <div style={{width: size, height: size, borderRadius: size * 0.26, background: `linear-gradient(160deg, ${c0}, ${c1})`, boxShadow: `0 0 ${size * 0.5}px ${glow}aa, 0 0 0 3px rgba(255,255,255,.25) inset, 0 16px 40px rgba(0,0,0,.5)`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
       <svg width={size * 0.64} height={size * 0.64} viewBox="-50 -50 100 100">
@@ -189,6 +197,76 @@ const Tile: React.FC<{kind: IconKind; size: number}> = ({kind, size}) => {
             <ellipse cx="0" cy="6" rx="24" ry="32" fill="#fff" /><circle cx="0" cy="-30" r="14" fill="#fff" />
             <path d="M0 -20 L0 36" stroke="#c23030" strokeWidth="5" />
           </>
+        )}
+        {kind === 'moon' && (
+          <g transform="translate(6 -3)">
+            <path d="M10 -32 A34 34 0 1 0 32 12 A26.6 26.6 0 0 1 10 -32Z" fill="#fff6d2" />
+            <circle cx="25" cy="-27" r="3.4" fill="#fff" opacity={0.75 + 0.25 * Math.sin(f / 7)} />
+            <circle cx="37" cy="-9" r="2.3" fill="#fff" opacity={0.7 + 0.3 * Math.sin(f / 5 + 2)} />
+          </g>
+        )}
+        {kind === 'sun' && (
+          <>
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <rect key={i} x={-4.5} y={-46} width={9} height={14} rx={4.5} fill="#fff" transform={`rotate(${i * 45 + f * 0.6})`} />
+            ))}
+            <circle r="22" fill="#fff" />
+          </>
+        )}
+        {kind === 'cube' && (
+          <g transform="translate(0 -1)">
+            <path d="M0 -40 L36 -20 L0 0 L-36 -20Z" fill="#fff" />
+            <path d="M-36 -20 L0 0 L0 42 L-36 22Z" fill="#fff" opacity={0.8} />
+            <path d="M0 0 L36 -20 L36 22 L0 42Z" fill="#fff" opacity={0.55} />
+          </g>
+        )}
+        {kind === 'warning' && (
+          <g transform="translate(0 3)">
+            <path d="M0 -36 L38 30 L-38 30Z" fill="#fff" stroke="#fff" strokeWidth="12" strokeLinejoin="round" />
+            <rect x="-5.5" y="-14" width="11" height="28" rx="5.5" fill={c1} />
+            <circle cx="0" cy="22" r="6" fill={c1} />
+          </g>
+        )}
+        {kind === 'loading' && (
+          <>
+            <circle r="30" fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="11" />
+            {prog > 0.005 && (
+              <circle r="30" fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - prog)} transform="rotate(-90)" />
+            )}
+          </>
+        )}
+        {kind === 'live' && (
+          <>
+            {[0, 1].map((k) => {
+              const ph = (f / 42 + k * 0.5) % 1;
+              return <circle key={k} r={13 + 30 * ph} fill="none" stroke="#fff" strokeWidth={1 + 5 * (1 - ph)} opacity={1 - ph} />;
+            })}
+            <circle r="14" fill="#fff" />
+          </>
+        )}
+        {kind === 'controller' && (
+          <g transform="translate(0 -7)">
+            <path d="M-28 -16 L28 -16 C40 -16 46 -8 48 4 C50 18 47 30 38 30 C30 30 27 22 21 15 L-21 15 C-27 22 -30 30 -38 30 C-47 30 -50 18 -48 4 C-46 -8 -40 -16 -28 -16Z" fill="#fff" />
+            <rect x="-36" y="-3.5" width="20" height="7" rx="2" fill={c1} />
+            <rect x="-29.5" y="-10" width="7" height="20" rx="2" fill={c1} />
+            {[[24, -5], [32, 3], [16, 3], [24, 11]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="4.3" fill={c1} />)}
+          </g>
+        )}
+        {kind === 'chat' && (
+          <g transform="translate(0 -2)">
+            <rect x="-40" y="-34" width="80" height="56" rx="18" fill="#fff" />
+            <path d="M-20 16 L-27 38 L4 18Z" fill="#fff" />
+            {[-17, 0, 17].map((x, k) => (
+              <circle key={x} cx={x} cy="-6" r="6" fill={c1} opacity={0.45 + 0.55 * Math.max(0, Math.sin(f / 6 - k * 0.9))} />
+            ))}
+          </g>
+        )}
+        {kind === 'plane' && (
+          <g transform="translate(-1 1)">
+            <path d="M-42 -4 L40 -34 L-4 10Z" fill="#fff" />
+            <path d="M-4 10 L40 -34 L16 34Z" fill="#fff" opacity={0.78} />
+            <path d="M-4 10 L2 32 L9 20Z" fill="#fff" opacity={0.55} />
+          </g>
         )}
         {kind === 'github' && (
           <>
@@ -293,7 +371,14 @@ const Kid: React.FC<{f: number; prop: 'phone' | 'notebook'; look: number}> = ({f
 };
 
 export type ToonProps = {
-  icons: {kind: IconKind; side: -1 | 1; at: number; swapTo?: IconKind; swapAt?: number; x?: number; y?: number; enter?: 'pop' | 'drop' | 'slide' | 'spin'; size?: number; link?: number[]}[];
+  icons: {
+    kind: IconKind; side: -1 | 1; at: number; swapTo?: IconKind; swapAt?: number; x?: number; y?: number; enter?: 'pop' | 'drop' | 'slide' | 'spin'; size?: number; link?: number[];
+    swaps?: {at: number; to: IconKind}[]; // several swaps (e.g. moon -> sun -> moon)
+    shake?: boolean; // small shake after landing, then short bursts
+    fill?: [number, number, number]; // loading ring: start frame, end frame, final fill (0..1)
+    fly?: boolean; // this icon's links fly out as a glowing comet
+    linkAt?: number; // frame the link starts drawing (default: 6 frames after both icons are in)
+  }[];
   prop?: 'phone' | 'notebook';
   bg?: string;
   vid?: string;
@@ -301,9 +386,11 @@ export type ToonProps = {
   pulse?: string;
 };
 export const TOON_FRAMES = 150;
+const FLY_FRAMES = 26;
 export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg, vid, cam = 'in', pulse}) => {
   const f = useCurrentFrame();
-  const p = f / TOON_FRAMES;
+  const {durationInFrames} = useVideoConfig();
+  const p = f / durationInFrames;
   const zoom = cam === 'out' ? 1.2 - 0.14 * p : cam === 'in' ? 1.04 + 0.1 * p : cam === 'shake' ? 1.1 + 0.03 * p : 1.12;
   const camX = cam === 'panL' ? 60 - 120 * p : cam === 'panR' ? -60 + 120 * p : cam === 'shake' ? Math.sin(f * 1.7) * 5 * Math.max(0, Math.sin(f / 12)) : 0;
   const camY = cam === 'tiltUp' ? -50 + 100 * p : cam === 'shake' ? Math.cos(f * 2.1) * 4 * Math.max(0, Math.sin(f / 12)) : 0;
@@ -356,15 +443,24 @@ export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg, vid, cam =
           {icons.flatMap((ic, i) =>
             (ic.link ?? []).map((j) => {
               const o = icons[j];
-              const t = f - Math.max(ic.at, o.at) - 6;
+              const t = f - (ic.linkAt ?? Math.max(ic.at, o.at) + 6);
               if (t < 0 || ic.x === undefined || o.x === undefined) return null;
               const x1 = ic.x, y1 = ic.y ?? 0, x2 = o.x, y2 = o.y ?? 0;
               const len = Math.hypot(x2 - x1, y2 - y1);
-              const d = a(t, 0, 16, len, 0, E.quint);
+              const dur = ic.fly ? FLY_FRAMES : 16;
+              const d = a(t, 0, dur, len, 0, ic.fly ? E.inOut : E.quint);
+              const pr = 1 - d / len;
+              const ho = ic.fly ? (t <= dur ? 1 : a(t, dur, 8, 1, 0, E.lin)) : 0;
               return (
                 <g key={`${i}-${j}`}>
                   <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ffb46a" strokeWidth={14} strokeLinecap="round" opacity={0.25} strokeDasharray={len} strokeDashoffset={d} style={{filter: 'blur(8px)'}} />
                   <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ffe2c2" strokeWidth={5} strokeLinecap="round" strokeDasharray={len} strokeDashoffset={d} />
+                  {ho > 0 && (
+                    <>
+                      <circle cx={x1 + (x2 - x1) * pr} cy={y1 + (y2 - y1) * pr} r={26} fill="#ffb46a" opacity={0.55 * ho} style={{filter: 'blur(10px)'}} />
+                      <circle cx={x1 + (x2 - x1) * pr} cy={y1 + (y2 - y1) * pr} r={9} fill="#fff6e8" opacity={ho} />
+                    </>
+                  )}
                 </g>
               );
             }),
@@ -385,11 +481,33 @@ export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg, vid, cam =
           const y = ty - size / 2 + fl + (en === 'drop' ? a(t, 0, 22, -700, 0, E.back) : en === 'pop' ? a(t, 0, 16, 200, 0) : 0);
           const spin = en === 'spin' ? a(t, 0, 22, -220, 0) : 0;
           const o = a(t, 0, 5, 0, 1, E.lin);
-          const swapped = ic.swapTo && ic.swapAt !== undefined && f >= ic.swapAt;
-          const sw = ic.swapAt !== undefined ? 1 - 0.35 * Math.max(0, 1 - Math.abs(f - ic.swapAt) / 5) : 1;
+          const swaps = ic.swaps ?? (ic.swapTo && ic.swapAt !== undefined ? [{at: ic.swapAt, to: ic.swapTo}] : []);
+          let kind = ic.kind;
+          let sw = 1;
+          swaps.forEach((q) => {
+            if (f >= q.at) kind = q.to;
+            sw = Math.min(sw, 1 - 0.35 * Math.max(0, 1 - Math.abs(f - q.at) / 5));
+          });
+          let shx = 0;
+          let shr = 0;
+          if (ic.shake) {
+            const land = t - 14;
+            const c = (land - 16) % 46;
+            const env = land < 0 ? 0 : land < 16 ? 1 - land / 16 : c < 12 ? 0.7 * Math.sin((c / 12) * Math.PI) : 0;
+            shx = Math.sin(f * 2.4 + i * 1.7) * 4 * env;
+            shr = Math.sin(f * 1.9 + i) * 3.5 * env;
+          }
+          const prog = ic.fill ? a(f, ic.fill[0], ic.fill[1] - ic.fill[0], 0, ic.fill[2], E.inOut) : 0;
+          let bump = 1;
+          icons.forEach((src) => {
+            if (src.fly && (src.link ?? []).includes(i)) {
+              const land = (src.linkAt ?? Math.max(src.at, ic.at) + 6) + FLY_FRAMES;
+              bump = Math.max(bump, 1 + 0.14 * Math.max(0, 1 - Math.abs(f - land - 3) / 7));
+            }
+          });
           return (
-            <div key={i} style={{position: 'absolute', left: x, top: y, opacity: o, transform: `scale(${s * sw}) rotate(${ic.side * -6 + fl * 0.3 + spin}deg)`}}>
-              <Tile kind={swapped ? (ic.swapTo as IconKind) : ic.kind} size={size} />
+            <div key={i} style={{position: 'absolute', left: x + shx, top: y, opacity: o, transform: `scale(${s * sw * bump}) rotate(${ic.side * -6 + fl * 0.3 + spin + shr}deg)`}}>
+              <Tile kind={kind} size={size} prog={prog} f={f} />
             </div>
           );
         })}
