@@ -23,12 +23,16 @@ ap.add_argument("--samples", type=int, default=8)
 ap.add_argument("--save", action="store_true")
 ap.add_argument("--step", type=int, default=1)   # 2 = every other frame (quick 15 fps pass)
 ap.add_argument("--offset", type=int, default=0)  # with --step 2, --offset 1 fills the odd frames
+ap.add_argument("--stills-dir", default=None)      # write stills somewhere else (e.g. design tests)
 a = ap.parse_args()
 
 mod = importlib.import_module(f"shots.s{a.shot:02d}")
 ctx = lib.open_base()
 start, end, _ = lib.SHOT_TABLE[a.shot]
 mod.build(ctx)
+import backgrounds  # noqa: E402
+bg = backgrounds.apply(ctx, a.shot)
+print("BACKGROUND", bg)
 sc = bpy.context.scene
 sc.frame_start, sc.frame_end = start, end - 1
 lib.setup_render(tuple(a.res), a.samples)
@@ -36,10 +40,11 @@ if a.save:
     d = os.path.join(lib.ROOT, "blend", "anim"); os.makedirs(d, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, f"s{a.shot:02d}.blend"), copy=True)
 
+sdir = a.stills_dir or lib.STILLS_DIR
 for f in a.stills:
-    os.makedirs(lib.STILLS_DIR, exist_ok=True)
+    os.makedirs(sdir, exist_ok=True)
     sc.frame_set(f)
-    sc.render.filepath = os.path.join(lib.STILLS_DIR, f"s{a.shot:02d}_f{f:04d}.png")
+    sc.render.filepath = os.path.join(sdir, f"s{a.shot:02d}_f{f:04d}.png")
     sc.render.use_overwrite = True
     bpy.ops.render.render(write_still=True)
     print("STILL", sc.render.filepath)
