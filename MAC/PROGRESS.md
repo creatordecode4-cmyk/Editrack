@@ -32,3 +32,9 @@ Legend: ✅ done · 🟡 in progress / waiting · ⬜ not started · ⛔ blocked
 - ⬜ Cycles final per shot (render-time estimate first) · 3 hero stills 4:5
 - ⬜ SFX + music + VO mix (−14 LUFS, ≤ −1 dBTP) · ffmpeg grade
 - ⬜ `MAC_60s_16x9.mp4`, `MAC_60s_9x16.mp4`, `MAC_15s_cutdown.mp4`, README
+
+## Look options (waiting for the client's choice)
+- C · dark studio + graphite can (the brief's spec, current default)
+- A · light studio + graphite can: `MAC_LOOK=highkey`
+- B · light studio + silver can: `MAC_LOOK=highkey MAC_BODY=silver` (this departs from the brief's graphite body; the silver finish still needs a cleaner, less mottled surface)
+- Board: renders/phase1/options/MAC_look_options.png
