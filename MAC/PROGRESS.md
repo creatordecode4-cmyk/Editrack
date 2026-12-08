@@ -38,3 +38,13 @@ Legend: ✅ done · 🟡 in progress / waiting · ⬜ not started · ⛔ blocked
 - A · light studio + graphite can: `MAC_LOOK=highkey`
 - B · light studio + silver can: `MAC_LOOK=highkey MAC_BODY=silver` (this departs from the brief's graphite body; the silver finish still needs a cleaner, less mottled surface)
 - Board: renders/phase1/options/MAC_look_options.png
+
+## Client choice: LIGHT look matching the client's reference (in progress)
+- Client said: make it exactly like the reference image (references/target/REF_light_look.jpg), remove the dark colours, keep the name MAC ENERGY.
+- The reference is our own early over-exposed test render; we rebuilt that look on purpose, photoreal (no clipped highlights).
+- Recipe: `MAC_LOOK=light MAC_BODY=pearl python3 scripts/render_phase1.py --mode hero ...`
+  - label: `python3 scripts/make_label.py --body pearl` (pearl-grey metallic-flake basecoat #949392, soft peach logo #FAA488 -> #FFDCBA, white small type)
+  - scene tunables: scripts/look_light.json (warm taupe backdrop with a right-side hotspot, glossy warm floor, peach rims light-linked to the can only)
+- Matched over 15 measured passes plus 2 rounds of independent critics (colour, light, realism).
+- Output: renders/phase1/light/MAC_hero_light_4x5.png and MAC_light_vs_reference.png
+- Brief deviation (client-approved direction): graphite body -> light pearl-grey; orange -> soft peach. Update brand_sheet once the client gives the final OK.

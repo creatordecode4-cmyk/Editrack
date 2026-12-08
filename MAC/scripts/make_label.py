@@ -233,9 +233,9 @@ if BODY == "pearl":
     # Variant "pearl" (client's light reference): pearl-grey basecoat print under satin varnish
     # (dielectric, evenly lit like the reference), soft peach-orange logo + cone (dielectric ink on white basecoat),
     # small type in white ink. Matches references/target/REF_light_look.jpg.
-    PEARL = np.array([0xB8, 0xB6, 0xB4], float)
-    SOFT_VOLT = np.array([0xFF, 0x96, 0x76], float)
-    SOFT_AMBER = np.array([0xFF, 0xC2, 0xA6], float)
+    PEARL = np.array([0x94, 0x93, 0x92], float)
+    SOFT_VOLT = np.array([0xFA, 0xA4, 0x88], float)
+    SOFT_AMBER = np.array([0xFF, 0xDC, 0xBA], float)
     l_col = SOFT_VOLT[None, None] * (1 - grad_t[..., None]) + SOFT_AMBER[None, None] * grad_t[..., None]
     c_col = SOFT_VOLT * 0.75 + SOFT_AMBER * 0.25
     o_rgb = np.where(logo_o[..., None] >= cone_o[..., None], l_col, c_col[None, None])
@@ -245,8 +245,8 @@ if BODY == "pearl":
     img = img * (1 - orange_a[..., None]) + o_rgb * orange_a[..., None]
     img = img * (1 - small[..., None]) + WHITE_INK * small[..., None]
     img = np.clip(img, 0, 255).astype(np.uint8)
-    metal = np.zeros((H, W))   # pearl basecoat print: evenly lit like the reference, no reflection bands
-    rough = np.full((H, W), 0.35)                                            # even satin: no blotches
+    metal = 0.20 * (1 - orange_a) * (1 - small)   # metallic-flake pearl basecoat; inks stay dielectric
+    rough = np.full((H, W), 0.30)                                            # even satin: no blotches
     rough = rough * (1 - orange_a) + 0.22 * orange_a
     rough = rough * (1 - small) + 0.42 * small
 

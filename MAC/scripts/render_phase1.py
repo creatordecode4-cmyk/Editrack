@@ -105,11 +105,13 @@ def light_overrides():
     nt = m.node_tree; nt.nodes.clear()
     o = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission")
     tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Location"].default_value = (0.0, LP["bd_glow_z"], 0); mp.inputs["Scale"].default_value = (0.8, 1.2, 1)
+    # spherical falloff: hotspot just right of / behind the can, ~0.33 m radius (critic pass 1)
+    mp.inputs["Location"].default_value = (LP["bd_glow_x"], LP["bd_glow_z"], 0)
+    mp.inputs["Scale"].default_value = (LP["bd_scale"], LP["bd_scale"], 1)
     gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"
     rp = nt.nodes.new("ShaderNodeValToRGB")
     rp.color_ramp.elements[0].color = (*LP["bd_edge"], 1)
-    rp.color_ramp.elements[1].position = 0.9; rp.color_ramp.elements[1].color = (*LP["bd_center"], 1)
+    rp.color_ramp.elements[1].position = 1.0; rp.color_ramp.elements[1].color = (*LP["bd_center"], 1)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], gr.inputs["Vector"])
     nt.links.new(gr.outputs["Color"], rp.inputs["Fac"]); nt.links.new(rp.outputs["Color"], em.inputs["Color"])
     nt.links.new(em.outputs[0], o.inputs[0])
@@ -122,12 +124,34 @@ def light_overrides():
         fl.links.remove(l)
     b.inputs["Base Color"].default_value = (*LP["floor_base"], 1)
     b.inputs["Specular IOR Level"].default_value = LP["floor_spec"]
+    b.inputs["IOR"].default_value = LP.get("floor_ior", 1.5)
     mr = [n for n in fl.nodes if n.bl_idname == "ShaderNodeMapRange"][0]
     mr.inputs["To Min"].default_value = LP["floor_rough"][0]; mr.inputs["To Max"].default_value = LP["floor_rough"][1]
     for n, k in LP["light_mult"].items():
         bpy.data.lights[n].energy *= k
     for n, c in LP.get("light_color", {}).items():
         bpy.data.lights[n].color = c
+    for n, g in LP.get("light_geo", {}).items():          # wider rims that wrap, not edge lines
+        lo = bpy.data.objects[n]
+        bpy.data.lights[n].size, bpy.data.lights[n].size_y = g["size"]
+        lo.location = g["loc"]
+        dd = Vector((0, 0, 0.067)) - Vector(g["loc"])
+        lo.rotation_euler = dd.to_track_quat("-Z", "Y").to_euler()
+    # light linking: rims/strips light only the can (no orange floor wash, no hard floor wedge)
+    ll = bpy.data.collections.new("LL_Can_Only")
+    for ob in objs["root"].children_recursive + [objs["root"]]:
+        if ob.type in ("MESH", "CURVE"):
+            ll.objects.link(ob)
+    for n in LP.get("can_only_lights", []):
+        bpy.data.objects[n].light_linking.receiver_collection = ll
+    # satin (not mirror) can ends; neutral, dimmer studio HDRI so the lid curl has no cyan cast
+    bpy.data.materials["MAT_Alu_Bottom"].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = LP["alu_end_rough"]
+    wt = sc.world.node_tree
+    bgn = [n for n in wt.nodes if n.bl_idname == "ShaderNodeBackground" and n.inputs["Strength"].default_value > 0.2][0]
+    bgn.inputs["Strength"].default_value = LP["hdri_strength"]
+    hs = wt.nodes.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 0.0
+    env = [n for n in wt.nodes if n.bl_idname == "ShaderNodeTexEnvironment"][0]
+    wt.links.new(env.outputs["Color"], hs.inputs["Color"]); wt.links.new(hs.outputs["Color"], bgn.inputs["Color"])
     bpy.data.materials["MAT_Card_Emit"].node_tree.nodes["Emission"].inputs["Strength"].default_value = LP["card_strength"]
     sc.view_settings.exposure = LP.get("exposure", 0.0)
 

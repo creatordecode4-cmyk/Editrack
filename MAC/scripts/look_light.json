@@ -1,53 +1,58 @@
 {
  "backdrop_y": 0.12,
- "bd_glow_z": 0.75,
+ "bd_glow_z": 1.5,
  "bd_center": [
-  0.18,
-  0.125,
-  0.105
+  0.33,
+  0.2,
+  0.15
  ],
  "bd_edge": [
-  0.135,
-  0.095,
-  0.082
+  0.085,
+  0.075,
+  0.072
  ],
  "floor_base": [
-  0.115,
-  0.082,
-  0.07
+  0.19,
+  0.155,
+  0.14
  ],
- "floor_spec": 0.75,
+ "floor_spec": 1.0,
  "floor_rough": [
-  0.05,
-  0.09
+  0.11,
+  0.17
  ],
  "light_mult": {
-  "LGT_Key_Softbox": 1.2,
-  "LGT_Fill_Cool": 5.0,
-  "LGT_Top_Softbox": 0.7,
-  "LGT_Rim_Orange_R": 1.0,
-  "LGT_Rim_Orange_L": 1.2,
-  "LGT_Strip_R": 0.35,
-  "LGT_Strip_L": 0.35
+  "LGT_Key_Softbox": 0.9,
+  "LGT_Fill_Cool": 2.5,
+  "LGT_Top_Softbox": 2.0,
+  "LGT_Rim_Orange_R": 2.2,
+  "LGT_Rim_Orange_L": 4.5,
+  "LGT_Strip_R": 0.45,
+  "LGT_Strip_L": 0.7
  },
  "light_color": {
   "LGT_Fill_Cool": [
    1.0,
-   0.97,
-   0.95
+   0.93,
+   0.88
   ],
   "LGT_Rim_Orange_L": [
    1.0,
-   0.45,
+   0.48,
    0.3
   ],
   "LGT_Rim_Orange_R": [
    1.0,
-   0.55,
-   0.4
+   0.5,
+   0.3
+  ],
+  "LGT_Top_Softbox": [
+   1.0,
+   0.96,
+   0.92
   ]
  },
- "card_strength": 0.5,
+ "card_strength": 0.8,
  "exposure": 0.0,
  "cam_loc": [
   0.0,
@@ -60,6 +65,41 @@
   0.067
  ],
  "lens": 85.0,
- "fstop": 5.6,
- "can_rot": -8
+ "fstop": 4.0,
+ "can_rot": -8,
+ "bd_glow_x": -0.3,
+ "bd_scale": 3.0,
+ "alu_end_rough": 0.24,
+ "hdri_strength": 0.12,
+ "light_geo": {
+  "LGT_Rim_Orange_R": {
+   "size": [
+    0.07,
+    0.6
+   ],
+   "loc": [
+    0.3,
+    0.22,
+    0.32
+   ]
+  },
+  "LGT_Rim_Orange_L": {
+   "size": [
+    0.1,
+    0.5
+   ],
+   "loc": [
+    -0.3,
+    0.22,
+    0.25
+   ]
+  }
+ },
+ "can_only_lights": [
+  "LGT_Rim_Orange_R",
+  "LGT_Rim_Orange_L",
+  "LGT_Strip_R",
+  "LGT_Strip_L"
+ ],
+ "floor_ior": 2.3
 }
