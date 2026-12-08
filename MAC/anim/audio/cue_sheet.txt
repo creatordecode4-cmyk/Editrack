@@ -1,0 +1,84 @@
+MAC Energy 60 s animatic - TEMP AUDIO cue sheet
+File: temp_audio.wav | 48 kHz stereo 24-bit | 2880000 samples = 60.000 s | 30 fps (1800 frames)
+Music grid: 128 BPM, 1 beat = 14.0625 frames; beat 0 (downbeat) = frame 361 (t = 12.0333 s). Grid beat k is at t = 12.0333 + k*0.46875 s.
+Master: gain -1.00 dB, limiter max gain reduction -3.32 dB (ceiling -1.30 dBTP est.)
+Measured (ffmpeg ebur128, in-script): Integrated -14.1 LUFS | LRA 13.2 LU | True peak -1.2 dBTP
+Level column = approximate peak of that element in the final mix (dBFS, after master gain, before limiter/ducking). '--' = section marker.
+
+     time    frame    level  sound
+--------------------------------------------------------------------------------------------------------------
+0:00.000  f   0.0       --  MUSIC intro: sparse - sub hum (D1), dark low pad, clock ticks on the grid
+0:01.670  f  50.1    -30.4  SFX droplet fall air (tiny)
+0:02.000  f  60.0     -9.7  SFX TINK droplet hits chrome lid
+0:02.800  f  84.0    -22.0  SFX cold wind bed (shot 2)
+0:03.000  f  90.0    -18.0  SFX ice crackle (density builds through shot 2)
+0:07.383  f 221.5    -20.0  SFX tab lift metal creak
+0:07.793  f 233.8    -10.0  SFX tab click/crack
+0:07.833  f 235.0     -6.0  SFX PSSHT can open (CO2 burst)
+0:07.913  f 237.4    -17.0  SFX fizz (carbonation sparkle)
+0:10.000  f 300.0     -9.0  MUSIC riser (noise + tonal glide) 0:10 -> drop
+0:10.000  f 300.0    -14.0  SFX can vibration buzz/rattle (rising)
+0:10.000  f 300.0    -13.4  SFX light-streak charge (rising sweep, L>R)
+0:10.158  f 304.8    -10.0  SFX heartbeat kick (beat -4)
+0:10.627  f 318.8     -9.5  SFX heartbeat kick (beat -3)
+0:11.096  f 332.9     -9.0  SFX heartbeat kick (beat -2)
+0:11.330  f 339.9     -8.7  SFX heartbeat kick (beat -1.5)
+0:11.565  f 346.9     -8.5  SFX heartbeat kick (beat -1)
+0:11.682  f 350.5     -8.4  SFX heartbeat kick (beat -0.75)
+0:11.799  f 354.0     -8.2  SFX heartbeat kick (beat -0.5)
+0:12.033  f 361.0       --  MUSIC DROP on downbeat (beat 0 of 128 BPM grid): kick/bass/hats/clap/pad
+0:12.033  f 361.0     -3.0  SFX SONIC BOOM (N-wave double crack + body + SUB DROP 98>28 Hz)
+0:12.073  f 362.2    -16.0  SFX droplets explode outward
+0:12.083  f 362.5    -10.0  SFX launch whoosh (upward)
+0:16.000  f 480.0       --  VO SLOT (empty, music ducked -6 dB / SFX -3 dB for 2.6s): "Some drinks wake you up."
+0:16.150  f 484.5     -7.0  SFX whoosh (300>2500 Hz, 0.95s, pan -0.8>+0.8)
+0:17.450  f 523.5     -9.9  SFX whoosh (800>4200 Hz, 0.60s, pan +0.7>-0.6)
+0:18.200  f 546.0     -9.0  SFX splash (orange liquid helix wraps the can)
+0:18.700  f 561.0     -8.5  SFX whoosh (1400>220 Hz, 1.25s, pan -0.3>+0.6)
+0:19.300  f 579.0    -15.1  SFX ice cube clink (mid-air)
+0:19.950  f 598.5     -9.4  SFX whoosh (1600>6500 Hz, 0.45s, pan +0.8>-0.8)
+0:20.550  f 616.5    -14.7  SFX ice cube clink (mid-air)
+0:20.850  f 625.5     -7.9  SFX whoosh (450>2600 Hz, 0.90s, pan -0.6>+0.7)
+0:21.733  f 652.0    -11.0  SFX reverse cymbal into shatter (starts)
+0:23.333  f 700.0     -4.0  SFX ICE SHATTER (glass-like, slow-mo low body)
+0:24.400  f 732.0    -20.0  SFX drifting shard tinkles
+0:27.033  f 811.0       --  MUSIC arp layer enters (shot 8 beat-cut section)
+0:27.033  f 811.0    -11.0  SFX beat hit 1/7 on grid beat 32 (cut ~f811) - logo macro: metallic shing
+0:27.971  f 839.1    -11.0  SFX beat hit 2/7 on grid beat 34 (cut ~f839) - rim/lid macro: bright ting
+0:28.908  f 867.2    -11.0  SFX beat hit 3/7 on grid beat 36 (cut ~f867) - liquid wave: splashy
+0:29.846  f 895.4    -11.0  SFX beat hit 4/7 on grid beat 38 (cut ~f895) - shockwave ring: whump
+0:30.783  f 923.5    -11.3  SFX beat hit 5/7 on grid beat 40 (cut ~f924) - drip: plip
+0:31.721  f 951.6    -11.0  SFX beat hit 6/7 on grid beat 42 (cut ~f952) - logo macro: shing (low)
+0:32.658  f 979.8    -11.0  SFX beat hit 7/7 on grid beat 44 (cut ~f980) - rim/lid: ting (high)
+0:33.000  f 990.0       --  VO SLOT (empty, music ducked -6 dB / SFX -3 dB for 2.8s): "MAC breaks you through."
+0:33.333  f1000.0     -3.0  SFX BIG SPLASH (giant orange wave)
+0:34.000  f1020.0    -18.0  SFX droplet rain from the splash
+0:34.200  f1026.0     -7.2  SFX camera fly-through whoosh
+0:35.600  f1068.0    -10.0  SFX can surfs out (whoosh)
+0:39.950  f1198.5    -16.0  MUSIC downlifter into breakdown
+0:40.000  f1200.0       --  MUSIC BREAKDOWN: drums stop, calm pad (Dm9 > Bbmaj9 > Gm9 > A7sus4 > Dmaj9 sting chord)
+0:41.667  f1250.0     -3.0  SFX HEAVY THUD can lands on podium
+0:41.677  f1250.3    -12.0  SFX metallic clank (can base)
+0:41.727  f1251.8    -14.0  SFX water ripple ring
+0:42.033  f1261.0       --  MUSIC soft sub pulse every 2 beats (42-53 s)
+0:42.300  f1269.0    -21.0  SFX peach light-sweep shimmer
+0:47.000  f1410.0       --  MUSIC calm pad bed continues under shot 11 (turntable)
+0:47.000  f1410.0       --  VO SLOT (empty, music ducked -6 dB / SFX -3 dB for 4.4s): "Feel the speed of sound. MAC. Break the barrier."
+0:47.200  f1416.0    -27.9  SFX turntable air (very low, under VO)
+0:48.500  f1455.0    -24.4  SFX highlight glint sparkle
+0:50.200  f1506.0    -23.5  SFX highlight glint sparkle
+0:51.530  f1545.9    -20.0  MUSIC reverse swell into soft boom
+0:51.600  f1548.0    -24.6  SFX highlight glint sparkle
+0:53.000  f1590.0     -6.0  SFX SOFT FINAL BOOM (packshot)
+0:53.400  f1602.0    -32.0  SFX cone glow tone (faint)
+0:56.400  f1692.0    -16.0  SFX reverse swell into logo sting
+0:57.000  f1710.0     -7.0  SFX LOGO STING (FM bell chord D-F#-A-E)
+0:57.000  f1710.0    -10.0  SFX logo sting sub hit (D)
+0:57.000  f1710.0    -19.0  SFX logo sting shimmer
+
+Notes
+- Shot 8 beat hits sit on the 128 BPM grid (every 2 beats from beat 32): frames 811.0, 839.1, 867.2, 895.4, 923.5, 951.6, 979.8. For a tight sync, cut on these frames (the shot list says ~every 28 frames from f810).
+- Breakdown starts at f1200 (40.000 s): drum bus is cut over the last 30 ms; reverb tails ring on.
+- One frame of near-silence (vacuum) right before the boom: 11.990-12.029 s.
+- VO slots are ducked but empty; replace with real VO later and re-balance.
+- Ending: master fades 59.00-59.95 s, last 50 ms is digital silence.
