@@ -1,0 +1,33 @@
+# MAC Energy 60 s — PROGRESS
+
+Legend: ✅ done · 🟡 in progress / waiting · ⬜ not started · ⛔ blocked (needs you)
+
+## Setup
+- ✅ Skills loaded: video-design-principles, 3d-product-ad-designer, blender-pro-pipeline, blender-animation, saas-motion, sound-design-expert, colour-grading-expert
+- ⛔ `/video-making` is not installed (not in the skills list), so best practice is used for folder structure and export standards
+- ✅ Environment: Blender **5.3.0** (headless `bpy` module; there is no `blender` binary), ffmpeg 6.1.1, Node 22.23, Python 3.13, Pillow 13, numpy; 4 CPU cores, 15 GB RAM, **no GPU**
+- ✅ Fonts: Orbitron (VF), Michroma (Google Fonts, OFL); Inter (system)
+- ⛔ Photo sites (Unsplash/Pexels/Wikimedia/Poly Haven) are blocked from this workspace, so real reference photos must come from you
+
+## Phase 1 — Can model + label still  🟡 waiting for your OK
+- ✅ Lathe-profile can, true scale Ø53 × 134 mm, 270.8 ml brim-full (`scripts/build_can.py`)
+- ✅ Separate ring-pull tab + rivet, lid score line / beads (`scripts/make_lid.py`)
+- ✅ 4K label (4096 × 3075) + metal / roughness / cone-mask maps (`scripts/make_label.py`)
+- ✅ Materials: matte soft-touch graphite, gloss orange ink, reverse-print bare-alu text, radial-brushed anisotropic lid, orange tab
+- ✅ Studio: black world + HDRI 0.1, softbox key, orange rims, two strip lights, overhead softbox, 10 % cool fill, wet-obsidian floor
+- ✅ Hero packshot 4:5 (Cycles 128 spp + OIDN), clay pass, 6-view turnaround, true-scale profile drawing
+- 🟡 Side-by-side vs **real** reference photos: board built, **4 slots waiting for your photos** (`references/README.md`)
+- ⬜ Your feedback
+
+## Phase 2 — Eevee animatic, 13 shots + temp audio  ⬜
+- ⬜ Per-shot scenes (one .blend per shot), cameras/focal lengths per the shot list
+- ⬜ Condensation (geometry droplets, top 15 % drier), liquid helix/wave (FLIP or metaball fallback), vapor cone, shockwave, ice shatter
+- ⬜ Draft at 25 % res → `MAC_animatic.mp4` with a temp beat track (128 BPM, drop at frame 361)
+
+## Phase 3 — Motion-graphics layer (Remotion)  ⬜
+- ⬜ 16:9 + 9:16 compositions, kinetic type, claim pills `[CLAIM 1]` `[CLAIM 2]`, logo reveal, end card
+
+## Phase 4 — Final render, sound, grade, deliverables  ⬜
+- ⬜ Cycles final per shot (render-time estimate first) · 3 hero stills 4:5
+- ⬜ SFX + music + VO mix (−14 LUFS, ≤ −1 dBTP) · ffmpeg grade
+- ⬜ `MAC_60s_16x9.mp4`, `MAC_60s_9x16.mp4`, `MAC_15s_cutdown.mp4`, README
