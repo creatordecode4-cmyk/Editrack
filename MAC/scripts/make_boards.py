@@ -44,7 +44,7 @@ def capacity_ml():
     return (v_side - v_dome) / 1000.0
 
 
-def profile_drawing(w=900, h=1100):
+def profile_drawing(w=900, h=1300):
     im = Image.new("RGB", (w, h), CARD); d = ImageDraw.Draw(im)
     s = 6.2                                    # px per mm
     cx, base = w // 2, h - 170
@@ -122,18 +122,19 @@ def compare_board(prof):
             d.text((x + sw // 2, y + shh // 2 + 18), lab, font=f(INTER, 19), fill=SUB, anchor="mm")
     d.text((sx, 1280), "REAL REFERENCES · references/real/ (upload needed: see references/README.md)",
            font=f(INTER_B, 22), fill=TXT)
-    b.paste(prof.resize((520, 636), Image.LANCZOS), (1860, 160))
+    b.paste(prof.resize((480, 693), Image.LANCZOS), (1880, 160))
     # checklist
-    chk = ["✓ Ø53 × 134 mm, standing ring, dome, neck, double seam, countersink",
-           "✓ Label: 4K, Orbitron Black italic logo, Mach-cone, micro text spelled right",
-           "✓ Print realism: ink density noise, 0.05 mm plate misregistration",
-           "✓ Matte soft-touch graphite, gloss orange ink, bare-alu chrome-white text",
-           "✓ Lid: radial-brushed anisotropic alu, score line, rivet, orange tab",
-           "• Condensation, liquid, ice, citrus: Phase 2 (per shot)",
-           "• Side-by-side against REAL photos: waiting for your upload"]
+    chk = ["✓ Ø53 × 134 mm, ring, dome, neck,\n   double seam, countersink",
+           "✓ 4K label, Orbitron Black italic,\n   Mach cone, micro text spelled right",
+           "✓ Ink density noise, 0.04 mm\n   plate misregistration",
+           "✓ Soft-touch graphite, gloss orange,\n   bare-alu chrome-white text",
+           "✓ Radial-brushed lid, score line,\n   rivet, orange tab",
+           "• Condensation / liquid / ice:\n   Phase 2 (per shot)",
+           "• Real-photo side-by-side:\n   waiting for your upload"]
     for k, line in enumerate(chk):
-        d.text((1860, 830 + k * 44), line[:2], font=f(INTER_B, 22), fill=ORANGE if line[0] == "•" else (120, 220, 140))
-        d.multiline_text((1890, 830 + k * 44), line[2:], font=f(INTER, 19), fill=TXT)
+        y = 880 + k * 76
+        d.text((1880, y), line[:2], font=f(INTER_B, 22), fill=ORANGE if line[0] == "•" else (120, 220, 140))
+        d.multiline_text((1906, y), line[2:], font=f(INTER, 19), fill=TXT, spacing=6)
     b.save(os.path.join(R, "MAC_phase1_compare_board.png")); print("compare board ok")
 
 
