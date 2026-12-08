@@ -20,6 +20,8 @@ ap.add_argument("--res", nargs=2, type=int, default=[1080, 1350])
 ap.add_argument("--samples", type=int, default=128)
 ap.add_argument("--out", required=True)
 ap.add_argument("--save", action="store_true")
+ap.add_argument("--save_path", default="")   # save scene to this .blend (e.g. base for animation)
+ap.add_argument("--no_render", action="store_true")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -286,6 +288,12 @@ sc.view_settings.exposure = LP.get("exposure", 0.0) if LIGHT else 0.0
 r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"
 r.filepath = os.path.abspath(a.out)
 r.threads_mode = "AUTO"
+if a.save_path:
+    os.makedirs(os.path.dirname(os.path.abspath(a.save_path)), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.save_path))
+    bpy.ops.file.make_paths_relative(); bpy.ops.wm.save_mainfile()
+if a.no_render:
+    sys.exit(0)
 if a.save:
     os.makedirs(os.path.join(ROOT, "blend"), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "blend", "can_phase1.blend"))

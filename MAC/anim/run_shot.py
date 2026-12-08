@@ -1,0 +1,49 @@
+"""Build one shot and render stills or its whole frame range (resumable).
+
+python3 anim/run_shot.py --shot 5 --stills 365 400 470      -> renders/animatic/stills/s05_f0365.png ...
+python3 anim/run_shot.py --shot 5 --render                  -> renders/animatic/frames/f0360.png ... (global numbering)
+Options: --res 480 270 --samples 8 --save (writes blend/anim/sNN.blend)
+"""
+import argparse
+import importlib
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import bpy  # noqa: E402
+import lib  # noqa: E402
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--shot", type=int, required=True)
+ap.add_argument("--stills", type=int, nargs="*", default=[])
+ap.add_argument("--render", action="store_true")
+ap.add_argument("--res", type=int, nargs=2, default=[480, 270])
+ap.add_argument("--samples", type=int, default=8)
+ap.add_argument("--save", action="store_true")
+a = ap.parse_args()
+
+mod = importlib.import_module(f"shots.s{a.shot:02d}")
+ctx = lib.open_base()
+start, end, _ = lib.SHOT_TABLE[a.shot]
+mod.build(ctx)
+sc = bpy.context.scene
+sc.frame_start, sc.frame_end = start, end - 1
+lib.setup_render(tuple(a.res), a.samples)
+if a.save:
+    d = os.path.join(lib.ROOT, "blend", "anim"); os.makedirs(d, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, f"s{a.shot:02d}.blend"), copy=True)
+
+for f in a.stills:
+    os.makedirs(lib.STILLS_DIR, exist_ok=True)
+    sc.frame_set(f)
+    sc.render.filepath = os.path.join(lib.STILLS_DIR, f"s{a.shot:02d}_f{f:04d}.png")
+    sc.render.use_overwrite = True
+    bpy.ops.render.render(write_still=True)
+    print("STILL", sc.render.filepath)
+
+if a.render:
+    os.makedirs(lib.FRAMES_DIR, exist_ok=True)
+    sc.render.filepath = os.path.join(lib.FRAMES_DIR, "f####")
+    bpy.ops.render.render(animation=True)
+    print("SHOT_DONE", a.shot)
