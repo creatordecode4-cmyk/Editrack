@@ -1,3 +1,4 @@
 *.blend1
 __pycache__/
 renders/animatic/burned/
+renders/animatic/frames/
