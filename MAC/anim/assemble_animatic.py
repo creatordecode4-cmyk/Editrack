@@ -15,7 +15,7 @@ sys.path.insert(0, HERE)
 FR = os.path.join(ROOT, "renders", "animatic", "frames")
 OUTF = os.path.join(ROOT, "renders", "animatic", "burned")
 AUDIO = os.path.join(HERE, "audio", "temp_audio.wav")
-OUT = os.path.join(ROOT, "renders", "animatic", "MAC_animatic_v1.mp4")
+OUT = os.path.join(ROOT, "renders", "animatic", os.environ.get("ANIMATIC_NAME", "MAC_animatic_v1.mp4"))
 W, H = 960, 540
 FONT_B = os.path.join(ROOT, "assets", "fonts", "Michroma-Regular.ttf")
 FONT_S = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
@@ -46,12 +46,17 @@ def shot_of(f):
 def main():
     os.makedirs(OUTF, exist_ok=True)
     fb = ImageFont.truetype(FONT_B, 15); fs = ImageFont.truetype(FONT_S, 18); fm = ImageFont.truetype(FONT_B, 20)
-    missing = 0
+    missing = 0; last = None
     for f in range(1800):
         p = os.path.join(FR, f"f{f:04d}.png")
         sid, s0, s1, name = shot_of(f)
+        if not (os.path.exists(p) and os.path.getsize(p) > 0) and last is not None and f - last[0] <= 2 \
+                and shot_of(last[0])[0] == sid:
+            p = last[1]                                        # 15 fps pass: hold the previous frame
         if os.path.exists(p) and os.path.getsize(p) > 0:
             im = Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS)
+            if p.endswith(f"f{f:04d}.png"):
+                last = (f, p)
         else:
             missing += 1
             im = Image.new("RGB", (W, H), (96, 84, 78))

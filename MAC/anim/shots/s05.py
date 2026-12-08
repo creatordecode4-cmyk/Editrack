@@ -159,6 +159,44 @@ def mat_shock(name, fade_keys, ior=1.12, edge=0.6):
     return m
 
 
+def mat_mist(name, scale=4.0, aniso=0.3, contrast=2.2, drift=(), dens_keys=(), color=(0.95, 0.94, 0.93),
+             torus_minor=None):
+    """Soft rolling mist volume (own helper; shots/s01 no longer provides one): object-space noise,
+    contrast-shaped, drifting via keyed mapping offset, density keyed over time."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    N.remove(N["Principled BSDF"])
+    tc = N.new("ShaderNodeTexCoord")
+    mp = N.new("ShaderNodeMapping"); L(tc.outputs["Object"], mp.inputs["Vector"])
+    for f, v in drift:
+        mp.inputs["Location"].default_value = v
+        mp.inputs["Location"].keyframe_insert("default_value", frame=f)
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = scale
+    nz.inputs["Detail"].default_value = 4.0; nz.inputs["Roughness"].default_value = 0.55
+    L(mp.outputs["Vector"], nz.inputs["Vector"])
+    sh = _math(N, L, "POWER", _math(N, L, "MAXIMUM", _math(N, L, "MULTIPLY_ADD", nz.outputs["Fac"], 2.0, -0.55), 0.0),
+               contrast)
+    dv = N.new("ShaderNodeValue"); dv.name = "Density"
+    for f, v in dens_keys:
+        s01.key_socket(dv.outputs[0], f, v)
+    pv = N.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Color"].default_value = (*color, 1); pv.inputs["Anisotropy"].default_value = aniso
+    dens = _math(N, L, "MULTIPLY", sh, dv.outputs[0])
+    if torus_minor:                              # soft edge: fade toward the torus tube surface (no hard shell)
+        sp = N.new("ShaderNodeSeparateXYZ"); L(tc.outputs["Object"], sp.inputs[0])
+        rr = _math(N, L, "SQRT", _math(N, L, "MULTIPLY_ADD", sp.outputs["X"], sp.outputs["X"],
+                                        _math(N, L, "MULTIPLY", sp.outputs["Y"], sp.outputs["Y"])))
+        dr = _math(N, L, "SUBTRACT", rr, 1.0)
+        dt = _math(N, L, "SQRT", _math(N, L, "MULTIPLY_ADD", dr, dr, _math(N, L, "MULTIPLY", sp.outputs["Z"], sp.outputs["Z"])))
+        fo = N.new("ShaderNodeMapRange"); fo.interpolation_type = "SMOOTHSTEP"
+        fo.inputs["From Min"].default_value = torus_minor; fo.inputs["From Max"].default_value = torus_minor * 0.25
+        L(dt, fo.inputs["Value"])
+        dens = _math(N, L, "MULTIPLY", dens, fo.outputs["Result"])
+    L(dens, pv.inputs["Density"])
+    L(pv.outputs[0], N["Material Output"].inputs["Volume"])
+    return m
+
+
 # ---------------------------------------------------------------- geometry
 def _bounds_cylinder(name, radius, z0, z1, segs=32):
     me = bpy.data.meshes.new(name)
@@ -241,7 +279,7 @@ def build(ctx):
         tilt = math.radians(min(7.0, 0.6 * t))
         can.rotation_euler = (tilt * 0.6, -tilt, spin)
         if f == s:                                      # last instant of the rattle
-            can.location = (0.0, 0.0, 0.0002)
+            can.location = (0.0, 0.0, 0.00048)
             can.rotation_euler = (math.radians(0.9), math.radians(-0.6), CAN_ROT_Z)
         can.keyframe_insert("location", frame=f); can.keyframe_insert("rotation_euler", frame=f)
     lib.set_interp(can, "LINEAR")
@@ -264,13 +302,14 @@ def build(ctx):
 
     # ---- Prandtl-Glauert vapour cone (rides with the can, left behind when it rockets off)
     apex = 0.127                                         # just under the rim: the lid noses out of the cloud
-    cone_o = bpy.data.objects.new("FX_S5_PGCone", _cone_shell("FX_S5_PGCone", apex, 50.0))
+    CONE_ANG = 42.0
+    cone_o = bpy.data.objects.new("FX_S5_PGCone", _cone_shell("FX_S5_PGCone", apex, CONE_ANG))
     sc.collection.objects.link(cone_o)
-    dens_keys = [(s, 0.0), (BOOM, 0.0), (BOOM + 1, 900.0), (BOOM + 4, 700.0), (378, 520.0), (450, 420.0),
-                 (462, 300.0), (470, 140.0), (e - 1, 40.0)]
+    dens_keys = [(s, 0.0), (BOOM, 0.0), (BOOM + 1, 1300.0), (BOOM + 4, 1050.0), (378, 820.0), (450, 650.0),
+                 (460, 420.0), (466, 160.0), (472, 40.0), (e - 1, 0.0)]
     open_keys = [(BOOM, 0.15), (BOOM + 2, 0.6), (BOOM + 6, 0.9), (450, 1.0), (e - 1, 1.8)]
     w_keys = [(f, 0.02 * tau[f]) for f in range(s, e, 2)]
-    lib.link(cone_o, mat_pg_cone("MAT_S5_PGCone", apex, 50.0, dens_keys, w_keys, open_keys))
+    lib.link(cone_o, mat_pg_cone("MAT_S5_PGCone", apex, CONE_ANG, dens_keys, w_keys, open_keys))
     cone_o.active_material.cycles.volume_step_rate = 2.0
     cone_o.visible_shadow = False
     rel = 454                                            # after this the cone stops following
@@ -323,50 +362,58 @@ def build(ctx):
     # ---- vapour skirt rolling out over the floor
     sk = _torus("FX_S5_Skirt", minor=0.42, major_segs=64, minor_segs=12)
     sk.visible_shadow = False
-    lib.link(sk, s01.mat_mist("MAT_S5_Skirt", density=1.0, scale=4.0, aniso=0.3, contrast=2.2, falloff=False,
-                              drift=[(f, (0.0, 0.0, -0.03 * tau[f])) for f in range(s, e, 3)],
-                              dens_keys=[(s, 0.0), (BOOM, 0.0), (BOOM + 1, 22.0), (BOOM + 5, 26.0), (420, 22.0),
-                                         (460, 16.0), (e - 1, 10.0)]))
+    lib.link(sk, mat_mist("MAT_S5_Skirt", scale=9.0, aniso=0.3, contrast=3.0, torus_minor=0.42,
+                          drift=[(f, (0.0, 0.0, -0.03 * tau[f])) for f in range(s, e, 3)],
+                          dens_keys=[(s, 0.0), (BOOM, 0.0), (BOOM + 1, 60.0), (BOOM + 5, 70.0), (420, 55.0),
+                                     (458, 26.0), (466, 7.0), (472, 0.0)]))
     sk.active_material.cycles.volume_step_rate = 3.0
     for f in range(BOOM, e):
-        tt = tau[f]
-        R = 0.03 + 0.055 * tt ** 0.62
-        hz = 0.035 + 0.006 * tt                   # tube height = 0.42 * hz
+        tt = min(tau[f], 16.0)                    # stop growing once the can rockets off (never reaches camera)
+        R = 0.03 + 0.050 * tt ** 0.62
+        hz = 0.035 + 0.005 * tt                   # tube height = 0.42 * hz
         sk.location = (0, 0, hz * 0.42 * 0.45)
         sk.scale = (R, R, hz)
         sk.keyframe_insert("location", frame=f); sk.keyframe_insert("scale", frame=f)
     lib.set_interp(sk, "LINEAR")
     lib.show_between(sk, BOOM, e + 1)
 
-    # ---- exploding droplets: condensation shaken off the can + floor run-off splashing out
+    # ---- exploding droplets: condensation shaken off the can wall DURING the kick (they inherit part of
+    #      the can's upward speed, so they hang around / below the can in the slow motion as a burst
+    #      that follows the vapour cone), plus the floor run-off splashing out at the launch spot.
     water = s01.mat_water_drop("MAT_S5_Drops")
     dmesh = _sphere_mesh("FX_S5_Drop", 14, 7)
     rnd = random.Random(31)
     g = 0.00042                               # gravity, m / sim-frame^2
-    drops = []
-    for k in range(110):                      # off the can wall
-        a = rnd.uniform(0, 2 * math.pi) if k % 3 else -math.pi / 2 + rnd.uniform(-1.0, 1.0)
+    t_boom = tau[BOOM]
+    drops = []                                # (p0, v0, radius, emission sim time)
+    for k in range(120):                      # off the can wall, emitted over the first sim frames
+        te = t_boom + rnd.uniform(0.0, 2.2)
+        a = rnd.uniform(0, 2 * math.pi) if k % 3 else -math.pi / 2 + rnd.uniform(-1.1, 1.1)   # bias to camera
         z0 = rnd.uniform(0.012, 0.128)
         dirr = Vector((math.cos(a), math.sin(a), 0.0))
-        p0 = dirr * (lib.CAN_R + 0.001) + Vector((0, 0, z0))
-        vr = rnd.uniform(0.004, 0.016); vz = rnd.uniform(-0.002, 0.006) + 0.004 * (z0 / 0.13)
-        drops.append((p0, dirr * vr + Vector((0, 0, vz)), rnd.uniform(0.0012, 0.0034), BOOM))
-    for k in range(70):                       # floor run-off ring
+        hc = can_height(te)
+        vcan = can_height(te + 0.5) - can_height(te - 0.5)
+        p0 = dirr * (lib.CAN_R + 0.0012) + Vector((0, 0, hc + z0))
+        vr = rnd.uniform(0.005, 0.015)
+        vz = vcan * rnd.uniform(0.35, 0.85) + rnd.uniform(-0.001, 0.002)
+        drops.append((p0, dirr * vr + Vector((0, 0, vz)), rnd.uniform(0.0016, 0.0042), te))
+    for k in range(60):                       # floor run-off ring
         a = rnd.uniform(0, 2 * math.pi)
         dirr = Vector((math.cos(a), math.sin(a), 0.0))
         p0 = dirr * (lib.CAN_R + rnd.uniform(0.002, 0.018)) + Vector((0, 0, 0.001))
         el = math.radians(rnd.uniform(12, 55)); sp = rnd.uniform(0.006, 0.017)
         drops.append((p0, dirr * sp * math.cos(el) + Vector((0, 0, sp * math.sin(el))),
-                      rnd.uniform(0.0010, 0.0028), BOOM + rnd.choice((0, 0, 1))))
-    for k, (p0, v0, r, f0) in enumerate(drops):
+                      rnd.uniform(0.0012, 0.0030), t_boom + rnd.uniform(0.0, 1.0)))
+    for k, (p0, v0, r, te) in enumerate(drops):
         o = bpy.data.objects.new(f"FX_S5_Drop{k:03d}", dmesh); sc.collection.objects.link(o)
         lib.link(o, water)
         landed = None
+        f_on = next(f for f in range(s, e + 1) if tau[f] >= te)
         for f in range(s, e):
-            if f < f0:
+            t = tau[f] - te
+            if t < 0:
                 o.location = p0; o.scale = (r, r, r * 0.6)
             else:
-                t = tau[f] - tau[f0]
                 p = p0 + v0 * t + Vector((0, 0, -0.5 * g * t * t))
                 if p.z < r * 0.4:
                     if landed is None:
@@ -375,36 +422,42 @@ def build(ctx):
                     o.scale = (r * 1.5, r * 1.5, r * 0.45)
                 else:
                     vel = v0 + Vector((0, 0, -g * t))
-                    st = 1.0 + min(0.6, 20.0 * vel.length * speed(f))     # stretched while fast
+                    st = 1.0 + min(0.8, 25.0 * vel.length * speed(f))     # stretched while fast
                     o.scale = (r / math.sqrt(st), r / math.sqrt(st), r * st)
-                    # orient the stretch along the velocity
-                    o.rotation_euler = vel.to_track_quat("Z", "Y").to_euler()
+                    o.rotation_euler = vel.to_track_quat("Z", "Y").to_euler()   # stretch along velocity
                     o.keyframe_insert("rotation_euler", frame=f)
                 o.location = p
+                if math.hypot(p.x, p.y) > 0.33:      # flew past the frame / too close to the lens: gone
+                    o.scale = (0.0, 0.0, 0.0)
             o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
         lib.set_interp(o, "LINEAR")
-        lib.show_between(o, f0, e + 1)
+        lib.show_between(o, f_on, e + 1)
 
-    # ---- camera: 35 mm, low and wide; 3-frame shake at the boom; cranes + tilts with the can,
-    #      then lets it go out of the top of frame
+    # ---- camera: 35 mm, low and wide; 3-frame shake at the boom. Cranes with the can; during the slow
+    #      motion it keeps moving in REAL time (a slow ~30 deg bullet-time arc + gentle push-in) so the
+    #      hang never feels frozen; then whip-tilts after the can as it rockets out of the top of frame.
     cam, aim = lib.camera_rig(ctx, lens=35.0, fstop=4.0)
     cam.data.clip_start = 0.01
     shake = {BOOM: (0.0065, -0.004, 0.012, -0.008), BOOM + 1: (-0.0045, 0.0035, -0.008, 0.007),
              BOOM + 2: (0.0022, -0.0015, 0.004, -0.003)}               # (cam dx, cam dz, aim dx, aim dz)
-    az = math.radians(-14.0)
-    hold = 460                                   # camera stops following here
+
+    def sstep(x0, x1, x):
+        t = min(1.0, max(0.0, (x - x0) / (x1 - x0)))
+        return t * t * (3 - 2 * t)
+    hold = 458                                   # camera crane stops following here
     for f in range(s, e):
         h = can_height(tau[min(f, hold)])
-        hf = h if f <= hold else h + 0.08 * (1 - math.exp(-(f - hold) / 8.0))
-        dist = 0.56 + 0.04 * min(1.0, tau[f] / 20.0)
+        hf = h if f <= hold else h + 0.10 * (1 - math.exp(-(f - hold) / 7.0))
+        arc = sstep(364, 462, f)                 # real-time arc through the slow motion
+        az_f = math.radians(-16.0 + 32.0 * arc)
+        dist = 0.57 - 0.07 * arc + 0.03 * sstep(458, 476, f)
         cz = 0.055 + 0.55 * hf
-        az_f = az + math.radians(4.0) * min(1.0, tau[f] / 25.0)          # slow drift around
         cam.location = Vector((math.sin(az_f) * dist, -math.cos(az_f) * dist, cz))
         aim.location = Vector((0.0, 0.0, 0.062 + 0.92 * hf))
         if f > hold:                             # whip-tilt up after the can as it rockets off
-            k = min(1.0, (f - hold) / (e - 1 - hold)) ** 1.6
-            target = can_height(tau[f]) + lib.CAN_H / 2
-            aim.location.z += (target - aim.location.z) * 0.22 * k
+            k = sstep(hold, 474, f) * 0.80
+            target = can_height(tau[f]) + lib.CAN_H * 0.3
+            aim.location.z += (target - aim.location.z) * k
         if f in shake:
             cdx, cdz, adx, adz = shake[f]
             cam.location += Vector((cdx, 0.0, cdz)); aim.location += Vector((adx, 0.0, adz))

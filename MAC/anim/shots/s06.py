@@ -171,20 +171,42 @@ def citrus_mats(kind):
     return d
 
 
+def _depth_escape(m, max_depth):
+    """Past `max_depth` transmission bounces the surface turns into a clear Transparent BSDF, so
+    deep internal-reflection paths in ice (rounded cube + core = many interfaces) see the taupe set
+    instead of dying black at the render's bounce limit (the 'dark ice' look)."""
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    out = nt.nodes["Material Output"]
+    src = out.inputs["Surface"].links[0].from_socket
+    lp = N.new("ShaderNodeLightPath")
+    gt = N.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = max_depth
+    L(lp.outputs["Transmission Depth"], gt.inputs[0])
+    tr = N.new("ShaderNodeBsdfTransparent")
+    mx = N.new("ShaderNodeMixShader")
+    L(gt.outputs[0], mx.inputs[0]); L(src, mx.inputs[1]); L(tr.outputs[0], mx.inputs[2])
+    L(mx.outputs[0], out.inputs["Surface"])
+    return m
+
+
 def mat_ice_clear(name):
     m = lib.mat_ice(name)
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = 0.04
-    return m
+    for n in m.node_tree.nodes:                     # lib's melt bump (0.25) frosts the refraction -> grey
+        if n.bl_idname == "ShaderNodeBump":         # 'sugar cube' ice; keep only a hint of it
+            n.inputs["Strength"].default_value = 0.12
+    return _depth_escape(m, 3.5)
 
 
 def mat_ice_core(name):
-    """Cloudy frozen core inside a cube: rough white transmission (cheap 'frosted' look)."""
+    """Cloudy frozen core inside a cube: milky white subsurface (trapped air). The clear ice around
+    it casts no shadow (see make_ice_cube), so the core is lit and reads white, not grey."""
     m, b = lib._principled(name)
-    b.inputs["Base Color"].default_value = (0.97, 0.98, 1.0, 1)
-    b.inputs["Roughness"].default_value = 0.55
-    b.inputs["Transmission Weight"].default_value = 1.0
-    b.inputs["IOR"].default_value = 1.05
+    b.inputs["Base Color"].default_value = (0.95, 0.97, 1.0, 1)
+    b.inputs["Roughness"].default_value = 0.6
+    b.inputs["Subsurface Weight"].default_value = 1.0
+    b.inputs["Subsurface Radius"].default_value = (1.0, 1.0, 1.0)
+    b.inputs["Subsurface Scale"].default_value = 0.003
     return m
 
 
@@ -202,6 +224,43 @@ def mat_drink(name="MAT_S6_Liquid", density=30.0):
     b.inputs["Emission Color"].default_value = (1.0, 0.38, 0.06, 1)
     b.inputs["Emission Strength"].default_value = 0.14
     return m
+
+
+def add_refraction_env(ctx, radius=2.0):
+    """Studio 'cyc' seen ONLY by transmission rays (ice, liquid, drops): warm-taupe walls, a soft
+    bright softbox overhead, a darker floor.  The world's camera glow uses Window coordinates, which
+    turn dark for bent refraction rays, so without this the ice reads black/grey (not the light look).
+    Parented to the light rig so it rides with the can (and turns with the camera in shot 6)."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=radius)
+    o = obj_from_bm("SET_S6_RefractEnv", bm)
+    m = bpy.data.materials.new("MAT_RefractEnv"); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    N.remove(N["Principled BSDF"])
+    tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ")
+    L(tc.outputs["Object"], sp.inputs[0])
+    dv = N.new("ShaderNodeMath"); dv.operation = "DIVIDE"; dv.inputs[1].default_value = radius
+    L(sp.outputs["Z"], dv.inputs[0])
+    rp = N.new("ShaderNodeValToRGB"); L(dv.outputs[0], rp.inputs["Fac"])
+    rp.color_ramp.elements[0].position = 0.0
+    rp.color_ramp.elements[0].color = (0.16, 0.105, 0.08, 1)                    # warm floor / under
+    rp.color_ramp.elements[1].position = 0.50
+    rp.color_ramp.elements[1].color = (*lib.TAUPE_CENTER, 1)                    # horizon: the taupe set
+    e3 = rp.color_ramp.elements.new(0.80); e3.color = (0.62, 0.48, 0.40, 1)
+    e4 = rp.color_ramp.elements.new(0.95); e4.color = (2.2, 1.95, 1.75, 1)      # overhead softbox
+    # remap z/R from [-1, 1] to [0, 1]
+    ad = N.new("ShaderNodeMath"); ad.operation = "MULTIPLY_ADD"; ad.inputs[1].default_value = 0.5
+    ad.inputs[2].default_value = 0.5
+    L(dv.outputs[0], ad.inputs[0]); L(ad.outputs[0], rp.inputs["Fac"])
+    em = N.new("ShaderNodeEmission"); L(rp.outputs["Color"], em.inputs["Color"])
+    L(em.outputs[0], N["Material Output"].inputs["Surface"])
+    lib.link(o, m)
+    for attr in ("visible_camera", "visible_diffuse", "visible_glossy", "visible_volume_scatter", "visible_shadow"):
+        setattr(o, attr, False)
+    o.visible_transmission = True
+    if ctx.rig is not None:
+        child(o, ctx.rig)
+    return o
 
 
 # =============================================================== citrus slice
@@ -333,6 +392,7 @@ def rounded_cube_bm(size=(0.026, 0.024, 0.022), bevel=0.0034, segs=3, seed=0, ji
 
 
 _ICE = {}
+CORE_K = (0.18, 0.155, 0.21)            # cloudy-core half-extents as a fraction of the cube size
 
 
 def ice_mats():
@@ -346,12 +406,13 @@ def make_ice_cube(name, size=(0.026, 0.024, 0.022), seed=0, core=True):
     m = ice_mats()
     o = obj_from_bm(name, rounded_cube_bm(size, seed=seed))
     lib.link(o, m["clear"])
+    o.visible_shadow = False            # clear ice: no black refraction shadow on its own core / the can
     if core:
         bm = bmesh.new()
         bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
         rnd = random.Random(seed + 99)
         for v in bm.verts:
-            v.co = Vector((v.co.x * size[0] * 0.26, v.co.y * size[1] * 0.22, v.co.z * size[2] * 0.30))
+            v.co = Vector((v.co.x * size[0] * CORE_K[0], v.co.y * size[1] * CORE_K[1], v.co.z * size[2] * CORE_K[2]))
             v.co *= 1.0 + rnd.uniform(-0.15, 0.15)
         c = obj_from_bm(name + "_Core", bm)
         lib.link(c, m["core"]); child(c, o)
@@ -474,7 +535,7 @@ def build_helix(ctx, s, e, can_root):
     def kf(cu, path, keys):
         for f, v in keys:
             setattr(cu, path, v); cu.keyframe_insert(path, frame=f)
-    kf(main.data, "bevel_factor_end", [(s, 0.10), (s + 22, 0.48), (s + 70, 0.86), (e, 1.0)])
+    kf(main.data, "bevel_factor_end", [(s, 0.21), (s + 22, 0.52), (s + 70, 0.86), (e, 1.0)])
     kf(main.data, "bevel_factor_start", [(s, 0.0), (s + 90, 0.0), (e, 0.12)])
     kf(sec.data, "bevel_factor_end", [(s, 0.0), (s + 14, 0.0), (s + 50, 0.55), (s + 110, 0.92), (e, 1.0)])
     kf(sec.data, "bevel_factor_start", [(s, 0.0), (s + 80, 0.0), (e, 0.25)])
@@ -543,8 +604,8 @@ def build(ctx):
     for f in range(s, e + 1):
         t = (f - s) / (e - s)
         az = az_of(min(f, e - 1))
-        # relative spin to the camera: -150 deg at the start -> logo to camera ~f540-600 -> +110 at the end
-        rel = -150.0 * (1 - smooth(0.0, 0.36, t)) + 110.0 * smooth(0.62, 1.0, t) + 8.0 * math.sin(6 * t)
+        # relative spin to the camera: -62 deg at the start (cone graphic + logo edge, never the barcode) -> logo to camera ~f540-600 -> +56 at the end (logo still on the right edge for the cut into shot 7)
+        rel = -62.0 * (1 - smooth(0.0, 0.36, t)) + 62.0 * smooth(0.62, 1.0, t) + 8.0 * math.sin(6 * t)
         spin = CAN_ROT_Z + az + math.radians(rel)
         d = Vector((math.sin(az), -math.cos(az), 0.0))         # toward the camera (horizontal)
         rgt = Vector((math.cos(az), math.sin(az), 0.0))        # camera right
@@ -657,3 +718,4 @@ def build(ctx):
     # crisp catch-lights for ice/drops (ride with the light rig)
     gl = s01.add_glint_light(ctx, "LGT_S6_Glint", (0.25, -0.30, 0.30), (0, 0, 0.06), energy=2.0, size=0.04)
     child(gl, ctx.rig)                               # rig space == camera-relative space at az = 0
+    add_refraction_env(ctx)

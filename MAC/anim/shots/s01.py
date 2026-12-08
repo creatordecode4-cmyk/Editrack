@@ -90,12 +90,62 @@ def scale_lights(ctx, s):
         l.data.energy *= s
 
 
+def scale_light(name, s):
+    """Scale one base-rig light (e.g. 'LGT_Rim_Orange_L') for this shot only."""
+    o = bpy.data.objects.get(name)
+    if o:
+        o.data.energy *= s
+
+
+def world_glow(center=(0.56, 0.34), spread=1.0):
+    """Move/widen the screen-space warm-taupe glow of the light-look world (shot-local).
+
+    center = window coords (0..1, y up) of the brightest point; spread > 1 widens the glow so
+    less of the frame falls to the darker taupe edge (client: no dark backgrounds).
+    Default lib values are center ~(0.56, 0.34), spread 1.0."""
+    nt = bpy.context.scene.world.node_tree
+    mp = [n for n in nt.nodes if n.bl_idname == "ShaderNodeMapping"][0]
+    sx, sy = 1.1 / spread, 1.6 / spread
+    mp.inputs["Scale"].default_value = (sx, sy, 1.0)
+    mp.inputs["Location"].default_value = (-center[0] * sx, -center[1] * sy, 0.0)
+
+
 # ---------------------------------------------------------------- materials
 def mat_water_drop(name="MAT_S1_Water"):
     m = lib.mat_water(name)
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["IOR"].default_value = 1.333
     b.inputs["Roughness"].default_value = 0.0
+    return m
+
+
+def mat_bead_fast(name="MAT_BeadFast", edge_col=(0.11, 0.095, 0.088), edge_amt=0.8, tint=(0.93, 0.925, 0.92),
+                  gloss=0.12, edge_lo=0.18, edge_hi=0.85):
+    """Animatic-friendly condensation bead (8 spp + OIDN keeps it): clear see-through core with a
+    Fresnel glossy skin, and a darker refracted-looking rim from Layer Weight 'Facing'.
+    Real IOR-1.33 transmission beads (mat_water_drop) dissolve into the denoiser at 8 spp in macro
+    (they only read from ~64 spp), these read at animatic quality; swap back for the final."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links
+    N.remove(N["Principled BSDF"])
+    lw = N.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
+    fr = N.new("ShaderNodeFresnel"); fr.inputs["IOR"].default_value = 1.333
+    tr = N.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (*tint, 1)
+    gl = N.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.03
+    fa = N.new("ShaderNodeMath"); fa.operation = "ADD"; fa.use_clamp = True; fa.inputs[1].default_value = gloss
+    L.new(fr.outputs[0], fa.inputs[0])
+    core = N.new("ShaderNodeMixShader"); L.new(fa.outputs[0], core.inputs[0])
+    L.new(tr.outputs[0], core.inputs[1]); L.new(gl.outputs[0], core.inputs[2])
+    ed = N.new("ShaderNodeMapRange"); ed.interpolation_type = "SMOOTHSTEP"
+    ed.inputs["From Min"].default_value = edge_lo; ed.inputs["From Max"].default_value = edge_hi
+    ed.inputs["To Max"].default_value = edge_amt
+    L.new(lw.outputs["Facing"], ed.inputs["Value"])
+    dk = N.new("ShaderNodeBsdfDiffuse"); dk.inputs["Color"].default_value = (*edge_col, 1)
+    eg = N.new("ShaderNodeMixShader"); eg.inputs[0].default_value = 0.35
+    L.new(dk.outputs[0], eg.inputs[1]); L.new(gl.outputs[0], eg.inputs[2])
+    mx = N.new("ShaderNodeMixShader"); L.new(ed.outputs["Result"], mx.inputs[0])
+    L.new(core.outputs[0], mx.inputs[1]); L.new(eg.outputs[0], mx.inputs[2])
+    L.new(mx.outputs[0], N["Material Output"].inputs["Surface"])
     return m
 
 
@@ -457,6 +507,7 @@ def add_fog_cards(ctx, radii, center_deg, arc_deg, z0, z1, alpha_keys, drift, na
 IMPACT_F = 56
 DROP_R = 0.0021
 IMPACT_LOCAL = (-0.0045, -0.0105)
+CAM_EL, CAM_DIST, AIM_DZ = 31.0, 0.135, 0.0050
 
 
 def _crown_mesh(r, n=64, rows=7, spikes=13, seed=3):
@@ -486,6 +537,9 @@ def build(ctx):
     # soft, dim warm-taupe mood (still the approved light look, just lower key)
     dim_world(0.95)
     scale_lights(ctx, 0.8)
+    # the peach rims wash the whole lid pink from this top-down macro angle: keep them as a warm edge only
+    scale_light("LGT_Rim_Orange_L", 0.45); scale_light("LGT_Rim_Orange_R", 0.45)
+    world_glow(center=(0.5, 0.85), spread=1.35)                  # warm taupe behind the far rim, no dark band
     world_transmission_taupe()
 
     ix, iy = IMPACT_LOCAL
@@ -503,10 +557,10 @@ def build(ctx):
     # ---- camera: 100 mm macro, locked, ~22 deg above the lid, looking at the impact point
     cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=7.1)
     az = math.radians(-20.0)                                       # from world -Y toward -X (logo side)
-    el = math.radians(33.0); dist = 0.13
+    el = math.radians(CAM_EL); dist = CAM_DIST
     dvec = Vector((math.sin(az), -math.cos(az), 0)) * math.cos(el) + Vector((0, 0, math.sin(el)))
     cam.location = P_w + dvec * dist
-    aim.location = P_w + Vector((0.0, 0.0, 0.0045))                # impact sits in the lower third
+    aim.location = P_w + Vector((0.0, 0.0, AIM_DZ))                # impact sits in the lower third
     foc = bpy.data.objects.new("CAM_S1_Focus", None); sc.collection.objects.link(foc)
     foc.location = P_w + Vector((0, 0, 0.0015))
     cam.data.dof.focus_object = foc

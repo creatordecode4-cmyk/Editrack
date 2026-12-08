@@ -1,0 +1,766 @@
+"""Shot 8 (f810-990, 0:27-0:33) "Beat cuts".
+
+Five beat-synced mini-shots in one range (128 BPM, drop at f361 -> beat k at 361 + k*14.0625;
+cuts every 2 beats on the nearest frame: 811, 839, 867, 895, 924; the drip gets the long tail):
+
+  A  810-839  LOGO MACRO     100 mm f/2.8, whip-in from camera-right, slow rise over the "MAC" letters
+  B  839-867  RIM / LID      100 mm f/4, high 3/4 view across the open lid + tab, can on the right
+                             (clean upper-left taupe for MG [CLAIM 1] at 0:28 = f840)
+  C  867-895  LIQUID WAVE    100 mm, lens at liquid level: an orange wave rolls past the can's base,
+                             slaps it on beat 881 (splash + droplets), ripple rings
+  D  895-924  SHOCKWAVE RING 70 mm: the can jolts, refractive rings + floor ring burst out on 895 and 909
+  E  924-990  DRIP           100 mm f/2.8, can hovering: a bead slides down the label, hangs on the
+                             bottom chime, lets go on beat 952, falls in slow-mo, hits the floor at ~978;
+                             whip-tilt DOWN on beat 980 -> cut to shot 9 (which whips in from above).
+                             (clean left side for MG [CLAIM 2] at 0:31 = f930)
+
+Cuts: every animated channel is baked with keys on every frame AND half frame, LINEAR inside a
+mini-shot and CONSTANT on the last key before a cut, and the render uses motion_blur_position
+= START (shutter samples [f, f+0.5]) -> each cut is instant, whips get real motion blur and no
+frame ever blurs across a cut.
+
+Helpers re-used by shot 9 live here: bake(), ballistic_drops(), animated_mesh(), mat_juice().
+"""
+import math
+import random
+
+import bpy
+import numpy as np
+from mathutils import Euler, Matrix, Vector
+
+import lib
+from shots import s01, s04
+
+SHOT = dict(id=8)
+
+BEAT = 30 * 60 / 128.0                                  # 14.0625 frames
+CUT_A, CUT_B, CUT_C, CUT_D, CUT_E = 810, 839, 867, 895, 924
+SLAP_F = 881                                            # beat 37: wave slaps the can
+RING2_F = 909                                           # beat 39: second ring
+DETACH_F = 952                                          # beat 42: drip lets go
+WHIP_F = 980                                            # beat 44: whip-out
+CAN_ROT_Z = -0.14
+LOGO_AZ = -6.0                                          # world azimuth that looks straight at the logo
+
+
+# =================================================================== generic helpers
+def smooth(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def seg_of(f, cuts):
+    """Index of the mini-shot containing (sub)frame f."""
+    k = 0
+    for i, c in enumerate(cuts):
+        if f >= c:
+            k = i
+    return k
+
+
+def bake(owner, path, fn, s, e, cuts=(), step=0.5):
+    """Key owner.<path> = fn(f) on every `step` from s to e (inclusive). LINEAR everywhere,
+    CONSTANT on the last key before each cut frame (instant cut, motion blur stays inside a shot)."""
+    f = float(s)
+    while f <= e + 1e-6:
+        v = fn(f)
+        if "." in path:
+            sub, attr = path.rsplit(".", 1)
+            setattr(owner.path_resolve(sub), attr, v)
+        else:
+            setattr(owner, path, v)
+        owner.keyframe_insert(path, frame=f)
+        f += step
+    ad = owner.animation_data
+    hold = {round(c - step, 3) for c in cuts}
+    for fc in lib._fcurves(ad.action):
+        if fc.data_path != path:
+            continue
+        for kp in fc.keyframe_points:
+            kp.interpolation = "CONSTANT" if round(kp.co.x, 3) in hold else "LINEAR"
+
+
+def orbit(target, az_deg, el_deg, dist):
+    a, el = math.radians(az_deg), math.radians(el_deg)
+    return Vector(target) + dist * Vector((math.cos(el) * math.sin(a), -math.cos(el) * math.cos(a), math.sin(el)))
+
+
+def right_of(az_deg):
+    a = math.radians(az_deg)
+    return Vector((math.cos(a), math.sin(a), 0.0))
+
+
+def new_obj(name, me):
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def visible_in(obj, start, end):
+    """Render only in [start, end) (works with child objects too)."""
+    lib.show_between(obj, start, end)
+
+
+# =================================================================== materials
+def warm_edge(edge=(0.15, 0.105, 0.085)):
+    """Shot-local: lift the dark outer colour of the screen-space taupe world gradient to a warm
+    mid taupe. Floor/liquid reflections look up directions outside the frame (window coords > 1)
+    and fell to the near-grey-black edge colour; client: 'remove the dark colour'."""
+    nt = bpy.context.scene.world.node_tree
+    for n in nt.nodes:
+        if n.bl_idname == "ShaderNodeValToRGB":
+            n.color_ramp.elements[0].color = (*edge, 1)
+
+
+def mat_juice(name="MAT_S8_Juice", density=9.0, emit=0.25, color=(1.0, 0.50, 0.14), tint=(1.0, 0.66, 0.36),
+              emit_col=(1.0, 0.36, 0.06)):
+    """Bright citrus drink for big surfaces (light look): orange-tinted clear transmission,
+    light amber absorption (never cola-brown), faint backlit-scatter glow."""
+    m, b = lib._principled(name)
+    nt = m.node_tree
+    b.inputs["Base Color"].default_value = (*tint, 1)
+    b.inputs["Roughness"].default_value = 0.025
+    b.inputs["Transmission Weight"].default_value = 1.0
+    b.inputs["IOR"].default_value = 1.34
+    b.inputs["Emission Color"].default_value = (*emit_col, 1)
+    b.inputs["Emission Strength"].default_value = emit
+    va = nt.nodes.new("ShaderNodeVolumeAbsorption")
+    va.inputs["Color"].default_value = (*color, 1); va.inputs["Density"].default_value = density
+    nt.links.new(va.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
+    return m
+
+
+def mat_ring(name, fade_keys, ior=1.10, edge=0.9, tint=(1.0, 0.86, 0.74)):
+    """Shockwave ring: clear refraction + a soft warm fresnel edge; overall fade by keys."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    b = N["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.0; b.inputs["Transmission Weight"].default_value = 1.0
+    b.inputs["IOR"].default_value = ior
+    lw = N.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.3
+    em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*tint, 1)
+    em.inputs["Strength"].default_value = edge
+    tr0 = N.new("ShaderNodeBsdfTransparent")
+    me = N.new("ShaderNodeMixShader"); L(lw.outputs["Facing"], me.inputs[0])
+    L(tr0.outputs[0], me.inputs[1]); L(em.outputs[0], me.inputs[2])
+    add = N.new("ShaderNodeAddShader"); L(b.outputs[0], add.inputs[0]); L(me.outputs[0], add.inputs[1])
+    tr = N.new("ShaderNodeBsdfTransparent")
+    mx = N.new("ShaderNodeMixShader")
+    for f, v in fade_keys:
+        s01.key_socket(mx.inputs[0], f, v)
+    L(tr.outputs[0], mx.inputs[1]); L(add.outputs[0], mx.inputs[2])
+    L(mx.outputs[0], N["Material Output"].inputs["Surface"])
+    return m
+
+
+# =================================================================== animated mesh (shape-key flipbook)
+def animated_mesh(name, faces, frames, fn, mat=None, smooth_shade=True):
+    """Mesh whose vertices follow fn(frame) -> (N,3) array. One relative shape key per sample
+    frame, triangle-weighted -> linear interpolation between samples (sub-frame safe for motion blur)."""
+    V0 = fn(frames[0])
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(v) for v in V0], [], faces)
+    if smooth_shade:
+        me.shade_smooth()
+    o = new_obj(name, me)
+    if mat:
+        lib.link(o, mat)
+    o.shape_key_add(name="Basis", from_mix=False)
+    keys = []
+    for i, f in enumerate(frames):
+        kb = o.shape_key_add(name=f"F{f:07.1f}", from_mix=False)
+        V = np.asarray(fn(f), dtype=np.float32)
+        kb.data.foreach_set("co", V.ravel())
+        kb.slider_min = 0.0; kb.slider_max = 1.0
+        keys.append(kb)
+    for i, kb in enumerate(keys):
+        pts = []
+        if i > 0:
+            pts.append((frames[i - 1], 0.0))
+        pts.append((frames[i], 1.0))
+        if i < len(keys) - 1:
+            pts.append((frames[i + 1], 0.0))
+        for f, v in pts:
+            kb.value = v; kb.keyframe_insert("value", frame=f)
+    ad = me.shape_keys.animation_data
+    for fc in lib._fcurves(ad.action):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+        fc.extrapolation = "CONSTANT"
+    return o
+
+
+def grid_faces(nu, nv):
+    F = []
+    for j in range(nv - 1):
+        for i in range(nu - 1):
+            a = j * nu + i
+            F.append((a, a + 1, a + nu + 1, a + nu))
+    return F
+
+
+# =================================================================== ballistic droplets (geometry nodes)
+def _attr(me, name, dtype, data):
+    a = me.attributes.new(name, dtype, "POINT")
+    key = "vector" if dtype == "FLOAT_VECTOR" else "value"
+    a.data.foreach_set(key, np.asarray(data, dtype=np.float32).ravel())
+
+
+def ballistic_drops(name, drops, mat, gravity=-0.00022, stretch=1.6, subdiv=2, drag=0.0):
+    """drops: list of dict(p=(x,y,z), v=(vx,vy,vz) [m/frame], t0=frame, life=frames, r=radius).
+    Positions are evaluated analytically in geometry nodes from the scene frame:
+        p(t) = p0 + v*dt + 0.5*g*dt^2   (dt = frame - t0, alive for 0 <= dt <= life)
+    Drops are stretched along their velocity; dead drops have scale 0 (constant topology ->
+    Cycles deformation motion blur works)."""
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(d["p"]) for d in drops], [], [])
+    _attr(me, "vel", "FLOAT_VECTOR", [d["v"] for d in drops])
+    _attr(me, "t0", "FLOAT", [d["t0"] for d in drops])
+    _attr(me, "life", "FLOAT", [d.get("life", 999.0) for d in drops])
+    _attr(me, "rad", "FLOAT", [d["r"] for d in drops])
+    o = new_obj(name, me)
+    ng = bpy.data.node_groups.new(name + "_GN", "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    N = ng.nodes; L = ng.links.new
+    gi = N.new("NodeGroupInput"); go = N.new("NodeGroupOutput")
+
+    def attr(nm, typ):
+        n = N.new("GeometryNodeInputNamedAttribute"); n.data_type = typ; n.inputs["Name"].default_value = nm
+        return n.outputs["Attribute"]
+
+    def m(op, a, b=None, c=None):
+        n = N.new("ShaderNodeMath"); n.operation = op
+        for i, v in enumerate((a, b, c)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                L(v, n.inputs[i])
+        return n.outputs[0]
+
+    def vm(op, a, b=None, scale=None):
+        n = N.new("ShaderNodeVectorMath"); n.operation = op
+        if a is not None:
+            if isinstance(a, tuple):
+                n.inputs[0].default_value = a
+            else:
+                L(a, n.inputs[0])
+        if b is not None:
+            if isinstance(b, tuple):
+                n.inputs[1].default_value = b
+            else:
+                L(b, n.inputs[1])
+        if scale is not None:
+            if isinstance(scale, (int, float)):
+                n.inputs["Scale"].default_value = scale
+            else:
+                L(scale, n.inputs["Scale"])
+        return n.outputs["Vector"] if op != "LENGTH" else n.outputs["Value"]
+
+    tm = N.new("GeometryNodeInputSceneTime")
+    dt = m("SUBTRACT", tm.outputs["Frame"], attr("t0", "FLOAT"))
+    alive_a = m("GREATER_THAN", dt, -0.001)
+    alive_b = m("LESS_THAN", dt, attr("life", "FLOAT"))
+    alive = m("MULTIPLY", alive_a, alive_b)
+    dtc = m("MAXIMUM", dt, 0.0)
+    vel = attr("vel", "FLOAT_VECTOR")
+    if drag > 0.0:
+        # exponential drag on horizontal + vertical: x = v*(1-exp(-k dt))/k
+        k = drag
+        fac = m("DIVIDE", m("SUBTRACT", 1.0, m("EXPONENT", m("MULTIPLY", dtc, -k))), k)
+        disp_v = vm("SCALE", vel, scale=fac)
+    else:
+        disp_v = vm("SCALE", vel, scale=dtc)
+    g2 = m("MULTIPLY", m("MULTIPLY", dtc, dtc), 0.5 * gravity)
+    gvec = N.new("ShaderNodeCombineXYZ"); L(g2, gvec.inputs["Z"])
+    disp = vm("ADD", disp_v, gvec.outputs[0])
+    sp = N.new("GeometryNodeSetPosition")
+    L(gi.outputs[0], sp.inputs["Geometry"]); L(disp, sp.inputs["Offset"])
+    # current velocity -> orientation + stretch
+    gz = N.new("ShaderNodeCombineXYZ"); L(m("MULTIPLY", dtc, gravity), gz.inputs["Z"])
+    if drag > 0.0:
+        vnow = vm("ADD", vm("SCALE", vel, scale=m("EXPONENT", m("MULTIPLY", dtc, -drag))), gz.outputs[0])
+    else:
+        vnow = vm("ADD", vel, gz.outputs[0])
+    spd = vm("LENGTH", vnow)
+    rad = attr("rad", "FLOAT")
+    st = m("MINIMUM", m("ADD", 1.0, m("DIVIDE", m("MULTIPLY", spd, stretch), m("MAXIMUM", rad, 1e-5))), 3.5)
+    rs = m("MULTIPLY", rad, alive)
+    sx = m("DIVIDE", rs, m("POWER", st, 0.5))
+    scl = N.new("ShaderNodeCombineXYZ")
+    L(sx, scl.inputs["X"]); L(sx, scl.inputs["Y"]); L(m("MULTIPLY", rs, st), scl.inputs["Z"])
+    al = N.new("FunctionNodeAlignRotationToVector"); al.axis = "Z"
+    L(vnow, al.inputs["Vector"])
+    ico = N.new("GeometryNodeMeshIcoSphere"); ico.inputs["Radius"].default_value = 1.0
+    ico.inputs["Subdivisions"].default_value = subdiv
+    iop = N.new("GeometryNodeInstanceOnPoints")
+    L(sp.outputs[0], iop.inputs["Points"]); L(ico.outputs["Mesh"], iop.inputs["Instance"])
+    L(al.outputs["Rotation"], iop.inputs["Rotation"]); L(scl.outputs[0], iop.inputs["Scale"])
+    ri = N.new("GeometryNodeRealizeInstances"); L(iop.outputs[0], ri.inputs[0])
+    ss = N.new("GeometryNodeSetShadeSmooth"); L(ri.outputs[0], ss.inputs["Geometry"])
+    sm = N.new("GeometryNodeSetMaterial"); sm.inputs["Material"].default_value = mat
+    L(ss.outputs[0], sm.inputs["Geometry"]); L(sm.outputs[0], go.inputs[0])
+    md = o.modifiers.new("Drops", "NODES"); md.node_group = ng
+    o.visible_shadow = False
+    return o
+
+
+# =================================================================== set pieces
+def liquid_pool(name, f0, f1, cam_az):
+    """C: orange liquid around the can's base with a wave crest rolling across the frame
+    (camera-right -> left), climbing the can on SLAP_F, ripple rings afterwards."""
+    nu = nv = 181
+    u = np.linspace(-1, 1, nu)
+    warp = 0.16 * u + 1.04 * u ** 5                     # dense (~1.8 mm) at the can, 1.2 m out
+    X, Y = np.meshgrid(warp, warp)
+    X = X.ravel(); Y = Y.ravel()
+    R = np.sqrt(X ** 2 + Y ** 2)
+    d = right_of(cam_az)                                # travel direction: screen left -> right (into the can)
+    dx, dy = d.x, d.y
+    S = X * dx + Y * dy                                  # coordinate along travel
+    Tt = -X * dy + Y * dx
+    base = 0.014
+    rnd = np.random.default_rng(3)
+    ph = rnd.uniform(0, 6.28, 4)
+
+    def fn(f):
+        t = f - f0
+        c = -0.17 + 0.0118 * t                           # crest position (passes the can at ~SLAP_F)
+        sx = S - c
+        front = np.exp(-(np.maximum(sx, 0) / 0.012) ** 2)    # steep front (leading)
+        back = np.exp(-(np.minimum(sx, 0) / 0.050) ** 2)     # long back
+        prof = np.where(sx > 0, front, back)
+        amp = 0.026 * (0.75 + 0.25 * np.cos(Tt * 7 + ph[0])) * np.exp(-(Tt / 0.35) ** 2)
+        amp = amp * np.exp(-(np.minimum(Tt + 0.035, 0.0) / 0.030) ** 2)   # Tt < 0 = toward the lens: calm
+        z = base + amp * prof
+        z += 0.0018 * np.sin(S * 70 - t * 0.55 + ph[1]) * np.exp(-np.abs(sx) / 0.15)   # chop
+        z += 0.0008 * np.sin(Tt * 55 + S * 30 + t * 0.4 + ph[2])
+        # climb up the can when the crest arrives + ripple rings after
+        ts = f - SLAP_F
+        climb = 0.012 * smooth(-4, 1, ts) * math.exp(-max(0.0, ts) / 5.0)
+        z += climb * np.exp(-np.maximum(R - lib.CAN_R, 0) / 0.010)
+        if ts > 0:
+            rr = R - lib.CAN_R - 0.012 * ts
+            z += 0.0035 * np.sin(rr * 260) * np.exp(-(rr / 0.018) ** 2) * math.exp(-ts / 18)
+        z += 0.0007 * np.sin(R * 400 - t * 1.4) * np.exp(-(R - lib.CAN_R) / 0.01)
+        return np.stack([X, Y, z], axis=1)
+
+    frames = [f0 + 0.5 * i for i in range(int((f1 - f0) * 2) + 1)]
+    o = animated_mesh(name, grid_faces(nu, nu), frames, fn, mat_juice("MAT_S8_Pool", density=14.0, emit=0.18, tint=(1.0, 0.60, 0.18), color=(1.0, 0.58, 0.15),
+                                                                   emit_col=(1.0, 0.52, 0.08)))
+    sol = o.modifiers.new("Depth", "SOLIDIFY"); sol.thickness = 0.03; sol.offset = -1.0
+    o.visible_shadow = False
+    return o
+
+
+def ring_obj(name, minor, segs=160):
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=minor, major_segments=segs, minor_segments=12)
+    o = bpy.context.active_object; o.name = name; o.data.shade_smooth()
+    return o
+
+
+# =================================================================== build
+def build(ctx):
+    s, e, _ = lib.SHOT_TABLE[8]               # 810, 990
+    sc = ctx.sc
+    sc.render.motion_blur_position = "START"  # shutter [f, f+0.5]: never straddles a cut
+    cuts = [CUT_B, CUT_C, CUT_D, CUT_E]
+    starts = [CUT_A, CUT_B, CUT_C, CUT_D, CUT_E]
+
+    # continuity: the same opened, sweating can (cold, beaded)
+    s04.cold_can(ctx, density=0.6)
+    s04.open_can(ctx)
+    # light look: widen + lift the screen-space taupe glow so no mini-shot falls to the dark edge
+    # (same treatment as shots 2 and 10-13)
+    s01.world_glow(center=(0.5, 0.60), spread=1.5)
+    warm_edge()
+    can = ctx.can
+    cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=2.8)
+    cam.data.clip_start = 0.005
+    rnd = random.Random(808)
+    jit = [(rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)) for _ in range(800)]
+
+    def jitter(f, amp):
+        i = int(f * 2) % 800
+        return Vector(jit[i]) * amp
+
+    CAN_MID = Vector((0, 0, lib.CAN_H / 2))
+    HOVER = Vector((0, 0, 0.105))             # E: can hangs above the floor
+
+    # ---------------------------------------------------------- can pose per mini-shot
+    def can_loc(f):
+        k = seg_of(f, starts)
+        if k == 3:                                        # D: jolt on each ring
+            v = Vector((0, 0, 0))
+            for fb, a in ((CUT_D, 0.004), (RING2_F, 0.0025)):
+                t = f - fb
+                if t >= 0:
+                    v.z += a * math.sin(min(t, 6) / 6 * math.pi) * math.exp(-t / 6)
+                    v += jitter(f, 0.0006 * math.exp(-t / 3))
+            return v
+        if k == 4:
+            t = f - CUT_E
+            return HOVER + Vector((0, 0, 0.0015 * math.sin(t / 20)))
+        return Vector((0, 0, 0))
+
+    def can_rot(f):
+        k = seg_of(f, starts)
+        rz = CAN_ROT_Z
+        if k == 1:
+            rz += math.radians(-25)                       # B: tab / opening toward camera
+        if k == 4:
+            rz += math.radians(4 * math.sin((f - CUT_E) / 30))
+            return (math.radians(1.5), math.radians(-2.0), rz)
+        if k == 3:
+            t = max(0.0, f - CUT_D)
+            w = math.radians(1.2) * math.exp(-t / 5) * math.sin(t * 2.1)
+            return (w, -w * 0.6, rz)
+        return (0.0, 0.0, rz)
+
+    bake(can, "location", can_loc, s, e, cuts)
+    bake(can, "rotation_euler", can_rot, s, e, cuts)
+
+    # ---------------------------------------------------------- the drip (E)
+    drip_az = LOGO_AZ + 24.0                               # on the front, a little right of the logo
+    # sliding bead in CAN_Root space (follows the can); ray-cast the body profile for the surface
+    body = ctx.body
+    dl = s01.ldir(drip_az - math.degrees(CAN_ROT_Z))       # local direction (root is rotated by CAN_ROT_Z)
+
+    def surf(z):
+        ok, loc, nrm, _ = body.ray_cast(Vector((0, 0, z)) + dl * 0.06, -dl)
+        if not ok:
+            return Vector((dl.x * lib.CAN_R, dl.y * lib.CAN_R, z)), dl.copy()
+        return loc, nrm.normalized()
+
+    def bottom_surface():
+        """Lowest point of the bottom chime along dl (ray down/inward)."""
+        best = None
+        for i in range(60):
+            rr = lib.CAN_R - 0.0004 * i
+            ok, loc, nrm, _ = body.ray_cast(Vector((dl.x * rr, dl.y * rr, -0.02)), Vector((0, 0, 1)))
+            if ok and (best is None or loc.z < best[0].z):
+                best = (loc, nrm.normalized())
+        return best
+
+    blo, bln = bottom_surface()
+    drop_r = 0.0038
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1.0)
+    bead = bpy.context.active_object; bead.name = "FX_S8_DripBead"; bead.data.shade_smooth()
+    s01.parent_to_can(ctx, bead)
+    wmat = s01.mat_water_drop("MAT_S8_Water")
+    bmat = s01.mat_bead_fast("MAT_S8_BeadSlide", edge_amt=0.9, gloss=0.18)
+    lib.link(bead, bmat)
+    bead.visible_shadow = False
+
+    z_start, z_low = 0.050, 0.016
+
+    def bead_state(f):
+        """(loc, scale, rot) of the bead in CAN_Root space."""
+        t = f - CUT_E
+        if f < 944:
+            u = smooth(0, 1, t / (944 - CUT_E)) * 0.85 + 0.15 * (t / (944 - CUT_E))
+            z = z_start + (z_low - z_start) * u
+            loc, n = surf(z)
+            p = loc + n * drop_r * 0.25
+            sc_ = (drop_r * 0.95, drop_r * 0.75, drop_r * 1.25)
+            return p, sc_, n
+        # hang under the chime, swelling + necking until DETACH_F
+        h = smooth(944, DETACH_F, f)
+        p = blo + Vector((0, 0, -drop_r * (0.3 + 1.6 * h)))
+        p = p.lerp(surf(z_low)[0], 1 - smooth(944, 947, f))
+        st = 1.0 + 0.55 * h
+        sc_ = (drop_r * (1.0 + 0.1 * h) / math.sqrt(st), drop_r * (1.0 + 0.1 * h) / math.sqrt(st),
+               drop_r * st * 1.05)
+        return p, sc_, Vector((0, 0, -1))
+
+    def bead_world(f):
+        """Approximate world position of the sliding bead (hover + base rotation; wobble ignored)."""
+        p = bead_state(min(f, DETACH_F - 0.01))[0]
+        M = Matrix.Translation(can_loc(f)) @ Euler(can_rot(f)).to_matrix().to_4x4()
+        return M @ p
+
+    def bead_loc(f):
+        return bead_state(min(f, DETACH_F - 0.01))[0]
+
+    def bead_scale(f):
+        return bead_state(min(f, DETACH_F - 0.01))[1]
+
+    def bead_rot(f):
+        n = bead_state(min(f, DETACH_F - 0.01))[2]
+        if f < 944:
+            # flatten against the surface: local Y along the normal
+            q = n.to_track_quat("Y", "Z")
+            return q.to_euler()
+        return (0.0, 0.0, 0.0)
+
+    bake(bead, "location", bead_loc, CUT_E, DETACH_F, ())
+    bake(bead, "scale", bead_scale, CUT_E, DETACH_F, ())
+    bake(bead, "rotation_euler", bead_rot, CUT_E, DETACH_F, ())
+    visible_in(bead, CUT_E, DETACH_F)
+
+    # wet trail left by the bead (thin flattened streak on the label)
+    trail_pts = []
+    for i in range(24):
+        z = z_start + (z_low - z_start) * i / 23
+        loc, n = surf(z)
+        trail_pts.append((loc + n * 0.00005, n))
+    cu = bpy.data.curves.new("FX_S8_Trail", "CURVE"); cu.dimensions = "3D"
+    cu.bevel_depth = 0.0009; cu.bevel_resolution = 3
+    sp = cu.splines.new("POLY"); sp.points.add(len(trail_pts) - 1)
+    for i, (p, n) in enumerate(trail_pts):
+        sp.points[i].co = (p.x, p.y, p.z, 1.0); sp.points[i].radius = 0.55 + 0.25 * math.sin(i * 1.7)
+    trail = bpy.data.objects.new("FX_S8_Trail", cu); sc.collection.objects.link(trail)
+    s01.parent_to_can(ctx, trail); lib.link(trail, bmat); trail.visible_shadow = False
+    trail.scale = (1, 1, 1)
+    # reveal the trail behind the bead: bevel_factor_start animates from the top down
+    cu.bevel_factor_mapping_start = "SPLINE"; cu.bevel_factor_mapping_end = "SPLINE"
+    for f, v in ((CUT_E, 0.02), (944, 1.0)):
+        cu.bevel_factor_end = v; cu.keyframe_insert("bevel_factor_end", frame=f)
+    visible_in(trail, CUT_E, e + 1)
+
+    # falling drop (world space) after detach; analytic slow-mo fall to the floor
+    sc.frame_set(DETACH_F - 1)
+    Mw = can.matrix_world.copy()
+    p_det = Mw @ (blo + Vector((0, 0, -drop_r * 1.9)))
+    g_s = -0.00030                                          # slow-mo gravity (m / frame^2)
+    t_hit = math.sqrt(2 * (p_det.z - drop_r) / -g_s)
+    HIT_F = DETACH_F + t_hit
+    print("S8 drip: detach z %.4f  floor hit at f%.1f" % (p_det.z, HIT_F))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1.0)
+    fall = bpy.context.active_object; fall.name = "FX_S8_DripFall"; fall.data.shade_smooth()
+    lib.link(fall, wmat); fall.visible_shadow = False
+
+    def fall_z(f):
+        t = max(0.0, f - DETACH_F)
+        return max(drop_r * 0.3, p_det.z + 0.5 * g_s * t * t)
+
+    def fall_loc(f):
+        return Vector((p_det.x, p_det.y, fall_z(f)))
+
+    def fall_scale(f):
+        t = f - DETACH_F
+        wob = 0.12 * math.exp(-t / 7) * math.cos(t * 0.9)          # surface-tension wobble after release
+        r = drop_r * 1.12
+        if f >= HIT_F:                                             # splat: flatten into a bead on the floor
+            k = smooth(HIT_F, HIT_F + 3, f)
+            return (r * (1 + 1.6 * k), r * (1 + 1.6 * k), r * (1 - 0.72 * k))
+        return (r * (1 - wob * 0.5), r * (1 - wob * 0.5), r * (1 + wob))
+
+    bake(fall, "location", fall_loc, DETACH_F, e, ())
+    bake(fall, "scale", fall_scale, DETACH_F, e, ())
+    visible_in(fall, DETACH_F, e + 1)
+    # crown droplets on impact
+    rn = random.Random(5)
+    crown = []
+    for i in range(22):
+        a = 2 * math.pi * i / 22 + rn.uniform(-0.1, 0.1)
+        sp_ = rn.uniform(0.0008, 0.0016)
+        crown.append(dict(p=(p_det.x + 0.002 * math.cos(a), p_det.y + 0.002 * math.sin(a), 0.0008),
+                          v=(sp_ * math.cos(a), sp_ * math.sin(a), rn.uniform(0.0007, 0.0013)),
+                          t0=HIT_F + 0.5, life=40, r=rn.uniform(0.0004, 0.0008)))
+    co = ballistic_drops("FX_S8_DripCrown", crown, wmat, gravity=-0.00016, stretch=0.8)
+    visible_in(co, int(HIT_F), e + 1)
+
+    # ---------------------------------------------------------- C: liquid pool + splash
+    C_AZ = -32.0
+    pool = liquid_pool("FX_S8_Pool", CUT_C, CUT_D, C_AZ)
+    visible_in(pool, CUT_C, CUT_D)
+    jm = mat_juice("MAT_S8_JuiceDrops", density=22.0, emit=0.18, tint=(1.0, 0.74, 0.40), color=(1.0, 0.60, 0.20),
+                   emit_col=(1.0, 0.55, 0.10))
+    sp_drops = []
+    rr = random.Random(37)
+    sd = right_of(C_AZ)
+    for i in range(90):
+        a = rr.uniform(-1.4, 1.4) + math.atan2(-sd.y, -sd.x)         # thrown back toward the incoming side + up
+        z = rr.uniform(0.012, 0.03)
+        p = (lib.CAN_R * 1.05 * math.cos(a), lib.CAN_R * 1.05 * math.sin(a), z)
+        spd = rr.uniform(0.0012, 0.0045)
+        v = (spd * 0.55 * math.cos(a) + sd.x * 0.0006, spd * 0.55 * math.sin(a) + sd.y * 0.0006,
+             rr.uniform(0.0025, 0.0065))
+        sp_drops.append(dict(p=p, v=v, t0=SLAP_F - 1 + rr.uniform(0, 4), life=60, r=rr.uniform(0.0004, 0.0016)))
+    splash = ballistic_drops("FX_S8_Splash", sp_drops, jm, gravity=-0.00045, stretch=0.25)
+    visible_in(splash, CUT_C, CUT_D)
+    # long soft strip light behind the can, low: a specular streak along the wave crest (C only)
+    ld = bpy.data.lights.new("LGT_S8_PoolStrip", "AREA"); ld.shape = "RECTANGLE"
+    ld.size = 0.9; ld.size_y = 0.05; ld.color = (1.0, 0.86, 0.72)
+    lo = bpy.data.objects.new("LGT_S8_PoolStrip", ld); sc.collection.objects.link(lo)
+    back = -orbit((0, 0, 0), C_AZ, 0.0, 1.0)              # behind the can, seen from the camera
+    lo.location = back * 0.55 + Vector((0, 0, 0.16))
+    lo.rotation_euler = (Vector((0, 0, 0.0)) - lo.location).to_track_quat("-Z", "Y").to_euler()
+    lo.visible_camera = False
+    for f, v in ((s, 0.0), (CUT_C, 0.5), (CUT_D, 0.0)):
+        ld.energy = v; ld.keyframe_insert("energy", frame=f)
+    lib.set_interp(ld, "CONSTANT")
+
+    # ---------------------------------------------------------- D: shockwave rings + floor ring + droplets
+    rings = []
+    for i, (f0, z, R0, grow, life, minor, ior) in enumerate([
+            (CUT_D, 0.067, 0.03, 0.42, 22, 0.016, 1.15), (CUT_D + 2, 0.030, 0.03, 0.30, 22, 0.022, 1.12),
+            (RING2_F, 0.090, 0.03, 0.34, 16, 0.014, 1.15)]):
+        o = ring_obj(f"FX_S8_Ring{i}", minor)
+        lib.link(o, mat_ring(f"MAT_S8_Ring{i}", [(f0, 1.0), (f0 + life * 0.45, 0.85), (f0 + life, 0.0)], ior=ior, edge=0.35))
+        o.visible_shadow = False
+
+        def rloc(f, z=z):
+            return Vector((0, 0, z))
+
+        def rscl(f, f0=f0, R0=R0, grow=grow):
+            t = max(0.0, f - f0)
+            R = R0 + grow * (1 - math.exp(-t / 7.0))
+            th = 1.0 + 0.6 * smooth(0, 15, t)
+            return (R, R, R * 0.8 * th)
+
+        bake(o, "location", rloc, f0, CUT_E, ())
+        bake(o, "scale", rscl, f0, CUT_E, ())
+        visible_in(o, f0, CUT_E)
+        rings.append(o)
+    # floor ring: flat, hugging the floor
+    fr = ring_obj("FX_S8_FloorRing", 0.025)
+    lib.link(fr, mat_ring("MAT_S8_FloorRing", [(CUT_D, 1.0), (CUT_D + 12, 0.8), (CUT_D + 26, 0.0)], ior=1.2, edge=0.5))
+    fr.visible_shadow = False
+
+    def fr_scl(f):
+        t = max(0.0, f - CUT_D)
+        R = 0.035 + 0.55 * (1 - math.exp(-t / 9.0))
+        return (R, R, R * 0.12)
+
+    bake(fr, "location", lambda f: Vector((0, 0, 0.001)), CUT_D, CUT_E, ())
+    bake(fr, "scale", fr_scl, CUT_D, CUT_E, ())
+    visible_in(fr, CUT_D, CUT_E)
+    # droplets blasted off the can's skin
+    rd = random.Random(95)
+    blast = []
+    for i in range(140):
+        a = rd.uniform(0, 2 * math.pi); z = rd.uniform(0.01, 0.125)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        spd = rd.uniform(0.004, 0.012)
+        f0 = CUT_D if i < 100 else RING2_F
+        blast.append(dict(p=tuple(out * (lib.CAN_R + 0.0015) + Vector((0, 0, z))),
+                          v=tuple(out * spd + Vector((0, 0, rd.uniform(-0.0005, 0.002)))),
+                          t0=f0 + rd.uniform(-0.5, 1.5), life=40, r=rd.uniform(0.0003, 0.0012)))
+    bl = ballistic_drops("FX_S8_Blast", blast, wmat, gravity=-0.0002, stretch=1.0)
+    visible_in(bl, CUT_D, CUT_E)
+
+    # E camera height: holds on the label while the bead slides through frame, eases down to the
+    # hanging drop, then follows the fall (double exponential lag = ease in/out, like an operator)
+    def subj_z(f):
+        if f < 938:
+            return HOVER.z + 0.034
+        if f < DETACH_F:
+            return HOVER.z + 0.001
+        return fall_z(f) + 0.004
+
+    E_PATH = {}
+    z1 = z2 = subj_z(CUT_E)
+    f2 = CUT_E * 2
+    while f2 <= e * 2 + 2:
+        k_ = 0.16 if f2 / 2 < DETACH_F + 4 else 0.40
+        z1 += (subj_z(f2 / 2) - z1) * k_
+        z2 += (z1 - z2) * k_
+        E_PATH[f2] = z2
+        f2 += 1
+
+    # ---------------------------------------------------------- camera: five set-ups (per-frame bake)
+    def shot_cam(f):
+        """-> (cam_loc, aim_loc, lens, fstop, rig_az_deg)."""
+        k = seg_of(f, starts)
+        if k == 0:                                           # A: logo macro, whip-in from the right
+            t = f - CUT_A
+            u = t / (CUT_B - CUT_A)
+            az = LOGO_AZ + 6.0 - 7.0 * u
+            zt = 0.052 + 0.036 * u
+            tgt = Vector((0, 0, zt))
+            c = orbit(tgt, az, 4.0, 0.235 - 0.02 * u)
+            whip = right_of(az) * 0.11 * math.exp(-t / 0.7)
+            return c, tgt + whip, 100.0, 8.0, az
+        if k == 1:                                           # B: lid / rim, can lower-right
+            t = f - CUT_B
+            u = t / (CUT_C - CUT_B)
+            az = LOGO_AZ + 34.0 - 16.0 * u
+            tgt = Vector((0, 0, 0.122))
+            c = orbit(tgt, az, 30.0 - 4.0 * u, 0.30 - 0.03 * u)
+            # aim left/up of the lid -> the rim sits lower-right, clean space upper-left
+            a = tgt - right_of(az) * 0.024 + Vector((0, 0, 0.010))
+            # whip-out to the left in the last frames (into C's whip-in)
+            w = smooth(CUT_C - 4, CUT_C, f)
+            a += -right_of(az) * 0.20 * w * w
+            return c, a, 100.0, 4.0, az
+        if k == 2:                                           # C: lens at liquid level
+            t = f - CUT_C
+            u = t / (CUT_D - CUT_C)
+            az = C_AZ + 6.0 * u
+            tgt = Vector((0, 0, 0.022))
+            c = orbit(tgt, az, 0.0, 0.40 - 0.05 * u)
+            c.z = 0.046
+            a = tgt + Vector((0, 0, 0.010)) - right_of(az) * 0.030 + right_of(az) * 0.21 * math.exp(-(t + 0.5) / 1.5)
+            if f >= SLAP_F:
+                c = c + jitter(f, 0.0012 * math.exp(-(f - SLAP_F) / 3))
+            return c, a, 100.0, 6.3, az
+        if k == 3:                                           # D: ring burst
+            t = f - CUT_D
+            u = t / (CUT_E - CUT_D)
+            az = -18.0 + 8.0 * u
+            tgt = Vector((0, 0, 0.060))
+            c = orbit(tgt, az, 11.0, 0.50 - 0.07 * u)
+            for fb, amp in ((CUT_D, 0.004), (RING2_F, 0.0025)):
+                tt = f - fb
+                if 0 <= tt < 4:                                     # 3-frame impact shake
+                    c = c + jitter(f, amp * (1 - tt / 4))
+            # whip-out right
+            w = smooth(CUT_E - 4, CUT_E, f)
+            a = tgt + right_of(az) * 0.5 * w * w
+            return c, a, 70.0, 5.6, az
+        # E: drip macro on the hovering can's lower half, then follow the fall, whip down on WHIP_F
+        t = f - CUT_E
+        az = LOGO_AZ + 34.0 - 4.0 * (t / (e - CUT_E))
+        # aim: follow-focus on the bead with a soft lag (operator), slightly left -> can sits right
+        bw = bead_world(f) if f < DETACH_F else fall_loc(f)
+        zs = E_PATH[round(f * 2)]
+        tgt = Vector((bw.x * 0.5, bw.y * 0.5, zs))
+        c = orbit(tgt, az, -1.5 + 13.0 * smooth(DETACH_F - 6, HIT_F - 4, f), 0.26 + 0.05 * smooth(DETACH_F, HIT_F, f))
+        a = tgt - right_of(az) * 0.018
+        if f >= WHIP_F:                                        # whip-tilt down, accelerating
+            w = (f - WHIP_F + 0.5) / (e - WHIP_F)
+            a += Vector((0, 0, -0.40 * w ** 2.0))
+        return c, a, 100.0, 4.5, az
+
+    bake(cam, "location", lambda f: shot_cam(f)[0], s, e, cuts)
+    bake(aim, "location", lambda f: shot_cam(f)[1], s, e, cuts)
+    bake(cam.data, "lens", lambda f: shot_cam(f)[2], s, e, cuts)
+    bake(cam.data, "dof.aperture_fstop", lambda f: shot_cam(f)[3], s, e, cuts)
+
+    # DOF: focus on the subject, not the whip offset
+    foc = bpy.data.objects.new("CAM_S8_Focus", None); sc.collection.objects.link(foc)
+
+    def focus_loc(f):
+        k = seg_of(f, starts)
+        c, a, *_ = shot_cam(f)
+        if k == 0:
+            return Vector((0, 0, a.z)) + (c - Vector((0, 0, a.z))).normalized() * lib.CAN_R
+        if k == 1:
+            h = Vector((c.x, c.y, 0)).normalized()
+            return Vector((0, 0, 0.131)) + h * 0.012
+        if k == 2:
+            return Vector((0, 0, 0.022)) + (c - Vector((0, 0, 0.022))).normalized() * lib.CAN_R
+        if k == 3:
+            return Vector((0, 0, 0.06))
+        if f < DETACH_F:
+            return bead_world(f)
+        return fall_loc(min(f, HIT_F))
+
+    bake(foc, "location", focus_loc, s, e, cuts)
+    cam.data.dof.focus_object = foc
+
+    # ---------------------------------------------------------- lights turn with each set-up
+    lib.lights_follow(ctx)
+    bake(ctx.rig, "rotation_euler", lambda f: (0.0, 0.0, math.radians(shot_cam(f)[4])), s, e, cuts)
+    gl = s01.add_glint_light(ctx, "LGT_S8_Glint", (0.22, -0.30, 0.28), (0, 0, 0.06), energy=1.6, size=0.04)
+    gl.parent = ctx.rig; gl.matrix_parent_inverse.identity()
+    # E: small key just above/right of the lens -> crisp catch-light in the sliding bead
+    g2 = s01.add_glint_light(ctx, "LGT_S8_BeadGlint", (0.10, -0.22, 0.10), (0, 0, 0.03), energy=0.0, size=0.03)
+    g2.parent = ctx.rig; g2.matrix_parent_inverse.identity()
+    for f, v in ((s, 0.0), (CUT_E, 0.8), (e, 0.8)):
+        g2.data.energy = v; g2.data.keyframe_insert("energy", frame=f)
+    lib.set_interp(g2.data, "CONSTANT")

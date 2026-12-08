@@ -21,6 +21,8 @@ ap.add_argument("--render", action="store_true")
 ap.add_argument("--res", type=int, nargs=2, default=[480, 270])
 ap.add_argument("--samples", type=int, default=8)
 ap.add_argument("--save", action="store_true")
+ap.add_argument("--step", type=int, default=1)   # 2 = every other frame (quick 15 fps pass)
+ap.add_argument("--offset", type=int, default=0)  # with --step 2, --offset 1 fills the odd frames
 a = ap.parse_args()
 
 mod = importlib.import_module(f"shots.s{a.shot:02d}")
@@ -44,6 +46,11 @@ for f in a.stills:
 
 if a.render:
     os.makedirs(lib.FRAMES_DIR, exist_ok=True)
-    sc.render.filepath = os.path.join(lib.FRAMES_DIR, "f####")
-    bpy.ops.render.render(animation=True)
+    for f in range(start + a.offset, end, a.step):
+        out = os.path.join(lib.FRAMES_DIR, f"f{f:04d}.png")
+        if os.path.exists(out) and os.path.getsize(out) > 0:
+            continue
+        sc.frame_set(f)
+        sc.render.filepath = out; sc.render.use_overwrite = True
+        bpy.ops.render.render(write_still=True)
     print("SHOT_DONE", a.shot)

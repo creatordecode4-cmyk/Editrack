@@ -15,7 +15,7 @@ from mathutils import Vector
 
 import lib
 from shots.s01 import (LID_Z, OPEN_Y, add_condensation, add_frost_shell, add_glint_light, key_socket,
-                       mesh_from_arrays, new_obj, parent_to_can, to_world,
+                       mat_bead_fast, mesh_from_arrays, new_obj, parent_to_can, scale_light, to_world,
                        world_transmission_taupe)
 
 SHOT = dict(id=3)
@@ -60,7 +60,7 @@ def mat_puff_card(name, seed=0.0, color=(0.97, 0.955, 0.94)):
     mp.inputs["Scale"].default_value = (1.6, 1.6, 1.6)
     L.new(tc.outputs["Object"], mp.inputs["Vector"])
     nz = N.new("ShaderNodeTexNoise"); nz.noise_dimensions = "4D"
-    nz.inputs["Scale"].default_value = 1.4; nz.inputs["Detail"].default_value = 8.0
+    nz.inputs["Scale"].default_value = 1.4; nz.inputs["Detail"].default_value = 4.0
     nz.inputs["Roughness"].default_value = 0.62; nz.inputs["Distortion"].default_value = 0.9
     key_socket(nz.inputs["W"], 0, seed); key_socket(nz.inputs["W"], 400, seed + 4.0)
     L.new(mp.outputs["Vector"], nz.inputs["Vector"])
@@ -79,7 +79,7 @@ def mat_puff_card(name, seed=0.0, color=(0.97, 0.955, 0.94)):
     geo = N.new("ShaderNodeNewGeometry")
     sp = N.new("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Position"], sp.inputs[0])
     zf = N.new("ShaderNodeMapRange"); zf.inputs["From Min"].default_value = LID_Z - 0.0002
-    zf.inputs["From Max"].default_value = LID_Z + 0.0020; zf.interpolation_type = "SMOOTHSTEP"
+    zf.inputs["From Max"].default_value = LID_Z + 0.0008; zf.interpolation_type = "SMOOTHSTEP"
     L.new(sp.outputs["Z"], zf.inputs["Value"])
     cxy = N.new("ShaderNodeCombineXYZ"); L.new(sp.outputs["X"], cxy.inputs["X"]); L.new(sp.outputs["Y"], cxy.inputs["Y"])
     rl = N.new("ShaderNodeVectorMath"); rl.operation = "LENGTH"; L.new(cxy.outputs[0], rl.inputs[0])
@@ -115,7 +115,12 @@ def build(ctx):
             return True
         return abs(x) < 0.0085 and -0.0205 < y < -0.001    # tear-drop panel (it swings away)
 
-    add_condensation(ctx, seed=11, lid_exclude=lid_ex, lid_density=1.0)
+    beads = add_condensation(ctx, seed=11, lid_exclude=lid_ex, lid_density=1.0)
+    fast = mat_bead_fast("MAT_S3_Bead")             # same animatic bead shader as shot 2 (reads at 8 spp)
+    for o in beads:
+        lib.link(o, fast)
+    # the peach rims wash the lid pink at this low angle; the fog has its own peach back-light below
+    scale_light("LGT_Rim_Orange_L", 0.5); scale_light("LGT_Rim_Orange_R", 0.5)
     add_frost_shell(ctx, clear_keys=[(s, 1.35)], haze=0.08)   # frost already melted back in shot 2
 
     # ------------------------------------------------------------ opening: dark gap + swinging panel
@@ -156,7 +161,9 @@ def build(ctx):
     R_rim = 0.0255
     # (birth offset, kind)  burst = pssht jet, stream = keeps the plume rooted in the hole,
     # spill = heavy cold fog rolling over the near rim and sliding down the body
-    plan = ([(d, "burst") for d in (0, 0, 1, 2, 3, 5, 6)] +
+    # jet = the 'pssht' itself: small dense stretched puffs shot straight up out of the hole in ~6 frames
+    plan = ([(d, "jet") for d in (0, 0, 1, 1, 2)] +
+            [(d, "burst") for d in (0, 0, 1, 2, 3, 5, 6)] +
             [(d, "stream") for d in (5, 8, 11, 14, 18, 22, 27, 32, 38, 44)] +
             [(d, "spill") for d in (3, 7, 12, 17, 23, 30)])
     for k, (db, kind) in enumerate(plan):
@@ -170,7 +177,10 @@ def build(ctx):
         op = m.node_tree.nodes["Opacity"].outputs[0]
         x, y = rnd.uniform(-0.0012, 0.0012), OPEN_Y + rnd.uniform(-0.0015, 0.0015)
         z = LID_Z + 0.001
-        if kind == "burst":
+        if kind == "jet":
+            vz, grow, peak, life = 0.0026 * rnd.uniform(0.85, 1.15), 0.00045, 2.4, 18.0
+            vx, vy = rnd.uniform(-0.00015, 0.00015), rnd.uniform(-0.0002, 0.0001)
+        elif kind == "burst":
             vz, grow, peak, life = 0.00085 * rnd.uniform(0.8, 1.25), 0.0011, 1.9, 34.0
             vx, vy = rnd.uniform(-0.0002, 0.0002), rnd.uniform(-0.00025, 0.0001)
         elif kind == "stream":
@@ -179,7 +189,7 @@ def build(ctx):
         else:
             vz, grow, peak, life = 0.00025, 0.0006, 1.5, 44.0
             vx, vy = rnd.uniform(-0.00012, 0.00012), -0.0011 * rnd.uniform(0.8, 1.1)
-        rad = 0.0012
+        rad = 0.0009 if kind == "jet" else 0.0012
         f = born
         while f <= e + 1:
             t = f - born
@@ -193,21 +203,24 @@ def build(ctx):
                 else:
                     o.location = (x, y, cz)
             else:
-                o.location = (x, y, z + rad * 0.55)
-            sq = 1.3 if kind == "burst" else (1.1 if kind == "stream" else 0.85)
+                o.location = (x, y, z + rad * 0.8)
+            if kind == "jet":
+                sq = 1.3 + 1.6 * math.exp(-t / 5.0)              # stretched streak that relaxes into a puff
+            else:
+                sq = 1.3 if kind == "burst" else (1.1 if kind == "stream" else 0.85)
             o.scale = (rad * 1.15, rad * 1.15 * sq, 1)
             o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
-            key_socket(op, f, peak * max(0.0, 1.0 - t / life) ** 1.3 * min(1.0, (t + 1) / 2.5))
-            for _ in range(2):
+            key_socket(op, f, peak * max(0.0, 1.0 - t / life) ** 1.3 * min(1.0, (t + 1) / 1.5))
+            for _ in range(1):                                  # one physics step per frame (keys every frame)
                 x += vx; y += vy; z += vz
-                vz *= 0.93; vx *= 0.96
+                vz *= (0.86 if kind == "jet" else 0.93); vx *= 0.96
                 rad += grow * (0.95 ** t)
                 if kind == "spill":
                     rr = math.hypot(x, y)
                     if rr > R_rim - 0.002:                       # over the rim: sink along the body
                         vy *= 0.7
                         vz = max(vz - 0.00012, -0.0009)
-            f += 2
+            f += 1
         o.visible_shadow = False
         lib.show_between(o, born, e + 2)
 
@@ -246,3 +259,12 @@ def build(ctx):
     add_glint_light(ctx, "LGT_S3_BackAmber", back + (cdir.cross(Vector((0, 0, 1)))) * 0.09,
                     to_world(ctx, (0, -0.01, LID_Z + 0.015)), energy=0.6, size=0.05, color=lib.AMBER)
     add_glint_light(ctx, "LGT_S3_Glint", centre + cdir * 0.12 + Vector((0, 0, 0.2)), centre, energy=0.6, size=0.02)
+
+    # ------------------------------------------------------------ warm-taupe backdrop (client: no dark colour)
+    # at 17 deg down the whole background is studio floor 0.4-1 m behind the can, which the base rig
+    # leaves near-charcoal. A big soft warm wash on that floor (diffuse only: invisible to glossy so the
+    # chrome lid / opening keep their contrast) lifts it to the approved mid warm-taupe.
+    fl = Vector((centre.x, centre.y, 0.0)) - cdir * 0.55
+    wash = add_glint_light(ctx, "LGT_S3_FloorWash", centre - cdir * 0.75 + Vector((0, 0, 0.27)), fl,
+                           energy=8.0, size=0.6, color=(1.0, 0.80, 0.68))
+    wash.visible_glossy = False

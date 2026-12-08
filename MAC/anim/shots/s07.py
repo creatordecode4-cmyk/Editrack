@@ -28,8 +28,11 @@ IMP = 694                      # first frame of contact
 CAN_ROT_Z = -0.14
 Z0 = 0.50                      # can base height (world), same hang height as shot 6
 HIT_Z = 0.097                  # contact height on the can (can space)
-HIT_AZ = 58.0                  # contact azimuth (deg from the camera direction toward camera-right)
+HIT_AZ = 76.0                  # contact azimuth (deg from the camera direction toward camera-right)
+LEAN_DEG = 8.0                 # top leans to frame-left, same side as the end of shot 6 (cut continuity)
 CUBE = (0.027, 0.025, 0.023)   # = shot 6 hero cube
+SHAKE = {IMP: (0.0012, -0.0008, 0.0010, -0.0007), IMP + 1: (-0.0009, 0.0006, -0.0007, 0.0005),
+         IMP + 2: (0.0004, -0.0003, 0.0003, -0.0002)}
 
 
 # ---------------------------------------------------------------- the speed-ramp clock
@@ -94,7 +97,8 @@ def make_shards(name, size, n, bias_dir, seed=0):
     bmesh.ops.create_icosphere(core, subdivisions=2, radius=1.0)
     rc = random.Random(77 + 99)
     for v in core.verts:
-        v.co = Vector((v.co.x * size[0] * 0.26, v.co.y * size[1] * 0.22, v.co.z * size[2] * 0.30))
+        k = s06.CORE_K
+        v.co = Vector((v.co.x * size[0] * k[0], v.co.y * size[1] * k[1], v.co.z * size[2] * k[2]))
         v.co *= 1.0 + rc.uniform(-0.15, 0.15)
     out = []
     for i, sd in enumerate(seeds):
@@ -156,7 +160,7 @@ def build(ctx):
 
     # ---- can: hangs, slight lean, ultra-slow spin; tiny recoil after the hit
     can = ctx.can
-    lean = Matrix.Rotation(math.radians(-7.0), 4, Vector((0, -1, 0))) @ Matrix.Rotation(math.radians(5.0), 4, "X")
+    lean = Matrix.Rotation(math.radians(LEAN_DEG), 4, Vector((0, -1, 0))) @ Matrix.Rotation(math.radians(5.0), 4, "X")
     n_loc = Vector((math.sin(math.radians(HIT_AZ)), -math.cos(math.radians(HIT_AZ)), 0.0))
     n_w = (lean.to_3x3() @ n_loc).normalized()                     # surface normal at the hit (world)
     base0 = Vector((0.0, 0.0, Z0))
@@ -171,7 +175,7 @@ def build(ctx):
         prev = s06.key_matrix(can, f, M, prev)
     lib.set_interp(can, "LINEAR")
     lib.lights_follow(ctx)
-    s01.scale_lights(ctx, s06.LIGHT_GAIN)
+    s01.scale_lights(ctx, s06.LIGHT_GAIN * 0.85)     # 100 mm close-up: keep the pearl body grey, not blown white
 
     sc.frame_set(IMP)
     hit_w = base0 + lean.to_3x3() @ (n_loc * lib.CAN_R + Vector((0, 0, HIT_Z)))
@@ -180,10 +184,10 @@ def build(ctx):
     hroot, main, sec = s06.build_helix(ctx, s, e, can)
     for o in (hroot, main.data, sec.data):
         o.animation_data_clear()
-    for f, deg in ((s, -95.0), (e, -99.0)):
+    for f, deg in ((s, -150.0), (e, -154.0)):      # the coil arcs out from behind the can, bottom-left
         hroot.rotation_euler = (0, 0, math.radians(deg)); hroot.keyframe_insert("rotation_euler", frame=f)
     lib.set_interp(hroot, "LINEAR")
-    for f, v in ((s, 0.56), (e, 0.62)):
+    for f, v in ((s, 0.45), (e, 0.50)):
         main.data.bevel_factor_start = v; main.data.keyframe_insert("bevel_factor_start", frame=f)
     main.data.bevel_factor_end = 1.0
     sec.hide_render = True
@@ -217,20 +221,24 @@ def build(ctx):
         prev = s06.key_matrix(cube, f, cube_M(f), prev)
     lib.set_interp(cube, "LINEAR")
     lib.show_between(cube, s, IMP)
+    for ch in cube.children:
+        lib.show_between(ch, s, IMP)
 
     # ---- shards
     contact_local = (R_cube.transposed() @ (-n_w)).normalized()
     shards = make_shards("FX_S7_Shard", CUBE, 26, contact_local, seed=3)
     M_imp = cube_M(IMP)
+    v_t = v_in - n_w * v_in.dot(n_w)                                    # tangential part of the incoming velocity
     contact_w = hit_w
     for k, (me, cme, c) in enumerate(shards):
         o = bpy.data.objects.new(f"FX_S7_Shard{k:02d}", me); sc.collection.objects.link(o)
-        lib.link(o, ice_m["clear"])
+        lib.link(o, ice_m["clear"]); o.visible_shadow = False
         if cme is not None:
             co = bpy.data.objects.new(f"FX_S7_Shard{k:02d}_Core", cme); sc.collection.objects.link(co)
             lib.link(co, ice_m["core"]); s06.child(co, o); co.visible_shadow = False
+            lib.show_between(co, IMP, e + 1)
         p0 = M_imp @ c
-        vol = max(1e-9, me.vertices and (max(v.co.length for v in me.vertices)))
+        vol = max(1e-6, max(v.co.length for v in me.vertices))          # shard "radius"
         away = (p0 - contact_w)
         away = away.normalized() if away.length > 1e-6 else n_w
         dirr = (away * 0.65 + n_w * 0.55 + random_axis(rnd) * 0.30)
@@ -238,7 +246,7 @@ def build(ctx):
         dirr.normalize()
         near = max(0.0, 1.0 - (p0 - contact_w).length / 0.03)
         spd = rnd.uniform(0.0016, 0.0032) * (1.0 + 0.9 * near) * (0.6 + 0.4 * min(1.0, 0.006 / vol))
-        v = dirr * spd + v_in * 0.35                                    # carries some of the cube's momentum
+        v = dirr * spd + v_t * 0.5                                      # keeps some of the cube's sideways momentum
         ax = random_axis(rnd); w = math.radians(rnd.uniform(0.8, 3.0))
         R0 = M_imp.to_3x3()
         prev = None
@@ -261,7 +269,7 @@ def build(ctx):
         powder_p = k >= 34
         o = bpy.data.objects.new(f"FX_S7_{'Powder' if powder_p else 'Chip'}{k:02d}", cmeshes[k % 4])
         sc.collection.objects.link(o)
-        lib.link(o, powder if powder_p else chips_mat)
+        lib.link(o, powder if powder_p else chips_mat); o.visible_shadow = False
         a = rnd.uniform(0, 2 * math.pi)
         spread = tang * math.cos(a) + upv * math.sin(a)                   # in the tangent plane
         if powder_p:
@@ -272,7 +280,7 @@ def build(ctx):
             r = rnd.uniform(0.0005, 0.0013)
             dirr = (spread * 1.0 + n_w * rnd.uniform(0.15, 0.6)).normalized()
             spd = rnd.uniform(0.0035, 0.0075)
-        p0 = contact_w + n_w * rnd.uniform(0.0005, 0.003) + spread * rnd.uniform(0.0, 0.003)
+        p0 = contact_w + n_w * rnd.uniform(0.0014, 0.0035) + spread * rnd.uniform(0.0, 0.003)
         ax = random_axis(rnd); w = math.radians(rnd.uniform(3, 9))
         prev = None
         for f in range(IMP, e + 1, 2):
@@ -311,7 +319,7 @@ def build(ctx):
 
     # ---- out-of-focus background floaters (continuity with shot 6)
     bg = [("orange", Vector((-0.11, 0.26, Z0 + 0.13))), ("lemon", Vector((0.17, 0.32, Z0 + 0.05))),
-          ("ice", Vector((0.08, 0.20, Z0 + 0.15))), ("ice", Vector((-0.16, 0.30, Z0 + 0.02)))]
+          ("ice", Vector((0.19, 0.40, Z0 + 0.105))), ("ice", Vector((-0.16, 0.30, Z0 + 0.02)))]
     for k, (kind, p) in enumerate(bg):
         if kind == "ice":
             o = s06.make_ice_cube(f"FX_S7_BgIce{k}", CUBE, seed=40 + k)
@@ -328,6 +336,7 @@ def build(ctx):
     # ---- glint light for the ice facets (rig space = camera-relative)
     gl = s01.add_glint_light(ctx, "LGT_S7_Glint", (0.30, -0.25, 0.28), (0, 0, 0.09), energy=2.2, size=0.035)
     s06.child(gl, ctx.rig)
+    s06.add_refraction_env(ctx)
 
     # ---- camera: 100 mm, f/8, slow push-in + drift right with the burst; focus on the hit
     cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=8.0)
@@ -341,10 +350,12 @@ def build(ctx):
         el = math.radians(6.0 - 2.0 * k)
         tgt = look + Vector((0.006 * k, 0.0, -0.002 * k))
         cam.location = tgt + dist * Vector((math.cos(el) * math.sin(az), -math.cos(el) * math.cos(az), math.sin(el)))
-        aim.location = tgt
+        aim.location = tgt.copy()
+        if f in SHAKE:                                  # micro impact shake (cam dx, cam dz, aim dx, aim dz)
+            cdx, cdz, adx, adz = SHAKE[f]
+            cam.location += Vector((cdx, 0, cdz)); aim.location += Vector((adx, 0, adz))
         cam.keyframe_insert("location", frame=f); aim.keyframe_insert("location", frame=f)
     lib.set_interp(cam, "LINEAR"); lib.set_interp(aim, "LINEAR")
-    lib.shake(cam, IMP, IMP + 4, amp=0.0012, freq=3.0, seed=7)
     foc = s06.new_empty("CAM_S7_Focus", hit_w + n_w * 0.006)
     cam.data.dof.focus_object = foc
 

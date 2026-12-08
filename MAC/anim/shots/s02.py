@@ -9,7 +9,7 @@ from mathutils import Vector
 
 import lib
 from shots.s01 import (LOGO_DEG, add_condensation, add_fog_cards, add_frost_shell, add_glint_light, ldir,
-                       to_world, world_transmission_taupe)
+                       mat_bead_fast, to_world, world_glow, world_transmission_taupe)
 
 SHOT = dict(id=2)
 
@@ -23,16 +23,27 @@ def build(ctx):
         return abs(x) < 0.0095 and -0.0075 < y < 0.0195
 
     world_transmission_taupe()
+    # the eased-back end frame sees the studio backdrop: widen the warm-taupe glow so the top of the
+    # frame stays mid taupe like the approved hero (client: no dark colour)
+    world_glow(center=(0.5, 0.62), spread=1.45)
     # macro beads: same scatter as shots 1/3 plus a heavier class of merged 1-2 mm beads
-    add_condensation(ctx, seed=11, density=1.3, lid_exclude=lid_ex, lid_density=0.5, trails=24,
-                     classes=[(420, 0.0009, 0.0019), (2600, 0.00033, 0.0009), (7000, 0.0001, 0.00033)])
+    beads = add_condensation(ctx, seed=11, density=1.3, lid_exclude=lid_ex, lid_density=0.5, trails=24,
+                             classes=[(420, 0.0009, 0.0019), (2600, 0.00033, 0.0009), (7000, 0.0001, 0.00033)])
+    # real IOR transmission beads dissolve in the 8 spp denoise at this macro scale: animatic bead shader
+    fast = mat_bead_fast("MAT_S2_Bead")
+    for o in beads:
+        lib.link(o, fast)
     # frost: same state as shot 1 at f90, melting back from the logo over the glide
-    add_frost_shell(ctx, clear_keys=[(s, 0.0), (s + 25, 0.15), (s + 95, 1.0), (last - 10, 1.35)], haze=0.12)
+    add_frost_shell(ctx, clear_keys=[(s, 0.05), (s + 25, 0.22), (s + 95, 1.0), (last - 10, 1.35)], haze=0.05)
 
     # ---- cold mist: curved fog sheets hugging the can, sinking slowly and thinning out
-    add_fog_cards(ctx, [(0.034, 0.55), (0.041, 0.45), (0.05, 0.35)], LOGO_DEG, 160.0,
-                  0.0, 0.135, alpha_keys=[(s, 0.65), (s + 40, 0.45), (s + 80, 0.14), (last - 15, 0.02)],
-                  drift=[(s, (0.0, 0.0, 0.0)), (e, (0.25, 0.0, 2.6))], name="FX_S2_Fog")
+    # (two sheets, gone by FOG_END: the sheets cover the whole macro frame and cost ~2 s/frame while shown)
+    FOG_END = s + 82
+    fog = add_fog_cards(ctx, [(0.034, 0.62), (0.046, 0.48)], LOGO_DEG, 160.0,
+                        0.0, 0.135, alpha_keys=[(s, 0.45), (s + 40, 0.30), (s + 70, 0.08), (FOG_END, 0.0)],
+                        drift=[(s, (0.0, 0.0, 0.0)), (e, (0.25, 0.0, 2.6))], name="FX_S2_Fog")
+    for o in fog:
+        lib.show_between(o, s, FOG_END)
 
     # ---- camera: 100 mm, macro on the base text -> rise along the logo -> ease back to read MAC
     cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=4.5)

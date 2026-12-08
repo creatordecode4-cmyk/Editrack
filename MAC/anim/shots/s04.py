@@ -72,6 +72,9 @@ def charge_label(sweeps, base_keys, gain=1.0, color=(1.0, 0.36, 0.11)):
         tr = _m(N, L, "EXPONENT", _m(N, L, "DIVIDE", d, sw["tw"]))
         tr = _m(N, L, "MULTIPLY", tr, _m(N, L, "LESS_THAN", d, 0.0))
         band = _m(N, L, "MULTIPLY_ADD", tr, 0.3, head)                # head + 0.3 * trail
+        if sw.get("fill", 0.0):                                       # line behind the head stays charged
+            behind = _m(N, L, "LESS_THAN", d, 0.0)
+            band = _m(N, L, "MULTIPLY_ADD", behind, sw["fill"], band)
         band = _m(N, L, "MULTIPLY", band, amp.outputs[0])
         total = _m(N, L, "ADD", total, band)
     strength = _m(N, L, "MULTIPLY", cone.outputs["Color"], total)
@@ -200,10 +203,10 @@ def build(ctx):
     charge_label(
         sweeps=[
             # the front half of the can shows label v 0.5..1: spend the sweep time there
-            dict(keys=[(306, 0.30), (312, 0.50), (332, 1.10)], amp=[(305, 0.0), (308, 14.0), (328, 18.0), (334, 0.0)],
-                 w=0.05, tw=0.10),
-            dict(keys=[(334, 0.40), (338, 0.55), (351, 1.10)], amp=[(333, 0.0), (335, 22.0), (347, 30.0), (352, 0.0)],
-                 w=0.045, tw=0.16),
+            dict(keys=[(306, 0.30), (312, 0.50), (332, 1.10)], amp=[(305, 0.0), (308, 16.0), (328, 20.0), (334, 0.0)],
+                 w=0.05, tw=0.10, fill=0.10),
+            dict(keys=[(334, 0.40), (338, 0.55), (351, 1.10)], amp=[(333, 0.0), (335, 24.0), (347, 32.0), (352, 0.0)],
+                 w=0.045, tw=0.16, fill=0.10),
         ],
         base_keys=[(s, 0.0), (314, 0.0), (334, 0.5), (348, 1.0), (352, 3.0), (e - 1, 12.0)],
         gain=12.0,
