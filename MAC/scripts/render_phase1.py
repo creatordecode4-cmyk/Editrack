@@ -5,7 +5,7 @@ python3 scripts/render_phase1.py --mode clay  ...
 python3 scripts/render_phase1.py --mode turn  --view front|q34|side|back|top --res 640 800 --samples 64
 Also saves blend/can_phase1.blend (when --save).
 """
-import argparse, math, os, sys
+import argparse, json, math, os, sys
 import bpy
 from mathutils import Vector
 
@@ -91,6 +91,47 @@ def highkey_overrides():
         bpy.data.lights[n].energy *= 0.3
 
 
+LIGHT = os.environ.get("MAC_LOOK") == "light"
+# Reference-match look ("client light ref", references/target/REF_light_look.jpg). Tunables live in
+# scripts/look_light.json so each match pass is a data edit, not a code edit.
+LP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "look_light.json"))) if LIGHT else {}
+
+
+def light_overrides():
+    """Warm taupe seamless wall + glossy taupe tabletop, bright soft key: matches the client's light reference."""
+    bd = bpy.data.objects["SET_Backdrop"]
+    bd.location = (0, LP["backdrop_y"], 0.6)
+    m = bpy.data.materials.new("MAT_Backdrop_Light"); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    o = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission")
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Location"].default_value = (0.0, LP["bd_glow_z"], 0); mp.inputs["Scale"].default_value = (0.8, 1.2, 1)
+    gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"
+    rp = nt.nodes.new("ShaderNodeValToRGB")
+    rp.color_ramp.elements[0].color = (*LP["bd_edge"], 1)
+    rp.color_ramp.elements[1].position = 0.9; rp.color_ramp.elements[1].color = (*LP["bd_center"], 1)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], gr.inputs["Vector"])
+    nt.links.new(gr.outputs["Color"], rp.inputs["Fac"]); nt.links.new(rp.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs[0], o.inputs[0])
+    bd.data.materials.clear(); bd.data.materials.append(m)
+    bd.visible_shadow = False
+    # glossy warm tabletop: blurred mirror reflection of the can, tiny dust/roughness variation
+    fl = bpy.data.materials["MAT_Floor_Obsidian"].node_tree
+    b = fl.nodes["Principled BSDF"]
+    for l in list(b.inputs["Base Color"].links):
+        fl.links.remove(l)
+    b.inputs["Base Color"].default_value = (*LP["floor_base"], 1)
+    b.inputs["Specular IOR Level"].default_value = LP["floor_spec"]
+    mr = [n for n in fl.nodes if n.bl_idname == "ShaderNodeMapRange"][0]
+    mr.inputs["To Min"].default_value = LP["floor_rough"][0]; mr.inputs["To Max"].default_value = LP["floor_rough"][1]
+    for n, k in LP["light_mult"].items():
+        bpy.data.lights[n].energy *= k
+    for n, c in LP.get("light_color", {}).items():
+        bpy.data.lights[n].color = c
+    bpy.data.materials["MAT_Card_Emit"].node_tree.nodes["Emission"].inputs["Strength"].default_value = LP["card_strength"]
+    sc.view_settings.exposure = LP.get("exposure", 0.0)
+
+
 def studio():
     world()
     c = (0, 0, CAN_H * 0.5)
@@ -172,11 +213,17 @@ def clay_override():
 studio()
 if HIGHKEY:
     highkey_overrides()
+if LIGHT:
+    light_overrides()
 res_x, res_y = a.res
 if a.mode in ("hero", "clay"):
     # 85 mm low hero, can fills ~72% of frame height (4:5)
     camera((0.08, -0.43, 0.042), (0.0, 0.0, 0.069), 85.0, 11.0, focus_obj_dist=0.437 - 0.018)
     objs["root"].rotation_euler = (0, 0, math.radians(-6))    # slight turn: lockup near camera axis
+    if LIGHT:   # reference framing: can ~48% of frame height, centred, eye just above the can middle
+        bpy.data.objects.remove(sc.camera)
+        camera(tuple(LP["cam_loc"]), tuple(LP["cam_target"]), LP["lens"], LP["fstop"])
+        objs["root"].rotation_euler = (0, 0, math.radians(LP["can_rot"]))
     if a.mode == "clay":
         clay_override()
 else:
@@ -211,7 +258,7 @@ r.film_transparent = False
 # Khronos PBR Neutral keeps base-colour hue/saturation true (brand hex), unlike AgX which desaturates
 sc.view_settings.view_transform = "Khronos PBR Neutral"
 sc.view_settings.look = "None"
-sc.view_settings.exposure = 0.0
+sc.view_settings.exposure = LP.get("exposure", 0.0) if LIGHT else 0.0
 r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"
 r.filepath = os.path.abspath(a.out)
 r.threads_mode = "AUTO"

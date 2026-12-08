@@ -27,8 +27,9 @@ H = round(W * BAND_MM / CIRC_MM)          # 2866
 PX = W / CIRC_MM                           # ~24.6 px per mm
 rng = np.random.default_rng(1)
 import sys
-BODY = "silver" if "--body" in sys.argv and sys.argv[sys.argv.index("--body") + 1] == "silver" else "graphite"
-SUF = "" if BODY == "graphite" else "_silver"
+BODY = sys.argv[sys.argv.index("--body") + 1] if "--body" in sys.argv else "graphite"
+assert BODY in ("graphite", "silver", "pearl"), BODY
+SUF = "" if BODY == "graphite" else "_" + BODY
 
 GRAPHITE = np.array([0x15, 0x16, 0x1A], float)
 VOLT = np.array([0xFF, 0x5A, 0x1F], float)
@@ -227,6 +228,27 @@ if BODY == "silver":
     rough = rough * (1 - orange_a) + 0.20 * orange_a
     rough = rough * (1 - hard_alu) + 0.45 * hard_alu
     rough = rough * (1 - white_only) + 0.45 * white_only
+
+if BODY == "pearl":
+    # Variant "pearl" (client's light reference): pearl-grey basecoat print under satin varnish
+    # (dielectric, evenly lit like the reference), soft peach-orange logo + cone (dielectric ink on white basecoat),
+    # small type in white ink. Matches references/target/REF_light_look.jpg.
+    PEARL = np.array([0xB8, 0xB6, 0xB4], float)
+    SOFT_VOLT = np.array([0xFF, 0x96, 0x76], float)
+    SOFT_AMBER = np.array([0xFF, 0xC2, 0xA6], float)
+    l_col = SOFT_VOLT[None, None] * (1 - grad_t[..., None]) + SOFT_AMBER[None, None] * grad_t[..., None]
+    c_col = SOFT_VOLT * 0.75 + SOFT_AMBER * 0.25
+    o_rgb = np.where(logo_o[..., None] >= cone_o[..., None], l_col, c_col[None, None])
+    o_rgb = o_rgb * (1.0 + 0.03 * (smooth_noise((H, W), 24, 5)[..., None] - 0.5))
+    small = np.clip(alu_m + white_only, 0, 1)
+    img = np.ones((H, W, 3)) * PEARL * (1.0 + 0.008 * (smooth_noise((H, W), 64, 3) - 0.5))[..., None]
+    img = img * (1 - orange_a[..., None]) + o_rgb * orange_a[..., None]
+    img = img * (1 - small[..., None]) + WHITE_INK * small[..., None]
+    img = np.clip(img, 0, 255).astype(np.uint8)
+    metal = np.zeros((H, W))   # pearl basecoat print: evenly lit like the reference, no reflection bands
+    rough = np.full((H, W), 0.35)                                            # even satin: no blotches
+    rough = rough * (1 - orange_a) + 0.22 * orange_a
+    rough = rough * (1 - small) + 0.42 * small
 
 Image.fromarray(img).save(os.path.join(OUT, f"label_color{SUF}.png"))
 Image.fromarray((metal * 255).astype(np.uint8)).save(os.path.join(OUT, f"label_metal{SUF}.png"))
