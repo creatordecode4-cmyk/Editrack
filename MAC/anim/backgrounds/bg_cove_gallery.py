@@ -1,28 +1,37 @@
-"""MAC ATELIER, shots 12-13: cove-lit gallery wall for the packshot and the end card.
+"""MAC ATELIER, shots 12-13: cove-lit gallery wall with a LIT PORTAL (rectilinear light reveals).
 
-The close is deliberately quiet: one limewash wall 2.7 m behind the podium, joined to the glossy
-floor by a soft quarter-cove sweep and grazed from above by a hidden ceiling cove light (warm at
-the top of frame, settling into deeper taupe in the cove).
+One limewash wall 2.7 m behind the podium, joined to the glossy floor by a soft quarter-cove sweep
+and grazed from above by a hidden ceiling cove light. Inlaid in the plaster: a rectilinear portal of
+slim cream-peach light reveals (two jambs + a lintel). The jambs run down the wall AND follow the cove
+sweep to the floor, so each lands as a lit foot on the sweep with its reflection in the glossy floor.
+Rectilinear, limewash, frame-not-arch: deliberately unlike the travertine halo apse of shots 10-11.
   - SET_BG_cove_gallery_WallCove : one extruded profile, x -3..+3 m: matte floor lip y 2.20-2.45,
                                    quarter cove (centre y 2.45 / z 0.25, r 0.25), wall at y 2.70 to z 1.8.
-  - LGT_BG7_CeilingCove          : 5.0 x 0.10 m area strip high above frame (z 1.10) and 30 cm off the
-                                   wall, grazing it (top-down falloff over the whole frame height, no
-                                   hot band); receiver-linked to BG7, invisible to camera AND glossy.
-                                   The plaster carries a painted tone gradient (deeper toward the cove,
-                                   up-facing lip a touch deeper still) so the wash settles monotonically
-                                   from the lit top into deeper taupe with no bump on the lip.
-  - SET_BG_cove_gallery_Slot     : shot 13 only. One slim 4 cm peach light slot at x +0.30, right of the
-                                   can, running down the wall and following the cove sweep to the
-                                   floor (one unbroken line from frame top to its floor reflection).
-                                   Additive emission film (no dark line while it ramps), switches on
-                                   f1716-1734. Its bounce on the plaster is shader emission (zero noise);
-                                   window_calm-masked for screen x < 0.52 (MAC ENERGY / Coming soon).
-In reflections the plaster is seen at keep(z) (GLOSSY_KEEP, like s12.dim_in_reflections): the cove
-stays ~full strength near the horizon, the upper wall fades so the frame bottom (tagline) keeps its
-natural darkening. The lip's front edge dissolves into the floor over LIP_FADE (no tide-line).
-Emitters are seen, never sampled (emission_sampling NONE). Nothing is light-linked except the
-cove strip. Floor/world untouched; shot 12's LetterWash / LetterRim and the lifted podium rig are
-untouched.
+  - LGT_BG7_CeilingCove          : 5.0 x 0.10 m area strip high above frame (z 1.10), 30 cm off the wall;
+                                   receiver-linked to BG7, invisible to camera AND glossy. The plaster carries
+                                   a painted tone gradient (GRAD_V, deeper toward the cove).
+  - SET_BG_cove_gallery_PortalJambL/R, _PortalLintel : additive emission films 3 mm proud of the plaster
+                                   (MAT_BG_CoveGallery_PortalLine), never light-sampled. Their light on
+                                   the plaster (lintel down-wash, jamb grazing spill) is zero-noise shader
+                                   emission in the plaster. In the floor they are seen at a height-faded
+                                   strength (LINE_GLOSSY): full near the horizon, faint toward the frame bottom.
+  Shot 12 (85 mm f/2.8 from y -1.30, letters at y 1.90 hide most of the wall): NO frame-edge lintel. Two
+       TALL reveals at x +-0.55 (screen x ~0.17 / ~0.83, inside title-safe) placed where the letters leave
+       the wall visible: the left one in the M's lower notch, the right one through the open mouth of the C;
+       both rise past the letter tops to the frame top. A sill reveal on the cove sweep (z 0.065) runs from
+       each jamb's foot inward and fades out at |x| 0.27-0.45 (nothing crosses behind the can): two lit corner
+       brackets peeking around the letters, plus long reflections in the glossy floor under the baselines.
+       Wide grazing spill (jamb sigma 0.13) lifts the C mouth / M notch; between the reveals the plaster is a
+       deeper niche tone (0.80). Plaster top GRAD_V 0.75 and a softer ceiling cove (20 W): no hot top band.
+       Ignites with the letters' rise (f1592 -> f1618).
+  Shot 13 (85 mm f/4, can on the right third): a NARROW recessed niche centred on the can (the can projects
+       to wall x ~0.07): jambs at x -0.18 / +0.32 (screen x ~0.54 / ~0.85), a slim lintel at z 0.452
+       (screen y ~3 %, >= 25 px of plain plaster above the tab at 360p), niche interior a deeper limewash
+       (0.76) washed down from the lintel. Everything at screen x < 0.50 (MAC ENERGY / Coming soon) is
+       window_calm-masked. Opens at 0.70 on the cut and is full by f1721.
+In reflections the plaster is seen at keep(z) (GLOSSY_KEEP, like s12.dim_in_reflections). The lip's front
+edge dissolves into the floor over LIP_FADE (no tide-line). Floor/world untouched; shot 12's LetterWash /
+LetterRim and the lifted podium rig are untouched.
 """
 import math
 
@@ -49,7 +58,8 @@ LIFT = 0.08                        # limewash glow: Base * LIFT as (unsampled) e
 # limewash tone gradient (painted, like a graded studio sweep): the plaster deepens toward the cove
 # so the wall settles monotonically from the lit top into deeper taupe, with no bump on the up-facing lip
 GRAD_Z = (0.0, 0.50)               # object Z (== world Z) range of the tone gradient
-GRAD_V = (0.42, 1.08)              # albedo/glow multiplier at the cove foot / at the top of frame
+GRAD_V = {12: (0.42, 0.75), 13: (0.42, 1.08)}   # albedo/glow multiplier at the cove foot / top of frame
+                                   # (shot 12: top back near the old value so the letters + portal carry it)
 UP_DAMP = 0.85                     # up-facing plaster (lip, lower cove) a touch deeper still: it faces the cove light
 # the wall seen in the glossy floor: shot 12 keeps its lower third (tagline) as calm and dark at the
 # frame bottom as before; shot 13 can carry a little more of the warm wall into the floor
@@ -63,20 +73,36 @@ LIP_FADE = 0.16                    # the lip's front edge melts into the glossy 
 # ---- ceiling cove strip (calibrated, see module notes in apply())
 COVE_LOC = (0.0, 2.40, 1.10)       # high and 30 cm off the wall: falloff spans the whole frame, no hot band
 COVE_AIM = (0.0, 2.70, 0.25)
-COVE_W = 30.0
+COVE_W = {12: 20.0, 13: 30.0}
 COVE_COL = (1.0, 0.86, 0.72)
 
-# ---- shot 13 slot
-SLOT_X, SLOT_W, SLOT_TOP = 0.30, 0.04, 1.77
-SLOT_OFF = 0.003                   # the diffuser sits 3 mm proud of the plaster
-SLOT_COL = (1.0, 0.68, 0.48)
-SLOT_S = 0.35
-SLOT_PROF = (0.02, 0.48, 0.80, 1.0)                  # z0, z1, factor at z0, factor at z1
-SPILL_COL = (1.0, 0.70, 0.50)
-SPILL_S = 0.035
-SPILL_SX = 0.07
-CALM_13 = (0.0, 0.52, 0.0, 1.0, 0.10, 0.0)          # window_calm: x0, x1, y0, y1, soft, floor
-SLOT_ON = ((1711, 0.0), (1716, 0.0), (1734, 1.0))     # soft switch-on after the cut (global frames)
+# ---- lit portal: a rectilinear frame of slim peach light reveals inlaid in the plaster (two jambs
+# that run down the wall AND follow the cove sweep to the floor, joined by a lintel). Shot 12: a wide
+# portal that frames the giant letters (lintel above the letter tops, jambs in the side gaps); shot 13:
+# a narrow recessed niche behind / right of the can (the end-card text keeps the calm left half).
+LINE_OFF = 0.003                   # the diffusers sit 3 mm proud of the plaster
+LINE_COL = (1.0, 0.76, 0.56)       # cream-peach (#FFDCBA family): reads against the peach letter faces
+SPILL_COL = (1.0, 0.72, 0.52)
+PORTAL = {
+    #        jamb x            lintel z  width  line S  wash S  wash sigma  jamb S  jamb sigma  niche tone  lintel
+    # shot 12: two TALL reveals (no lintel, they rise past the frame top) placed where the giant letters
+    # leave the wall visible: right one through the open mouth of the C, left one in the M's lower notch
+    12: dict(xs=(-0.55, 0.55), top=0.62, w=0.06, s=0.95, wash=0.0, wsig=0.10, jamb=0.16, jsig=0.13, niche=0.80,
+             lintel=False),
+    # shot 13: a narrow niche centred on the can (can -> wall x ~0.07), lintel high with air above the tab
+    13: dict(xs=(-0.18, 0.32), top=0.452, w=0.045, s=0.50, wash=0.09, wsig=0.14, jamb=0.05, jsig=0.07, niche=0.76,
+             lintel=True),
+}
+# shot 12 sill: a lit reveal along the cove sweep (z SILL_Z) from each jamb's foot inward; it fades out
+# toward the centre (|x| SILL_FADE) so nothing crosses behind the can. With the jambs it reads as two lit
+# corner brackets peeking around the letters (M's lower notch, the C's mouth) and as a horizon line in
+# the glossy floor under the letter baselines.
+SILL = {12: dict(z=0.065, w=0.045, fade=(0.27, 0.45), spill=0.10, ssig=0.06)}
+LINE_PROF = (0.02, 0.40, 0.85, 1.0)                  # z0, z1, factor at z0, factor at z1 (a touch softer on the sweep)
+LINE_GLOSSY = {12: (0.05, 0.30, 1.0, 0.25), 13: (0.08, 0.40, 1.0, 0.30)}   # z0, z1, keep at z0, keep at z1
+CALM_13 = (0.0, 0.50, 0.0, 1.0, 0.06, 0.0)          # window_calm: x0, x1, y0, y1, soft, floor
+LINE_ON = {12: ((1592, 0.0), (1600, 0.15), (1618, 1.0)),      # ignites with the letters' rise
+           13: ((1710, 0.70), (1721, 1.0))}                    # end card opens on the design
 
 
 # ------------------------------------------------------------------ small helpers (module-local)
@@ -187,9 +213,22 @@ def _newmat(name):
 
 
 # ------------------------------------------------------------------ materials
-def mat_plaster(slot_spill=False, glossy_keep=(0.95, 0.42), name="MAT_BG_CoveGallery_Plaster"):
+def _smooth_box(g, v, a, b, e):
+    """~1 for a < v < b with soft edges of half-width e."""
+    return g.math("MULTIPLY", g.maprange(v, a - e, a + e, 0.0, 1.0, "SMOOTHSTEP"),
+                  g.maprange(v, b - e, b + e, 1.0, 0.0, "SMOOTHSTEP"))
+
+
+def _gauss(g, v, c, sig):
+    a = g.math("DIVIDE", g.math("SUBTRACT", v, c), sig)
+    return g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", a, a), -1.0))
+
+
+def mat_plaster(shot, name="MAT_BG_CoveGallery_Plaster"):
     """Warm limewash: low-frequency mottle on the base, a whisper of bump, limewash glow as
-    unsampled emission, and (shot 13) the slot's soft spill as zero-noise shader emission."""
+    unsampled emission, the portal's niche tone and the portal's light on the plaster (lintel down-wash
+    and jamb spill) as zero-noise shader emission."""
+    P_ = PORTAL[shot]
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
     b = nt.nodes["Principled BSDF"]
@@ -201,32 +240,54 @@ def mat_plaster(slot_spill=False, glossy_keep=(0.95, 0.42), name="MAT_BG_CoveGal
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
     mott = g.maprange(nz.outputs["Fac"], 0.0, 1.0, 0.95, 1.03)
     ox, oy, oz = g.sep(tc.outputs["Object"])          # object sits at the origin: Object == world
-    tone = g.maprange(oz, GRAD_Z[0], GRAD_Z[1], GRAD_V[0], GRAD_V[1])
+    gv = GRAD_V[shot]
+    tone = g.maprange(oz, GRAD_Z[0], GRAD_Z[1], gv[0], gv[1])
     geo = nt.nodes.new("ShaderNodeNewGeometry")
     _, _, nzc = g.sep(geo.outputs["Normal"])
     tone = g.math("MULTIPLY", tone, g.maprange(nzc, 0.0, 1.0, 1.0, UP_DAMP))
+    # portal masks
+    x0, x1 = P_["xs"]; top = P_["top"]
+    lipf = g.maprange(oy, LIP_Y0 + 0.05, COVE_Y, 0.0, 1.0, "SMOOTHSTEP")         # nothing on the lip
+    inx = _smooth_box(g, ox, x0, x1, 0.015)
+    below = g.maprange(oz, top + 0.01, top - 0.01, 0.0, 1.0, "SMOOTHSTEP")
+    if P_["niche"] < 1.0:      # the niche inside the frame is a deeper limewash (reads as a recess)
+        nmask = g.math("MULTIPLY", g.math("MULTIPLY", inx, below), lipf)
+        tone = g.math("MULTIPLY", tone, g.maprange(nmask, 0.0, 1.0, 1.0, P_["niche"]))
     base = g.scale(PLASTER, g.math("MULTIPLY", mott, tone))
     nt.links.new(base, b.inputs["Base Color"])
     bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.03
     nt.links.new(nz.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
     em = g.scale(base, LIFT)
-    on = None
-    if slot_spill:
-        x, y = ox, oy
-        a = g.math("DIVIDE", g.math("SUBTRACT", x, SLOT_X), SPILL_SX)
-        gx = g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", a, a), -1.0))
-        gz = g.maprange(y, LIP_Y0 + 0.05, COVE_Y, 0.0, 1.0, "SMOOTHSTEP")   # fades out on the lip
-        on = g.value(0.0)
-        s = g.math("MULTIPLY", g.math("MULTIPLY", gx, gz), g.math("MULTIPLY", on, SPILL_S))
-        s = g.math("MULTIPLY", s, window_calm(g, *CALM_13))
-        em = g.vmath("ADD", em, g.scale(SPILL_COL, s))
+    # the portal's own light on the plaster: the lintel washes down into the frame (gaussian, wide
+    # below / tight above), each jamb grazes a soft band either side; both scale with the switch
+    d = g.math("SUBTRACT", top, oz)                                           # > 0 below the lintel
+    sig = g.math("ADD", 0.025, g.math("MULTIPLY", g.math("GREATER_THAN", d, 0.0), P_["wsig"] - 0.025))
+    a = g.math("DIVIDE", d, sig)
+    wash = g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", a, a), -1.0))
+    wash = g.math("MULTIPLY", g.math("MULTIPLY", wash, _smooth_box(g, ox, x0, x1, 0.05)), P_["wash"])
+    jz = g.maprange(oz, top + 0.04, top, 0.0, 1.0, "SMOOTHSTEP")
+    jam = g.math("ADD", _gauss(g, ox, x0, P_["jsig"]), _gauss(g, ox, x1, P_["jsig"]))
+    jam = g.math("MULTIPLY", g.math("MULTIPLY", jam, jz), P_["jamb"])
+    on = g.value(0.0)
+    lit = g.math("ADD", wash, jam)
+    if shot in SILL:
+        S_ = SILL[shot]
+        sx = g.maprange(g.math("ABSOLUTE", ox), S_["fade"][0], S_["fade"][1], 0.0, 1.0, "SMOOTHSTEP")
+        sx = g.math("MULTIPLY", sx, g.maprange(g.math("ABSOLUTE", ox), x1 + 0.02, x1 - 0.02, 0.0, 1.0, "SMOOTHSTEP"))
+        lit = g.math("ADD", lit, g.math("MULTIPLY", g.math("MULTIPLY", _gauss(g, oz, S_["z"], S_["ssig"]), sx),
+                                        S_["spill"]))
+    sp = g.math("MULTIPLY", g.math("MULTIPLY", lit, lipf), on)
+    if shot == 13:
+        sp = g.math("MULTIPLY", sp, window_calm(g, *CALM_13))
+    em = g.vmath("ADD", em, g.scale(SPILL_COL, sp))
     nt.links.new(em, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
     # reflections: the floor/pearl see the wall slightly darker (same idea as s12.dim_in_reflections),
     # so the bottom-centre tagline zone does not gain contrast from a now-lit backdrop
     out = nt.nodes["Material Output"]
     lp = nt.nodes.new("ShaderNodeLightPath")
-    keep = g.maprange(oz, GLOSSY_Z[0], GLOSSY_Z[1], glossy_keep[0], glossy_keep[1])
+    gk = GLOSSY_KEEP[shot]
+    keep = g.maprange(oz, GLOSSY_Z[0], GLOSSY_Z[1], gk[0], gk[1])
     fac = g.math("MULTIPLY", lp.outputs["Is Glossy Ray"], g.math("SUBTRACT", 1.0, keep))
     dark = nt.nodes.new("ShaderNodeEmission"); dark.inputs["Strength"].default_value = 0.0
     mx = nt.nodes.new("ShaderNodeMixShader")
@@ -241,9 +302,11 @@ def mat_plaster(slot_spill=False, glossy_keep=(0.95, 0.42), name="MAT_BG_CoveGal
     return m, on
 
 
-def mat_slot(name="MAT_BG_CoveGallery_Slot"):
-    """Light slot as an additive emission film on the plaster: soft fade toward the top, edges a
-    touch softer than the core, hard-masked out of the left-half text zone."""
+def mat_line(shot, name="MAT_BG_CoveGallery_PortalLine"):
+    """Portal light reveal as an additive emission film on the plaster (frosted diffuser: core a touch
+    brighter than its edges), a touch softer down the cove sweep, easing out at the cove foot; seen
+    in the glossy floor near the horizon only (fades with height, so the frame bottom stays calm)."""
+    P_ = PORTAL[shot]
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
     for n in list(nt.nodes):
@@ -251,16 +314,26 @@ def mat_slot(name="MAT_BG_CoveGallery_Slot"):
             nt.nodes.remove(n)
     tc = nt.nodes.new("ShaderNodeTexCoord")
     _, _, z = g.sep(tc.outputs["Object"])
-    uvx, uvv, _ = g.sep(tc.outputs["UV"])           # u across the 4 cm face, v = metres from the foot
-    prof = g.maprange(z, SLOT_PROF[0], SLOT_PROF[1], SLOT_PROF[2], SLOT_PROF[3], "SMOOTHSTEP")   # lit by the same cove: top 1.0 -> horizon 0.8
-    # frosted diffuser: the 4 cm face is brightest in the middle, slightly softer at its edges
+    uvx, uvv, _ = g.sep(tc.outputs["UV"])           # u across the face, v = metres along the line
+    prof = g.maprange(z, LINE_PROF[0], LINE_PROF[1], LINE_PROF[2], LINE_PROF[3], "SMOOTHSTEP")
     edge = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", g.math("POWER", g.math("ABSOLUTE",
-                  g.math("SUBTRACT", g.math("MULTIPLY", uvx, 2.0), 1.0)), 2.0), 0.25))
-    foot = g.maprange(uvv, 0.0, 0.06, 0.35, 1.0, "SMOOTHSTEP")    # the line eases out at the cove foot
+                  g.math("SUBTRACT", g.math("MULTIPLY", uvx, 2.0), 1.0)), 2.0), 0.30))
+    foot = g.maprange(z, 0.0, 0.05, 0.35, 1.0, "SMOOTHSTEP")      # the line eases out at the cove foot
     on = g.value(0.0)
-    s = g.math("MULTIPLY", g.math("MULTIPLY", prof, edge), g.math("MULTIPLY", foot, SLOT_S))
-    s = g.math("MULTIPLY", g.math("MULTIPLY", s, on), window_calm(g, *CALM_13))
-    e = nt.nodes.new("ShaderNodeEmission"); e.inputs["Color"].default_value = (*SLOT_COL, 1)
+    s = g.math("MULTIPLY", g.math("MULTIPLY", prof, edge), g.math("MULTIPLY", foot, P_["s"]))
+    s = g.math("MULTIPLY", s, on)
+    if shot in SILL:
+        ox_, _, _ = g.sep(tc.outputs["Object"])
+        s = g.math("MULTIPLY", s, g.maprange(g.math("ABSOLUTE", ox_), SILL[shot]["fade"][0], SILL[shot]["fade"][1],
+                                             0.0, 1.0, "SMOOTHSTEP"))
+    if shot == 13:
+        s = g.math("MULTIPLY", s, window_calm(g, *CALM_13))
+    lg = LINE_GLOSSY[shot]
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    keep = g.maprange(z, lg[0], lg[1], lg[2], lg[3], "SMOOTHSTEP")
+    s = g.math("MULTIPLY", s, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", lp.outputs["Is Glossy Ray"],
+                                                                 g.math("SUBTRACT", 1.0, keep))))
+    e = nt.nodes.new("ShaderNodeEmission"); e.inputs["Color"].default_value = (*LINE_COL, 1)
     nt.links.new(s, e.inputs["Strength"])
     # additive light film over the plaster: switched off it is invisible (no dark line during the ramp)
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
@@ -305,60 +378,88 @@ def build_wall(coll, mat):
     return o
 
 
-def build_slot(coll, mat):
-    """The slot runs down the wall and follows the cove sweep to its foot: one continuous peach line
-    from the top of frame to the floor (offset SLOT_OFF along the surface normal)."""
-    prof = [p for p in _profile()[1:] if p[1] <= SLOT_TOP + 1e-6]          # cove foot -> wall
-    prof = prof + [(WALL_Y, SLOT_TOP)]
-    pts = []
-    for i, (y, z) in enumerate(prof):
-        if z <= COVE_R + 1e-6 and y < WALL_Y - 1e-6:                        # on the arc: radial normal
-            n = Vector((0.0, COVE_Y - y, COVE_R - z)).normalized()
-        else:
-            n = Vector((0.0, -1.0, 0.0))
-        pts.append(Vector((0.0, y, z)) + n * SLOT_OFF)
-    w = SLOT_W / 2
-    verts, faces, vs = [], [], [0.0]
-    for i in range(1, len(pts)):
-        vs.append(vs[-1] + (pts[i] - pts[i - 1]).length)
-    for p in pts:
-        verts += [(SLOT_X - w, p.y, p.z), (SLOT_X + w, p.y, p.z)]
-    for i in range(len(pts) - 1):
-        faces.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
-    me = bpy.data.meshes.new(P + "Slot")
+def _strip(coll, mat, name, verts, uvs):
+    """Quad strip from vertex pairs; uvs per vertex (u across, v along)."""
+    faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(verts) // 2 - 1)]
+    me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)
     uv = me.uv_layers.new(name="UVMap")
     for poly in me.polygons:
         for li in poly.loop_indices:
-            vi = me.loops[li].vertex_index
-            uv.data[li].uv = (vi % 2, vs[vi // 2])
+            uv.data[li].uv = uvs[me.loops[li].vertex_index]
     me.update()
-    # face the room (-Y / up)
-    if me.polygons[len(me.polygons) - 1].normal.y > 0:
+    if me.polygons[len(me.polygons) - 1].normal.y > 0:     # face the room (-Y / up)
         me.flip_normals()
     me.shade_smooth()
     me.materials.append(mat)
-    o = bpy.data.objects.new(P + "Slot", me); coll.objects.link(o)
+    o = bpy.data.objects.new(name, me); coll.objects.link(o)
     _emitter_vis(o)
     return o
 
 
+def build_jamb(coll, mat, name, x, w, top):
+    """A jamb runs down the wall and follows the cove sweep to its foot: one continuous line from
+    the lintel to the floor (offset LINE_OFF along the surface normal)."""
+    prof = [p for p in _profile()[1:] if p[1] <= top + 1e-6] + [(WALL_Y, top)]   # cove foot -> lintel
+    pts = []
+    for (y, z) in prof:
+        if z <= COVE_R + 1e-6 and y < WALL_Y - 1e-6:                        # on the arc: radial normal
+            n = Vector((0.0, COVE_Y - y, COVE_R - z)).normalized()
+        else:
+            n = Vector((0.0, -1.0, 0.0))
+        pts.append(Vector((0.0, y, z)) + n * LINE_OFF)
+    vs = [0.0]
+    for i in range(1, len(pts)):
+        vs.append(vs[-1] + (pts[i] - pts[i - 1]).length)
+    verts, uvs = [], []
+    for p, v in zip(pts, vs):
+        verts += [(x - w / 2, p.y, p.z), (x + w / 2, p.y, p.z)]
+        uvs += [(0.0, v), (1.0, v)]
+    return _strip(coll, mat, name, verts, uvs)
+
+
+def build_lintel(coll, mat, name, x0, x1, z, w):
+    """Horizontal reveal between the jambs' inner edges (no overlap: the film is additive)."""
+    y = WALL_Y - LINE_OFF
+    verts = [(x0, y, z - w / 2), (x0, y, z + w / 2), (x1, y, z - w / 2), (x1, y, z + w / 2)]
+    uvs = [(0.0, 0.0), (1.0, 0.0), (0.0, x1 - x0), (1.0, x1 - x0)]
+    return _strip(coll, mat, name, verts, uvs)
+
+
+def build_sill(coll, mat, name, x0, x1, zc, w):
+    """Horizontal reveal ON the cove sweep at height zc (band +-w/2 measured along the arc), offset
+    LINE_OFF along the radial normal; split into 3 columns so the x fade has vertices to ride on."""
+    def arc_pt(z):
+        a = math.asin(max(-1.0, min(1.0, (z - COVE_R) / COVE_R)))
+        y, zz = COVE_Y + COVE_R * math.cos(a), COVE_R + COVE_R * math.sin(a)
+        n = Vector((0.0, COVE_Y - y, COVE_R - zz)).normalized()
+        return Vector((0.0, y, zz)) + n * LINE_OFF
+    lo, hi = arc_pt(zc - w / 2), arc_pt(zc + w / 2)
+    xs = [x0 + (x1 - x0) * i / 12 for i in range(13)]
+    verts, uvs = [], []
+    for x in xs:                       # pairs (lo, hi) along x: u across the band, v = metres along x
+        verts += [(x, lo.y, lo.z), (x, hi.y, hi.z)]
+        uvs += [(0.0, x - x0), (1.0, x - x0)]
+    return _strip(coll, mat, name, verts, uvs)
+
+
 # ------------------------------------------------------------------ entry point
 def apply(ctx, shot):
-    """Calibration (640x360 16 spp, sRGB luma of 7-px columns): wall in the gaps (shot 12, x 95 %)
-    150 at the top of frame falling monotonically to ~105-97 at the cove foot; shot 13 left edge
-    151 -> 110 (cove top) -> 95 (cove foot), floor under the wall ~75 (as MAC_BG=off). Wall R/B 1.61
-    (approved world 1.52). Shot 12 bottom 10 % within -4 luma of MAC_BG=off and darkening toward the
-    edge. Can body changes < 0.05 %. Slot peak sRGB (210,172,142) near the top, ~0.9x at the horizon."""
     coll = _coll("BG7")
-    plaster, spill_on = mat_plaster(slot_spill=(shot == 13), glossy_keep=GLOSSY_KEEP[shot])
+    plaster, spill_on = mat_plaster(shot)
     build_wall(coll, plaster)
-    _area(coll, "LGT_BG7_CeilingCove", COVE_LOC, COVE_AIM, 5.0, 0.10, COVE_W, COVE_COL,
+    _area(coll, "LGT_BG7_CeilingCove", COVE_LOC, COVE_AIM, 5.0, 0.10, COVE_W[shot], COVE_COL,
           receivers=coll, glossy=False)
-    if shot == 13:
-        smat, slot_on = mat_slot()
-        build_slot(coll, smat)
-        _key_value(plaster.node_tree, spill_on, SLOT_ON)
-        _key_value(smat.node_tree, slot_on, SLOT_ON)
+    P_ = PORTAL[shot]
+    lmat, line_on = mat_line(shot)
+    (xa, xb), w, top = P_["xs"], P_["w"], P_["top"]
+    build_jamb(coll, lmat, P + "PortalJambL", xa, w, top + w / 2)
+    build_jamb(coll, lmat, P + "PortalJambR", xb, w, top + w / 2)
+    if P_["lintel"]:
+        build_lintel(coll, lmat, P + "PortalLintel", xa + w / 2, xb - w / 2, top, w)
+    if shot in SILL:
+        build_sill(coll, lmat, P + "PortalSill", xa + w / 2, xb - w / 2, SILL[shot]["z"], SILL[shot]["w"])
+    _key_value(plaster.node_tree, spill_on, LINE_ON[shot])
+    _key_value(lmat.node_tree, line_on, LINE_ON[shot])
     s, _, _ = lib.SHOT_TABLE[shot]
     ctx.sc.frame_set(s)

@@ -2,14 +2,15 @@
 
 World-fixed set centred on the hang point (the can floats at the origin, base z ~0.5, in shots 6-7):
   - SET_BG_arched_rotunda_Facet00..11 : 12 linked duplicates of one facet slab (1.42 x 4.2 x 0.30 m,
-        z -1.6..2.6), inner face at apothem 2.60 m, facet centres at phi_k = 16.5 + 30k deg + ROT[shot]
+        z -1.6..2.6), inner face at apothem 2.60 m, facet centres at phi_k = 16.5 + 30k deg + pivot rot
         (bearing from +Y toward +X). Each facet is pierced by one round-headed opening (0.56 m wide,
-        sill z -0.45, spring z 0.22, crown z 0.50). The slab is built from a 2D curve with a hole (no
+        sill z -0.45; spring/crown z 0.40/0.68 in shot 6 (50 mm, looks up early: tall windows run out of
+        frame instead of clipped domes), 0.22/0.50 in shot 7 (100 mm: the head stays in frame)). The slab is built from a 2D curve with a hole (no
         booleans), plus a 0.04 m proud impost band at the spring line and a 0.06 m sill ledge, so the
         arches read as windows in a thick wall. The reveal faces carry MAT_BG_Rotunda_Reveal: darker
-        at the wall face (0.72x), glowing warmer only toward the light-window (zero-noise shader spill).
+        at the wall face (0.55x s06, 0.50x s07), glowing warmer only toward the light-window (zero-noise shader spill).
   - SET_BG_arched_rotunda_Glow00..11  : arch-shaped emissive light-boxes behind each opening
-        (apothem 3.00), peach at the sill -> pearl at the crown, with a visible soft hotspot.
+        (apothem 3.00), peach at the sill -> light peach at the crown, with a visible soft hotspot.
         Seen, never sampled.
   - LGT_BG3_Top : one large overhead disk (open-roof skylight), receiver- AND blocker-linked to BG3,
         so the 48 m SET_Floor (kept for glossy/shadow rays by s06/s07) does not shadow the lower walls,
@@ -17,12 +18,19 @@ World-fixed set centred on the hang point (the can floats at the origin, base z 
 Plaster shading cues (shader only): facet-corner crease (|x| > 0.59 m -> 0.86x), a per-facet tone from
 its orientation (facet breaks register during the orbit), a faint halation around each opening and a
 camera-ray-only -8 % corner vignette.
-Shot 6: a screen-space window_calm mask dims glows/spill/halation in the upper-left 'WAKE' zone.
-Shot 7: the rotunda is turned -6 deg (the arch opens right of the can, behind the shard burst; the
-left arch stays out of the can silhouette until the cut) and the light-boxes run 0.80x, peachier, so
-the pearl can always separates by value and hue.
+All facets / light-boxes hang off SET_BG_arched_rotunda_Pivot (keyed set rotation, see ROT_KEYS):
+Shot 6: still through f600 (f580: two arches flank the can), eases to -7 deg by f640 so the can sits
+on the pier between two arches. Hero priority (round 2): light-boxes 0.85x, peach crowns, every window
+>= 10 % below the can body; low lift + upper-wall falloff (TOPFADE) restore depth (frame mean ~100-108,
+std 35-39 luma, upper third ~15 % below the mid-wall). Crowns are peach.
+Shot 7 (100 mm f/8): set rotation -5.8 (f694) -> -7.6 deg (f800): a full arch beside the intact cube at
+f694, then the left jamb + dark reveal runs through the shard cluster (x ~0.58 at f740, ~0.70 at f800)
+so the ice refracts a light/dark edge. Light-boxes 0.86x (~150 luma, <= 0.9x the can body), glow/wall
+~1.45. SET_S6_RefractEnv (transmission-only cyc) is grown past the rotunda so ice/liquid refract the set.
+Plaster noise lives in object space + a per-facet offset (no swimming while the set rotates).
 
-Calibrated offline (see the notes at the constants). Cost ~ +0.3-0.9 s/frame at 480x270 8 spp.
+Calibrated offline (see the notes at the constants). Cost ~ +0.9 s/frame at 480x270 8 spp
+(s06 ~3.1 s, s07 ~3.6 s per frame total, 4 CPU cores).
 """
 import math
 
@@ -38,9 +46,20 @@ THICK = 0.30
 FACET_W = 1.42
 Z_BOT, Z_TOP = -1.6, 2.6
 PHI0 = [16.5 + 30.0 * k for k in range(12)]
-ROT = {6: 0.0, 7: -6.0}     # shot 7: arch opening starts just right of the can at the impact
+# Set rotation (deg), keyed on SET_BG_arched_rotunda_Pivot. Shot 6: still through f600 (f580: two arches
+# flank the can), then eases to -7 so at f640 the crown clears the can's top / tab (arches flank it
+# again). Shot 7: ROT7_A + ROT7_B * k(u), k = the camera's own push/drift ease, so the arch opening
+# stays centred behind the shard burst (x ~0.69-0.77 of frame) from the approach to f800 instead of
+# sliding out to the right with the camera drift.
+ROT_KEYS = {6: [(480, 0.0), (600, 0.0), (640, -7.0), (660, -7.0)]}
+ROT7_A, ROT7_B = -5.4, -2.2
 OPEN_HW = 0.28              # opening half width (= arch radius)
-SILL, SPRING = -0.45, 0.22  # crown = SPRING + OPEN_HW = 0.50
+SILL, SPRING = -0.45, 0.22  # crown = SPRING + OPEN_HW = 0.50 (shot 7; shot 6 uses SPRING_SHOT)
+# Shot 6 (50 mm) looks UP at the wall early in the orbit (frame bottom ~z 0.1 at f500): with a 0.50 m crown
+# only the heads showed, clipped by the bottom edge (read as domes / tombstones). Taller openings there show
+# head + jambs running out of frame = an arched window. Shot 7 (100 mm, frame z ~0.0-0.64) keeps 0.22 so
+# the round head stays in frame.
+SPRING_SHOT = {6: 0.40, 7: 0.22}
 GLOW_R = 3.00               # light-box apothem
 GLOW_SCALE = 1.70           # light-box outline vs opening (1.25 in the spec: oblique rays missed it)
 GLOW_DROP = 0.35            # light-box continues below the sill (views looking down through the opening)
@@ -49,29 +68,43 @@ SILL_H, SILL_D, SILL_HW = 0.06, 0.06, 0.36
 
 # Plaster (spec) and calibrated light
 PLASTER_RAMP = [(0.0, (0.36, 0.27, 0.22)), (0.45, (0.50, 0.39, 0.32)), (1.0, (0.55, 0.43, 0.35))]
-LIFT = 0.10                 # limewash glow = Base * LIFT (emission, not sampled)
-BOUNCE = 0.15               # extra warm lift toward the void below (z 0.2 -> -1.2); was 0.36 (flattened
-                            # the skylight falloff)
-SECONDARY = 0.40            # non-camera rays: plaster radiance proxy = base * SECONDARY + lift
+LIFT = {6: 0.05, 7: 0.035}   # limewash glow = Base * LIFT (emission, not sampled)
+BOUNCE = {6: 0.18, 7: 0.05}  # extra warm lift toward the void below (z 0.2 -> -1.2); shot 7 lower so the
+                            # wall face around the opening drops ~20 % and the window reads through f/8
+SECONDARY = {6: 0.30, 7: 0.40}   # non-camera rays: plaster radiance proxy = base * SECONDARY + lift
 FLOOR_FILL = 0.06           # SET_Floor (hidden from the camera, kept for glossy/shadow rays) blocks world and
                             # rig light below z 0: cancels that step (otherwise it reads as a ledge)
 CORNER = 0.86               # facet-corner crease: |x| 0.59 -> 0.71 smoothstep to this factor
 ORIENT = 0.09               # per-facet tone: 1 + ORIENT * dot(N, ORIENT_DIR)
 ORIENT_DIR = (-0.6, -0.8, 0.0)
+# Render budget: the 3 cm trowel-grain bump is ~8 px and sits under 13-40 px of DOF blur in both shots
+# (invisible) but cost ~0.6 s/frame: off. Mottling at detail 2 reads the same through the blur.
+GRAIN = False
+MOTTLE_DETAIL = 2.0
 VIGNETTE = 0.92             # camera rays only: plaster at the frame corners
-REVEAL_DARK = 0.72          # reveal base at the wall face (-> 1.0 at the window end)
+REVEAL_DARK = {6: 0.55, 7: 0.40}   # reveal base at the wall face (-> 1.0 at the window end): dark jambs
 SPILL = (1.0 * 0.16, 0.74 * 0.16, 0.56 * 0.16)
 HALO = (1.0 * 0.05, 0.80 * 0.05, 0.66 * 0.05)   # halation on the wall face around each opening
 HALO_W = 0.12
-TOP_W = 130.0               # LGT_BG3_Top (W)
+TOP_W = {6: 70.0, 7: 118.0}   # LGT_BG3_Top (W)
 TOP_COLOR = (1.0, 0.93, 0.86)
 # light-box colours per shot: (sill, crown, gain)
-GLOW = {6: ((1.0 * 0.47, 0.64 * 0.47, 0.45 * 0.47), (1.0 * 0.60, 0.90 * 0.60, 0.82 * 0.60), 1.0),
-        7: ((1.0 * 0.47, 0.62 * 0.47, 0.44 * 0.47), (1.0 * 0.60, 0.76 * 0.60, 0.60 * 0.60), 0.80)}
-EARLY_FADE = {6: ((480, 525, 560), (0.0, 0.30, 0.55))}   # frames on/hold/off; window y 0->0.30: x0.55->1
+# crowns are peach, never pearl: the pearl can keeps its own hue against the windows
+# hero priority: every light-box measures >= 10 % below the can body (8-bit luma) in every test frame
+GLOW = {6: ((1.0 * 0.47, 0.64 * 0.47, 0.45 * 0.47), (1.0 * 0.47, 0.78 * 0.47, 0.62 * 0.47), 0.85),
+        7: ((1.0 * 0.47, 0.62 * 0.47, 0.44 * 0.47), (1.0 * 0.50, 0.76 * 0.50, 0.60 * 0.50), 0.86)}
+# upper-wall falloff (all rays): plaster albedo x 1 -> TOPFADE[2] from world z [0] -> [1]. The upper third of
+# frame sits ~15 % below the mid-wall, so the frame keeps depth instead of a flat lifted field.
+TOPFADE = {6: (0.25, 1.05, 0.84), 7: (0.20, 0.85, 0.80)}
+# frames on/hold/off; window y y0 -> y1: x lo_k -> hi_k. Through f540 the arch heads rising from the
+# bottom edge stay >= 10 % darker than the can body (measured) and warmer, so they read as window heads.
+EARLY_FADE = {6: ((480, 540, 575), (0.0, 0.35, 0.88, 0.94))}
 HOT_R, HOT_LO, HOT_HI = 0.60, 0.75, 1.15        # light-box hotspot (radius m, edge, centre)
 # window_calm (shot 6 only): Window x 0-0.45, y 0.60-1.0, soft 0.12, floor 0.20
-CALM = {6: (0.0, 0.45, 0.60, 1.0, 0.12, 0.20)}   # floor 0.35 in the spec measured 1.36x std at f640
+# The MG word "WAKE" was dropped with the VO (PROGRESS.md); no text zone lies in f480-810, so the
+# upper-left calm mask is off (it turned the f640 arch into a featureless slab). Kept as a hook.
+CALM = {}
+REFRACT_SET = {6: 1.8, 7: 1.8}   # SET_S6_RefractEnv scale (see apply)
 CALM_FIELD = (0.25, 0.163, 0.125)  # ~ the wall's linear value around the arch crowns in the WAKE zone
 
 
@@ -212,11 +245,15 @@ def mat_plaster(name, shot, reveal=False, calm=None):
     _, _, wz = g.sep(geo.outputs["Position"])
     tc = nt.nodes.new("ShaderNodeTexCoord")
     lx, ly, lz = g.sep(tc.outputs["Object"])
+    # texture space: object coords + a per-facet offset (the set rotates in both shots, world-space
+    # noise would swim across the plaster; linked duplicates would otherwise share one pattern)
+    oi = nt.nodes.new("ShaderNodeObjectInfo")
+    tex_p = g.vmath("ADD", tc.outputs["Object"], g.scale((37.0, 53.0, 11.0), oi.outputs["Random"]))
     tone = g.ramp(g.maprange(wz, -1.0, 2.0), PLASTER_RAMP)
     # limewash mottling: large soft clouds +-4 %, fine trowel grain, world-space so facets differ
     nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1.6
-    nz.inputs["Detail"].default_value = 4.0; nz.inputs["Roughness"].default_value = 0.55
-    nt.links.new(geo.outputs["Position"], nz.inputs["Vector"])
+    nz.inputs["Detail"].default_value = MOTTLE_DETAIL; nz.inputs["Roughness"].default_value = 0.55
+    nt.links.new(tex_p, nz.inputs["Vector"])
     k = g.maprange(nz.outputs["Fac"], 0.3, 0.7, 0.95, 1.04)
     # facet-corner crease (concave corner occlusion) and a per-facet tone from its orientation
     k = g.math("MULTIPLY", k, g.maprange(g.math("ABSOLUTE", lx), FACET_W / 2 - 0.12, FACET_W / 2,
@@ -225,15 +262,19 @@ def mat_plaster(name, shot, reveal=False, calm=None):
                                                        g.vmath("DOT_PRODUCT", geo.outputs["True Normal"],
                                                                Vector(ORIENT_DIR).normalized()))))
     if reveal:
-        k = g.math("MULTIPLY", k, g.maprange(lz, -0.15, 0.12, REVEAL_DARK, 1.0, interp="SMOOTHSTEP"))
+        k = g.math("MULTIPLY", k, g.maprange(lz, -0.15, 0.12, REVEAL_DARK[shot], 1.0, interp="SMOOTHSTEP"))
+    if shot in TOPFADE:
+        z0, z1, f1 = TOPFADE[shot]
+        k = g.math("MULTIPLY", k, g.maprange(wz, z0, z1, 1.0, f1, interp="SMOOTHSTEP"))
     base = g.scale(tone, k)
-    gr = nt.nodes.new("ShaderNodeTexNoise"); gr.inputs["Scale"].default_value = 38.0
-    gr.inputs["Detail"].default_value = 6.0
-    nt.links.new(geo.outputs["Position"], gr.inputs["Vector"])
-    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.08
-    bump.inputs["Distance"].default_value = 0.002
-    nt.links.new(gr.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
-    lift = g.math("ADD", LIFT, g.maprange(wz, 0.2, -1.2, 0.0, BOUNCE, interp="SMOOTHSTEP"))
+    if GRAIN:
+        gr = nt.nodes.new("ShaderNodeTexNoise"); gr.inputs["Scale"].default_value = 38.0
+        gr.inputs["Detail"].default_value = 6.0
+        nt.links.new(tex_p, gr.inputs["Vector"])
+        bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.08
+        bump.inputs["Distance"].default_value = 0.002
+        nt.links.new(gr.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    lift = g.math("ADD", LIFT[shot], g.maprange(wz, 0.2, -1.2, 0.0, BOUNCE[shot], interp="SMOOTHSTEP"))
     lift = g.math("ADD", lift, g.maprange(wz, 0.0, -0.01, 0.0, FLOOR_FILL))
     gain = GLOW[shot][2]
     mask = window_calm(g, *calm) if calm is not None else None
@@ -258,7 +299,7 @@ def mat_plaster(name, shot, reveal=False, calm=None):
     # (+3 s/frame measured). Camera rays get the real plaster BSDF; every other ray (diffuse bounce,
     # the can's glossy reflection) sees a matching radiance proxy and terminates there: zero noise.
     proxy = nt.nodes.new("ShaderNodeEmission"); proxy.inputs["Strength"].default_value = 1.0
-    nt.links.new(g.vmath("ADD", g.scale(base, SECONDARY), em), proxy.inputs["Color"])
+    nt.links.new(g.vmath("ADD", g.scale(base, SECONDARY[shot]), em), proxy.inputs["Color"])
     lp = nt.nodes.new("ShaderNodeLightPath")
     mix = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
@@ -276,9 +317,10 @@ def mat_glow(name, shot, calm=None):
     N.remove(N["Principled BSDF"])
     tc = N.new("ShaderNodeTexCoord")
     x, y, _ = g.sep(tc.outputs["Object"])
-    # the visible part (through the opening) spans y 0 .. 0.95 m: ramp across that, not the whole box
-    col = g.ramp(g.maprange(y, 0.0, 0.95), [(0.0, lo), (1.0, hi)])
-    rel = g.vmath("SUBTRACT", tc.outputs["Object"], (0.0, 0.60, 0.0))
+    # the visible part (through the opening) spans y 0 .. crown - sill: ramp across that, not the whole box
+    vis_h = SPRING + OPEN_HW - SILL
+    col = g.ramp(g.maprange(y, 0.0, vis_h), [(0.0, lo), (1.0, hi)])
+    rel = g.vmath("SUBTRACT", tc.outputs["Object"], (0.0, 0.63 * vis_h, 0.0))
     gs = N.new("ShaderNodeTexGradient"); gs.gradient_type = "SPHERICAL"
     nt.links.new(g.scale(rel, 1.0 / HOT_R), gs.inputs["Vector"])
     hot = g.maprange(gs.outputs["Fac"], 0.0, 1.0, HOT_LO, HOT_HI, interp="SMOOTHSTEP")
@@ -286,14 +328,15 @@ def mat_glow(name, shot, calm=None):
     if shot in EARLY_FADE:
         # opening frames of the orbit look up: only the arch heads rise from the bottom edge. Fade the
         # light-boxes toward the bottom of frame there so they read as window heads, not tombstones.
-        (fa, fb, fc), (y0, y1, lo_k) = EARLY_FADE[shot]
+        (fa, fb, fc), (y0, y1, lo_k, hi_k) = EARLY_FADE[shot]
         t = N.new("ShaderNodeValue")
         for f, v in ((fa, 1.0), (fb, 1.0), (fc, 0.0)):
             t.outputs[0].default_value = v
             t.outputs[0].keyframe_insert("default_value", frame=f)
         wy = g.sep(tc.outputs["Window"])[1]
         fade = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", t.outputs[0],
-                                              g.maprange(wy, y0, y1, 1.0 - lo_k, 0.0, interp="SMOOTHSTEP")))
+                                              g.maprange(wy, y0, y1, 1.0 - lo_k, 1.0 - hi_k,
+                                                         interp="SMOOTHSTEP")))
         col = g.scale(col, fade)
     if calm is not None:
         # calm the contrast, not the light: pull the glow toward the wall field (a plain multiply
@@ -348,7 +391,7 @@ def _facet_mesh(mats):
     n_rev = 0
     for pg in me.polygons:
         c = pg.center
-        if abs(pg.normal.z) < 0.3 and abs(c.x) < 0.30 and -0.47 < c.y < 0.52:
+        if abs(pg.normal.z) < 0.3 and abs(c.x) < 0.30 and SILL - 0.02 < c.y < SPRING + OPEN_HW + 0.02:
             pg.material_index = 1; n_rev += 1
         else:
             pg.material_index = 0
@@ -391,8 +434,22 @@ def _basis(phi_deg, r):
     return M
 
 
+def _rot_keys(shot):
+    if shot == 7:
+        s, e = 660, 810
+        out = []
+        for f in range(s, e + 1, 3):
+            u = (f - s) / (e - s)
+            k = 0.55 * u + 0.45 * (3 * u * u - 2 * u ** 3)      # = s07 camera push / drift ease
+            out.append((f, ROT7_A + ROT7_B * k))
+        return out, "LINEAR"
+    return ROT_KEYS.get(shot, [(0, 0.0)]), None
+
+
 # ------------------------------------------------------------------ entry
 def apply(ctx, shot):
+    global SPRING
+    SPRING = SPRING_SHOT.get(shot, SPRING)
     sc = ctx.sc
     keep_f = sc.frame_current
     assert ctx.floor.visible_camera is False, "s06/s07 hide SET_Floor from the camera; never re-enable it"
@@ -403,14 +460,31 @@ def apply(ctx, shot):
     me = _facet_mesh([plaster, reveal])
     glow_m = mat_glow("MAT_BG_Rotunda_ArchGlow", shot, calm=calm)
     glow_me = _glow_mesh(P + "GlowMesh"); glow_me.materials.append(glow_m)
+    pivot = bpy.data.objects.new(P + "Pivot", None); coll.objects.link(pivot)
     for k, phi0 in enumerate(PHI0):
-        phi = phi0 + ROT.get(shot, 0.0)
         o = bpy.data.objects.new(f"{P}Facet{k:02d}", me); coll.objects.link(o)
-        o.matrix_world = _basis(phi, APOTHEM + THICK / 2)
+        o.parent = pivot
+        o.matrix_basis = _basis(phi0, APOTHEM + THICK / 2)
         gl = bpy.data.objects.new(f"{P}Glow{k:02d}", glow_me); coll.objects.link(gl)
-        M = _basis(phi, GLOW_R); M.translation.z = SILL
-        gl.matrix_world = M                       # +Z (normal) points outward: emission is two-sided
+        M = _basis(phi0, GLOW_R); M.translation.z = SILL
+        gl.parent = pivot
+        gl.matrix_basis = M                       # +Z (normal) points outward: emission is two-sided
         _emitter_vis(gl)
-    _area_disk(coll, "LGT_BG3_Top", (0.0, 0.0, 4.0), (0.0, 0.0, 0.0), 3.5, TOP_W, TOP_COLOR,
+    # bearing phi runs from +Y toward +X (clockwise from above) = a negative rotation about +Z
+    keys, interp = _rot_keys(shot)
+    for f, deg in keys:
+        pivot.rotation_euler = (0.0, 0.0, -math.radians(deg))
+        pivot.keyframe_insert("rotation_euler", index=2, frame=f)
+    if interp:
+        import lib
+        lib.set_interp(pivot, interp)
+    # The shots' refraction cyc (SET_S6_RefractEnv, r 2.0, transmission rays only) sits INSIDE the rotunda,
+    # so ice / liquid / drops refracted a plain taupe sphere, not the set: shards on a flat field lose their
+    # dark refraction edges. Grow it past the light-boxes (r 3.6): it stays the open sky / floor for rays
+    # leaving through the roof or below, and the ice now refracts the jambs, reveals and windows.
+    env = bpy.data.objects.get("SET_S6_RefractEnv")
+    if env is not None and shot in REFRACT_SET:
+        env.scale = (REFRACT_SET[shot],) * 3
+    _area_disk(coll, "LGT_BG3_Top", (0.0, 0.0, 4.0), (0.0, 0.0, 0.0), 3.5, TOP_W[shot], TOP_COLOR,
                receivers=coll, blockers=coll, glossy=False)
     sc.frame_set(keep_f)

@@ -2,11 +2,13 @@
 
 World-fixed set (shot 11 turns the can and podium, never the set):
   - SET_BG_bg_travertine_apse_Apse : a 180 deg revolved profile about the vertical axis through
-        (0, 0.10): a floor lip (r 1.10 -> 1.15 at z 0.0005, just above SET_Floor), a wide cove
+        (0, 0.10): a 1 cm floor lip (r 1.14 -> 1.15 at z 0.0005, just above SET_Floor), a wide cove
         quarter-arc (centre r 1.15 / z 0.30, radius 0.30) up to r 1.45, then a vertical wall to z 1.2. So the
         glossy floor runs into the stone through one continuous warm curve: no horizon line.
-        Solidify 0.06 behind the surface. No booleans. Honed travertine: fine strata (0.12 m) plus
-        broad bedding (0.33 m) that survives the defocus, a cream / umber drift and stretched pores.
+        Solidify 0.06 behind the surface. No booleans. Honed travertine in the approved rosy taupe:
+        fine strata (0.12 m) plus strong broad bedding (0.33 m) that survives the defocus, a small
+        cream / umber drift and stretched pores. A cove fill term (emission, Z < 0.28) keeps the wall
+        foot from reading as a dark baseboard crease.
   - SET_BG_bg_travertine_apse_HaloArc : a 4 cm emissive band inlaid 3 mm proud of the apse,
         the upper half of an upright elliptical annulus (horizontal radii 0.32/0.36, vertical
         0.50/0.54) centred on the wall at (u 0, z 0), where u = arc length along the wall. The tall
@@ -20,13 +22,19 @@ World-fixed set (shot 11 turns the can and podium, never the set):
         floor, peach sweep, ripple kick and shot 11's strip card are untouched.
 
 Timing (read from s10): the halo glows dimly while the can falls through it; on the landing thud
-(s10.IMPACT_F = 1233) the light races up both legs (IMPACT-1 -> IMPACT+9; the visible run up to the frame top takes ~6 frames), with a
-brief swell (peak 1.35 at IMPACT+8). In shot 11 the arc is fully lit, Glow 0.12 at the cut, rising
-to 0.45 by f1440 and easing back to 0.12 by f1589, so the lone leg fragments at the orbit ends
-stay calm and the s10 -> s11 cut does not jump.
+(s10.IMPACT_F = 1233) the light races up both legs (IMPACT-1 -> IMPACT+9; the visible run up to the frame top
+takes ~6 frames) and holds at Glow 1.0 (no swell: the landing peak stays under the can body), then eases to
+0.62 by f1409. Shot 11 opens on the same 0.62 (no pop at the cut) with the lower legs (s < 0.6) held at x0.6
+while the right leg runs beside the can's edge (LegCap, freed by f1470), rises to 0.75 and ends at 0.72, so
+the halo is still clearly lit at the end of the turntable (Glow x HALO_STRENGTH there 0.29 vs 0.40 at landing).
 
-Value budget (light look): apse field ~linear 0.20-0.33 (R), warm R>G>B; halo <= ~0.6 linear after
-defocus (sRGB <= 215), below the pearl can's highlights.
+Stone (round 2): fine strata weight cut to 0.15, bed veins less stretched (Z x5) and broad bedding with a
+stronger, detailed phase wobble (x4.0, Detail 2) so the beds wander in thickness, plus a large
+non-horizontal mottle (+-6 %): honed travertine, not panelling / blinds.
+
+Value budget (light look): wall ~sRGB (125-130, 97-102, 83-88), G/R ~0.78 like the old rosy taupe world;
+halo peak at the landing measured 190 R (s10_f1240/1241), below the pearl can body (~225).
+Cost: ~2.5 s/frame at 480x270 8 spp (bg off ~1.7 s).
 """
 import math
 
@@ -42,7 +50,7 @@ PFX = f"SET_BG_{ID}_"
 
 IMPACT = s10.IMPACT_F                    # 1233, landing thud
 AXIS_Y = 0.10                            # revolve axis (0, AXIS_Y)
-R_LIP0, R_WALL = 1.10, 1.45
+R_LIP0, R_WALL = 1.14, 1.45               # lip trimmed to 1 cm: the glossy floor (and its reflection) runs to the cove
 COVE_Z, COVE_R = 0.30, 0.30              # widened from 0.20: no soft horizon at the wall foot
 LIP_Z = 0.0005
 WALL_TOP = 1.2
@@ -54,10 +62,10 @@ PROUD = 0.003                            # halo band sits 3 mm in front of the s
 HALO_RX0, HALO_RX1, HALO_RZ0, HALO_RZ1 = 0.32, 0.36, 0.50, 0.54
 HALO_RXC, HALO_RZC = 0.34, 0.52
 HALO_COLOR = (1.0, 0.68, 0.48)           # tied to the MAC peach, not neon
-HALO_STRENGTH = 0.62                     # on top of HALO_BASE (frosted inlay); peak ~0.6 linear after defocus
+HALO_STRENGTH = 0.40                     # on top of HALO_BASE (frosted inlay); landing peak <= ~190 sRGB (well below the can body)
 HALO_IDLE = 0.08                         # dim glow before the thud (spec 0.22: too close to lit once on HALO_BASE)
 HALO_BASE = (0.21, 0.155, 0.125)         # the unlit frosted-glass inlay: a touch lighter / pearlier than the stone
-TRAV_BASE = (0.45, 0.345, 0.245)         # warmed + lowered from (0.56,0.44,0.36): calibrated, see apply()
+TRAV_BASE = (0.47, 0.325, 0.265)         # rosy taupe (old world G/R ~0.76 sRGB), not khaki: calibrated on renders
 STRATA_PERIOD = 0.12
 BROAD_PERIOD = 0.33
 VOID_SCALE, VOID_T = 25.0, 0.245         # Voronoi F1 pores: P(F1 < 0.245) ~ 6 %
@@ -66,18 +74,23 @@ LEG_END = 0.8
 LIFT = 0.04                              # limewash glow: Base * LIFT (emission)
 SPILL_RGB = (1.0, 0.70, 0.52)
 SPILL_K, SPILL_W = 0.07, 0.05            # halo spill on the stone: K * Glow * exp(-(d/W)^2)
-WASH_LOC, WASH_AIM = (-0.9, 0.35, 1.1), (0.2, 1.5, 0.25)
+WASH_LOC, WASH_AIM = (-0.9, 0.35, 1.1), (0.2, 1.5, 0.10)
 WASH_SIZE = (1.6, 0.5)
-WASH_E = 2.2                             # spec start 8.5 W measured +0.09..0.11 R (albedo 0.56) -> rescaled
-WASH_RGB = (1.0, 0.91, 0.83)
+WASH_E = 3.0                             # spec start 8.5 W measured +0.09..0.11 R (albedo 0.56) -> rescaled
+WASH_RGB = (1.0, 0.89, 0.84)
+COVE_K, COVE_H = 0.15, 0.28               # cove fill: Base * COVE_K * (1 - smoothstep(0, COVE_H, Z)), no dark crease at the wall foot
 
 # Halo keys per shot: Reveal (0 = only the dim idle glow, 1.1 = fully lit) and Glow (overall gain)
 KEYS = {
     10: dict(reveal=[(IMPACT - 1, 0.0), (IMPACT + 9, 1.10)], reveal_interp="LINEAR",
-             glow=[(IMPACT + 6, 1.0), (IMPACT + 8, 1.35), (IMPACT + 19, 1.0)], glow_interp="BEZIER"),
+             # small swell on the thud, settle, then ease down to the level shot 11 opens on (no pop at the cut)
+             glow=[(IMPACT + 6, 1.0), (IMPACT + 8, 1.0), (IMPACT + 19, 1.0), (1340, 0.95), (1409, 0.62)],
+             glow_interp="BEZIER"),
     11: dict(reveal=[(1410, 1.10)], reveal_interp="CONSTANT",
              # legs pass behind the can's top corners at the start / end of the orbit: held lower there
-             glow=[(1410, 0.12), (1440, 0.45), (1560, 0.45), (1589, 0.12)], glow_interp="BEZIER"),
+             glow=[(1410, 0.62), (1470, 0.75), (1560, 0.75), (1589, 0.72)], glow_interp="BEZIER",
+             # the right leg sits beside the can's edge at the cut: legs (s < 0.6) held at x0.6, freed by f1470
+             legcap=[(1410, 0.60), (1440, 0.60), (1470, 1.0)]),
 }
 
 
@@ -256,19 +269,19 @@ def mat_travertine(name, keys):
     cs = _math(N, L, "COSINE", ph)
     # bedding: the even strata are broken up by long, thin bed veins (noise stretched along the
     # beds) so the banding reads as stone, not as a regular stripe / wood panelling
-    mpv = N.new("ShaderNodeMapping"); mpv.inputs["Scale"].default_value = (0.5, 0.5, 11.0)
+    mpv = N.new("ShaderNodeMapping"); mpv.inputs["Scale"].default_value = (0.5, 0.5, 5.0)
     L(tc.outputs["Object"], mpv.inputs["Vector"])
-    nzv = N.new("ShaderNodeTexNoise"); nzv.inputs["Scale"].default_value = 1.4; nzv.inputs["Detail"].default_value = 1.0
+    nzv = N.new("ShaderNodeTexNoise"); nzv.inputs["Scale"].default_value = 1.4; nzv.inputs["Detail"].default_value = 2.0
     L(mpv.outputs["Vector"], nzv.inputs["Vector"])
-    cs = _math(N, L, "MULTIPLY_ADD", _math(N, L, "SUBTRACT", nzv.outputs["Fac"], 0.5), 3.2, _math(N, L, "MULTIPLY", cs, 0.45))
+    cs = _math(N, L, "MULTIPLY_ADD", _math(N, L, "SUBTRACT", nzv.outputs["Fac"], 0.5), 3.2, _math(N, L, "MULTIPLY", cs, 0.15))
     # broad bedding (~0.33 m): low-frequency tone bands that survive the background defocus
-    nzb = N.new("ShaderNodeTexNoise"); nzb.inputs["Scale"].default_value = 1.6; nzb.inputs["Detail"].default_value = 0.0
+    nzb = N.new("ShaderNodeTexNoise"); nzb.inputs["Scale"].default_value = 1.6; nzb.inputs["Detail"].default_value = 2.0
     L(tc.outputs["Object"], nzb.inputs["Vector"])
-    cb = _math(N, L, "COSINE", _math(N, L, "MULTIPLY_ADD", Z, 2 * math.pi / BROAD_PERIOD, _math(N, L, "MULTIPLY", nzb.outputs["Fac"], 2.5)))
-    cs = _math(N, L, "MULTIPLY_ADD", cb, 0.55, cs)
+    cb = _math(N, L, "COSINE", _math(N, L, "MULTIPLY_ADD", Z, 2 * math.pi / BROAD_PERIOD, _math(N, L, "MULTIPLY", nzb.outputs["Fac"], 4.0)))
+    cs = _math(N, L, "MULTIPLY_ADD", cb, 1.3, cs)
     mr = N.new("ShaderNodeMapRange")
     mr.inputs["From Min"].default_value = -1.0; mr.inputs["From Max"].default_value = 1.0
-    mr.inputs["To Min"].default_value = 0.90; mr.inputs["To Max"].default_value = 1.06
+    mr.inputs["To Min"].default_value = 0.78; mr.inputs["To Max"].default_value = 1.15
     mr.clamp = True
     L(cs, mr.inputs["Value"])
     # (the fine scale-7 cloudiness was dropped: it never survives the background defocus and cost ~0.2 s/frame)
@@ -283,12 +296,16 @@ def mat_travertine(name, keys):
     vm.inputs["To Min"].default_value = 1.0; vm.inputs["To Max"].default_value = 0.0
     L(vor.outputs["Distance"], vm.inputs["Value"])
     void = vm.outputs["Result"]
-    k = _math(N, L, "MULTIPLY", mr.outputs["Result"],
+    # large non-horizontal mottle (+-4 % value): cloudy honed-stone patches that cut across the beds
+    nzm = N.new("ShaderNodeTexNoise"); nzm.inputs["Scale"].default_value = 0.9; nzm.inputs["Detail"].default_value = 1.0
+    L(tc.outputs["Object"], nzm.inputs["Vector"])
+    mot = _math(N, L, "MULTIPLY_ADD", _math(N, L, "SUBTRACT", nzm.outputs["Fac"], 0.5), 0.24, 1.0)
+    k = _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", mr.outputs["Result"], mot),
               _math(N, L, "MULTIPLY_ADD", void, VOID_DARK - 1.0, 1.0))
     # large cream / umber drift (+-5 % on G and B) so the stone is not one flat colour
     nzc = N.new("ShaderNodeTexNoise"); nzc.inputs["Scale"].default_value = 1.2; nzc.inputs["Detail"].default_value = 0.0
     L(tc.outputs["Object"], nzc.inputs["Vector"])
-    dr = _math(N, L, "MULTIPLY", _math(N, L, "SUBTRACT", nzc.outputs["Fac"], 0.5), 0.28, clamp=False)
+    dr = _math(N, L, "MULTIPLY", _math(N, L, "SUBTRACT", nzc.outputs["Fac"], 0.5), 0.18, clamp=False)
     tint = N.new("ShaderNodeCombineXYZ"); tint.inputs[0].default_value = 1.0
     L(_math(N, L, "ADD", dr, 1.0), tint.inputs[1]); L(_math(N, L, "ADD", _math(N, L, "MULTIPLY", dr, 1.2), 1.0), tint.inputs[2])
     base = _vm(N, L, "SCALE", _vm(N, L, "MULTIPLY", TRAV_BASE, tint.outputs[0]), scale=k)
@@ -306,7 +323,11 @@ def mat_travertine(name, keys):
     up = _math(N, L, "GREATER_THAN", Z, -0.01)                    # upper half only (the arc is open below)
     glow = _value_node(nt, "Glow", keys["glow"], keys["glow_interp"])
     sp = _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", fall, up), _math(N, L, "MULTIPLY", glow, SPILL_K))
-    em = _vm(N, L, "ADD", _vm(N, L, "SCALE", base, scale=LIFT), _vm(N, L, "SCALE", SPILL_RGB, scale=sp))
+    cove = N.new("ShaderNodeMapRange"); cove.interpolation_type = "SMOOTHSTEP"
+    cove.inputs["From Min"].default_value = 0.0; cove.inputs["From Max"].default_value = COVE_H
+    cove.inputs["To Min"].default_value = LIFT + COVE_K; cove.inputs["To Max"].default_value = LIFT
+    L(Z, cove.inputs["Value"])
+    em = _vm(N, L, "ADD", _vm(N, L, "SCALE", base, scale=cove.outputs["Result"]), _vm(N, L, "SCALE", SPILL_RGB, scale=sp))
     L(em, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
     _no_light_sampling(m)
@@ -335,6 +356,14 @@ def mat_halo(name, keys):
                _math(N, L, "MULTIPLY", prof, HALO_STRENGTH))
     # legs dissolve toward the floor (x0.8 at s = 0) into their own floor reflections
     leg = _math(N, L, "MULTIPLY_ADD", _math(N, L, "DIVIDE", s, 0.30, clamp=True), 1.0 - LEG_END, LEG_END)
+    if "legcap" in keys:
+        # shot 11 only: the lower legs (s < 0.6) are held down while one runs beside the can's edge
+        cap = _value_node(nt, "LegCap", keys["legcap"], "BEZIER")
+        sm = N.new("ShaderNodeMapRange"); sm.interpolation_type = "SMOOTHSTEP"
+        sm.inputs["From Min"].default_value = 0.45; sm.inputs["From Max"].default_value = 0.65
+        L(s, sm.inputs["Value"])
+        L(cap, sm.inputs["To Min"]); sm.inputs["To Max"].default_value = 1.0
+        st = _math(N, L, "MULTIPLY", st, sm.outputs["Result"])    # glow only: the frosted inlay keeps its value
     col = _vm(N, L, "SCALE", _vm(N, L, "ADD", HALO_BASE, _vm(N, L, "SCALE", HALO_COLOR, scale=st)), scale=leg)
     em = N.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1.0
     L(col, em.inputs["Color"])

@@ -1,29 +1,35 @@
-"""MAC ATELIER, shot 8: beat-cut gallery, one light-and-material swatch per cut.
+"""MAC ATELIER, shot 8: beat-cut gallery, one light-and-material swatch per beat.
 
-Each beat cut of s08 lands on a different vignette of the same plaster/travertine gallery, placed
-camera-relative from the cut's own CAM_Main pose (so a re-timed s08 keeps the design right):
-  A  logo macro   _A_Lightbox : dark reeded light-box 1.4 x 0.6 m, 1.0 m from the lens, with two cool-pearl
-                  blades placed (by screen ray) in the slivers beside the can: dark-light-can-light-dark.
-  B  rim / lid    LGT_BG4_B_Pool : a defined warm spot pool (9 cm, blend 0.25) on the table beside the can,
-                  lower-left (screen-placed so claim 1's upper-left stays flat across the whole cut);
-                  receiver-linked to SET_Floor only (collection BG4_FloorOnly). No geometry.
-  C  liquid wave  _C_Wall plaster 2.6 x 0.5 m at 1.7 m + _C_Slot, a thin 1.5 cm horizontal glint on the
-                  wall's right half (peak below the can body); window_calm keeps the upper-left calm.
-  D  rings        _D_ColumnL/R fluted travertine columns (12 flutes, 0.8 m) + darker _D_Back plaster wall,
-                  grazed by LGT_BG4_D_Rake (receiver-linked to BG4_D). The column bases and their long floor
-                  reflections, bent by the refractive shockwave rings, carry the cut.
-  E  drip         _E_Wall deeper-tone plaster at 0.65 m (less defocus than 1.25 m) + _E_Arch, a tall
-                  round-topped light niche centred on the camera->drop line, crown just under the drop:
-                  a soft dome-topped glow the drop hangs over. Left half hard-masked (claim 2).
-Every object and light renders only inside its cut (lib.show_between). Emitters are seen, never
-sampled; spill on the plaster is shader emission (zero noise). Masked emitters (window_calm) fade to
-transparent, so the plaster behind shows instead of a black hole. The approved can rig is untouched.
+Seven swatches, one per beat (the brief's cuts f811+28k). s08 itself has five camera set-ups; its long drip tail
+(f924-989) carries swatches E, F and G, switched ON THE BEAT (f952 detach, f980 whip) like a light cue, with the
+left half of the frame identical across the E->F switch (claim 2 text, f924-978). If s08 is ever re-cut to seven
+set-ups (CUT_F / CUT_G), every cut simply gets the next swatch. All pieces are placed camera-relative from the cut's
+own CAM_Main pose (screen rays), so a re-timed s08 keeps the design right.
 
-Measured (640x360 16 spp, MAC_BG on vs off): can-body mean changes <= 0.8 % on every frame where the probe
-box is on the can; A blade peak sRGB ~185 (frame edge ~130); C slot peak 172-174 (can body ~190);
-D flutes alternate 112-190 across a column; E arch core 199 vs wall 143; text-zone std-dev ratio
-1.01-1.05 (claim 1, f840/845/852), 0.92-0.96 (f868/880), 0.48-0.49 (claim 2, f924/950).
-Cost ~ +0.4 s/frame at 480x270 8 spp.
+  A  f810-838  PEARL REEDED GLASS  backlit reeded pearl panel 1.0 m out, two warm blades in the slivers beside the
+                                   can (the old near-black reeds are gone: frame edges stay warm pearl, sRGB > 150).
+  B  f839-866  PEACH + BLUSH PEARL a blush-pearl satin lacquer table top (r 2.5 m) replaces the whole floor in view
+                                   (frame-wide, flat: claim-1 upper-left lifted ~+65 sRGB, std unchanged), lift grows on
+                                   the far floor so the whip-out (f862-866) stays light (top ~144 sRGB, old 71); plus a
+                                   champagne-peach lacquer block (glow #F7BC9E -> #FFE4CC, clear of the tab hue) 0.4 m out
+                                   on the right, its left edge at screen x 0.60 (clear of the tab silhouette).
+  C  f867-894  SAND                sandstone-sand plaster wall (1.7 m) + a 14 cm warm light band on the right half
+                                   (window_calm keeps claim 1's upper-left plain).
+  D  f895-923  TRAVERTINE          fluted travertine columns + plaster back wall, raked from screen-left (unchanged).
+  E  f924-951  CITRUS CREAM        citrus-cream plaster wall 0.65 m out + a round-topped glowing niche behind the drop.
+  F  f952-979  FROSTED GLASS       same wall; on the detach beat the niche gives way to a tall three-pane frosted glass
+                                   screen (cool pearl-white backlight) on the right half, behind the falling drop.
+  G  f980-989  BRUSHED METAL       a spun, polished-brushed champagne-metal floor disc under the can for the whip-down:
+                                   rough 0.10 radial anisotropy, so the can's streaked reflection stays readable
+                                   (can-column std ~21 vs 8.7 in round 1; frame mean ~192 vs 226).
+Every object renders only inside its window (lib.show_between). Emitters are seen, never sampled (no noise, no
+light on the can's diffuse); spill is shader emission. Masked emitters (window_calm) fade to transparent.
+
+Measured (640x360 16 spp, MAC_BG on vs off; round 1 unless noted): can-body mean change <= 0.06 %; claim-1 upper-left
+std-dev ratio 0.83-0.88 (f840/845/852, round 2), 0.42-0.92 (f868/880); claim-2 left-half ratio 0.26-0.63 (f924-975); background mean
+outside the can between neighbouring set-ups A->B 38, B->C 27, C->D 25, D->E 40 sRGB; E->F right half 34 (warm -> cool).
+A frame edges ~170 warm pearl. Round 2: B UL 108 -> 176 sRGB, f866 top 71 -> 144, F f965/975 delivered, G whip
+streaks restored. Cost: ~2.4 s/frame at 480x270 8 spp (4.5 s for build + first frame).
 """
 import math
 
@@ -39,36 +45,64 @@ ID = "gallery_swatches"
 P = f"SET_BG_{ID}_"
 Z = Vector((0.0, 0.0, 1.0))
 
+
+def _lin(hexs):
+    def c(v):
+        v /= 255.0
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    return tuple(c(int(hexs[i:i + 2], 16)) for i in (0, 2, 4))
+
+
 # ------------------------------------------------------------------ calibrated values
 PLASTER = (0.52, 0.41, 0.34)
 PLASTER_LIFT = 0.10
-BACK_LIFT_D = 0.12       # D back wall: darker than the columns so they (and their reflections) separate
+BACK_LIFT_D = 0.12
 TRAV = (0.56, 0.44, 0.35)
 TRAV_PERIOD = 0.06
-# A: dark reeded field + two cool-pearl blades centred in the slivers beside the can (screen x below)
-LB_REEDS = (0.11, 0.092, 0.083)
-LB_BLADE = (0.76, 0.69, 0.63)
-LB_BLADE_SX, LB_BLADE_W = (0.09, 0.91), 0.03   # blade centres in screen x at the sample frame; width (m)
-SLOT_COL, SLOT_S, SLOT_H = (1.0, 0.70, 0.50), 1.25, 0.015   # C: thin glint, peak below the can body
-SLOT_Z = 0.085
-SLOT_SPILL = 0.025
-# E: tall arched niche on a nearer wall, centred behind the falling drop, crown just under the can dome
-E_D = 0.65                                     # wall distance from the lens (m): blur 25 % instead of 33 %
-ARCH_COL, ARCH_S = (1.0, 0.74, 0.56), 0.8
-ARCH_W_FR, ARCH_CROWN_SY = 0.28, 0.36          # arch width (fraction of frame width), crown screen y (from bottom)
-ARCH_SPILL = 0.05
-E_TONE, E_LIFT = 0.62, 0.06                    # E wall sits 0.65 m out, close to the key: deeper plaster tone
-E_GRAD = 0.06                                  # faint vertical plaster gradient (lift +/-3 %) so E is not a CG void
-# B: a defined pool of light on the table, beside the lid in the free lower-left (claim 1 keeps the upper-left)
-POOL_W, POOL_COL = 100.0, (1.0, 0.76, 0.58)
-POOL_SXY, POOL_DIAM, POOL_H, POOL_BLEND = (0.36, 0.13), 0.09, 1.0, 0.25
+# A: pearl reeded glass
+LB_REEDS = (0.47, 0.39, 0.34)
+LB_PEARL = (0.03, 0.0, 0.02)                  # faint pearlescent rose/champagne drift across the panel
+LB_BLADE = (0.34, 0.27, 0.20)
+LB_BLADE_SX, LB_BLADE_W = (0.09, 0.91), 0.03
+# B: peach lacquer block
+B_D, B_H, B_W, B_DEPTH = 0.40, 0.08, 0.55, 0.06  # front face distance from the lens (m), height, width, depth
+B_SX0, B_EDGE_BACK = 0.60, 5                     # left edge at screen x B_SX0 on frame (cut end - B_EDGE_BACK):
+                                                 # the orbit slides it left during the cut, so it never enters claim 1
+B_LO, B_HI = _lin("F7BC9E"), _lin("FFE4CC")     # champagne-peach glow (clear of the tab's #FAA488 hue)
+B_BASE = (0.80, 0.60, 0.47)
+B_EMIT = 0.22
+# B: blush-pearl satin lacquer table top (the whole floor in view, whip frames included)
+BF_BASE = (0.44, 0.35, 0.31)
+BF_LIFT = 0.10
+BF_R = 2.5
+BF_FAR = 5.5                                     # lift x5.5 on the far floor (whip-out frames)
+# C: sand wall + warm light band
+SAND = (0.70, 0.51, 0.35)
+SAND_LIFT = 0.34
+BAND_COL, BAND_S = (1.0, 0.80, 0.56), 0.55
+BAND_Z, BAND_H, BAND_SX0 = 0.075, 0.12, 0.50
+# E/F: citrus-cream wall 0.65 m out
+E_D = 0.65
+CREAM = (0.66, 0.55, 0.42)
+E_TONE, E_LIFT, E_GRAD = 0.85, 0.10, 0.06
+ARCH_COL, ARCH_S = (1.0, 0.82, 0.56), 0.80
+ARCH_W_FR, ARCH_CROWN_SY = 0.28, 0.36
+ARCH_SPILL = 0.06
+# F: frosted glass screen
+F_COL, F_S = (1.0, 0.95, 0.90), 1.05
+F_SX0, F_SX1, F_PANES, F_MULL = 0.55, 1.10, 3, 0.012
+F_SPILL = 0.05
+# G: spun brushed champagne metal disc
+G_R, G_COL = 0.55, (0.82, 0.70, 0.56)
+G_ROUGH, G_LIFT = 0.10, 0.05
+# D rake
 RAKE_W, RAKE_COL, RAKE_SIZE = 7.0, (1.0, 0.91, 0.82), 0.3
 FLUTES, FLUTE_DEPTH, COL_H = 12, 0.010, 0.8
 # window_calm (x0, x1, y0, y1, soft, floor) in screen (Window) coords, y up
+CALM_B = (0.0, 0.45, 0.50, 1.0, 0.08, 0.0)
 CALM_C = (0.0, 0.45, 0.50, 1.0, 0.12, 0.0)
 CALM_E = (0.0, 0.50, 0.0, 1.0, 0.10, 0.0)
 
-# probed reference positions (spec set_elements), for the placement check only
 REF = {"A": (0.049, 0.774), "C": (0.520, 1.220), "D": (-0.016, 0.975)}
 
 
@@ -92,9 +126,9 @@ def _no_light_sampling(m):
         m.cycles.emission_sampling = "NONE"
 
 
-def _emitter_vis(o):
+def _emitter_vis(o, shadow=False):
     o.visible_camera = True; o.visible_glossy = True; o.visible_transmission = True
-    o.visible_diffuse = False; o.visible_shadow = False; o.visible_volume_scatter = False
+    o.visible_diffuse = False; o.visible_shadow = shadow; o.visible_volume_scatter = False
     for m in o.data.materials:
         if m is not None:
             _no_light_sampling(m)
@@ -140,6 +174,17 @@ def screen_ray(ctx, f, sx, sy):
     return M.translation.copy(), (M.to_3x3() @ p).normalized()
 
 
+def to_screen(ctx, f, w):
+    """World point -> (sx, sy) on CAM_Main at frame f."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = ctx.sc
+    keep = sc.frame_current
+    sc.frame_set(f)
+    v = world_to_camera_view(sc, ctx.cam, Vector(w))
+    sc.frame_set(keep)
+    return v.x, v.y
+
+
 def hit_plane(o, d, p0, n):
     t = (p0 - o).dot(n) / d.dot(n)
     return o + d * t
@@ -158,7 +203,14 @@ def _quad_mesh(name, x0, x1, z0, z1, y=0.0, mat=None):
     me.from_pydata([(x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0)], [], [(0, 1, 2, 3)])
     if mat:
         me.materials.append(mat)
+    _fix_quad_normal(me)
     return me
+
+
+def _fix_quad_normal(me):
+    me.update()
+    if me.polygons[0].normal.y > 0:
+        me.flip_normals()
 
 
 def _card(coll, name, w, h, centre_xy, fh, rh, mat, z0=0.0):
@@ -194,6 +246,12 @@ class _G:
     def scale(self, vec, s):
         return self.vmath("SCALE", vec, scale=s)
 
+    def mixcol(self, fac, a, b):
+        n = self.N.new("ShaderNodeMix"); n.data_type = "RGBA"; n.clamp_factor = True
+        self._in(n.inputs[0], fac); self._in(n.inputs[6], (*a, 1) if not isinstance(a, bpy.types.NodeSocket) else a)
+        self._in(n.inputs[7], (*b, 1) if not isinstance(b, bpy.types.NodeSocket) else b)
+        return n.outputs[2]
+
     def maprange(self, v, f0, f1, t0=0.0, t1=1.0, interp="LINEAR"):
         n = self.N.new("ShaderNodeMapRange"); n.interpolation_type = interp; n.clamp = True
         self._in(n.inputs[0], v); self._in(n.inputs[1], f0); self._in(n.inputs[2], f1)
@@ -207,9 +265,20 @@ class _G:
     def obj(self):
         return self.N.new("ShaderNodeTexCoord").outputs["Object"]
 
+    def noise(self, vec, scale, detail=2.0):
+        n = self.N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        self._in(n.inputs["Vector"], vec)
+        return n.outputs["Fac"]
+
     def gauss1(self, x, c, s):
         a = self.math("DIVIDE", self.math("SUBTRACT", x, c), s)
         return self.math("EXPONENT", self.math("MULTIPLY", self.math("MULTIPLY", a, a), -1.0))
+
+    def box1(self, x, x0, x1, soft):
+        """Soft 0..1 window [x0, x1] with smoothstep edges of width soft."""
+        return self.math("MULTIPLY", self.maprange(x, x0 - soft, x0 + soft, interp="SMOOTHSTEP"),
+                         self.maprange(x, x1 + soft, x1 - soft, interp="SMOOTHSTEP"))
 
 
 def window_calm(g, x0, x1, y0, y1, soft, floor):
@@ -231,8 +300,9 @@ def _newmat(name):
     return m
 
 
-def _emission_out(nt, col, fade=None):
-    """Emission-only surface. fade (socket): 1 = emitter, 0 = transparent (the wall behind shows)."""
+def _emission_out(nt, col, fade=None, additive=False):
+    """Emission-only surface. fade (socket): 1 = emitter, 0 = transparent (the wall behind shows).
+    additive: transparent + emission (a halo / spill laid over whatever is behind)."""
     N = nt.nodes
     for n in list(N):
         if n.bl_idname == "ShaderNodeBsdfPrincipled":
@@ -244,7 +314,12 @@ def _emission_out(nt, col, fade=None):
         e.inputs["Color"].default_value = (*col, 1)
     out = [n for n in N if n.bl_idname == "ShaderNodeOutputMaterial"][0]
     sh = e.outputs[0]
-    if fade is not None:
+    if additive:
+        tr = N.new("ShaderNodeBsdfTransparent")
+        ad = N.new("ShaderNodeAddShader")
+        nt.links.new(tr.outputs[0], ad.inputs[0]); nt.links.new(sh, ad.inputs[1])
+        sh = ad.outputs[0]
+    elif fade is not None:
         tr = N.new("ShaderNodeBsdfTransparent")
         mx = N.new("ShaderNodeMixShader")
         nt.links.new(fade, mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(sh, mx.inputs[2])
@@ -253,7 +328,7 @@ def _emission_out(nt, col, fade=None):
 
 
 # ------------------------------------------------------------------ materials
-def mat_plaster(name, spill=None, lift=PLASTER_LIFT, grad=0.0, tone=1.0):
+def mat_plaster(name, spill=None, lift=PLASTER_LIFT, grad=0.0, tone=1.0, base_col=PLASTER, mottle=(0.95, 1.04)):
     """Warm limewash plaster: Base * soft mottling, rough 0.85, spec 0.30, limewash lift as emission.
     spill(g, ox, oz) -> RGB socket added to the emission (shader spill, zero noise)."""
     m = _newmat(name)
@@ -262,17 +337,13 @@ def mat_plaster(name, spill=None, lift=PLASTER_LIFT, grad=0.0, tone=1.0):
     b.inputs["Roughness"].default_value = 0.85
     b.inputs["Specular IOR Level"].default_value = 0.30
     o = g.obj()
-    nz = g.N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2
-    nz.inputs["Detail"].default_value = 3.0; nz.inputs["Roughness"].default_value = 0.5
-    g.L.new(o, nz.inputs["Vector"])
-    base = g.scale(tuple(c * tone for c in PLASTER), g.maprange(nz.outputs["Fac"], 0.3, 0.7, 0.95, 1.04))
+    nz = g.noise(o, 2.2, 3.0)
+    base = g.scale(tuple(c * tone for c in base_col), g.maprange(nz, 0.3, 0.7, *mottle))
     g.L.new(base, b.inputs["Base Color"])
-    gr = g.N.new("ShaderNodeTexNoise"); gr.inputs["Scale"].default_value = 40.0
-    gr.inputs["Detail"].default_value = 6.0
-    g.L.new(o, gr.inputs["Vector"])
+    gr = g.noise(o, 40.0, 6.0)
     bump = g.N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.06
     bump.inputs["Distance"].default_value = 0.002
-    g.L.new(gr.outputs["Fac"], bump.inputs["Height"]); g.L.new(bump.outputs["Normal"], b.inputs["Normal"])
+    g.L.new(gr, bump.inputs["Height"]); g.L.new(bump.outputs["Normal"], b.inputs["Normal"])
     if grad:
         _, _, gz = g.sep(o)
         em = g.scale(base, g.math("MULTIPLY", lift, g.maprange(gz, 0.0, 0.3, 1.0 - grad / 2, 1.0 + grad / 2)))
@@ -296,19 +367,15 @@ def mat_travertine(name):
     b.inputs["Specular IOR Level"].default_value = 0.40
     o = g.obj()
     _, _, oz = g.sep(o)
-    nz = g.N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 6.0; nz.inputs["Detail"].default_value = 2.0
-    g.L.new(o, nz.inputs["Vector"])
-    ph = g.math("ADD", g.math("MULTIPLY", oz, 2 * math.pi / TRAV_PERIOD), g.math("MULTIPLY", nz.outputs["Fac"], 5.0))
+    nz = g.noise(o, 6.0, 2.0)
+    ph = g.math("ADD", g.math("MULTIPLY", oz, 2 * math.pi / TRAV_PERIOD), g.math("MULTIPLY", nz, 5.0))
     cs = g.math("COSINE", ph)
     mpv = g.N.new("ShaderNodeMapping"); mpv.inputs["Scale"].default_value = (1.0, 1.0, 14.0)
     g.L.new(o, mpv.inputs["Vector"])
-    nzv = g.N.new("ShaderNodeTexNoise"); nzv.inputs["Scale"].default_value = 3.0; nzv.inputs["Detail"].default_value = 3.0
-    g.L.new(mpv.outputs["Vector"], nzv.inputs["Vector"])
-    v = g.math("ADD", g.math("MULTIPLY", cs, 0.35), g.math("MULTIPLY", g.math("SUBTRACT", nzv.outputs["Fac"], 0.5), 3.0))
+    nzv = g.noise(mpv.outputs["Vector"], 3.0, 3.0)
+    v = g.math("ADD", g.math("MULTIPLY", cs, 0.35), g.math("MULTIPLY", g.math("SUBTRACT", nzv, 0.5), 3.0))
     k = g.maprange(v, -1.0, 1.0, 0.93, 1.04)
-    nz2 = g.N.new("ShaderNodeTexNoise"); nz2.inputs["Scale"].default_value = 30.0; nz2.inputs["Detail"].default_value = 4.0
-    g.L.new(o, nz2.inputs["Vector"])
-    k = g.math("MULTIPLY", k, g.maprange(nz2.outputs["Fac"], 0.3, 0.7, 0.97, 1.03))
+    k = g.math("MULTIPLY", k, g.maprange(g.noise(o, 30.0, 4.0), 0.3, 0.7, 0.97, 1.03))
     base = g.scale(TRAV, k)
     g.L.new(base, b.inputs["Base Color"])
     g.L.new(g.scale(base, 0.08), b.inputs["Emission Color"])
@@ -318,30 +385,93 @@ def mat_travertine(name):
 
 
 def mat_lightbox(name, xl, xr):
-    """A: reeded backlit light-box with two soft blades at local x = xl, xr (Object coords, x across, z up)."""
+    """A: backlit pearl reeded glass, two soft warm blades at local x = xl, xr (Object coords, x across, z up)."""
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
     x, _, z = g.sep(g.obj())
-    reeds = g.math("ADD", 0.88, g.math("MULTIPLY", g.math("COSINE", g.math("MULTIPLY", x, 2 * math.pi / 0.06)), 0.12))
+    reeds = g.math("ADD", 0.93, g.math("MULTIPLY", g.math("COSINE", g.math("MULTIPLY", x, 2 * math.pi / 0.03)), 0.07))
+    pearl = g.scale(LB_PEARL, g.math("SINE", g.math("MULTIPLY", x, 4.0)))
+    field = g.vmath("ADD", g.scale(LB_REEDS, g.math("MULTIPLY", reeds, g.maprange(z, 0.0, 0.5, 0.92, 1.04))), pearl)
     blades = g.math("ADD", g.gauss1(x, xl, LB_BLADE_W), g.gauss1(x, xr, LB_BLADE_W))
     blades = g.math("MULTIPLY", blades, g.maprange(z, 0.0, 0.6, 0.7, 1.0))
-    col = g.vmath("ADD", g.scale(LB_REEDS, reeds), g.scale(LB_BLADE, blades))
+    col = g.vmath("ADD", field, g.scale(LB_BLADE, blades))
     col = g.vmath("MINIMUM", col, (0.9, 0.9, 0.9))
     _emission_out(nt, col)
     _no_light_sampling(m)
     return m
 
 
-def mat_slot(name):
+def mat_lacquer(name, h):
+    """B: peach lacquer: glossy coated peach body with a soft inner glow #FAA488 (base) -> #FFDCBA (top)."""
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
-    _emission_out(nt, g.scale(SLOT_COL, SLOT_S), fade=window_calm(g, *CALM_C))
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*B_BASE, 1)
+    b.inputs["Roughness"].default_value = 0.22
+    b.inputs["Coat Weight"].default_value = 1.0
+    b.inputs["Coat Roughness"].default_value = 0.04
+    o = g.obj()
+    _, _, oz = g.sep(o)
+    t = g.maprange(oz, 0.0, h, 0.0, 1.0, interp="SMOOTHSTEP")
+    col = g.mixcol(t, B_LO, B_HI)
+    k = g.math("MULTIPLY", B_EMIT, g.maprange(g.noise(o, 8.0, 2.0), 0.3, 0.7, 0.96, 1.04))
+    k = g.math("MULTIPLY", k, window_calm(g, *CALM_B))
+    g.L.new(g.scale(col, k), b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1.0
+    _no_light_sampling(m)
+    return m
+
+
+def mat_pearl_floor(name):
+    """B: blush-pearl satin lacquer table top: warm pearl base, clear coat (reflects the can and the peach block),
+    a very slow pearlescent rose/champagne drift, limewash-like emission lift (uniform: claim-1 stays calm)."""
+    m = _newmat(name)
+    nt = m.node_tree; g = _G(nt)
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.32
+    b.inputs["Specular IOR Level"].default_value = 0.35
+    b.inputs["Coat Weight"].default_value = 0.4
+    b.inputs["Coat Roughness"].default_value = 0.05
+    o = g.obj()
+    drift = g.scale((0.025, 0.0, 0.015), g.math("SUBTRACT", g.noise(g.scale(o, 0.35), 1.0, 1.0), 0.5))
+    base = g.vmath("ADD", BF_BASE, drift)
+    g.L.new(base, b.inputs["Base Color"])
+    far = g.maprange(g.vmath("LENGTH", o), 0.40, 1.0, 1.0, BF_FAR, interp="SMOOTHSTEP")
+    g.L.new(g.scale(base, g.math("MULTIPLY", BF_LIFT, far)), b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1.0
+    _no_light_sampling(m)
+    return m
+
+
+def mat_band(name, z0, z1):
+    """C: warm light band (local z0..z1) with soft top/bottom falloff, hottest just above its centre."""
+    m = _newmat(name)
+    nt = m.node_tree; g = _G(nt)
+    x, _, z = g.sep(g.obj())
+    prof = g.math("MULTIPLY", g.box1(z, z0, z1, 0.02), g.maprange(z, z0, z1, 0.75, 1.0))
+    prof = g.math("MULTIPLY", prof, g.maprange(x, -0.05, 0.15, 0.0, 1.0, interp="SMOOTHSTEP"))
+    _emission_out(nt, g.scale(BAND_COL, g.math("MULTIPLY", prof, BAND_S)),
+                  fade=g.math("MULTIPLY", window_calm(g, *CALM_C), g.math("MINIMUM", g.math("MULTIPLY", prof, 3.0), 1.0)))
+    _no_light_sampling(m)
+    return m
+
+
+def mat_halo(name, col, cx, cz, rx, rz, strength, calm):
+    """Additive soft spill (transparent + emission): an elliptical gaussian on the wall around a light."""
+    m = _newmat(name)
+    nt = m.node_tree; g = _G(nt)
+    x, _, z = g.sep(g.obj())
+    a = g.math("DIVIDE", g.math("SUBTRACT", x, cx), rx)
+    b = g.math("DIVIDE", g.math("SUBTRACT", z, cz), rz)
+    s = g.math("EXPONENT", g.math("MULTIPLY", g.math("ADD", g.math("MULTIPLY", a, a), g.math("MULTIPLY", b, b)), -1.0))
+    s = g.math("MULTIPLY", g.math("MULTIPLY", s, strength), window_calm(g, *calm))
+    _emission_out(nt, g.scale(col, s), additive=True)
     _no_light_sampling(m)
     return m
 
 
 def mat_arch(name, centre_z, radius):
-    """E: arched niche glow, hottest at the centre (spherical gradient 1 -> 0.7 at the edge)."""
+    """E: arched niche glow, hottest at the centre (spherical gradient 1 -> 0.85 at the edge)."""
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
     rel = g.vmath("SUBTRACT", g.obj(), (0.0, 0.0, centre_z))
@@ -349,6 +479,50 @@ def mat_arch(name, centre_z, radius):
     g.L.new(g.scale(rel, 1.0 / radius), gs.inputs["Vector"])
     soft = g.maprange(gs.outputs["Fac"], 0.0, 0.6, 0.85, 1.0)
     _emission_out(nt, g.scale(ARCH_COL, g.math("MULTIPLY", soft, ARCH_S)), fade=window_calm(g, *CALM_E))
+    _no_light_sampling(m)
+    return m
+
+
+def mat_frosted(name, x0, x1, z1):
+    """F: backlit frosted-glass screen, F_PANES panes between x0..x1 with thin mullions; brighter towards the top,
+    fine acid-etch stipple, slight per-pane tone shift (cool pearl)."""
+    m = _newmat(name)
+    nt = m.node_tree; g = _G(nt)
+    o = g.obj()
+    x, _, z = g.sep(o)
+    pw = (x1 - x0) / F_PANES
+    u = g.math("DIVIDE", g.math("SUBTRACT", x, x0), pw)
+    fr = g.math("FRACT", u)
+    mull = g.math("MULTIPLY", g.maprange(fr, 0.0, F_MULL / pw, 0.30, 1.0), g.maprange(fr, 1.0, 1.0 - F_MULL / pw, 0.30, 1.0))
+    tone = g.maprange(g.math("FLOOR", u), 0.0, F_PANES - 1.0, 0.97, 1.03)
+    vert = g.maprange(z, 0.0, z1, 0.80, 1.0)
+    etch = g.maprange(g.noise(o, 400.0, 1.0), 0.3, 0.7, 0.97, 1.03)
+    k = g.math("MULTIPLY", g.math("MULTIPLY", mull, tone), g.math("MULTIPLY", vert, etch))
+    _emission_out(nt, g.scale(F_COL, g.math("MULTIPLY", k, F_S)), fade=window_calm(g, *CALM_E))
+    _no_light_sampling(m)
+    return m
+
+
+def mat_spun_metal(name):
+    """G: spun / brushed champagne metal (circular anisotropy around the disc centre) with a faint warm lift."""
+    m = _newmat(name)
+    nt = m.node_tree; g = _G(nt)
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Metallic"].default_value = 0.85
+    b.inputs["Roughness"].default_value = G_ROUGH
+    b.inputs["Anisotropic"].default_value = 0.90
+    o = g.obj()
+    tg = g.N.new("ShaderNodeTangent"); tg.direction_type = "RADIAL"; tg.axis = "Z"
+    g.L.new(tg.outputs[0], b.inputs["Tangent"])
+    r = g.vmath("LENGTH", o)
+    rr = g.N.new("ShaderNodeTexNoise"); rr.noise_dimensions = "1D"; rr.inputs["Scale"].default_value = 260.0
+    rr.inputs["Detail"].default_value = 4.0
+    g.L.new(r, rr.inputs["W"])
+    k = g.maprange(rr.outputs["Fac"], 0.3, 0.7, 0.86, 1.06)
+    base = g.scale(G_COL, k)
+    g.L.new(base, b.inputs["Base Color"])
+    g.L.new(g.scale(base, G_LIFT), b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1.0
     _no_light_sampling(m)
     return m
 
@@ -377,6 +551,20 @@ def _column_mesh(name, r=0.08, depth=FLUTE_DEPTH, flutes=FLUTES, segs=96, h=COL_
     return me
 
 
+def _box_mesh(name, x0, x1, y0, y1, z0, z1, bevel=0.004):
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector((x0 if v.co.x < 0 else x1, y0 if v.co.y < 0 else y1, z0 if v.co.z < 0 else z1))
+    if bevel:
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=3, affect="EDGES", profile=0.5)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me); bm.free()
+    me.shade_smooth()
+    me.set_sharp_from_angle(angle=math.radians(40))
+    return me
+
+
 def _arch_mesh(name, hw=0.11, spring=0.12, n=12, y=-0.003):
     pts = [(-hw, 0.0), (hw, 0.0), (hw, spring)]
     for i in range(1, n):
@@ -384,10 +572,18 @@ def _arch_mesh(name, hw=0.11, spring=0.12, n=12, y=-0.003):
         pts.append((hw * math.cos(a), spring + hw * math.sin(a)))
     pts.append((-hw, spring))
     me = bpy.data.meshes.new(name)
-    # order so the normal faces the camera (-Y): (x, z) counter-clockwise seen from -Y
     me.from_pydata([(x, y, z) for x, z in pts], [], [list(range(len(pts)))])
+    _fix_quad_normal(me)
+    return me
+
+
+def _disc_mesh(name, r, segs=128):
+    bm = bmesh.new()
+    bmesh.ops.create_circle(bm, cap_ends=True, radius=r, segments=segs)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me); bm.free()
     me.update()
-    if me.polygons[0].normal.y > 0:
+    if me.polygons[0].normal.z < 0:
         me.flip_normals()
     return me
 
@@ -401,64 +597,73 @@ def _check(tag, xy):
               + ("" if d < 0.03 else "  [s08 camera changed: camera-relative placement kept]"))
 
 
-def _fix_quad_normal(me):
-    me.update()
-    if me.polygons[0].normal.y > 0:
-        me.flip_normals()
+def _x_on_plane(ctx, f, sx, sy, c, fh, rh):
+    o_, d_ = screen_ray(ctx, f, sx, sy)
+    return (hit_plane(o_, d_, Vector((c.x, c.y, 0.0)), fh) - c).dot(rh)
 
 
-def build_A(ctx, coll, a, b, fs, sfx):
+def build_A(ctx, coll, a, b, fs, sfx, sh):
     Pc, fh, rh = cam_basis(ctx, fs)
     c = Pc + fh * 1.0
+    c.z = 0.0
     if not sfx:
         _check("A", c)
-    xs = []
-    for sx in LB_BLADE_SX:                       # blades centred in the slivers beside the can, in screen terms
-        o_, d_ = screen_ray(ctx, fs, sx, 0.75)
-        xs.append((hit_plane(o_, d_, Vector((c.x, c.y, 0.0)), fh) - c).dot(rh))
+    xs = [_x_on_plane(ctx, fs, sx, 0.75, c, fh, rh) for sx in LB_BLADE_SX]
     print(f"BG4 A: blades at local x {xs[0]:+.3f} / {xs[1]:+.3f} m")
-    o = _card(coll, P + f"A_Lightbox{sfx}", 1.4, 0.6, c, fh, rh, mat_lightbox(f"MAT_BG_Swatch_Lightbox{sfx}", *xs))
-    _fix_quad_normal(o.data)
+    o = _card(coll, P + f"A_Lightbox{sfx}", 1.4, 0.6, c, fh, rh, mat_lightbox(f"MAT_BG_Swatch_PearlReeds{sfx}", *xs))
     _emitter_vis(o)
     return [o]
 
 
-def build_B(ctx, coll, a, b, fs, sfx, floor_only):
+def build_B(ctx, coll, a, b, fs, sfx, sh):
+    """Peach lacquer block standing on the floor B_D m from the lens, its left edge at screen x B_SX0."""
     Pc, fh, rh = cam_basis(ctx, fs)
-    o_, d_ = screen_ray(ctx, fs, *POOL_SXY)
-    pool = hit_plane(o_, d_, Vector((0.0, 0.0, 0.0)), Z)
-    pool.z = 0.0
-    print(f"BG4 B: pool at ({pool.x:.3f}, {pool.y:.3f}), {(pool - Pc).dot(fh):.2f} m ahead of the lens")
-    loc = pool - rh * 0.12 - fh * 0.05 + Z * POOL_H
-    cone = 2 * math.atan(POOL_DIAM / 2 / (loc - pool).length)
-    lt = _light(coll, f"LGT_BG4_B_Pool{sfx}", "SPOT", loc, pool, POOL_W, POOL_COL, receivers=floor_only,
-                glossy=False, spot_size=cone, spot_blend=POOL_BLEND, shadow_soft_size=0.02)
-    return [lt]
+    c = Pc + fh * B_D
+    c.z = 0.0
+    # left edge: where the ray through (B_SX0, 0.8) meets the block's front plane
+    xl = _x_on_plane(ctx, b - B_EDGE_BACK, B_SX0, 0.8, c, fh, rh)
+    me = _box_mesh(P + f"B_Lacquer{sfx}", xl, xl + B_W, 0.0, B_DEPTH, 0.0, B_H)
+    me.materials.append(mat_lacquer(f"MAT_BG_Swatch_PeachLacquer{sfx}", B_H))
+    o = _obj(coll, P + f"B_Lacquer{sfx}", me)
+    o.matrix_world = _frame(c, fh, rh)
+    o.visible_diffuse = False; o.visible_shadow = False
+    for f in (a, fs, b - B_EDGE_BACK, b - 1):
+        w = o.matrix_world @ Vector((xl, 0.0, B_H))
+        sx, sy = to_screen(ctx, f, w)
+        print(f"BG4 B: lacquer top-left corner at f{f}: screen ({sx:.2f}, {sy:.2f})")
+    # blush-pearl table top under the can: the whole floor in view (and the whip-out) becomes the new set
+    fl = _obj(coll, P + f"B_PearlTop{sfx}", _disc_mesh(P + f"B_PearlTop{sfx}", BF_R))
+    fl.data.materials.append(mat_pearl_floor(f"MAT_BG_Swatch_BlushPearl{sfx}"))
+    fl.location = (0.0, 0.0, 0.0002)
+    fl.visible_diffuse = False; fl.visible_shadow = False
+    return [o, fl]
 
 
-def build_C(ctx, coll, a, b, fs, sfx):
+def build_C(ctx, coll, a, b, fs, sfx, sh):
     Pc, fh, rh = cam_basis(ctx, fs)
     c = Pc + fh * 1.7
+    c.z = 0.0
     if not sfx:
         _check("C", c)
+    xl = _x_on_plane(ctx, fs, BAND_SX0, 0.75, c, fh, rh)
+    z0, z1 = BAND_Z - BAND_H / 2, BAND_Z + BAND_H / 2
 
     def spill(g, ox, oz):
-        s = g.math("MULTIPLY", g.gauss1(oz, SLOT_Z, 0.05), g.maprange(ox, -0.10, 0.0, 0.0, 1.0))
-        s = g.math("MULTIPLY", g.math("MULTIPLY", s, SLOT_SPILL), window_calm(g, *CALM_C))
-        return g.scale(SLOT_COL, s)
+        s = g.math("MULTIPLY", g.gauss1(oz, BAND_Z, BAND_H * 0.9), g.maprange(ox, xl - 0.15, xl + 0.05, 0.0, 1.0))
+        s = g.math("MULTIPLY", g.math("MULTIPLY", s, 0.05), window_calm(g, *CALM_C))
+        return g.scale(BAND_COL, s)
 
-    w = _card(coll, P + f"C_Wall{sfx}", 2.6, 0.5, c, fh, rh, mat_plaster(f"MAT_BG_Swatch_PlasterC{sfx}", spill))
-    _fix_quad_normal(w.data)
-    sm = _quad_mesh(P + f"C_Slot{sfx}", -0.05, 1.30, SLOT_Z - SLOT_H / 2, SLOT_Z + SLOT_H / 2, y=-0.003,
-                    mat=mat_slot(f"MAT_BG_Swatch_Slot{sfx}"))
-    _fix_quad_normal(sm)
-    s = _obj(coll, P + f"C_Slot{sfx}", sm)
-    s.matrix_world = _frame(c, fh, rh)
+    w = _card(coll, P + f"C_Wall{sfx}", 2.6, 0.5, c, fh, rh,
+              mat_plaster(f"MAT_BG_Swatch_Sand{sfx}", spill, lift=SAND_LIFT, base_col=SAND, mottle=(0.93, 1.06)))
+    bm_ = _quad_mesh(P + f"C_Band{sfx}", xl - 0.05, xl + 1.4, z0 - 0.03, z1 + 0.03, y=-0.003,
+                     mat=mat_band(f"MAT_BG_Swatch_SandBand{sfx}", z0 + 0.0, z1))
+    s = _obj(coll, P + f"C_Band{sfx}", bm_)
+    s.matrix_world = _frame(c, fh, rh) @ Matrix.Translation((0.0, 0.0, 0.0))
     _emitter_vis(s)
     return [w, s]
 
 
-def build_D(ctx, coll, a, b, fs, sfx):
+def build_D(ctx, coll, a, b, fs, sfx, sh):
     Pc, fh, rh = cam_basis(ctx, fs)
     mid = Pc + fh * 1.4
     cl = mid - rh * 0.25
@@ -475,11 +680,11 @@ def build_D(ctx, coll, a, b, fs, sfx):
         o.location = loc; o.rotation_euler = (0, 0, rz)
         out.append(o)
     back = Pc + fh * 2.2
+    back.z = 0.0
     w = _card(coll, P + f"D_Back{sfx}", 3.0, 0.8, back, fh, rh, mat_plaster(f"MAT_BG_Swatch_PlasterD{sfx}", lift=BACK_LIFT_D))
-    _fix_quad_normal(w.data)
     out.append(w)
     m0 = Vector((mid.x, mid.y, 0.0))
-    loc = m0 - rh * 0.95 - fh * 0.25 + Z * 0.35         # grazing from screen-left: flutes alternate light/shade
+    loc = m0 - rh * 0.95 - fh * 0.25 + Z * 0.35
     aim = m0 + rh * 0.014 + fh * 0.039 + Z * 0.08
     lt = _light(coll, f"LGT_BG4_D_Rake{sfx}", "AREA", loc, aim, RAKE_W, RAKE_COL, receivers=coll,
                 glossy=True, shape="SQUARE", size=RAKE_SIZE)
@@ -487,11 +692,21 @@ def build_D(ctx, coll, a, b, fs, sfx):
     return out
 
 
-def build_E(ctx, coll, a, b, fs, sfx):
+def _cream_wall(ctx, coll, fs, sfx, sh):
+    """E/F shared citrus-cream wall (one object, so the claim-2 left half never pops on the E->F switch)."""
+    if "wall" in sh:
+        return sh["wall"], None
     Pc, fh, rh = cam_basis(ctx, fs)
     c = Pc + fh * E_D
     c.z = 0.0
-    # arch centred on the camera -> drop line (so the drop carries an inverted arch), crown just under the can
+    w = _card(coll, P + f"E_Wall{sfx}", 2.0, 0.8, c, fh, rh,
+              mat_plaster(f"MAT_BG_Swatch_CitrusCream{sfx}", lift=E_LIFT, grad=E_GRAD, tone=E_TONE, base_col=CREAM))
+    sh["wall"] = (c, fh, rh, fs)
+    return sh["wall"], w
+
+
+def build_E(ctx, coll, a, b, fs, sfx, sh):
+    (c, fh, rh, fw_), w = _cream_wall(ctx, coll, fs, sfx, sh)
     sc = ctx.sc; keep = sc.frame_current; sc.frame_set(fs)
     drop = bpy.data.objects.get("FX_S8_DripBead")
     dw = drop.matrix_world.translation.copy() if drop is not None else None
@@ -499,9 +714,7 @@ def build_E(ctx, coll, a, b, fs, sfx):
     sc.frame_set(keep)
     if dw is not None:
         hit = hit_plane(Mc.translation, (dw - Mc.translation).normalized(), c, fh)
-        v = Mc.inverted() @ dw
-        tr, br, bl, tl = ctx.cam.data.view_frame(scene=sc)
-        sxd = (v.x / -v.z * -bl.z - bl.x) / (br.x - bl.x)
+        sxd = to_screen(ctx, fs, dw)[0]
     else:
         hit, sxd = c + rh * 0.13, 0.68
     AX = (hit - c).dot(rh)
@@ -511,69 +724,109 @@ def build_E(ctx, coll, a, b, fs, sfx):
     fw = (hit_plane(o1, d1, c, fh) - hit_plane(o0, d0, c, fh)).length
     HW = ARCH_W_FR * fw / 2
     SPRING = crown - HW
-    AZ = SPRING
     print(f"BG4 E: wall {E_D} m, frame {fw:.3f} m wide; arch x {AX:+.3f} hw {HW:.3f} crown z {crown:.3f} "
           f"(drop screen x {sxd:.2f})")
-
-    def spill(g, ox, oz):
-        dx = g.math("SUBTRACT", ox, AX); dz = g.math("SUBTRACT", oz, AZ)
-        d2 = g.math("ADD", g.math("MULTIPLY", dx, dx), g.math("MULTIPLY", dz, dz))
-        s = g.math("EXPONENT", g.math("MULTIPLY", d2, -1.0 / (2.2 * HW) ** 2))
-        s = g.math("MULTIPLY", g.math("MULTIPLY", s, ARCH_SPILL), window_calm(g, *CALM_E))
-        return g.scale((1.0, 0.72, 0.54), s)
-
-    w = _card(coll, P + f"E_Wall{sfx}", 2.0, 0.8, c, fh, rh,
-              mat_plaster(f"MAT_BG_Swatch_PlasterE{sfx}", spill, lift=E_LIFT, grad=E_GRAD, tone=E_TONE))
-    _fix_quad_normal(w.data)
     am = _arch_mesh(P + f"E_Arch{sfx}", hw=HW, spring=SPRING, n=16)
-    am.materials.append(mat_arch(f"MAT_BG_Swatch_Arch{sfx}", AZ, HW * 1.6))
+    am.materials.append(mat_arch(f"MAT_BG_Swatch_Arch{sfx}", SPRING, HW * 1.6))
     ar = _obj(coll, P + f"E_Arch{sfx}", am)
     ar.matrix_world = _frame(c, fh, rh) @ Matrix.Translation((AX, 0.0, 0.0))
     _emitter_vis(ar)
-    return [w, ar]
+    hm = _quad_mesh(P + f"E_Halo{sfx}", -4 * HW, 4 * HW, 0.0, SPRING + 4 * HW, y=-0.0015,
+                    mat=mat_halo(f"MAT_BG_Swatch_ArchSpill{sfx}", (1.0, 0.76, 0.52), 0.0, SPRING, 2.0 * HW, 2.4 * HW,
+                                 ARCH_SPILL, CALM_E))
+    hl = _obj(coll, P + f"E_Halo{sfx}", hm)
+    hl.matrix_world = ar.matrix_world.copy()
+    _emitter_vis(hl)
+    out = [ar, hl]
+    if w is not None:
+        out.append(w)
+    return out
+
+
+def build_F(ctx, coll, a, b, fs, sfx, sh):
+    (c, fh, rh, fw_), w = _cream_wall(ctx, coll, fs, sfx, sh)
+    x0 = _x_on_plane(ctx, fs, F_SX0, 0.6, c, fh, rh)
+    x1 = _x_on_plane(ctx, fs, F_SX1, 0.6, c, fh, rh)
+    z1 = 0.32
+    print(f"BG4 F: frosted screen x {x0:+.3f}..{x1:+.3f} on the cream wall (from f{fs})")
+    gm = _quad_mesh(P + f"F_Frosted{sfx}", x0, x1, 0.0, z1, y=-0.004, mat=mat_frosted(f"MAT_BG_Swatch_Frosted{sfx}", x0, x1, z1))
+    gl = _obj(coll, P + f"F_Frosted{sfx}", gm)
+    gl.matrix_world = _frame(c, fh, rh)
+    _emitter_vis(gl)
+    cx, hw = (x0 + x1) / 2, (x1 - x0) / 2
+    hm = _quad_mesh(P + f"F_Halo{sfx}", x0 - 0.25, x1 + 0.1, 0.0, z1 + 0.15, y=-0.002,
+                    mat=mat_halo(f"MAT_BG_Swatch_FrostedSpill{sfx}", (0.95, 0.92, 0.90), cx, z1 * 0.6, hw * 1.5, z1,
+                                 F_SPILL, CALM_E))
+    hl = _obj(coll, P + f"F_Halo{sfx}", hm)
+    hl.matrix_world = _frame(c, fh, rh)
+    _emitter_vis(hl)
+    out = [gl, hl]
+    if w is not None:
+        out.append(w)
+    return out
+
+
+def build_G(ctx, coll, a, b, fs, sfx, sh):
+    """Spun champagne-metal disc on the floor under the subject."""
+    sc = ctx.sc; keep = sc.frame_current; sc.frame_set(fs)
+    tgt = ctx.can.matrix_world.translation.copy()
+    sc.frame_set(keep)
+    o = _obj(coll, P + f"G_SpunDisc{sfx}", _disc_mesh(P + f"G_SpunDisc{sfx}", G_R))
+    o.data.materials.append(mat_spun_metal(f"MAT_BG_Swatch_SpunMetal{sfx}"))
+    o.location = (tgt.x, tgt.y, 0.0003)
+    o.visible_shadow = False
+    print(f"BG4 G: spun metal disc r {G_R} at ({tgt.x:.3f}, {tgt.y:.3f})")
+    return [o]
+
+
+BUILD = {"A": build_A, "B": build_B, "C": build_C, "D": build_D, "E": build_E, "F": build_F, "G": build_G}
 
 
 def _cut_plan():
-    """[(a, b, variant, sample_frame)]. s08 has five cuts; if it is re-cut (CUT_F/CUT_G), cycle
-    [A,B,C,D,E,A,E]; any cut inside the claim-2 window (f924-978) uses E (left kept plain)."""
+    """[(a, b, tag, sample_frame, wall_until)]. Seven swatches A..G, one per beat.
+    s08 today: five set-ups; the drip tail (f924-989) is split on its beats: E f924-951, F f952-979
+    (detach beat, same wall), G f980-989 (whip-down). With seven real cuts each gets the next swatch."""
     end = lib.SHOT_TABLE[8][1]
     starts = [s08.CUT_A, s08.CUT_B, s08.CUT_C, s08.CUT_D, s08.CUT_E]
     for nm in ("CUT_F", "CUT_G"):
         if hasattr(s08, nm):
             starts.append(getattr(s08, nm))
     starts = sorted(starts)
-    bounds = list(zip(starts, starts[1:] + [end]))
-    if len(bounds) == 5:
-        tags = ["A", "B", "C", "D", "E"]
-        sample = [825, 853, 881, 909, 950]
-        sample = [min(max(s, a), b - 1) for s, (a, b) in zip(sample, bounds)]
+    if len(starts) == 5:
+        starts += [s08.DETACH_F, s08.WHIP_F]
+        sample = [825, 853, 881, 909, 950, 965, 984]
     else:
-        tags = ["A", "B", "C", "D", "E", "A", "E"][:len(bounds)]
+        sample = None
+    starts = sorted(starts)[:7]
+    bounds = list(zip(starts, starts[1:] + [end]))
+    if sample is None:
         sample = [(a + b) // 2 for a, b in bounds]
-    plan = []
-    for (a, b), t, fs in zip(bounds, tags, sample):
-        if a < 978 and b > 924:
-            t = "E"
-        plan.append((a, b, t, fs))
-    return plan
+    sample = [min(max(s, a), b - 1) for s, (a, b) in zip(sample, bounds)]
+    tags = "ABCDEFG"[:len(bounds)]
+    return [(a, b, t, fs) for (a, b), t, fs in zip(bounds, tags, sample)]
 
 
 def apply(ctx, shot):
     sc = ctx.sc
     keep = sc.frame_current
     root = _coll("BG4_gallery_swatches")
-    floor_only = bpy.data.collections.new("BG4_FloorOnly")        # light-linking set, not in the scene tree
-    floor_only.objects.link(ctx.floor)
-    seen = {}
-    for a, b, tag, fs in _cut_plan():
-        n = seen.get(tag, 0); seen[tag] = n + 1
-        sfx = "" if n == 0 else f"_{n + 1}"
-        coll = _coll(f"BG4_{tag}{sfx}", root)
-        if tag == "B":
-            objs = build_B(ctx, coll, a, b, fs, sfx, floor_only)
-        else:
-            objs = {"A": build_A, "C": build_C, "D": build_D, "E": build_E}[tag](ctx, coll, a, b, fs, sfx)
+    plan = _cut_plan()
+    sh = {}
+    for i, (a, b, tag, fs) in enumerate(plan):
+        coll = _coll(f"BG4_{tag}", root)
+        if tag in "EF":
+            # the shared wall lives through E and F (continuous camera, no cut on the detach beat)
+            ef = [p for p in plan if p[2] in "EF"]
+            wa, wb = ef[0][0], ef[-1][1]
+            contiguous = len(ef) == 2 and ef[0][1] == ef[1][0] and s08.CUT_E <= wa and \
+                not hasattr(s08, "CUT_F")
+            if not contiguous:
+                sh.pop("wall", None)
+        objs = BUILD[tag](ctx, coll, a, b, fs, "", sh)
         for o in objs:
-            lib.show_between(o, a, b)
-        print(f"BG4 cut {tag}{sfx}: f{a}-{b - 1} ({len(objs)} items, placed from f{fs})")
+            if o.name.startswith(P + "E_Wall") and tag == "E" and contiguous:
+                lib.show_between(o, wa, wb)
+            else:
+                lib.show_between(o, a, b)
+        print(f"BG4 cut {tag}: f{a}-{b - 1} ({len(objs)} items, placed from f{fs})")
     sc.frame_set(keep)

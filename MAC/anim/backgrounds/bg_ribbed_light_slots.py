@@ -28,6 +28,13 @@ aerial haze toward the world centre colour with camera distance; shot 5 field se
 the boom (Expo 1.0 -> 0.82, f366-380); soft knee on the analytic wash (no hot patch next to the box at
 f479); slot strength capped outside the flash frames; shot 5 outer slots moved 48 -> 42 deg (off the frame
 edge at f362); slots 0.038 m wide; shot 5 steady slots -10 % after the pulse; shot 4 gain 0.74 -> 0.68.
+Review pass 3 (shot 5 crane-up f450-479, where the 35 mm camera tilts up and the wall fills the frame as
+converging fin verticals): the slots fade with the boom (GAIN[5] 0.59 -> 0.40 -> 0.38, f450-470-479) and the
+fin relief is keyed (Value "Relief", LINEAR: 0.5 until f450, 0.22 at f470-479). Relief drives the fin cosine,
+fin shadows, corner AO, the per-fin tint and the fin-vs-bay albedo step. At f470 the slot lines sit about +7
+to +14 sRGB over the ~112 field (was +35 to +44) and the fin stripes behind the can measure ~5-6 levels
+peak-to-peak (the stone texture included). Shot 4 and shot 5 before f450 are unchanged.
+In MAC_BG2_LIT=bsdf only the albedo/tint part of the relief key applies (the real light shades the fins).
 FINALS: render shot 5 with MAC_BG2_LIT=bsdf (at least f355-380) so the walls take LGT_S5_Flash and the
 cone glow physically; it matches the pre-lit animatic within ~4 sRGB levels (median abs diff).
 
@@ -62,7 +69,8 @@ SLOTS = {4: [-30.0, -6.0, 18.0, 42.0], 5: [-42.0, -24.0, 24.0, 42.0]}
 SLOT_COLOR = (1.0, 0.70, 0.50)
 # Display gain per shot, measured so steady slots display at sRGB <= 215 (shot 4's push blurs them ~4x)
 GAIN = {4: [(300, 0.62), (330, 0.62), (345, 0.60), (359, 0.68)],
-        5: [(360, 0.66), (366, 0.66), (376, 0.59), (479, 0.59)]}     # shot 5: -10 % once the pulse has gone up
+        5: [(360, 0.66), (366, 0.66), (376, 0.59), (450, 0.59), (470, 0.40), (479, 0.38)]}
+# shot 5: -10 % once the pulse has gone up, then the slots fade with the boom as the can exits (f450-479)
 # Slot strength cap (before the gain): only the flash frames may exceed the steady level (no blown smears)
 CAP_KEYS = [(300, 1.9), (BOOM - 1, 9.0), (BOOM + 4, 1.25)]
 WASH_E = 27.0
@@ -80,6 +88,11 @@ SPILL_COLOR = (1.0, 0.80, 0.64)          # softer than the slot itself: no satur
 SPILL_STEADY, SPILL_PULSE = 0.07, 0.40
 PULSE_W = 0.14                           # pulse band half-width (m): the wall shows only ~0.8 m at f362
 RELIEF = 0.5                             # fin relief contrast (cos / fin shadow / AO) vs a flat wall: lit:shaded ~1.25:1
+# Relief is keyed per shot (Value node "Relief", LINEAR): in shot 5's crane-up / tilt the wall fills the frame and
+# its converging fin verticals would compete with the exiting can, so the relief flattens f450-470 (texture, not pattern)
+RELIEF_KEYS = {4: [(300, RELIEF)],
+               5: [(360, RELIEF), (450, RELIEF), (470, 0.22), (479, 0.22)]}
+WALL_RGB, FIN_RGB = (0.62, 0.47, 0.37), (0.66, 0.51, 0.40)   # bay wall / fin face albedo
 HAZE_RGB = (0.33, 0.20, 0.15)            # world centre colour: aerial haze with camera distance
 HAZE_D = (2.0, 6.0, 0.08, 0.24)          # distance (m) -> haze fraction
 VFALL = (1.8, 5.8, 1.0, 0.82)            # height (m) -> brightness: the upper wall falls off ~18 %
@@ -191,17 +204,21 @@ def _area(coll, name, loc, target, size, size_y, energy, color, receivers=None, 
 
 
 # ---------------------------------------------------------------- materials
-def _stone_mods(N, L, sep, is_wall):
+def _stone_mods(N, L, sep, is_wall, rel=None):
     """Per-fin / per-bay stone variation (value +/-TINT_V, hue drift +/-TINT_H) and travertine pores
-    (small horizontally elongated pits, just visible on the fin faces at 35 mm). Returns an RGB factor."""
+    (small horizontally elongated pits, just visible on the fin faces at 35 mm). Returns an RGB factor.
+    rel (socket, relief / RELIEF) scales the per-fin variation with the keyed relief: it is fin-periodic too."""
     phi = _math(N, L, "ARCTAN2", sep.outputs["X"], sep.outputs["Y"])
     w = _math(N, L, "DIVIDE", _math(N, L, "SUBTRACT", phi, math.radians(FIN_PHI0)), math.radians(FIN_STEP))
     idx = _math(N, L, "FLOOR", w) if is_wall else _math(N, L, "ROUND", w)
     wn = N.new("ShaderNodeTexWhiteNoise"); wn.noise_dimensions = "1D"
     L(_math(N, L, "ADD", idx, 17.0 if is_wall else 0.0), wn.inputs["W"])
-    v = _math(N, L, "MULTIPLY_ADD", wn.outputs["Value"], 2 * TINT_V, 1.0 - TINT_V)
+    v = _math(N, L, "MULTIPLY_ADD", wn.outputs["Value"], 2 * TINT_V, -TINT_V)
     sc = N.new("ShaderNodeSeparateColor"); L(wn.outputs["Color"], sc.inputs[0])
     h = _math(N, L, "MULTIPLY_ADD", sc.outputs[0], 2 * TINT_H, -TINT_H)
+    if rel is not None:
+        v, h = _math(N, L, "MULTIPLY", v, rel), _math(N, L, "MULTIPLY", h, rel)
+    v = _math(N, L, "ADD", v, 1.0)
     cmb = N.new("ShaderNodeCombineXYZ")
     L(_math(N, L, "MULTIPLY", v, _math(N, L, "ADD", h, 1.0)), cmb.inputs[0])
     L(v, cmb.inputs[1])
@@ -240,11 +257,17 @@ def _look_post(N, L, nt, z, col, expo_keys):
     return _vm(N, L, "MINIMUM", col, (0.78, 0.78, 0.78)), hz.outputs["Result"], vf.outputs["Result"], E.outputs[0]
 
 
-def mat_travertine(name, base, spill=None, is_wall=True, expo_keys=((300, 1.0),)):
+def mat_travertine(name, base, spill=None, is_wall=True, expo_keys=((300, 1.0),), relief_keys=((300, RELIEF),),
+                   base_flat=None):
     """Honed travertine: horizontal strata (period 0.11 m, noise-wobbled), low sheen, plus a
-    height ramp of self-lift so the upper wall stays at field value in the crane-up frames."""
+    height ramp of self-lift so the upper wall stays at field value in the crane-up frames.
+    Keyed relief (Value "Relief"): drives the fin cosine, fin shadows, corner AO, the per-fin tint and (fins,
+    via base_flat = the wall colour) the fin-vs-bay albedo step, so at low relief the ribs flatten to texture."""
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    Rl = _value(N, "Relief", relief_keys); _set_interp(nt, "Relief", "LINEAR")
+    relief = Rl.outputs[0]
+    rel = _math(N, L, "DIVIDE", relief, RELIEF)                      # 1 at the designed relief
     b = N["Principled BSDF"]
     b.inputs["Roughness"].default_value = 0.55
     b.inputs["Specular IOR Level"].default_value = 0.40
@@ -275,11 +298,17 @@ def mat_travertine(name, base, spill=None, is_wall=True, expo_keys=((300, 1.0),)
     base_rgb = N.new("ShaderNodeRGB"); base_rgb.outputs[0].default_value = (*base, 1.0)
     mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"
     mix.inputs["Factor"].default_value = 1.0
-    L(base_rgb.outputs[0], mix.inputs["A"])
+    if base_flat is not None:          # fin face colour eases toward the bay colour as the relief drops
+        bm_ = N.new("ShaderNodeMix"); bm_.data_type = "RGBA"; bm_.clamp_factor = True
+        bm_.inputs["A"].default_value = (*base_flat, 1.0); L(base_rgb.outputs[0], bm_.inputs["B"])
+        L(rel, bm_.inputs["Factor"])
+        L(bm_.outputs["Result"], mix.inputs["A"])
+    else:
+        L(base_rgb.outputs[0], mix.inputs["A"])
     cmb = N.new("ShaderNodeCombineXYZ")
     for i in range(3):
         L(k, cmb.inputs[i])
-    L(_vm(N, L, "MULTIPLY", cmb.outputs[0], _stone_mods(N, L, sep, is_wall)), mix.inputs["B"])
+    L(_vm(N, L, "MULTIPLY", cmb.outputs[0], _stone_mods(N, L, sep, is_wall, rel)), mix.inputs["B"])
     albedo = mix.outputs["Result"]
     lift = N.new("ShaderNodeMapRange"); lift.clamp = True
     lift.inputs["From Min"].default_value = 1.5; lift.inputs["From Max"].default_value = 6.0
@@ -316,7 +345,7 @@ def mat_travertine(name, base, spill=None, is_wall=True, expo_keys=((300, 1.0),)
     nr = _vm(N, L, "NORMALIZE", _vm(N, L, "MULTIPLY", P, (-1.0, -1.0, 0.0)))
     c_true = _math(N, L, "MAXIMUM", _vm(N, L, "DOT_PRODUCT", Nrm, dh, out="Value"), 0.0)
     c_flat = _math(N, L, "MAXIMUM", _vm(N, L, "DOT_PRODUCT", nr, dh, out="Value"), 0.0)
-    cos_s = _mix(N, L, RELIEF, c_flat, c_true)
+    cos_s = _mix(N, L, relief, c_flat, c_true)
     cos_l = _math(N, L, "MAXIMUM", _vm(N, L, "DOT_PRODUCT", tuple(-ldir), dh, out="Value"), 0.0)
     W = _value(N, "WashE", WASH_KEYS); _set_interp(nt, "WashE", "CONSTANT", {BOOM - 1}); _set_interp(nt, "WashE", "LINEAR", {BOOM})
     # point-source law, softened by the softbox's extent (a^2 = WASH_A2) so the upper wall near the
@@ -343,7 +372,7 @@ def mat_travertine(name, base, spill=None, is_wall=True, expo_keys=((300, 1.0),)
     sh = N.new("ShaderNodeMapRange"); sh.interpolation_type = "SMOOTHSTEP"
     L(a, sh.inputs["Value"])
     L(_math(N, L, "MULTIPLY", s_u, 0.45), sh.inputs["From Min"]); L(_math(N, L, "MULTIPLY", s_u, 1.35), sh.inputs["From Max"])
-    sh.inputs["To Min"].default_value = 1.0 - RELIEF * (1.0 - SHADOW_FLOOR)
+    L(_math(N, L, "MULTIPLY_ADD", relief, -(1.0 - SHADOW_FLOOR), 1.0), sh.inputs["To Min"])
     # the casting fin is missing where a slot replaced it: no shadow there
     phi_f = _math(N, L, "SUBTRACT", phi, _math(N, L, "MULTIPLY", _mix(N, L, pos, u, _math(N, L, "SUBTRACT", u, 1.0)), step))
     dmin = None
@@ -356,7 +385,8 @@ def mat_travertine(name, base, spill=None, is_wall=True, expo_keys=((300, 1.0),)
         shadow = 1.0
     # contact AO: fin / wall corners (halved with the relief) and the floor line
     edge = _math(N, L, "MAXIMUM", _math(N, L, "SUBTRACT", _math(N, L, "MINIMUM", u, _math(N, L, "SUBTRACT", 1.0, u)), hw), 0.0)
-    ao = (_math(N, L, "MULTIPLY_ADD", _math(N, L, "EXPONENT", _math(N, L, "DIVIDE", edge, -0.05)), -0.22 * RELIEF, 1.0)
+    ao = (_math(N, L, "MULTIPLY_ADD", _math(N, L, "EXPONENT", _math(N, L, "DIVIDE", edge, -0.05)),
+                _math(N, L, "MULTIPLY", relief, -0.22), 1.0)
           if is_wall else 1.0)
     ao = _math(N, L, "MULTIPLY", ao, _math(N, L, "MULTIPLY_ADD", _math(N, L, "EXPONENT", _math(N, L, "DIVIDE", z, -0.12)), -0.18, 1.0))
     fill = _math(N, L, "MULTIPLY", ao, FILL)
@@ -546,9 +576,11 @@ def apply(ctx, shot):
     spill = (slots, inner_s, zk, gk, GAIN[shot], inner_c)
 
     wall = _obj(coll, PFX + "Wall", _wall_mesh(PFX + "Wall"))
-    lib.link(wall, mat_travertine("MAT_BG2_Travertine", (0.62, 0.47, 0.37), spill, expo_keys=EXPO[shot]))
+    lib.link(wall, mat_travertine("MAT_BG2_Travertine", WALL_RGB, spill, expo_keys=EXPO[shot],
+                                  relief_keys=RELIEF_KEYS[shot]))
     fins = _obj(coll, PFX + "Fins", _fins_mesh(PFX + "Fins", slots))
-    lib.link(fins, mat_travertine("MAT_BG2_Fin", (0.66, 0.51, 0.40), spill, is_wall=False, expo_keys=EXPO[shot]))
+    lib.link(fins, mat_travertine("MAT_BG2_Fin", FIN_RGB, spill, is_wall=False, expo_keys=EXPO[shot],
+                                  relief_keys=RELIEF_KEYS[shot], base_flat=WALL_RGB))
     if PRELIT:                     # seen (camera, floor reflection, chrome, refraction), never sampled or bounced
         for o in (wall, fins):
             _emitter_vis(o)

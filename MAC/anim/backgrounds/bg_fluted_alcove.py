@@ -1,21 +1,30 @@
-"""MAC ATELIER, shots 1-3: fluted plaster alcove with a frosted condensation window.
+"""MAC ATELIER, shots 1-3: fluted plaster alcove with twin frosted light panes (round 2: placed for the lens).
+
+Round 1 placed the set for a wide lens. These are 85-100 mm macro shots focused 0.13-0.60 m away, so the
+set was outside the frustum (shot 1), only a sliver at the top (shot 3), or too dim to read (shot 2).
+Round 2 places a piece inside each shot's real frustum and gives it a LOW-FREQUENCY luminance design
+(big gradients, wide light panes, crest highlights) that still reads after 4-68 % of frame-width blur.
 
 World-fixed set around the can axis (the can stands at the origin in shots 1-3):
-  - SET_BG_fluted_alcove_Reeds : arc of convex limewash reeds, R 0.85 m, H 0.45 m, 60 mm pitch,
-                                 phi -50..+130 deg (bearing from +Y toward +X), open for the window
-                                 at phi +3.5..+24.5 (shot 2's final view axis, bearing 14 deg).
-  - SET_BG_fluted_alcove_Window: frosted, back-lit condensation light-box 0.32 x 0.43 m with
-                                 shader bokeh orbs and two wiped drop lanes (emission only).
-  - SET_BG_fluted_alcove_Cove  : thin peach cove LED ribbon along the reed foot (emission only).
-  - LGT_BG1_Rake               : small area light raking the reeds from the key side
-                                 (receiver-linked to BG1, invisible to camera and glossy).
-The cove's bounce on the plaster is shader emission (zero noise). Emitters are seen, never sampled.
-
-Calibrated offline (EXR patch means / PNG stats, 16 spp): at f206 the reeds read linear lum ~0.20-0.25
-(R>G>B), the window 0.20-0.28 (brighter outer sides + frosted edge so the pane reads) with orbs <= 0.46,
-the cove peak 0.49. Shot 3 (f264): reed field above the band sRGB ~90-110, the soft cove band ~160,
-R/B ~1.35; LGT_S3_FloorWash is light-link-excluded from the set.
-The can body changes < 1 % (f206) and < 3 % (shot 1 lid). Cost ~ +0.05-0.4 s/frame at 480x270 8 spp.
+  - SET_BG_fluted_alcove_Reeds : arc of convex limewash reeds, R 0.85 m, H 0.45 m, 60 mm pitch, with a
+                                 window gap at phi 0..28 deg (shot 2's view bearing is 14 deg) and a
+                                 fluted PIER at phi 14 +/- 9.5 deg behind the can, wide enough (round 3)
+                                 that both can edges and the lid rim sit on mid taupe (L ~140-165) at
+                                 f180 and f206 while the panes glow beyond them (L ~180-187).
+  - SET_BG_fluted_alcove_Window: frosted back-lit light-box behind the gap (two bright panes either side
+                                 of the pier): pearl top -> peach sill, bokeh orbs, two wiped drop lanes.
+  - SET_BG_fluted_alcove_Cove  : peach cove LED ribbon along the reed foot (emission only).
+  - LGT_BG1_Rake               : area light raking the reeds from the key side (light-linked to BG1).
+Shot-specific pieces (placed from the shot camera at apply time, world-fixed for the whole shot):
+  - shot 1  SET_BG_fluted_alcove_S1Glow  : 100 mm, el -29 deg, focus 0.134 m: the reed wall is never in
+            frame, only the top corners / left edge see past the lid. A frosted light-box card 0.30 m
+            beyond the lid fills exactly those rays: pearl (left) -> peach (right) gradient, camera-only.
+  - shot 3  SET_BG_fluted_alcove_S3Reeds : 85 mm, el -14 deg, focus 0.16 m: a near reed arc at R 0.40 m
+            (bearings 35-100 deg, 0.14 m pitch, 0.25 m high) that fills the upper half of frame.
+            SET_BG_fluted_alcove_S3Slot* : two narrow pearl->peach light slots placed by camera x-fraction
+            (0 and 21 %), 0.053 m apart (> the 0.040 m blur disc) so two soft bars and a darker seam survive
+            the defocus; x 40-100 % (tab + plume) stays plain mid taupe (L ~120-130).
+Emitters are seen, never sampled (no noise). Plaster crest highlights are partly shader emission.
 """
 import math
 
@@ -29,37 +38,73 @@ P = "SET_BG_fluted_alcove_"
 R = 0.85           # reed seam radius (m); crests bulge DEPTH toward the can
 H = 0.45           # alcove height (under SET_Card_Overhead at z 0.50)
 PITCH = 0.060
-DEPTH = 0.018      # reed bulge (spec 14 mm; 18 mm gives each reed a clearer rounded roll)
+DEPTH = 0.018
 SEG = 10
-ARCS = [(-50.0, 3.5), (24.5, 130.0)]          # deg; the gap holds the window
-WIN_C = Vector((0.208, 0.834, 0.235))
-WIN_W, WIN_H = 0.32, 0.43
-WIN_RIGHT = Vector((0.970, -0.242, 0.0))
-WIN_N = Vector((-0.242, -0.970, 0.0))
+VIEW2 = 14.0                                   # shot 2 view bearing (deg): the can is centred on it
+GAP = (0.0, 28.0)                              # window gap in the reed arc (deg)
+PIER_HW = 9.5                                  # half-width of the pier behind the can (deg) -> 0.28 m
+# (f180: can 0.053 m at 0.35 m = 271 px, pier 0.28 m at 1.2 m = 420 px -> ~75 px mid-taupe each side;
+#  f206: can 155 px, pier 345 px; background blur disc 43 px / 20 px)
+ARCS = [(-50.0, GAP[0]), (VIEW2 - PIER_HW, VIEW2 + PIER_HW), (GAP[1], 130.0)]
+WIN_D = 0.875                                  # window plane distance from the can axis
+WIN_Z0, WIN_Z1 = 0.03, 0.43
+WIN_W = 2 * WIN_D * math.tan(math.radians((GAP[1] - GAP[0]) / 2)) + 0.02
+WIN_H = WIN_Z1 - WIN_Z0
+_b = math.radians(VIEW2)
+WIN_C = Vector((WIN_D * math.sin(_b), WIN_D * math.cos(_b), (WIN_Z0 + WIN_Z1) / 2))
+WIN_RIGHT = Vector((math.cos(_b), -math.sin(_b), 0.0))
+WIN_N = Vector((-math.sin(_b), -math.cos(_b), 0.0))
 COVE_R = 0.830
-RAKE_W = 4.2       # calibrated: ~+0.1 linear on the reeds at f206 (formula start value 1.2 W gave +0.03)
-PLASTER = (0.315, 0.215, 0.173)   # calibrated albedo: the base rig alone lights the reeds to K ~0.7
-LIFT = 0.05                       # limewash glow (Base * LIFT as emission)
-# cove ribbon (height m, emission strength) per shot. In shot 3 the ribbon sits 6-30 % down the frame
-# (f210-f298), defocused: it makes a soft warm horizon band (sRGB ~160) that backlights the plume.
-# Taller + dimmer than a 2 cm line (same flux) so the defocused ribbon does not turn grainy at low spp.
-COVE = {1: (0.008, 0.75), 2: (0.008, 0.75), 3: (0.035, 0.60)}
-# cove-LED bounce painted into the plaster: amplitude * exp(-(z/width)^2)
-# Shot 3's frame meets the reed foot at z 0..0.06 (exactly the spill peak), so there the spill is
-# cut and tightened and the lift dropped: the cove ribbon is the only bright element (AD fix).
-SPILL = {1: (0.12, 0.05), 2: (0.12, 0.05), 3: (0.035, 0.02)}
-LIFT_S = {1: LIFT, 2: LIFT, 3: 0.02}
+
+# ---- plaster per shot: albedo, lift (limewash glow = base*lift), crest (flute highlight = base*crest*facing^4)
+PLASTER = (0.36, 0.29, 0.24)
+LIFT = 0.06
+CREST = 0.30
+PLASTER_S = {1: PLASTER, 2: PLASTER, 3: PLASTER}
+LIFT_S = {1: LIFT, 2: LIFT, 3: LIFT}
+CREST_S = {1: CREST, 2: CREST, 3: CREST}
+RAKE_W = 7.0
+RAKE_S = {1: RAKE_W, 2: RAKE_W, 3: RAKE_W}
+# cove ribbon (height m, emission strength): tall + dim so the defocused ribbon is a soft band, not a line
+COVE = {1: (0.035, 0.40), 2: (0.035, 0.40), 3: (0.035, 0.40)}
+SPILL = {1: (0.12, 0.10), 2: (0.12, 0.10), 3: (0.12, 0.10)}   # cove bounce on the plaster: amp, width
 SPILL_COL = (1.0, 0.62, 0.42)
-CORNER_GLOW = (0.06, 0.05, 0.042)   # window outer-side warmth (linear add)
-EDGE_GLOW = (0.10, 0.09, 0.08)      # frosted pane edge
-EDGE_W = 0.012
-# shot lights that must not touch the set (they light the product / floor only)
-# (LGT_S3_FloorWash is a 0.6 m peach area 8 cm inside the reeds: it washed the whole alcove orange.)
+COVE_COL = (1.0, 0.66, 0.47)
 EXCLUDE = {3: ["LGT_S3_FloorWash"]}
-RAKE_S = {1: RAKE_W, 2: RAKE_W, 3: 3.6}
-# shot 3 sees only a defocused field of plaster + cove: slightly less orange albedo/LED keeps R/B ~1.35
-PLASTER_S = {1: PLASTER, 2: PLASTER, 3: (0.29, 0.215, 0.18)}
-COVE_COL = {1: (1.0, 0.66, 0.47), 2: (1.0, 0.66, 0.47), 3: (1.0, 0.74, 0.60)}
+
+# ---- window (shot 2 anchor): base ramp peach sill -> pearl top of frame, orbs, clamp
+WIN_PEACH = (0.62, 0.45, 0.36)
+WIN_PEARL = (0.50, 0.47, 0.44)
+ORB_GAIN = 0.65
+ORB_PEARL = (0.24, 0.20, 0.17)
+ORB_PEACH = (0.30, 0.18, 0.12)
+WIN_CLAMP = 0.65
+PIER_X = WIN_D * math.tan(math.radians(PIER_HW))          # pier edge in window object x
+PANE_X = (PIER_X + WIN_D * math.tan(math.radians((GAP[1] - GAP[0]) / 2))) / 2   # pane centre
+
+# ---- shot 1 glow card
+S1_DIST = 0.30                     # horizontal distance beyond the camera->impact point (m)
+S1_W, S1_Z1 = 0.46, 0.17
+S1_PEARL = (0.80, 0.76, 0.70)
+S1_PEACH = (0.98, 0.66, 0.50)
+S1_STRENGTH = 1.0
+S1_GRAD = 0.075                    # half-span of the pearl->peach ramp (corner rays sit at about +/-0.08 m)
+
+# ---- shot 3 near reed arc + light slots
+S3_R, S3_H, S3_PITCH, S3_DEPTH = 0.40, 0.25, 0.14, 0.030
+S3_ARC = (35.0, 100.0)
+S3_PLASTER = (0.19, 0.155, 0.13)
+S3_LIFT, S3_CREST = 0.03, 0.10
+S3_SPILL = (0.05, 0.05)
+S3_RAKE = 0.4
+S3_REF_F = 264                     # camera used to place the slots
+# The arc is ~0.57 m from the camera, focus 0.158 m, 85 mm f/5.6: blur disc ~0.040 m = 16 % of frame width
+# (~105 px at 640). Two NARROW bars 0.053 m apart (> 1 disc) keep a dark plaster seam between them after
+# the blur; both sit in x 0-31 % so x 40-100 % (tab + plume) stays plain mid taupe.
+S3_SLOTS = [(0.0, 0.016), (0.21, 0.016)]    # (frame x fraction, slot width m)
+S3_SLOT_PEARL = (0.92, 0.86, 0.78)          # top of the slot
+S3_SLOT_PEACH = (0.98, 0.70, 0.54)          # foot of the slot
+S3_SLOT_STRENGTH = 1.1
 
 
 # ------------------------------------------------------------------ small helpers (module-local)
@@ -75,8 +120,8 @@ def _obj(coll, name, me):
     return o
 
 
-def _emitter_vis(o):
-    o.visible_camera = True; o.visible_glossy = True; o.visible_transmission = True
+def _emitter_vis(o, glossy=True, transmission=True):
+    o.visible_camera = True; o.visible_glossy = glossy; o.visible_transmission = transmission
     o.visible_diffuse = False; o.visible_shadow = False; o.visible_volume_scatter = False
     for m in o.data.materials:
         if m is not None:
@@ -131,7 +176,7 @@ class _G:
         self._in(n.inputs[0], a); self._in(n.inputs[1], b)
         if scale is not None:
             self._in(n.inputs["Scale"], scale)
-        return n.outputs["Vector"] if op != "LENGTH" else n.outputs["Value"]
+        return n.outputs["Vector"] if op not in ("LENGTH", "DOT_PRODUCT") else n.outputs["Value"]
 
     def scale(self, vec, s):
         return self.vmath("SCALE", vec, scale=s)
@@ -141,6 +186,10 @@ class _G:
         self._in(n.inputs[0], v); self._in(n.inputs[1], f0); self._in(n.inputs[2], f1)
         self._in(n.inputs[3], t0); self._in(n.inputs[4], t1)
         return n.outputs[0]
+
+    def mix(self, a, b, t):
+        """a + (b - a) * t for vectors/colours."""
+        return self.vmath("ADD", a, self.scale(self.vmath("SUBTRACT", b, a), t))
 
     def gauss(self, x, cx, sx, y, cy, sy):
         a = self.math("DIVIDE", self.math("SUBTRACT", x, cx), sx)
@@ -164,58 +213,75 @@ def _no_light_sampling(m):
         m.cycles.emission_sampling = "NONE"
 
 
-def mat_plaster(name="MAT_BG_Alcove_Plaster", albedo=PLASTER, lift=LIFT, spill=(0.12, 0.05), spill_col=SPILL_COL):
+def _emission_out(nt, col, strength=1.0):
+    e = nt.nodes.new("ShaderNodeEmission"); e.inputs["Strength"].default_value = strength
+    if isinstance(col, bpy.types.NodeSocket):
+        nt.links.new(col, e.inputs["Color"])
+    else:
+        e.inputs["Color"].default_value = (*col, 1)
+    nt.links.new(e.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    return e
+
+
+def mat_plaster(name="MAT_BG_Alcove_Plaster", albedo=PLASTER, lift=LIFT, crest=CREST, spill=(0.12, 0.10),
+                spill_col=SPILL_COL):
+    """Limewash plaster. Emission = base*lift (glow) + base*crest*facing^4 (flute crest highlight, the
+    readable vertical stripe pattern) + cove-LED bounce near the foot. The set is centred on the can axis,
+    so 'facing' = dot(shading normal, inward radial) is 1 on every reed crest and ~0 in the seams."""
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
     b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = 0.80
     b.inputs["Specular IOR Level"].default_value = 0.30
     tc = nt.nodes.new("ShaderNodeTexCoord")
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
     nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 6.0
     nz.inputs["Detail"].default_value = 3.0
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
     mott = g.maprange(nz.outputs["Fac"], 0.0, 1.0, 0.93, 1.04)
     base = g.scale(albedo, mott)
     nt.links.new(base, b.inputs["Base Color"])
-    # emission: lift (limewash glow) + cove LED bounce, Object Z == world z (object at origin)
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(geo.outputs["Position"], sep.inputs[0])
+    radial = g.vmath("NORMALIZE", g.vmath("MULTIPLY", geo.outputs["Position"], (-1.0, -1.0, 0.0)))
+    facing = g.math("MAXIMUM", g.vmath("DOT_PRODUCT", geo.outputs["Normal"], radial), 0.0)
+    f2 = g.math("MULTIPLY", facing, facing)
+    f4 = g.math("MULTIPLY", f2, f2)
+    glow = g.math("ADD", lift, g.math("MULTIPLY", f4, crest))
     amp, width = spill
     zz = g.math("DIVIDE", sep.outputs["Z"], width)
     sp = g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", zz, zz), -1.0))
-    em = g.vmath("ADD", g.scale(base, lift), g.scale(tuple(c * amp for c in spill_col), sp))
+    em = g.vmath("ADD", g.scale(base, glow), g.scale(tuple(c * amp for c in spill_col), sp))
     nt.links.new(em, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
-    _no_light_sampling(m)          # the lift/spill is seen, never sampled as a light (no noise)
+    _no_light_sampling(m)
     return m
 
 
-def mat_cove(name="MAT_BG_Alcove_Cove", strength=0.75, color=(1.0, 0.66, 0.47)):
+def mat_emit(name, color, strength):
     m = _newmat(name)
     nt = m.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"])
-    e = nt.nodes.new("ShaderNodeEmission")
-    e.inputs["Color"].default_value = (*color, 1); e.inputs["Strength"].default_value = strength
-    nt.links.new(e.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    _emission_out(nt, color, strength)
     return m
 
 
-def mat_frost(name="MAT_BG_Alcove_Frost", base_top=(0.33, 0.25, 0.20)):
-    """Back-lit frosted condensation glass (emission only). Object coords: x across +/-0.16, y up +/-0.215."""
+def mat_frost(name="MAT_BG_Alcove_Frost"):
+    """Back-lit frosted glass (emission only). Object coords: x across +/-WIN_W/2, y up +/-WIN_H/2.
+    Shot 2 sees world z 0..0.22 of it (object y -0.20..-0.01): the ramp runs peach at the sill to pearl at
+    the frame top, so the two panes either side of the pier are the brightest, creamiest shapes in frame."""
     m = _newmat(name)
     nt = m.node_tree; N = nt.nodes; g = _G(nt)
     N.remove(N["Principled BSDF"])
     tc = N.new("ShaderNodeTexCoord")
     sep = N.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs[0])
     x, y = sep.outputs["X"], sep.outputs["Y"]
-    # base gradient (bottom -> top)
-    rp = N.new("ShaderNodeValToRGB")
-    rp.color_ramp.elements[0].color = (0.22, 0.165, 0.135, 1)
-    rp.color_ramp.elements[1].color = (*base_top, 1)
-    nt.links.new(g.maprange(y, -0.215, 0.215), rp.inputs["Fac"])
-    base = rp.outputs["Color"]
-    # light hotspots behind the glass: peach (right/high) + pearl (left)
-    hot = g.vmath("ADD", g.scale((0.16, 0.08, 0.045), g.gauss(x, 0.08, 0.09, y, 0.08, 0.12)),
-                  g.scale((0.07, 0.065, 0.06), g.gauss(x, -0.09, 0.07, y, 0.10, 0.08)))
-    # frost grain
+    hh = WIN_H / 2
+    ytop = 0.22 - (WIN_Z0 + WIN_Z1) / 2           # object y at the top of shot 2's frame
+    t = g.maprange(y, -hh, ytop, interp="SMOOTHSTEP")
+    base = g.mix(WIN_PEACH, WIN_PEARL, t)
+    # light-box lamps behind the glass: a soft brighter core in each pane (pearl left, peach right)
+    px = PANE_X
+    hot = g.vmath("ADD", g.scale((0.07, 0.065, 0.06), g.gauss(x, -px, 0.035, y, ytop - 0.05, 0.10)),
+                  g.scale((0.09, 0.055, 0.03), g.gauss(x, px, 0.035, y, ytop - 0.08, 0.10)))
     nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 40.0; nz.inputs["Detail"].default_value = 3.0
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
     grain = g.scale(base, g.math("MULTIPLY", g.math("SUBTRACT", nz.outputs["Fac"], 0.5), 0.05))
@@ -232,32 +298,48 @@ def mat_frost(name="MAT_BG_Alcove_Frost", base_top=(0.33, 0.25, 0.20)):
     disc = g.maprange(d, rad, g.math("SUBTRACT", rad, 0.05))
     rim = g.math("MULTIPLY", g.math("MULTIPLY", g.maprange(d, g.math("SUBTRACT", rad, 0.10),
                                                            g.math("SUBTRACT", rad, 0.02)), disc), 0.35)
-    keep = g.math("GREATER_THAN", cg, 0.60)
+    keep = g.math("GREATER_THAN", cg, 0.55)
     orb = g.math("MULTIPLY", g.math("ADD", disc, rim), keep)
-    pearl, peach = Vector((0.26, 0.24, 0.22)), Vector((0.30, 0.18, 0.12))
-    ocol = g.vmath("ADD", pearl, g.scale(tuple(peach - pearl), cb))
-    mask = g.math("MULTIPLY", g.maprange(g.math("ABSOLUTE", x), 0.07, 0.12), g.maprange(y, 0.17, 0.12))
-    # wiped drop lanes (clear glass where two drops ran down)
-    wob = g.math("MULTIPLY", g.math("SINE", g.math("MULTIPLY", y, 60.0)), 0.003)
-    lanes = None
-    for xi, wi, yt in ((-0.115, 0.009, 0.20), (0.125, 0.008, 0.12)):
-        dx = g.math("ABSOLUTE", g.math("SUBTRACT", g.math("SUBTRACT", x, xi), wob))
-        ln = g.math("MULTIPLY", g.maprange(dx, wi, 0.0, interp="SMOOTHSTEP"), g.maprange(y, yt, yt - 0.02))
-        lanes = ln if lanes is None else g.math("MAXIMUM", lanes, ln)
-    inv_l = g.math("SUBTRACT", 1.0, lanes)
-    # pane read: warmer glow toward the outer sides (light-box lamps behind the frame) + a thin
-    # bright frosted edge where the glass meets the jamb
-    corner = g.maprange(g.math("ABSOLUTE", x), 0.085, 0.15, interp="SMOOTHSTEP")
-    edist = g.math("MINIMUM", g.math("SUBTRACT", 0.16, g.math("ABSOLUTE", x)),
-                   g.math("SUBTRACT", 0.215, g.math("ABSOLUTE", y)))
-    edge = g.maprange(edist, EDGE_W, 0.0, interp="SMOOTHSTEP")
-    diffuse = g.vmath("ADD", diffuse, g.vmath("ADD", g.scale(CORNER_GLOW, corner), g.scale(EDGE_GLOW, edge)))
-    col = g.vmath("ADD", g.scale(diffuse, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", lanes, 0.25))),
-                  g.scale(ocol, g.math("MULTIPLY", g.math("MULTIPLY", orb, mask), inv_l)))
-    col = g.vmath("MINIMUM", col, (0.62, 0.62, 0.62))
-    e = N.new("ShaderNodeEmission"); e.inputs["Strength"].default_value = 1.0
-    nt.links.new(col, e.inputs["Color"])
-    nt.links.new(e.outputs[0], N["Material Output"].inputs["Surface"])
+    pearl, peach = Vector(ORB_PEARL) * ORB_GAIN, Vector(ORB_PEACH) * ORB_GAIN
+    ocol = g.vmath("ADD", tuple(pearl), g.scale(tuple(peach - pearl), cb))
+    # orbs only on the panes (the pier hides the centre) and inside the frame
+    # (orbs stay >= 0.06 m below the frame top so none sits beside the lid rim)
+    mask = g.math("MULTIPLY", g.maprange(g.math("ABSOLUTE", x), PIER_X + 0.005, PIER_X + 0.02),
+                  g.maprange(y, ytop - 0.05, ytop - 0.08))
+    # (round-1 wiped drop lanes removed: at this focus they read as dark cracks across the panes)
+    col = g.vmath("ADD", diffuse, g.scale(ocol, g.math("MULTIPLY", orb, mask)))
+    col = g.vmath("MINIMUM", col, (WIN_CLAMP, WIN_CLAMP, WIN_CLAMP))
+    _emission_out(nt, col)
+    return m
+
+
+def mat_s1_glow(name="MAT_BG_Alcove_S1Glow"):
+    """Frosted light-box card for shot 1: horizontal pearl (camera-left) -> peach (camera-right),
+    a little brighter toward the top so the corner glow has a sense of a lit wall, not a flat fill."""
+    m = _newmat(name)
+    nt = m.node_tree; N = nt.nodes; g = _G(nt)
+    N.remove(N["Principled BSDF"])
+    tc = N.new("ShaderNodeTexCoord")
+    sep = N.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    x, y = sep.outputs["X"], sep.outputs["Y"]
+    t = g.maprange(x, -S1_GRAD, S1_GRAD, interp="SMOOTHSTEP")
+    col = g.mix(S1_PEARL, S1_PEACH, t)
+    v = g.maprange(y, 0.0, S1_Z1, 0.80, 1.05)
+    col = g.scale(col, g.math("MULTIPLY", v, S1_STRENGTH))
+    _emission_out(nt, col)
+    return m
+
+
+def mat_s3_slot(name="MAT_BG_Alcove_S3Slot"):
+    """Recessed light slot: pearl at the top -> peach at the foot (object y 0.01..S3_H-0.01)."""
+    m = _newmat(name)
+    nt = m.node_tree; N = nt.nodes; g = _G(nt)
+    N.remove(N["Principled BSDF"])
+    tc = N.new("ShaderNodeTexCoord")
+    sep = N.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    t = g.maprange(sep.outputs["Y"], 0.02, 0.16, interp="SMOOTHSTEP")
+    col = g.scale(g.mix(S3_SLOT_PEACH, S3_SLOT_PEARL, t), S3_SLOT_STRENGTH)
+    _emission_out(nt, col)
     return m
 
 
@@ -275,38 +357,38 @@ def _orient_inward(bm):
             f.normal_flip()
 
 
+def _reed_arc(bm, r_seam, a0, a1, pitch, depth, h):
+    n = max(1, round(r_seam * math.radians(a1 - a0) / pitch))
+    cols = []
+    for i in range(n * SEG + 1):
+        u = (i % SEG) / SEG
+        if i == n * SEG:
+            u = 1.0
+        phi = a0 + (a1 - a0) * i / (n * SEG)
+        r = r_seam - depth * math.sqrt(max(0.0, 1.0 - (2 * u - 1) ** 2))
+        cols.append((bm.verts.new(_pt(r, phi, 0.0)), bm.verts.new(_pt(r, phi, h))))
+        if i % SEG == 0 and 0 < i < n * SEG:
+            cols.append((bm.verts.new(_pt(r, phi, 0.0)), bm.verts.new(_pt(r, phi, h))))
+    for k in range(len(cols) - 1):
+        (b0, t0), (b1, t1) = cols[k], cols[k + 1]
+        if (b0.co - b1.co).length > 1e-7:
+            bm.faces.new((b0, b1, t1, t0))
+
+
 def build_reeds(coll, mat):
     bm = bmesh.new()
     for a0, a1 in ARCS:
-        n = max(1, round(R * math.radians(a1 - a0) / PITCH))
-        cols = []
-        for i in range(n * SEG + 1):
-            u = (i % SEG) / SEG
-            if i == n * SEG:
-                u = 1.0
-            phi = a0 + (a1 - a0) * i / (n * SEG)
-            r = R - DEPTH * math.sqrt(max(0.0, 1.0 - (2 * u - 1) ** 2))
-            cols.append((bm.verts.new(_pt(r, phi, 0.0)), bm.verts.new(_pt(r, phi, H))))
-            if i % SEG == 0 and 0 < i < n * SEG:
-                # duplicate seam column so each reed is its own smooth surface (crease between reeds)
-                cols.append((bm.verts.new(_pt(r, phi, 0.0)), bm.verts.new(_pt(r, phi, H))))
-        k = 0
-        while k < len(cols) - 1:
-            (b0, t0), (b1, t1) = cols[k], cols[k + 1]
-            if (b0.co - b1.co).length > 1e-7:
-                bm.faces.new((b0, b1, t1, t0))
-            k += 1
-    # window reveal: jambs at the gap ends + a sill strip under the window
-    plane_d = WIN_C.xy.length
-    for phi in (ARCS[0][1], ARCS[1][0]):
-        rr = plane_d / math.cos(math.radians(phi - 14.0)) + 0.004
+        _reed_arc(bm, R, a0, a1, PITCH, DEPTH, H)
+    # window reveal: jambs at every arc end that borders the gap (outer jambs + both pier sides)
+    for phi in (GAP[0], ARCS[1][0], ARCS[1][1], GAP[1]):
+        rr = WIN_D / math.cos(math.radians(phi - VIEW2)) + 0.004
         v = [bm.verts.new(_pt(R, phi, 0)), bm.verts.new(_pt(rr, phi, 0)),
              bm.verts.new(_pt(rr, phi, H)), bm.verts.new(_pt(R, phi, H))]
         bm.faces.new(v)
-    zb = WIN_C.z - WIN_H / 2
+    # sill strip under the window
     c = WIN_C - WIN_N * 0.001
     q = [c + WIN_RIGHT * sx * (WIN_W / 2 + 0.01) + Vector((0, 0, z - WIN_C.z)) for sx, z in
-         ((-1, 0.0), (1, 0.0), (1, zb + 0.004), (-1, zb + 0.004))]
+         ((-1, 0.0), (1, 0.0), (1, WIN_Z0 + 0.004), (-1, WIN_Z0 + 0.004))]
     bm.faces.new([bm.verts.new(p) for p in q])
     _orient_inward(bm)
     me = bpy.data.meshes.new(P + "Reeds"); bm.to_mesh(me); bm.free()
@@ -316,14 +398,24 @@ def build_reeds(coll, mat):
     return o
 
 
-def build_window(coll, mat):
-    w, h = WIN_W / 2, WIN_H / 2
-    me = bpy.data.meshes.new(P + "Window")
-    me.from_pydata([(-w, -h, 0), (w, -h, 0), (w, h, 0), (-w, h, 0)], [], [(0, 1, 2, 3)])
-    o = _obj(coll, P + "Window", me); o.data.materials.append(mat)
-    M = Matrix((WIN_RIGHT, Vector((0, 0, 1)), WIN_N)).transposed().to_4x4()
-    M.translation = WIN_C
+def _plane(coll, name, mat, w, h, M, y0=None):
+    """Quad in object XY (x across +/-w/2, y from y0..y0+h, or centred), placed by matrix M."""
+    ya, yb = (-h / 2, h / 2) if y0 is None else (y0, y0 + h)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(-w / 2, ya, 0), (w / 2, ya, 0), (w / 2, yb, 0), (-w / 2, yb, 0)], [], [(0, 1, 2, 3)])
+    o = _obj(coll, name, me); o.data.materials.append(mat)
     o.matrix_world = M
+    return o
+
+
+def _facing_matrix(centre, right, normal):
+    M = Matrix((right, Vector((0, 0, 1)), normal)).transposed().to_4x4()
+    M.translation = centre
+    return M
+
+
+def build_window(coll, mat):
+    o = _plane(coll, P + "Window", mat, WIN_W, WIN_H, _facing_matrix(WIN_C, WIN_RIGHT, WIN_N))
     assert WIN_N.dot(-Vector((WIN_C.x, WIN_C.y, 0))) > 0
     _emitter_vis(o)
     return o
@@ -331,7 +423,7 @@ def build_window(coll, mat):
 
 def build_cove(coll, mat, zh):
     bm = bmesh.new()
-    for a0, a1 in ARCS:
+    for a0, a1 in (ARCS[0], ARCS[2]):
         n = max(2, int((a1 - a0) / 1.5))
         prev = None
         for i in range(n + 1):
@@ -347,18 +439,106 @@ def build_cove(coll, mat, zh):
     return o
 
 
+# ------------------------------------------------------------------ shot-specific pieces
+def _cam_at(sc, f):
+    keep = sc.frame_current
+    sc.frame_set(f)
+    cam = sc.camera
+    M = cam.matrix_world.copy()
+    frame = [M @ v for v in cam.data.view_frame(scene=sc)]   # tr, br, bl, tl
+    sc.frame_set(keep)
+    return M, frame
+
+
+def _frame_ray(M, frame, xf, yf):
+    tr, br, bl, tl = frame
+    p = tl + (tr - tl) * xf + (bl - tl) * yf
+    return M.translation.copy(), (p - M.translation).normalized()
+
+
+def build_s1_glow(ctx, coll):
+    """Shot 1: card standing S1_DIST beyond the impact point along the view bearing, facing the camera."""
+    sc = ctx.sc
+    M, _ = _cam_at(sc, lib_shot_start(1))
+    fwd = -(M.to_3x3() @ Vector((0, 0, 1)))
+    hdir = Vector((fwd.x, fwd.y, 0)).normalized()
+    cam = M.translation
+    # impact point = where the view axis meets the lid plane (z ~ 0.13)
+    t = (cam.z - 0.13) / max(1e-4, -fwd.z)
+    hit = cam + fwd * t
+    c = Vector((hit.x, hit.y, 0.0)) + hdir * S1_DIST
+    right = Vector((hdir.y, -hdir.x, 0.0))
+    o = _plane(coll, P + "S1Glow", mat_s1_glow(), S1_W, S1_Z1 + 0.002,
+               _facing_matrix(c, right, -hdir), y0=-0.002)
+    _emitter_vis(o, glossy=False, transmission=False)
+    return o
+
+
+def lib_shot_start(shot):
+    import lib
+    return lib.SHOT_TABLE[shot][0]
+
+
+def _ray_circle(o, d, r):
+    """Horizontal intersection of ray o+t*d (xy only) with circle radius r about the origin (far root)."""
+    dx, dy = d.x, d.y
+    n = math.hypot(dx, dy); dx /= n; dy /= n
+    b = o.x * dx + o.y * dy
+    c = o.x * o.x + o.y * o.y - r * r
+    t = -b + math.sqrt(max(0.0, b * b - c))
+    return Vector((o.x + dx * t, o.y + dy * t, 0.0))
+
+
+def build_s3(ctx, coll):
+    """Shot 3: near reed arc that fills the upper half of the 85 mm frame + pearl light slots."""
+    sc = ctx.sc
+    bm = bmesh.new()
+    _reed_arc(bm, S3_R, S3_ARC[0], S3_ARC[1], S3_PITCH, S3_DEPTH, S3_H)
+    _orient_inward(bm)
+    me = bpy.data.meshes.new(P + "S3Reeds"); bm.to_mesh(me); bm.free()
+    me.shade_smooth()
+    o = _obj(coll, P + "S3Reeds", me)
+    o.data.materials.append(mat_plaster("MAT_BG_Alcove_S3Plaster", albedo=S3_PLASTER, lift=S3_LIFT,
+                                        crest=S3_CREST, spill=S3_SPILL))
+    es = o.modifiers.new("EdgeSplit", "EDGE_SPLIT"); es.split_angle = math.radians(60)
+    # the arc stands between LGT_S3_FloorWash and the floor it washes: do not let it shadow the floor
+    o.visible_shadow = False
+    # slots: vertical emissive strips just proud of the reed seams, placed by frame x-fraction
+    M, frame = _cam_at(sc, S3_REF_F)
+    smat = mat_s3_slot()
+    for i, (xf, w) in enumerate(S3_SLOTS):
+        org, d = _frame_ray(M, frame, xf, 0.2)
+        p = _ray_circle(org, d, S3_R - S3_DEPTH - 0.004)
+        inward = (-p).normalized()
+        right = Vector((inward.y, -inward.x, 0.0))
+        s = _plane(coll, f"{P}S3Slot{i}", smat, w, S3_H - 0.02, _facing_matrix(p, right, inward), y0=0.01)
+        _emitter_vis(s)
+    # rake for the near arc from camera-left, light-linked to the set only
+    fwd = -(M.to_3x3() @ Vector((0, 0, 1)))
+    h = Vector((fwd.x, fwd.y, 0)).normalized()
+    left = Vector((-h.y, h.x, 0.0))
+    tgt = _ray_circle(M.translation, fwd, S3_R) + Vector((0, 0, 0.08))
+    _area(coll, "LGT_BG1_S3Rake", left * 0.30 + h * 0.10 + Vector((0, 0, 0.30)), tgt, 0.25, 0.25, S3_RAKE,
+          (1.0, 0.95, 0.90), receivers=coll, glossy=False)
+    return o
+
+
 # ------------------------------------------------------------------ entry
 def apply(ctx, shot):
     sc = ctx.sc
     keep_f = sc.frame_current
     coll = _coll("BG1")
-    build_reeds(coll, mat_plaster(albedo=PLASTER_S.get(shot, PLASTER), lift=LIFT_S.get(shot, LIFT),
-                                     spill=SPILL.get(shot, (0.12, 0.05))))
+    build_reeds(coll, mat_plaster(albedo=PLASTER_S[shot], lift=LIFT_S[shot], crest=CREST_S[shot],
+                                  spill=SPILL[shot]))
     build_window(coll, mat_frost())
-    zh, strength = COVE.get(shot, (0.008, 0.75))
-    build_cove(coll, mat_cove(strength=strength, color=COVE_COL.get(shot, (1.0, 0.66, 0.47))), zh)
-    _area(coll, "LGT_BG1_Rake", (-0.62, 0.12, 0.34), (0.30, 0.78, 0.15), 0.30, 0.30, RAKE_S.get(shot, RAKE_W),
+    zh, strength = COVE[shot]
+    build_cove(coll, mat_emit("MAT_BG_Alcove_Cove", COVE_COL, strength), zh)
+    _area(coll, "LGT_BG1_Rake", (-0.62, 0.12, 0.34), (0.30, 0.78, 0.15), 0.30, 0.30, RAKE_S[shot],
           (1.0, 0.93, 0.86), receivers=coll, glossy=False)
+    if shot == 1:
+        build_s1_glow(ctx, coll)
+    if shot == 3:
+        build_s3(ctx, coll)
     for ln in EXCLUDE.get(shot, []):
         o = bpy.data.objects.get(ln)
         if o is not None and o.type == "LIGHT":
