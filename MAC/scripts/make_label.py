@@ -26,6 +26,9 @@ W = 4096
 H = round(W * BAND_MM / CIRC_MM)          # 2866
 PX = W / CIRC_MM                           # ~24.6 px per mm
 rng = np.random.default_rng(1)
+import sys
+BODY = "silver" if "--body" in sys.argv and sys.argv[sys.argv.index("--body") + 1] == "silver" else "graphite"
+SUF = "" if BODY == "graphite" else "_silver"
 
 GRAPHITE = np.array([0x15, 0x16, 0x1A], float)
 VOLT = np.array([0xFF, 0x5A, 0x1F], float)
@@ -208,9 +211,26 @@ rough = rough * (1 - orange_a) + (0.20 + 0.03 * (smooth_noise((H, W), 16, 10) - 
 rough = rough * (1 - alu_m) + 0.36 * alu_m
 rough = rough * (1 - white_only) + 0.45 * white_only
 
-Image.fromarray(img).save(os.path.join(OUT, "label_color.png"))
-Image.fromarray((metal * 255).astype(np.uint8)).save(os.path.join(OUT, "label_metal.png"))
-Image.fromarray((np.clip(rough, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, "label_rough.png"))
+if BODY == "silver":
+    # Variant B: unprinted brushed-aluminium body (clear varnish), orange ink as before,
+    # small type flips to graphite ink so it still reads on silver.
+    SILVER = np.array([0xCF, 0xD1, 0xD4], float)
+    hard_alu = (alu_m > 0.5).astype(float)
+    img = np.ones((H, W, 3)) * SILVER * (1.0 + 0.01 * (smooth_noise((H, W), 64, 3) - 0.5))[..., None]
+    img = img * (1 - orange_a[..., None]) + orange_rgb * orange_a[..., None]
+    img = img * (1 - hard_alu[..., None]) + GRAPHITE * hard_alu[..., None]
+    img = img * (1 - white_only[..., None]) + WHITE_INK * white_only[..., None]
+    img = np.clip(img, 0, 255).astype(np.uint8)
+    ink = np.clip(orange_a + hard_alu + white_only, 0, 1)
+    metal = 1.0 - ink
+    rough = 0.24 + 0.03 * (smooth_noise((H, W), 32, 9) - 0.5)                # varnished brushed alu
+    rough = rough * (1 - orange_a) + 0.20 * orange_a
+    rough = rough * (1 - hard_alu) + 0.45 * hard_alu
+    rough = rough * (1 - white_only) + 0.45 * white_only
+
+Image.fromarray(img).save(os.path.join(OUT, f"label_color{SUF}.png"))
+Image.fromarray((metal * 255).astype(np.uint8)).save(os.path.join(OUT, f"label_metal{SUF}.png"))
+Image.fromarray((np.clip(rough, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, f"label_rough{SUF}.png"))
 Image.fromarray((cone_m * 255).astype(np.uint8)).save(os.path.join(OUT, "label_cone.png"))
 
 # ---------------------------------------------------------------- annotated preview
@@ -221,5 +241,5 @@ for frac, lab in [(0.0, "BACK SEAM"), (0.25, "LEFT"), (0.5, "FRONT"), (0.75, "RI
     x = int(frac * W / 2)
     d.line([(x, 0), (x, 18)], fill=(120, 120, 120), width=2)
     d.text((x + 6, 2), lab, font=f, fill=(150, 150, 150))
-pv.save(os.path.join(OUT, "label_flat_preview.png"))
+pv.save(os.path.join(OUT, f"label_flat_preview{SUF}.png"))
 print("saved", OUT)

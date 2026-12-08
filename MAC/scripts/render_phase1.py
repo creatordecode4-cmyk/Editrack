@@ -59,6 +59,38 @@ def area(name, loc, target, size, energy, color=(1, 1, 1), shape="RECTANGLE"):
     return o
 
 
+HIGHKEY = os.environ.get("MAC_LOOK") == "highkey"
+
+
+def highkey_overrides():
+    """Light, airy studio: warm light-grey seamless sweep + satin floor; same light rig, more fill."""
+    bd = bpy.data.objects["SET_Backdrop"]; m = bpy.data.materials.new("MAT_Backdrop_HighKey"); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    o = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission")
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Location"].default_value = (0.0, 0.7, 0); mp.inputs["Scale"].default_value = (0.9, 1.4, 1)
+    gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"
+    rp = nt.nodes.new("ShaderNodeValToRGB")
+    rp.color_ramp.elements[0].color = (0.16, 0.15, 0.14, 1)          # edges fall off (natural sweep)
+    rp.color_ramp.elements[1].position = 0.8; rp.color_ramp.elements[1].color = (0.62, 0.58, 0.53, 1)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], gr.inputs["Vector"])
+    nt.links.new(gr.outputs["Color"], rp.inputs["Fac"]); nt.links.new(rp.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs[0], o.inputs[0])
+    bd.data.materials.clear(); bd.data.materials.append(m)
+    fl = bpy.data.materials["MAT_Floor_Obsidian"].node_tree
+    b = fl.nodes["Principled BSDF"]
+    for l in list(b.inputs["Base Color"].links):
+        fl.links.remove(l)
+    b.inputs["Base Color"].default_value = (0.20, 0.19, 0.18, 1)        # warm light-grey satin
+    mr = [n for n in fl.nodes if n.bl_idname == "ShaderNodeMapRange"][0]
+    mr.inputs["To Min"].default_value = 0.22; mr.inputs["To Max"].default_value = 0.30
+    for n, k in (("LGT_Key_Softbox", 2.2), ("LGT_Fill_Cool", 6.0), ("LGT_Top_Softbox", 1.8)):
+        bpy.data.lights[n].energy *= k
+    bpy.data.lights["LGT_Fill_Cool"].color = (0.95, 0.97, 1.0)
+    for n in ("LGT_Rim_Orange_R", "LGT_Rim_Orange_L"):   # on a light floor the orange rims tint everything pink
+        bpy.data.lights[n].energy *= 0.3
+
+
 def studio():
     world()
     c = (0, 0, CAN_H * 0.5)
@@ -138,6 +170,8 @@ def clay_override():
 
 
 studio()
+if HIGHKEY:
+    highkey_overrides()
 res_x, res_y = a.res
 if a.mode in ("hero", "clay"):
     # 85 mm low hero, can fills ~72% of frame height (4:5)

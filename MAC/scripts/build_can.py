@@ -79,8 +79,9 @@ def mat_label():
     L = nt.links.new
     uv = nt.nodes.new("ShaderNodeTexCoord")
     tex = {}
-    for key, fn, cs in [("col", "label_color.png", "sRGB"), ("met", "label_metal.png", "Non-Color"),
-                        ("rgh", "label_rough.png", "Non-Color")]:
+    suf = "_silver" if os.environ.get("MAC_BODY") == "silver" else ""
+    for key, fn, cs in [("col", f"label_color{suf}.png", "sRGB"), ("met", f"label_metal{suf}.png", "Non-Color"),
+                        ("rgh", f"label_rough{suf}.png", "Non-Color")]:
         t = nt.nodes.new("ShaderNodeTexImage"); t.image = _img(fn, cs); t.interpolation = "Cubic"
         L(uv.outputs["UV"], t.inputs["Vector"]); tex[key] = t
     L(tex["col"].outputs["Color"], b.inputs["Base Color"])
