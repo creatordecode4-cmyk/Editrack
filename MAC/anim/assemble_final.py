@@ -8,6 +8,8 @@ python3 anim/assemble_final.py --aspect 9x16                 -> clean 1080x1920 
 frames, else the animatic frames (renders/animatic/frames), which are 480x270 and only serve as a pipeline test.
 Missing frames hold the previous frame of the same shot (15 fps pass), else a neutral card.
 The debug overlay is drawn ONLY with --preview; the clean files carry nothing but the picture and the MG copy.
+--grade (default ON) / --no-grade: natural filmic finishing grade (grade_frame) applied to the RGB picture BEFORE
+the MG layer, so the MG text colours are never touched.
 """
 import argparse
 import os
@@ -51,6 +53,49 @@ MG = [
     ("brand", beat(96), NF, "MAC ENERGY", "end_head"),
     ("soon", beat(98), NF, "Coming soon", "end_sub"),
 ]
+
+
+# ------------------------------------------------------------------ finishing grade (picture only, before MG)
+# Natural, filmic, not oversaturated. Works on the display-referred frame (already Khronos PBR Neutral):
+#   1. gentle hue-preserving S-curve on luma (soft toe / shoulder, pivot at mid-grey)
+#   2. saturation x0.92, extra desaturation toward the highlights (like film shoulders)
+#   3. a whisper of warmth in the highlights only; shadows stay neutral
+#   4. gamut guard: chroma is scaled back per pixel so no channel ever clips; black floor / white ceiling
+#      keep the blacks from crushing and the whites from going flat 255.
+GRADE = dict(contrast=0.22, pivot=0.45, steep=6.0, floor=0.010, ceil=0.988,
+             sat=0.92, hl_desat=0.30, warm=(0.010, 0.002, -0.010))
+
+
+def _smooth(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def grade_frame(rgb, g=GRADE):
+    """rgb: HxWx3 uint8 (or float 0..1) -> graded array of the same dtype."""
+    is8 = rgb.dtype == np.uint8
+    x = rgb.astype(np.float32) / 255.0 if is8 else rgb.astype(np.float32)
+    y = x @ np.array([0.2126, 0.7152, 0.0722], np.float32)                 # Rec.709 luma
+    a, p = g["steep"], g["pivot"]
+    sig = lambda v: 1.0 / (1.0 + np.exp(-a * (v - p)))
+    s0, s1 = sig(0.0), sig(1.0)
+    s_curve = (sig(y) - s0) / (s1 - s0)                                     # 0->0, 1->1, slow at both ends
+    y2 = y + g["contrast"] * (s_curve - y)                                  # gentle blend = monotonic S
+    y2 = g["floor"] + y2 * (g["ceil"] - g["floor"])
+    chroma = x - y[..., None]
+    k = g["sat"] * (1.0 - g["hl_desat"] * _smooth(0.62, 1.0, y2))
+    d = chroma * k[..., None] + _smooth(0.5, 1.0, y2)[..., None] * np.array(g["warm"], np.float32)
+    lo, hi = g["floor"], g["ceil"]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        up = np.where(d > 1e-6, (hi - y2[..., None]) / d, np.inf)
+        dn = np.where(d < -1e-6, (y2[..., None] - lo) / -d, np.inf)
+    t = np.clip(np.minimum(up, dn).min(axis=-1), 0.0, 1.0)                 # gamut guard: never clip
+    out = np.clip(y2[..., None] + d * t[..., None], 0.0, 1.0)
+    return (out * 255.0 + 0.5).astype(np.uint8) if is8 else out
+
+
+def grade_image(im):
+    return Image.fromarray(grade_frame(np.asarray(im.convert("RGB"))))
 
 
 def shot_of(f):
@@ -177,6 +222,8 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--crf", type=int, default=17)
     ap.add_argument("--range", nargs=2, type=int, default=[0, NF])
+    ap.add_argument("--grade", action=argparse.BooleanOptionalAction, default=True,
+                    help="natural filmic finishing grade before the MG layer (default on; --no-grade = raw renders)")
     a = ap.parse_args()
     vertical = a.aspect == "9x16"
     W, H = (1080, 1920) if vertical else (1920, 1080)
@@ -221,6 +268,8 @@ def main():
             cx = shot_of(f)[4] * sw
             x0 = min(max(cx - cw / 2, 0), sw - cw)
             src = src.crop((int(x0), 0, int(x0 + cw), sh))
+        if a.grade:                                         # pointwise: grade at source res (cheaper), before MG
+            src = grade_image(src)
         im = src.resize((W, H), Image.LANCZOS) if src.size != (W, H) else src
         im = mg.draw(im, f)
         if a.preview:
@@ -230,7 +279,7 @@ def main():
             print(f"  f{f}", flush=True)
     p.stdin.close()
     p.wait()
-    print(f"WROTE {out}  (source {fr}, missing {missing})")
+    print(f"WROTE {out}  (source {fr}, missing {missing}, grade {'on' if a.grade else 'off'})")
 
 
 if __name__ == "__main__":

@@ -1,22 +1,40 @@
 """MAC ATELIER, shots 4-5: ribbed travertine colonnade with charging peach light slots.
 
-A curved wall of tall honed-travertine fins wraps the floor 2.3 m behind the can. Slim vertical
-peach light slots sit recessed in wider bays between the fins (one fin is left out per slot, so
-each slot is centred in its bay). During the charge (shot 4) the slots brighten with the cone
-streak, the outer pair leading by 2 frames so the charge converges on the can. On the boom
-(s05.BOOM = 361) the slots flash centre-out, and a band of light runs up every slot from the floor.
-The band rides the shot's own speed-ramp clock (s05.make_tau): it races up in real time, hangs in
-the slow motion, then climbs ahead of the can during the crane-up. Then the set settles.
+A curved wall of tall honed-travertine fins (flat monolithic faces, 9 mm chamfered arrises, every 6 deg) wraps the floor
+2.3 m behind the can. Slim vertical peach light slots sit recessed in wider bays (one fin is left
+out per slot, so each slot is centred in its bay). During the charge (shot 4) the slots brighten
+with the cone streak, the outer pair leading by 2 frames so the charge converges on the can. On the
+boom (s05.BOOM = 361) the slots flash for one frame, centre-out, then drop back so a hot band of
+light is seen running up every slot from the floor, throwing a travelling glow on the stone beside
+it. The band rides the shot's own speed-ramp clock (s05.make_tau): it races up in real time
+(f361-366), hangs high on the slots in the 0.1x slow motion, then climbs on ahead of the can in the
+1.6x ramp / crane-up. The shock rings and vapour cone refract the fins and slots.
 
-Light hygiene: one raking wash (receiver-linked to this set only, glossy-invisible) lights the
-travertine. The slots are emission-only, seen by camera / glossy / transmission rays but never
-sampled as lights (emission_sampling NONE, no diffuse / shadow visibility), so they add no noise
-and do not touch the can rig. The floor is left exactly as the shot set it (its reflection of the
-fins and slots is half the design).
+Light hygiene / cost: by default the travertine is PRE-LIT: an emission shader evaluates the same
+LGT_BG2_Wash softbox analytically (position, aim, 27 W, the f361 bounce keys, P cos_l cos_s /
+(pi^2 d^2) softened by the box extent) plus the calibrated world/rig fill (0.22 per unit albedo),
+soft fin shadows and contact AO. Wall, fins and slots are seen by camera / glossy / transmission
+rays only (no diffuse / shadow visibility, emission_sampling NONE): no noise, no path continues
+from them, the can rig is untouched (can luminance change < 0.3 %), and the set costs ~0.2-0.3 s
+per animatic frame instead of ~1.3 s for the path-traced version. MAC_BG2_LIT=bsdf builds the
+Principled + real receiver-linked wash light version instead (same look within a few sRGB levels;
+for finals A/B). The floor is left exactly as the shot set it (its reflection of the fins and
+slots is half the design).
+
+Review pass 2 (art director must-fixes): fin relief halved (lit:shaded faces ~1.25:1, half-strength fin
+shadows / corner AO) and finer stone texture so the vapour cone reads (set-only texture std behind the
+cone 4-5 sRGB levels); per-fin stone tint (+/-3 % value, +/-2 % hue); vertical falloff (-18 % at z 5.8 m);
+aerial haze toward the world centre colour with camera distance; shot 5 field settles to ~sRGB 110 after
+the boom (Expo 1.0 -> 0.82, f366-380); soft knee on the analytic wash (no hot patch next to the box at
+f479); slot strength capped outside the flash frames; shot 5 outer slots moved 48 -> 42 deg (off the frame
+edge at f362); slots 0.038 m wide; shot 5 steady slots -10 % after the pulse; shot 4 gain 0.74 -> 0.68.
+FINALS: render shot 5 with MAC_BG2_LIT=bsdf (at least f355-380) so the walls take LGT_S5_Flash and the
+cone glow physically; it matches the pre-lit animatic within ~4 sRGB levels (median abs diff).
 
 World-fixed layout, phi measured from +Y toward +X: point(r, phi) = (r sin phi, r cos phi).
 """
 import math
+import os
 
 import bmesh
 import bpy
@@ -35,15 +53,40 @@ WALL_H = 7.5                             # the f479 crane-up reaches z 6.2 m on 
 PHI_WALL = 75.0
 FIN_STEP, FIN_PHI0 = 6.0, -72.0          # fins every 6 deg on R 2.25, phi -72..+72
 FIN_T, FIN_R = 0.075, 0.10               # tangential x radial (m); the front is rounded (fluted)
-SLOT_W, SLOT_Z0, SLOT_Z1 = 0.045, 0.02, 7.42
-# Per-shot slot bearings (a slot replaces one fin, so they sit on the 4.5 deg grid). Shot 5's camera
+SLOT_W, SLOT_Z0, SLOT_Z1 = 0.038, 0.02, 7.42
+# Per-shot slot bearings (a slot replaces one fin, so they sit on the 6 deg fin grid). Shot 5's camera
 # arc sweeps the can's wall projection from phi +16 to -16 deg: its slots stay outside +/-22.
-SLOTS = {4: [-30.0, -6.0, 18.0, 42.0], 5: [-48.0, -24.0, 24.0, 48.0]}
+# Shot 5 outer pair at +/-42 (not 48): at f362 +48 sat tangent to the right frame edge (x 0.97); +42 sits
+# clearly inside (x 0.86) and -42 enters from the left with the arc (x 0.10-0.24 at f458).
+SLOTS = {4: [-30.0, -6.0, 18.0, 42.0], 5: [-42.0, -24.0, 24.0, 42.0]}
 SLOT_COLOR = (1.0, 0.70, 0.50)
-# Display gain per shot (sized to the measured defocus; shot 4's push blurs the slots ~4x)
-GAIN = {4: [(300, 0.66), (330, 0.68), (345, 0.72), (359, 0.80)],
-        5: [(360, 0.66), (479, 0.66)]}
+# Display gain per shot, measured so steady slots display at sRGB <= 215 (shot 4's push blurs them ~4x)
+GAIN = {4: [(300, 0.62), (330, 0.62), (345, 0.60), (359, 0.68)],
+        5: [(360, 0.66), (366, 0.66), (376, 0.59), (479, 0.59)]}     # shot 5: -10 % once the pulse has gone up
+# Slot strength cap (before the gain): only the flash frames may exceed the steady level (no blown smears)
+CAP_KEYS = [(300, 1.9), (BOOM - 1, 9.0), (BOOM + 4, 1.25)]
 WASH_E = 27.0
+WASH_LOC, WASH_AIM = (-1.6, 0.4, 2.6), (0.3, 2.2, 0.9)
+WASH_KEYS = [(300, WASH_E), (BOOM - 1, WASH_E), (BOOM, WASH_E * 45 / 27), (BOOM + 3, WASH_E)]
+WASH_RGB = (1.0, 0.91, 0.82)
+WASH_A2, WASH_K = 0.8, 1.09                # softbox extent (m^2) and the matching re-normalisation
+# PRE-LIT (default): analytic, calibrated shading in an emission shader (see mat_travertine).
+# MAC_BG2_LIT=bsdf builds the same set as Principled surfaces lit by the real wash light (finals A/B).
+PRELIT = os.environ.get("MAC_BG2_LIT", "prelit") != "bsdf"
+FILL, FILL_RGB = 0.22, (1.0, 0.95, 0.90)  # calibrated world + rig fill on a wall at 2.3 m (0.11 at albedo 0.5)
+SHADOW_FLOOR = 0.25                      # soft-box penumbra: fin shadows never go fully dark
+SLOTS_ACTIVE = []                        # set per shot in apply()
+SPILL_COLOR = (1.0, 0.80, 0.64)          # softer than the slot itself: no saturated orange on the stone
+SPILL_STEADY, SPILL_PULSE = 0.07, 0.40
+PULSE_W = 0.14                           # pulse band half-width (m): the wall shows only ~0.8 m at f362
+RELIEF = 0.5                             # fin relief contrast (cos / fin shadow / AO) vs a flat wall: lit:shaded ~1.25:1
+HAZE_RGB = (0.33, 0.20, 0.15)            # world centre colour: aerial haze with camera distance
+HAZE_D = (2.0, 6.0, 0.08, 0.24)          # distance (m) -> haze fraction
+VFALL = (1.8, 5.8, 1.0, 0.82)            # height (m) -> brightness: the upper wall falls off ~18 %
+WASH_KNEE = 0.35                         # soft knee on the wash term: no hot spot on the wall next to the box
+TINT_V, TINT_H = 0.03, 0.02              # per-fin / per-bay stone variation (value, hue drift)
+EXPO = {4: [(300, 1.0)],                # per-shot field exposure: after the boom the shot 5 room settles
+        5: [(360, 1.0), (366, 1.0), (380, 0.82), (479, 0.82)]}   # ~sRGB 110 behind the vapour cone
 
 
 def point(r, phi_deg, z=0.0):
@@ -74,6 +117,34 @@ def _math(N, L, op, a, b=None, c=None):
         else:
             L(v, n.inputs[i])
     return n.outputs[0]
+
+
+def _vm(N, L, op, a, b=None, scale=None, out=0):
+    n = N.new("ShaderNodeVectorMath"); n.operation = op
+    for i, v in enumerate((a, b)):
+        if v is None:
+            continue
+        if isinstance(v, (tuple, list, Vector)):
+            n.inputs[i].default_value = tuple(v)
+        else:
+            L(v, n.inputs[i])
+    if scale is not None:
+        if isinstance(scale, (int, float)):
+            n.inputs["Scale"].default_value = scale
+        else:
+            L(scale, n.inputs["Scale"])
+    return n.outputs[out]
+
+
+def _mix(N, L, fac, a, b):
+    """Float mix: a + fac * (b - a)."""
+    n = N.new("ShaderNodeMix"); n.data_type = "FLOAT"; n.clamp_factor = True
+    for sock, v in ((n.inputs["Factor"], fac), (n.inputs["A"], a), (n.inputs["B"], b)):
+        if isinstance(v, (int, float)):
+            sock.default_value = v
+        else:
+            L(v, sock)
+    return n.outputs["Result"]
 
 
 def _value(N, name, keys, interp=None):
@@ -120,7 +191,56 @@ def _area(coll, name, loc, target, size, size_y, energy, color, receivers=None, 
 
 
 # ---------------------------------------------------------------- materials
-def mat_travertine(name, base):
+def _stone_mods(N, L, sep, is_wall):
+    """Per-fin / per-bay stone variation (value +/-TINT_V, hue drift +/-TINT_H) and travertine pores
+    (small horizontally elongated pits, just visible on the fin faces at 35 mm). Returns an RGB factor."""
+    phi = _math(N, L, "ARCTAN2", sep.outputs["X"], sep.outputs["Y"])
+    w = _math(N, L, "DIVIDE", _math(N, L, "SUBTRACT", phi, math.radians(FIN_PHI0)), math.radians(FIN_STEP))
+    idx = _math(N, L, "FLOOR", w) if is_wall else _math(N, L, "ROUND", w)
+    wn = N.new("ShaderNodeTexWhiteNoise"); wn.noise_dimensions = "1D"
+    L(_math(N, L, "ADD", idx, 17.0 if is_wall else 0.0), wn.inputs["W"])
+    v = _math(N, L, "MULTIPLY_ADD", wn.outputs["Value"], 2 * TINT_V, 1.0 - TINT_V)
+    sc = N.new("ShaderNodeSeparateColor"); L(wn.outputs["Color"], sc.inputs[0])
+    h = _math(N, L, "MULTIPLY_ADD", sc.outputs[0], 2 * TINT_H, -TINT_H)
+    cmb = N.new("ShaderNodeCombineXYZ")
+    L(_math(N, L, "MULTIPLY", v, _math(N, L, "ADD", h, 1.0)), cmb.inputs[0])
+    L(v, cmb.inputs[1])
+    L(_math(N, L, "MULTIPLY", v, _math(N, L, "SUBTRACT", 1.0, h)), cmb.inputs[2])
+    tc = N.new("ShaderNodeTexCoord")
+    mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (18.0, 18.0, 45.0)
+    L(tc.outputs["Object"], mp.inputs["Vector"])
+    vo = N.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 1.0
+    L(mp.outputs["Vector"], vo.inputs["Vector"])
+    pit = N.new("ShaderNodeMapRange"); pit.clamp = True
+    pit.inputs["From Min"].default_value = 0.06; pit.inputs["From Max"].default_value = 0.20
+    pit.inputs["To Min"].default_value = 0.88; pit.inputs["To Max"].default_value = 1.0
+    L(vo.outputs["Distance"], pit.inputs["Value"])
+    return _vm(N, L, "SCALE", cmb.outputs[0], scale=pit.outputs["Result"])
+
+
+def _look_post(N, L, nt, z, col, expo_keys):
+    """Vertical falloff (upper wall ~18 % down at z 5.8 m), aerial haze toward the world centre colour
+    with camera distance, per-shot field exposure, and a safety clamp (no background pixel blows out)."""
+    vf = N.new("ShaderNodeMapRange"); vf.clamp = True; vf.interpolation_type = "SMOOTHSTEP"
+    vf.inputs["From Min"].default_value, vf.inputs["From Max"].default_value = VFALL[0], VFALL[1]
+    vf.inputs["To Min"].default_value, vf.inputs["To Max"].default_value = VFALL[2], VFALL[3]
+    L(z, vf.inputs["Value"])
+    col = _vm(N, L, "SCALE", col, scale=vf.outputs["Result"])
+    tc = N.new("ShaderNodeTexCoord")
+    dist = _vm(N, L, "LENGTH", tc.outputs["Camera"], out="Value")
+    hz = N.new("ShaderNodeMapRange"); hz.clamp = True
+    hz.inputs["From Min"].default_value, hz.inputs["From Max"].default_value = HAZE_D[0], HAZE_D[1]
+    hz.inputs["To Min"].default_value, hz.inputs["To Max"].default_value = HAZE_D[2], HAZE_D[3]
+    L(dist, hz.inputs["Value"])
+    mx = N.new("ShaderNodeMix"); mx.data_type = "VECTOR"; mx.clamp_factor = True
+    L(hz.outputs["Result"], mx.inputs["Factor"]); L(col, mx.inputs[4])
+    mx.inputs[5].default_value = HAZE_RGB
+    E = _value(N, "Expo", expo_keys); _set_interp(nt, "Expo", "LINEAR")
+    col = _vm(N, L, "SCALE", mx.outputs[1], scale=E.outputs[0])
+    return _vm(N, L, "MINIMUM", col, (0.78, 0.78, 0.78)), hz.outputs["Result"], vf.outputs["Result"], E.outputs[0]
+
+
+def mat_travertine(name, base, spill=None, is_wall=True, expo_keys=((300, 1.0),)):
     """Honed travertine: horizontal strata (period 0.11 m, noise-wobbled), low sheen, plus a
     height ramp of self-lift so the upper wall stays at field value in the crane-up frames."""
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -143,13 +263,13 @@ def mat_travertine(name, base):
     L(mpv.outputs["Vector"], nzv.inputs["Vector"])
     cs = _math(N, L, "MULTIPLY_ADD", nzv.outputs["Fac"], 3.0, _math(N, L, "MULTIPLY", cs, 0.35))
     cs = _math(N, L, "SUBTRACT", cs, 1.5)
-    # fine pitting / cloudiness so big faces are not flat CG grey
+    # fine cloudiness so big faces are not flat CG grey (kept low: the cone must read against it)
     nz2 = N.new("ShaderNodeTexNoise"); nz2.inputs["Scale"].default_value = 9.0; nz2.inputs["Detail"].default_value = 4.0
     L(tc.outputs["Object"], nz2.inputs["Vector"])
-    cl = _math(N, L, "MULTIPLY_ADD", nz2.outputs["Fac"], 0.08, 0.96)     # 0.96..1.04
+    cl = _math(N, L, "MULTIPLY_ADD", nz2.outputs["Fac"], 0.05, 0.975)     # 0.975..1.025
     mr = N.new("ShaderNodeMapRange")
     mr.inputs["From Min"].default_value = -1.0; mr.inputs["From Max"].default_value = 1.0
-    mr.inputs["To Min"].default_value = 0.95; mr.inputs["To Max"].default_value = 1.03
+    mr.inputs["To Min"].default_value = 0.955; mr.inputs["To Max"].default_value = 1.025
     L(cs, mr.inputs["Value"])
     k = _math(N, L, "MULTIPLY", mr.outputs["Result"], cl)
     base_rgb = N.new("ShaderNodeRGB"); base_rgb.outputs[0].default_value = (*base, 1.0)
@@ -159,19 +279,126 @@ def mat_travertine(name, base):
     cmb = N.new("ShaderNodeCombineXYZ")
     for i in range(3):
         L(k, cmb.inputs[i])
-    L(cmb.outputs[0], mix.inputs["B"])
-    L(mix.outputs["Result"], b.inputs["Base Color"])
+    L(_vm(N, L, "MULTIPLY", cmb.outputs[0], _stone_mods(N, L, sep, is_wall)), mix.inputs["B"])
+    albedo = mix.outputs["Result"]
     lift = N.new("ShaderNodeMapRange"); lift.clamp = True
     lift.inputs["From Min"].default_value = 1.5; lift.inputs["From Max"].default_value = 6.0
     lift.inputs["To Min"].default_value = 0.10; lift.inputs["To Max"].default_value = 0.30
     L(z, lift.inputs["Value"])
-    L(mix.outputs["Result"], b.inputs["Emission Color"])
-    L(lift.outputs["Result"], b.inputs["Emission Strength"])
+    if not PRELIT:
+        # BSDF (finals) mode: the real wash lights the Principled surface; falloff / exposure go into the
+        # albedo and the self-lift, the aerial haze is a mix toward an emission of the world centre colour
+        _, hzf, vff, ex = _look_post(N, L, nt, z, (0.0, 0.0, 0.0), expo_keys)
+        alb = _vm(N, L, "SCALE", _vm(N, L, "SCALE", albedo, scale=vff), scale=ex)
+        L(alb, b.inputs["Base Color"])
+        vlift = _vm(N, L, "SCALE", alb, scale=lift.outputs["Result"])
+        if spill is not None:
+            sp = _spill(N, L, nt, sep, z, spill)
+            vlift = _vm(N, L, "ADD", vlift, _vm(N, L, "SCALE", SPILL_COLOR, scale=sp))
+        L(vlift, b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 1.0
+        hem = N.new("ShaderNodeEmission"); hem.inputs["Color"].default_value = (*HAZE_RGB, 1.0)
+        L(ex, hem.inputs["Strength"])
+        ms = N.new("ShaderNodeMixShader"); L(hzf, ms.inputs[0]); L(b.outputs[0], ms.inputs[1]); L(hem.outputs[0], ms.inputs[2])
+        L(ms.outputs[0], N["Material Output"].inputs["Surface"])
+        return m
+    # ---- PRE-LIT: the travertine is shaded analytically (calibrated irradiance from the world/rig fill
+    #      and the LGT_BG2_Wash softbox, P cos_l cos_s / (pi^2 d^2), soft fin shadows, contact AO) and
+    #      emitted. Camera / glossy / transmission rays see it; no path continues from it, so the set
+    #      costs ~0.3 s/frame instead of ~1.3 s and is noise-free at 8 spp.
+    geo = N.new("ShaderNodeNewGeometry")
+    P, Nrm = geo.outputs["Position"], geo.outputs["Normal"]
+    dL = _vm(N, L, "SUBTRACT", WASH_LOC, P)
+    dist2 = _vm(N, L, "DOT_PRODUCT", dL, dL, out="Value")
+    dh = _vm(N, L, "NORMALIZE", dL)
+    ldir = (Vector(WASH_AIM) - Vector(WASH_LOC)).normalized()
+    # relief: the true facet cosine is blended toward that of a flat wall (radial normal) so the lit-left /
+    # shaded-right fin faces sit at ~1.25:1 and the ribs stay quiet behind the vapour cone
+    nr = _vm(N, L, "NORMALIZE", _vm(N, L, "MULTIPLY", P, (-1.0, -1.0, 0.0)))
+    c_true = _math(N, L, "MAXIMUM", _vm(N, L, "DOT_PRODUCT", Nrm, dh, out="Value"), 0.0)
+    c_flat = _math(N, L, "MAXIMUM", _vm(N, L, "DOT_PRODUCT", nr, dh, out="Value"), 0.0)
+    cos_s = _mix(N, L, RELIEF, c_flat, c_true)
+    cos_l = _math(N, L, "MAXIMUM", _vm(N, L, "DOT_PRODUCT", tuple(-ldir), dh, out="Value"), 0.0)
+    W = _value(N, "WashE", WASH_KEYS); _set_interp(nt, "WashE", "CONSTANT", {BOOM - 1}); _set_interp(nt, "WashE", "LINEAR", {BOOM})
+    # point-source law, softened by the softbox's extent (a^2 = WASH_A2) so the upper wall near the
+    # light does not blow up the way a point light would; WASH_K re-normalises at the 3 m calibration point
+    wash = _math(N, L, "DIVIDE", _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", cos_s, cos_l), W.outputs[0]),
+                 _math(N, L, "MULTIPLY", _math(N, L, "ADD", dist2, WASH_A2), math.pi ** 2 / WASH_K))
+    # soft knee (w / sqrt(1 + (w/k)^2)): the field (w ~0.18) moves ~6 %, the patch next to the box is tamed
+    wash = _math(N, L, "DIVIDE", wash, _math(N, L, "SQRT", _math(N, L, "MULTIPLY_ADD",
+                 _math(N, L, "POWER", _math(N, L, "DIVIDE", wash, WASH_KNEE), 2.0), 1.0, 1.0)))
+    # bay coordinate u (0 at a fin centre, growing toward +phi) and the light's tangential slant
+    phi = _math(N, L, "ARCTAN2", sep.outputs["X"], sep.outputs["Y"])
+    step = math.radians(FIN_STEP)
+    w = _math(N, L, "DIVIDE", _math(N, L, "SUBTRACT", phi, math.radians(FIN_PHI0)), step)
+    u = _math(N, L, "SUBTRACT", w, _math(N, L, "FLOOR", w))
+    sx, cx = _math(N, L, "SINE", phi), _math(N, L, "COSINE", phi)
+    dsep = N.new("ShaderNodeSeparateXYZ"); L(dh, dsep.inputs[0])
+    t = _math(N, L, "SUBTRACT", _math(N, L, "MULTIPLY", dsep.outputs["X"], cx), _math(N, L, "MULTIPLY", dsep.outputs["Y"], sx))
+    n_in = _math(N, L, "MAXIMUM", _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY_ADD", dsep.outputs["X"], sx,
+                                                             _math(N, L, "MULTIPLY", dsep.outputs["Y"], cx)), -1.0), 0.15)
+    hw = (FIN_T / 2) / (step * R_FIN)
+    s_u = _math(N, L, "DIVIDE", _math(N, L, "MULTIPLY", _math(N, L, "ABSOLUTE", t), FIN_R / (step * R_WALL)), n_in)
+    pos = _math(N, L, "GREATER_THAN", t, 0.0)                         # light from +phi: shadow on the bay's far side
+    a = _math(N, L, "SUBTRACT", _mix(N, L, pos, u, _math(N, L, "SUBTRACT", 1.0, u)), hw)
+    sh = N.new("ShaderNodeMapRange"); sh.interpolation_type = "SMOOTHSTEP"
+    L(a, sh.inputs["Value"])
+    L(_math(N, L, "MULTIPLY", s_u, 0.45), sh.inputs["From Min"]); L(_math(N, L, "MULTIPLY", s_u, 1.35), sh.inputs["From Max"])
+    sh.inputs["To Min"].default_value = 1.0 - RELIEF * (1.0 - SHADOW_FLOOR)
+    # the casting fin is missing where a slot replaced it: no shadow there
+    phi_f = _math(N, L, "SUBTRACT", phi, _math(N, L, "MULTIPLY", _mix(N, L, pos, u, _math(N, L, "SUBTRACT", u, 1.0)), step))
+    dmin = None
+    for sd in SLOTS_ACTIVE:
+        d = _math(N, L, "ABSOLUTE", _math(N, L, "SUBTRACT", phi_f, math.radians(sd)))
+        dmin = d if dmin is None else _math(N, L, "MINIMUM", dmin, d)
+    has_fin = _math(N, L, "GREATER_THAN", dmin, math.radians(1.0))
+    shadow = _mix(N, L, has_fin, 1.0, sh.outputs["Result"])
+    if not is_wall:
+        shadow = 1.0
+    # contact AO: fin / wall corners (halved with the relief) and the floor line
+    edge = _math(N, L, "MAXIMUM", _math(N, L, "SUBTRACT", _math(N, L, "MINIMUM", u, _math(N, L, "SUBTRACT", 1.0, u)), hw), 0.0)
+    ao = (_math(N, L, "MULTIPLY_ADD", _math(N, L, "EXPONENT", _math(N, L, "DIVIDE", edge, -0.05)), -0.22 * RELIEF, 1.0)
+          if is_wall else 1.0)
+    ao = _math(N, L, "MULTIPLY", ao, _math(N, L, "MULTIPLY_ADD", _math(N, L, "EXPONENT", _math(N, L, "DIVIDE", z, -0.12)), -0.18, 1.0))
+    fill = _math(N, L, "MULTIPLY", ao, FILL)
+    lit = _vm(N, L, "ADD", _vm(N, L, "SCALE", FILL_RGB, scale=fill),
+              _vm(N, L, "SCALE", WASH_RGB, scale=_math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", wash, shadow), ao)))
+    col = _vm(N, L, "MULTIPLY", albedo, lit)
+    col = _vm(N, L, "ADD", col, _vm(N, L, "SCALE", albedo, scale=lift.outputs["Result"]))
+    if spill is not None:
+        col = _vm(N, L, "ADD", col, _vm(N, L, "SCALE", SPILL_COLOR, scale=_spill(N, L, nt, sep, z, spill)))
+    col = _look_post(N, L, nt, z, col, expo_keys)[0]
+    N.remove(b)
+    em = N.new("ShaderNodeEmission"); L(col, em.inputs["Color"]); em.inputs["Strength"].default_value = 1.0
+    L(em.outputs[0], N["Material Output"].inputs["Surface"])
     return m
 
 
+def _spill(N, L, nt, sep, z, spill):
+    """Slot spill as shader emission (zero noise): the recessed LED lights its own bay, and the
+    pulse band throws a travelling glow onto the travertine beside every slot."""
+    slots, s_keys, zk, gk, gain_keys, const_frames = spill
+    phi = _math(N, L, "ARCTAN2", sep.outputs["X"], sep.outputs["Y"])           # bearing from +Y toward +X
+    dmin = None
+    for sd in slots:
+        d = _math(N, L, "ABSOLUTE", _math(N, L, "SUBTRACT", phi, math.radians(sd)))
+        dmin = d if dmin is None else _math(N, L, "MINIMUM", dmin, d)
+    arc = _math(N, L, "MULTIPLY", dmin, R_WALL)                                 # metres along the wall
+    near = _math(N, L, "EXPONENT", _math(N, L, "DIVIDE", arc, -0.07))
+    wide = _math(N, L, "EXPONENT", _math(N, L, "DIVIDE", arc, -0.16))
+    S = _value(N, "S", s_keys); G = _value(N, "G", gain_keys)
+    Pz = _value(N, "PulseZ", zk); Pg = _value(N, "PulseGain", gk)
+    _set_interp(nt, "S", "BEZIER"); _set_interp(nt, "S", "CONSTANT", const_frames)
+    for nm in ("G", "PulseZ", "PulseGain"):
+        _set_interp(nt, nm, "LINEAR")
+    dz = _math(N, L, "DIVIDE", _math(N, L, "SUBTRACT", z, Pz.outputs[0]), PULSE_W * 1.6)
+    band = _math(N, L, "EXPONENT", _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", dz, dz), -1.0))
+    steady = _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", S.outputs[0], near), SPILL_STEADY)
+    pulse = _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", band, wide), Pg.outputs[0])
+    return _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY_ADD", pulse, SPILL_PULSE, steady), G.outputs[0])
+
+
 def mat_slot(name, s_keys, gain_keys, pulse_z_keys, pulse_gain_keys, const_frames):
-    """Emission-only light slot. Strength = G * (S * (1 - 0.35 z/7.4) + Pg * exp(-((z - Pz)/0.35)^2)),
+    """Emission-only light slot. Strength = G * (S * (1 - 0.35 z/7.4) + Pg * exp(-((z - Pz)/PULSE_W)^2)),
     z = Object Z (every slot has its origin at its base, so Object Z = height)."""
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; L = nt.links.new
@@ -185,9 +412,11 @@ def mat_slot(name, s_keys, gain_keys, pulse_z_keys, pulse_gain_keys, const_frame
     Pg = _value(N, "PulseGain", pulse_gain_keys)
     fall = _math(N, L, "MULTIPLY_ADD", z, -0.35 / 7.4, 1.0)
     steady = _math(N, L, "MULTIPLY", S.outputs[0], fall)
-    d = _math(N, L, "DIVIDE", _math(N, L, "SUBTRACT", z, Pz.outputs[0]), 0.35)
+    d = _math(N, L, "DIVIDE", _math(N, L, "SUBTRACT", z, Pz.outputs[0]), PULSE_W)
     band = _math(N, L, "EXPONENT", _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", d, d), -1.0))
     tot = _math(N, L, "MULTIPLY_ADD", band, Pg.outputs[0], steady)
+    Cap = _value(N, "Cap", CAP_KEYS)            # only the flash frames may exceed the steady level
+    tot = _math(N, L, "MINIMUM", tot, Cap.outputs[0])
     # soft ends so the slot reads as a recessed LED channel, not a cut quad
     u = sep.outputs["X"]
     edge = N.new("ShaderNodeMapRange"); edge.interpolation_type = "SMOOTHSTEP"
@@ -203,6 +432,7 @@ def mat_slot(name, s_keys, gain_keys, pulse_z_keys, pulse_gain_keys, const_frame
     _set_interp(nt, "G", "LINEAR")
     _set_interp(nt, "PulseZ", "LINEAR")
     _set_interp(nt, "PulseGain", "LINEAR")
+    _set_interp(nt, "Cap", "CONSTANT")
     return m
 
 
@@ -239,11 +469,12 @@ def _fins_mesh(name, slots):
         bmesh.ops.create_cube(tmp, size=1.0)
         tmp.normal_update()
         bmesh.ops.scale(tmp, verts=tmp.verts, vec=(FIN_T, FIN_R, WALL_H))
-        # caps are never seen (floor / above 6.2 m): drop them so smooth shading stays clean
+        # caps are never seen (floor / above 6.2 m): drop them
         bmesh.ops.delete(tmp, geom=[f for f in tmp.faces if abs(f.normal.z) > 0.5], context="FACES_ONLY")
         front = [e for e in tmp.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > 1.0
                  and e.verts[0].co.y < 0]                      # local -Y = the face toward the can
-        bmesh.ops.bevel(tmp, geom=front, offset=0.030, segments=4, affect="EDGES", profile=0.5)
+        # monolithic stone: flat faces, crisp arrises (a 9 mm chamfer catches a hairline of light)
+        bmesh.ops.bevel(tmp, geom=front, offset=0.009, segments=2, affect="EDGES", profile=0.5)
         back = [e for e in tmp.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > 1.0 and e.verts[0].co.y > 0.04]
         bmesh.ops.bevel(tmp, geom=back, offset=0.006, segments=1, affect="EDGES", profile=0.5)
         M = Matrix.Translation(point(R_FIN, phi, WALL_H / 2)) @ Matrix.Rotation(-math.radians(phi), 4, "Z")
@@ -251,7 +482,7 @@ def _fins_mesh(name, slots):
         tme = bpy.data.meshes.new("tmp"); tmp.to_mesh(tme); tmp.free()
         bm.from_mesh(tme); bpy.data.meshes.remove(tme)
     bm.to_mesh(me); bm.free()
-    me.shade_smooth()
+    me.shade_flat()
     return me
 
 
@@ -273,8 +504,10 @@ def _slot_keys(outer):
     keys = [(300, 1.0), (330 - lead, 1.0), (358 - lead, 1.6), (360 - lead, 1.8)]
     if outer:
         keys.append((BOOM, 1.8))
-    keys += [(flash, 2.6), (BOOM + 3 + (1 if outer else 0), 1.2), (380, 0.95), (479, 0.95)]
-    const = {flash - 1}
+    # one-frame flash, then the slot drops back at once so the pulse band (PulseGain) reads as a hot
+    # segment running up a calm slot instead of being lost in a fully saturated one
+    keys += [(flash, 2.2), (flash + 1, 1.0), (380, 0.95), (479, 0.95)]
+    const = {flash - 1, flash}
     return keys, const
 
 
@@ -285,7 +518,7 @@ def _pulse_keys():
     tau = s05.make_tau(s, e)
     t0 = tau[BOOM]
     zk = [(BOOM - 1, 0.0), (BOOM, 0.0)]
-    gk = [(BOOM - 1, 0.0), (BOOM, 1.4)]
+    gk = [(BOOM - 1, 0.0), (BOOM, 1.9)]
     for f in range(BOOM + 1, e):
         t = tau[f] - t0
         if t < 5.0:
@@ -295,7 +528,7 @@ def _pulse_keys():
         else:
             z = 1.525 + 0.12 * (t - 20.0)             # 1.6x: it runs on up, ahead of the can
         zk.append((f, z))
-        gk.append((f, 0.22 + 1.18 * math.exp(-t / 3.0)))
+        gk.append((f, 0.22 + 1.70 * math.exp(-t / 4.0)))
     return zk, gk
 
 
@@ -305,15 +538,20 @@ def apply(ctx, shot):
     f_keep = sc.frame_current
     coll = _coll("BG2")
     slots = SLOTS[shot]
-
-    wall = _obj(coll, PFX + "Wall", _wall_mesh(PFX + "Wall"))
-    lib.link(wall, mat_travertine("MAT_BG2_Travertine", (0.62, 0.47, 0.37)))
-    fins = _obj(coll, PFX + "Fins", _fins_mesh(PFX + "Fins", slots))
-    lib.link(fins, mat_travertine("MAT_BG2_Fin", (0.66, 0.51, 0.40)))
+    SLOTS_ACTIVE[:] = slots
 
     zk, gk = _pulse_keys()
     inner_s, inner_c = _slot_keys(False)
     outer_s, outer_c = _slot_keys(True)
+    spill = (slots, inner_s, zk, gk, GAIN[shot], inner_c)
+
+    wall = _obj(coll, PFX + "Wall", _wall_mesh(PFX + "Wall"))
+    lib.link(wall, mat_travertine("MAT_BG2_Travertine", (0.62, 0.47, 0.37), spill, expo_keys=EXPO[shot]))
+    fins = _obj(coll, PFX + "Fins", _fins_mesh(PFX + "Fins", slots))
+    lib.link(fins, mat_travertine("MAT_BG2_Fin", (0.66, 0.51, 0.40), spill, is_wall=False, expo_keys=EXPO[shot]))
+    if PRELIT:                     # seen (camera, floor reflection, chrome, refraction), never sampled or bounced
+        for o in (wall, fins):
+            _emitter_vis(o)
     m_in = mat_slot("MAT_BG2_Slot", inner_s, GAIN[shot], zk, gk, inner_c)
     m_out = mat_slot("MAT_BG2_SlotOuter", outer_s, GAIN[shot], zk, gk, outer_c)
     order = sorted(slots, key=abs)
@@ -327,12 +565,15 @@ def apply(ctx, shot):
         assert n.dot(-o.location.normalized()) > 0
         _emitter_vis(o)
 
-    wash = _area(coll, "LGT_BG2_Wash", (-1.6, 0.4, 2.6), (0.3, 2.2, 0.9), 2.4, 0.8, WASH_E,
-                 (1.0, 0.91, 0.82), receivers=coll, glossy=False)
+    if PRELIT:                     # the wash is baked into the travertine shader (same position, energy, keys)
+        sc.frame_set(f_keep)
+        return
+    wash = _area(coll, "LGT_BG2_Wash", WASH_LOC, WASH_AIM, 2.4, 0.8, WASH_E,
+                 WASH_RGB, receivers=coll, glossy=False)
     wash.name = PFX + "Wash"
     wash.visible_transmission = False
     ld = wash.data
-    for f, e_ in [(300, WASH_E), (BOOM - 1, WASH_E), (BOOM, WASH_E * 45 / 27), (BOOM + 3, WASH_E)]:
+    for f, e_ in WASH_KEYS:
         ld.energy = e_; ld.keyframe_insert("energy", frame=f)
     if ld.animation_data and ld.animation_data.action:
         for fc in lib._fcurves(ld.animation_data.action):

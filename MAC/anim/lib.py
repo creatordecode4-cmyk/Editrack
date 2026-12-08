@@ -68,6 +68,7 @@ def open_base():
     if bd:
         bd.hide_render = True; bd.hide_viewport = True
     _world_light_look(sc)
+    _tab_metal()                                           # ring-pull = brushed anodised aluminium
     fl = bpy.data.objects["SET_Floor"]
     fl.scale = (12, 12, 1)                                 # 48 m glossy table, horizon falls into world
     ctx = Ctx()
@@ -96,6 +97,50 @@ def _world_light_look(sc):
     mx = nt.nodes.new("ShaderNodeMath"); mx.operation = "MAXIMUM"
     nt.links.new(lp.outputs["Is Camera Ray"], mx.inputs[0]); nt.links.new(lp.outputs["Is Glossy Ray"], mx.inputs[1])
     nt.links.new(mx.outputs[0], mix.inputs["Fac"])
+
+
+# Ring-pull tab look (fix): the base blend's MAT_Tab_Orange (saturated volt orange + orange-tinted coat)
+# read as pink plastic under PBR Neutral. Real tabs are stamped aluminium sheet: fully metallic, linear
+# grain along the tab's long axis, a thin clear anodic layer that tints the reflection a soft peach.
+TAB_TINT = (0.70, 0.40, 0.27)      # linear F0 ~ sRGB (218,170,143): #F2A27F hue, sat ~0.35, a touch darker so it reads metal
+
+
+def _tab_metal(ctx=None):
+    tab = bpy.data.objects.get("CAN_Tab")
+    if tab is None:
+        return None
+    m = bpy.data.materials.new("MAT_Tab_AnodisedAlu"); m.use_nodes = True
+    nt = m.node_tree; L = nt.links.new
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*TAB_TINT, 1)          # metal F0 = the anodised tint
+    b.inputs["Metallic"].default_value = 1.0
+    b.inputs["Specular Tint"].default_value = (1, 1, 1, 1)
+    b.inputs["Anisotropic"].default_value = 0.6
+    b.inputs["Coat Weight"].default_value = 0.12                    # clear oxide layer, NOT tinted
+    b.inputs["Coat Roughness"].default_value = 0.18
+    b.inputs["Coat Tint"].default_value = (1, 1, 1, 1)
+    # brushing direction = tab's local +Y (long axis), carried to world space so it follows the animation
+    ax = nt.nodes.new("ShaderNodeCombineXYZ"); ax.inputs["Y"].default_value = 1.0
+    vt = nt.nodes.new("ShaderNodeVectorTransform")
+    vt.vector_type = "VECTOR"; vt.convert_from = "OBJECT"; vt.convert_to = "WORLD"
+    L(ax.outputs["Vector"], vt.inputs["Vector"]); L(vt.outputs["Vector"], b.inputs["Tangent"])
+    # fine brush streaks: noise squashed across the grain (~0.2 mm lines), long along it
+    co = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (5000.0, 60.0, 5000.0)
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1.0
+    nz.inputs["Detail"].default_value = 4.0; nz.inputs["Roughness"].default_value = 0.6
+    L(co.outputs["Object"], mp.inputs["Vector"]); L(mp.outputs["Vector"], nz.inputs["Vector"])
+    rr = nt.nodes.new("ShaderNodeMapRange")
+    rr.inputs["To Min"].default_value = 0.26; rr.inputs["To Max"].default_value = 0.36
+    L(nz.outputs["Fac"], rr.inputs["Value"]); L(rr.outputs["Result"], b.inputs["Roughness"])
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.06
+    bp.inputs["Distance"].default_value = 0.00002
+    L(nz.outputs["Fac"], bp.inputs["Height"]); L(bp.outputs["Normal"], b.inputs["Normal"])
+    for name in ("CAN_Tab", "CAN_Tab_Hem"):                         # hem/curl keeps its geometry
+        o = bpy.data.objects.get(name)
+        if o is not None:
+            o.data.materials.clear(); o.data.materials.append(m)
+    return m
 
 
 # ------------------------------------------------------------------ rig / camera helpers

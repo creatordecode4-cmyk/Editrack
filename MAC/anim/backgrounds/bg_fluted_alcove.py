@@ -11,7 +11,11 @@ World-fixed set around the can axis (the can stands at the origin in shots 1-3):
                                  (receiver-linked to BG1, invisible to camera and glossy).
 The cove's bounce on the plaster is shader emission (zero noise). Emitters are seen, never sampled.
 
-Energies/strengths were calibrated offline at f206 (16 spp EXR, patch means); see RAKE_W.
+Calibrated offline (EXR patch means / PNG stats, 16 spp): at f206 the reeds read linear lum ~0.20-0.25
+(R>G>B), the window 0.20-0.28 (brighter outer sides + frosted edge so the pane reads) with orbs <= 0.46,
+the cove peak 0.49. Shot 3 (f264): reed field above the band sRGB ~90-110, the soft cove band ~160,
+R/B ~1.35; LGT_S3_FloorWash is light-link-excluded from the set.
+The can body changes < 1 % (f206) and < 3 % (shot 1 lid). Cost ~ +0.05-0.4 s/frame at 480x270 8 spp.
 """
 import math
 
@@ -22,10 +26,10 @@ from mathutils import Matrix, Vector
 SHOTS = [1, 2, 3]
 P = "SET_BG_fluted_alcove_"
 
-R = 0.85           # reed crest radius (m)
+R = 0.85           # reed seam radius (m); crests bulge DEPTH toward the can
 H = 0.45           # alcove height (under SET_Card_Overhead at z 0.50)
 PITCH = 0.060
-DEPTH = 0.014
+DEPTH = 0.018      # reed bulge (spec 14 mm; 18 mm gives each reed a clearer rounded roll)
 SEG = 10
 ARCS = [(-50.0, 3.5), (24.5, 130.0)]          # deg; the gap holds the window
 WIN_C = Vector((0.208, 0.834, 0.235))
@@ -33,12 +37,29 @@ WIN_W, WIN_H = 0.32, 0.43
 WIN_RIGHT = Vector((0.970, -0.242, 0.0))
 WIN_N = Vector((-0.242, -0.970, 0.0))
 COVE_R = 0.830
-RAKE_W = 3.6       # calibrated: +0.09 linear on the reeds at f206 (formula start value 1.2 W gave +0.03)
+RAKE_W = 4.2       # calibrated: ~+0.1 linear on the reeds at f206 (formula start value 1.2 W gave +0.03)
 PLASTER = (0.315, 0.215, 0.173)   # calibrated albedo: the base rig alone lights the reeds to K ~0.7
 LIFT = 0.05                       # limewash glow (Base * LIFT as emission)
-# cove ribbon (height m, emission strength) per shot. Shot 3's ribbon sits in the top of frame
-# defocused ~40 %, so it is sized to lift that band to ~0.35 linear, not to read as a line.
-COVE = {1: (0.008, 0.75), 2: (0.008, 0.75), 3: (0.020, 0.55)}
+# cove ribbon (height m, emission strength) per shot. In shot 3 the ribbon sits 6-30 % down the frame
+# (f210-f298), defocused: it makes a soft warm horizon band (sRGB ~160) that backlights the plume.
+# Taller + dimmer than a 2 cm line (same flux) so the defocused ribbon does not turn grainy at low spp.
+COVE = {1: (0.008, 0.75), 2: (0.008, 0.75), 3: (0.035, 0.60)}
+# cove-LED bounce painted into the plaster: amplitude * exp(-(z/width)^2)
+# Shot 3's frame meets the reed foot at z 0..0.06 (exactly the spill peak), so there the spill is
+# cut and tightened and the lift dropped: the cove ribbon is the only bright element (AD fix).
+SPILL = {1: (0.12, 0.05), 2: (0.12, 0.05), 3: (0.035, 0.02)}
+LIFT_S = {1: LIFT, 2: LIFT, 3: 0.02}
+SPILL_COL = (1.0, 0.62, 0.42)
+CORNER_GLOW = (0.06, 0.05, 0.042)   # window outer-side warmth (linear add)
+EDGE_GLOW = (0.10, 0.09, 0.08)      # frosted pane edge
+EDGE_W = 0.012
+# shot lights that must not touch the set (they light the product / floor only)
+# (LGT_S3_FloorWash is a 0.6 m peach area 8 cm inside the reeds: it washed the whole alcove orange.)
+EXCLUDE = {3: ["LGT_S3_FloorWash"]}
+RAKE_S = {1: RAKE_W, 2: RAKE_W, 3: 3.6}
+# shot 3 sees only a defocused field of plaster + cove: slightly less orange albedo/LED keeps R/B ~1.35
+PLASTER_S = {1: PLASTER, 2: PLASTER, 3: (0.29, 0.215, 0.18)}
+COVE_COL = {1: (1.0, 0.66, 0.47), 2: (1.0, 0.66, 0.47), 3: (1.0, 0.74, 0.60)}
 
 
 # ------------------------------------------------------------------ small helpers (module-local)
@@ -60,6 +81,19 @@ def _emitter_vis(o):
     for m in o.data.materials:
         if m is not None:
             _no_light_sampling(m)
+
+
+def _exclude_from(light_obj, coll):
+    """Light-link exclusion: light_obj keeps lighting everything except collection coll."""
+    rc = light_obj.light_linking.receiver_collection
+    if rc is None:
+        rc = bpy.data.collections.new("BG1_Excl_" + light_obj.name)
+        light_obj.light_linking.receiver_collection = rc
+    if coll.name not in rc.children:
+        rc.children.link(coll)
+    for i, ch in enumerate(rc.children):
+        if ch == coll:
+            rc.collection_children[i].light_linking.link_state = "EXCLUDE"
 
 
 def _area(coll, name, loc, target, size, size_y, energy, color, receivers=None, glossy=True):
@@ -130,7 +164,7 @@ def _no_light_sampling(m):
         m.cycles.emission_sampling = "NONE"
 
 
-def mat_plaster(name="MAT_BG_Alcove_Plaster"):
+def mat_plaster(name="MAT_BG_Alcove_Plaster", albedo=PLASTER, lift=LIFT, spill=(0.12, 0.05), spill_col=SPILL_COL):
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
     b = nt.nodes["Principled BSDF"]
@@ -141,24 +175,25 @@ def mat_plaster(name="MAT_BG_Alcove_Plaster"):
     nz.inputs["Detail"].default_value = 3.0
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
     mott = g.maprange(nz.outputs["Fac"], 0.0, 1.0, 0.93, 1.04)
-    base = g.scale(PLASTER, mott)
+    base = g.scale(albedo, mott)
     nt.links.new(base, b.inputs["Base Color"])
     # emission: lift (limewash glow) + cove LED bounce, Object Z == world z (object at origin)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs[0])
-    zz = g.math("DIVIDE", sep.outputs["Z"], 0.05)
-    spill = g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", zz, zz), -1.0))
-    em = g.vmath("ADD", g.scale(base, LIFT), g.scale((1.0 * 0.12, 0.62 * 0.12, 0.42 * 0.12), spill))
+    amp, width = spill
+    zz = g.math("DIVIDE", sep.outputs["Z"], width)
+    sp = g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", zz, zz), -1.0))
+    em = g.vmath("ADD", g.scale(base, lift), g.scale(tuple(c * amp for c in spill_col), sp))
     nt.links.new(em, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
     _no_light_sampling(m)          # the lift/spill is seen, never sampled as a light (no noise)
     return m
 
 
-def mat_cove(name="MAT_BG_Alcove_Cove", strength=0.75):
+def mat_cove(name="MAT_BG_Alcove_Cove", strength=0.75, color=(1.0, 0.66, 0.47)):
     m = _newmat(name)
     nt = m.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"])
     e = nt.nodes.new("ShaderNodeEmission")
-    e.inputs["Color"].default_value = (1.0, 0.66, 0.47, 1); e.inputs["Strength"].default_value = strength
+    e.inputs["Color"].default_value = (*color, 1); e.inputs["Strength"].default_value = strength
     nt.links.new(e.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
     return m
 
@@ -210,6 +245,13 @@ def mat_frost(name="MAT_BG_Alcove_Frost", base_top=(0.33, 0.25, 0.20)):
         ln = g.math("MULTIPLY", g.maprange(dx, wi, 0.0, interp="SMOOTHSTEP"), g.maprange(y, yt, yt - 0.02))
         lanes = ln if lanes is None else g.math("MAXIMUM", lanes, ln)
     inv_l = g.math("SUBTRACT", 1.0, lanes)
+    # pane read: warmer glow toward the outer sides (light-box lamps behind the frame) + a thin
+    # bright frosted edge where the glass meets the jamb
+    corner = g.maprange(g.math("ABSOLUTE", x), 0.085, 0.15, interp="SMOOTHSTEP")
+    edist = g.math("MINIMUM", g.math("SUBTRACT", 0.16, g.math("ABSOLUTE", x)),
+                   g.math("SUBTRACT", 0.215, g.math("ABSOLUTE", y)))
+    edge = g.maprange(edist, EDGE_W, 0.0, interp="SMOOTHSTEP")
+    diffuse = g.vmath("ADD", diffuse, g.vmath("ADD", g.scale(CORNER_GLOW, corner), g.scale(EDGE_GLOW, edge)))
     col = g.vmath("ADD", g.scale(diffuse, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", lanes, 0.25))),
                   g.scale(ocol, g.math("MULTIPLY", g.math("MULTIPLY", orb, mask), inv_l)))
     col = g.vmath("MINIMUM", col, (0.62, 0.62, 0.62))
@@ -310,10 +352,15 @@ def apply(ctx, shot):
     sc = ctx.sc
     keep_f = sc.frame_current
     coll = _coll("BG1")
-    build_reeds(coll, mat_plaster())
+    build_reeds(coll, mat_plaster(albedo=PLASTER_S.get(shot, PLASTER), lift=LIFT_S.get(shot, LIFT),
+                                     spill=SPILL.get(shot, (0.12, 0.05))))
     build_window(coll, mat_frost())
-    zh, strength = COVE.get(shot, COVE[2])
-    build_cove(coll, mat_cove(strength=strength), zh)
-    _area(coll, "LGT_BG1_Rake", (-0.62, 0.12, 0.34), (0.30, 0.78, 0.15), 0.30, 0.30, RAKE_W,
+    zh, strength = COVE.get(shot, (0.008, 0.75))
+    build_cove(coll, mat_cove(strength=strength, color=COVE_COL.get(shot, (1.0, 0.66, 0.47))), zh)
+    _area(coll, "LGT_BG1_Rake", (-0.62, 0.12, 0.34), (0.30, 0.78, 0.15), 0.30, 0.30, RAKE_S.get(shot, RAKE_W),
           (1.0, 0.93, 0.86), receivers=coll, glossy=False)
+    for ln in EXCLUDE.get(shot, []):
+        o = bpy.data.objects.get(ln)
+        if o is not None and o.type == "LIGHT":
+            _exclude_from(o, coll)
     sc.frame_set(keep_f)
