@@ -56,7 +56,7 @@ Legend: ✅ done · 🟡 in progress / waiting · ⬜ not started · ⛔ blocked
 - VO: **no voice and no VO text**. The VO-tied MG word "WAKE" is dropped with it.
 - Sounds: **Mixkit** only. Backgrounds: varied premium per-shot designs (Phase 2 of the fix prompt).
 
-### Fix Phase 1 — technical  🟡 waiting for your OK
+### Fix Phase 1 — technical  ✅ approved ("Ok")
 - ✅ Clean assembler `anim/assemble_final.py`: 1920×1080 / 1080×1920, 30 fps, H.264 High CRF 17, yuv420p, bt709 tags, AAC 320 kbps 48 kHz. **No debug overlay** in the clean files.
 - ✅ Separate preview with overlays (`--preview`): shot, timecode, frame, action/title-safe boxes, MG lane label.
 - ✅ Placeholders replaced: claims, BREAK / THROUGH (on grid beats 46 / 47), tagline "Break the Barrier." (beat 88), end card "MAC ENERGY" (beat 96 = f1711) + "Coming soon" (beat 98). All copy inside 80 % title-safe.
@@ -66,3 +66,18 @@ Legend: ✅ done · 🟡 in progress / waiting · ⬜ not started · ⛔ blocked
   - **measured (ffmpeg ebur128 peak=true): WAV −14.1 LUFS, TP −1.9 dBTP; inside the MP4 (AAC): −14.2 LUFS, TP −1.7 dBTP, LRA 10.2 LU** (spec −14 LUFS, TP ≤ −1.5 dBTP ✅). Limiter max 5.3 dB (on the boom).
 - ✅ Pipeline test files (animatic frames upscaled, NOT final quality): `renders/final/pipeline_test/` 16x9, 16x9 PREVIEW, 9x16 (centre-crop reframe). ffprobe: 1920×1080, 30/1, 1800 frames, 60.000 s.
 - ⬜ 9:16 final: needs its own camera per shot at the final render (≈ 2× render time). Crop of 16:9 is only the test / lighter fallback.
+
+### Fix Phase 2 — premium backgrounds per shot + natural grade + tab metal  🟡 waiting for your OK
+System "MAC ATELIER": 7 light-look set designs in `anim/backgrounds/` (auto-applied after each shot build; `MAC_BG=off` = old world). Built, then judged by independent critics, reworked, re-checked (2 rounds).
+| Shots | Design | Status |
+|---|---|---|
+| 1–3 | fluted plaster alcove + frosted window | shot 2 strong; shot 1 only a pearl→peach corner glow (100 mm macro on the lid, ~6 % of frame is background); shot 3 soft glow left (camera limit) |
+| 4–5 | ribbed travertine colonnade, light slots, f361 pulse | ✅ critic pass 8/10; f470 floor stripes calmed |
+| 6–7 | arched rotunda of light windows | ✅ arches clear; light-box capped under the can |
+| 8 | beat-cut gallery swatches | E/F clearly new; some cuts still subtle; s08 has 5 camera set-ups, so swatches F/G switch on the beat |
+| 9 | gateways on the orange sea + sun arch | ✅ critic pass 8/10; BREAK THROUGH zone calm |
+| 10–11 | travertine apse + halo arc on landing | ✅ arc frames the can; end of 11 quieter (100 mm push-in) |
+| 12–13 | cove gallery / lit niche | 13 ✅ lit niche right, left half calm for end card; 12 limited — giant letters hide the wall, only top band, M notch and reflections change |
+- Boards: `renders/bg_design/BOARD_round2_A.png`, `BOARD_round2_B.png` (old top / new bottom). Render cost 2.4–5.4 s/frame at 480×270 8 spp.
+- Tab: anodised brushed aluminium with soft peach tint (`lib._tab_metal`), `renders/look/tab_old_vs_new.png`.
+- Grade: filmic S-curve, saturation ~0.92, warm highlights, in `assemble_final.py --grade` (default on), `renders/look/grade_before_after.png`.
