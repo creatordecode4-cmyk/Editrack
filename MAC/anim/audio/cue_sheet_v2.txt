@@ -1,0 +1,87 @@
+MAC Energy 60 s - AUDIO v2 cue sheet (Mixkit assets only, no VO)
+File: mac_audio_v2.wav | 48 kHz stereo 24-bit | 2880000 samples = 60.000 s | 30 fps (1800 frames)
+Music: Mixkit 'Karma' by Michael Ramir C. (128.00 BPM). Drop downbeat on f361 (12.033 s).
+  A ad 0.000-40.158 s = track 3.055-43.213 s (intro low-passed until the riser)
+  B ad 40.158-55.158 s = track 67.588-82.588 s (breakdown bars 36-43)
+  C ad 55.158-60.000 s = track 118.213- s (last bar, final hit at 57.033 s)
+Measured (ffmpeg ebur128 peak=true): Integrated -14.1 LUFS | LRA 10.2 LU | True peak -1.9 dBTP
+Limiter: max GR > 1 dB at 11s -2.7 dB, 12s -5.3 dB, 13s -3.4 dB, 18s -2.1 dB, 23s -4.1 dB, 27s -3.6 dB, 28s -1.4 dB, 32s -2.0 dB, 33s -3.3 dB, 34s -1.9 dB, 41s -3.2 dB, 53s -1.2 dB, 56s -1.1 dB, 57s -1.5 dB
+Gain = level of the peak-normalised Mixkit file in the SFX bus (dB), before the master gain.
+S/M = SFX bus RMS over the (ducked) music RMS in the first 150 ms of the cue, dB (how far the sound rides over the music).
+
+     time    frame   gain    S/M  sound (Mixkit file)
+----------------------------------------------------------------------------------------------------
+0:01.930  f  57.9    -32  +23.1  droplet falls (air)  [sfx_2605.wav]
+0:02.000  f  60.0    -15   +7.2  TINK: metal ring of the lid (glass on metal)  [sfx_2183.wav]
+0:02.000  f  60.0     -9   +7.2  TINK: droplet hits the lid (water drop)  [sfx_3179.wav]
+0:03.600  f 108.0    -27   -0.3  ice crackle 1 (ice into glass, HPF)  [sfx_2834.wav]
+0:04.900  f 147.0    -23  -10.9  cold wind bed  [sfx_1172.wav]
+0:05.600  f 168.0    -25   +1.9  ice crackle 2 (pitched up)  [sfx_2834.wav]
+0:07.800  f 234.0     -8   +6.7  CAN OPENS: tab crack + PSSHT (food can quick opening)  [sfx_116.wav]
+0:08.050  f 241.5    -17   +0.0  fizz / CO2 sparkle (foamy soda)  [sfx_3181.wav]
+0:10.158  f 304.8    -14   +6.2  heartbeat (beat -4)  [sfx_490.wav]
+0:10.627  f 318.8    -13  +12.1  heartbeat (beat -3)  [sfx_490.wav]
+0:10.750  f 322.5    -17   +0.9  can charges up (electric static power up)  [sfx_2600.wav]
+0:11.096  f 332.9    -12  +10.3  heartbeat (beat -2)  [sfx_490.wav]
+0:11.150  f 334.5    -18   +6.6  can vibration buzz  [sfx_2593.wav]
+0:11.330  f 339.9    -12  +14.7  heartbeat (beat -1.5)  [sfx_490.wav]
+0:11.550  f 346.5    -15  +13.0  light-streak charge (electric whoosh)  [sfx_2596.wav]
+0:11.565  f 346.9    -11  +14.2  heartbeat (beat -1)  [sfx_490.wav]
+0:11.682  f 350.5    -10  +15.0  heartbeat (beat -0.75)  [sfx_490.wav]
+0:11.799  f 354.0    -10  +14.9  heartbeat (beat -0.5)  [sfx_490.wav]
+0:11.990  f 359.7    -11  +16.2  RISER into the drop (cinematic trailer riser)  [sfx_790.wav]
+0:12.033  f 361.0    -12  +16.4  SONIC BOOM crack (electric shockwave impact)  [sfx_2599.wav]
+0:12.033  f 361.0    -11  +16.4  SONIC BOOM blast (epic impact afar)  [sfx_2782.wav]
+0:12.033  f 361.0     -9  +16.4  SONIC BOOM body + sub (big cinematic impact)  [sfx_788.mp3]
+0:12.250  f 367.5    -15  +19.0  droplets explode outward (water splash)  [sfx_1311.wav]
+0:12.750  f 382.5    -11  +19.7  can launches upward (fast rocket whoosh)  [sfx_1714.wav]
+0:16.450  f 493.5    -10   +4.8  whoosh 1 (air woosh)  [sfx_1489.wav]
+0:17.600  f 528.0     -8   -1.0  whoosh 2 (fast transition)  [sfx_1492.wav]
+0:18.250  f 547.5     -7   +2.7  orange liquid helix wraps the can (sea water splash)  [sfx_1198.wav]
+0:18.950  f 568.5     -7   -0.0  whoosh 3 (swirling)  [sfx_1493.wav]
+0:19.300  f 579.0    -12   -2.8  ice clink (glasses clinking)  [sfx_2836.wav]
+0:20.100  f 603.0    -10   +5.8  whoosh 4 (deep air woosh)  [sfx_2604.wav]
+0:20.550  f 616.5    -14   -0.0  ice clink (wine glass)  [sfx_2936.wav]
+0:21.050  f 631.5    -11   +6.5  whoosh 5 (cinematic swoosh)  [sfx_1481.wav]
+0:23.310  f 699.3     -9  +11.2  reverse suck-in before the shatter (reversed deep woosh)  [sfx_2604.wav]
+0:23.333  f 700.0    -14  +12.7  ICE SHATTER layer (shatter shot)  [sfx_1693.wav]
+0:23.333  f 700.0    -14  +12.7  shatter low body (cinematic impact waves)  [sfx_781.wav]
+0:23.333  f 700.0    -11  +12.7  ICE SHATTER (glass break + thud)  [sfx_759.wav]
+0:24.450  f 733.5    -21   -0.0  drifting shard tinkle (crystal chime)  [sfx_3108.wav]
+0:25.300  f 759.0    -23   -7.1  drifting shard tinkle (sparkle)  [sfx_866.wav]
+0:27.033  f 811.0     -7   +3.9  beat cut 1/7 (grid beat 32): logo macro: metallic shing  [sfx_2766.wav]
+0:27.971  f 839.1     -5   -0.6  beat cut 2/7 (grid beat 34): rim / lid macro: ting  [sfx_2544.wav]
+0:28.908  f 867.2     -8   +2.4  beat cut 3/7 (grid beat 36): liquid wave: splashy hit  [sfx_3155.wav]
+0:29.846  f 895.4     -9   +5.7  beat cut 4/7 (grid beat 38): shockwave ring: whump  [sfx_772.wav]
+0:30.783  f 923.5     -8   +2.5  beat cut 5/7 (grid beat 40): drip: plip  [sfx_1317.wav]
+0:31.721  f 951.6    -10   +3.4  beat cut 6/7 (grid beat 42): logo macro: resonating metal hit  [sfx_2609.wav]
+0:32.658  f 979.8     -6   +0.2  beat cut 7/7 (grid beat 44): rim / lid: ting (higher)  [sfx_2544.wav]
+0:33.333  f1000.0     -9  +18.0  splash metal hit layer  [sfx_1306.wav]
+0:33.400  f1002.0     -7  +15.2  BIG SPLASH: giant orange wave (cold water explosion)  [sfx_2806.wav]
+0:33.420  f1002.6    -11  +14.1  splash body (jump into water)  [sfx_1180.wav]
+0:34.650  f1039.5    -10  +12.6  camera fly-through (tunnel reverb woosh)  [sfx_1486.wav]
+0:34.800  f1044.0    -25   +9.2  droplet rain from the splash  [sfx_2399.wav]
+0:35.850  f1075.5    -10   +1.7  can surfs out (speeding swoosh)  [sfx_1484.wav]
+0:36.450  f1093.5    -13   -3.7  crest spray (water splash)  [sfx_1311.wav]
+0:39.950  f1198.5    -12   +8.2  downlifter into the breakdown (ending wind swoosh)  [sfx_1482.wav]
+0:41.667  f1250.0    -10  +24.2  landing sub (deep heartbeat impact)  [sfx_498.wav]
+0:41.667  f1250.0     -9  +24.2  HEAVY THUD: can lands (stomp impact)  [sfx_3057.wav]
+0:41.690  f1250.7    -15  +25.3  metallic clank of the can base (thin metal plate)  [sfx_3158.wav]
+0:41.750  f1252.5    -16  +27.9  ripple on the wet podium (water drop)  [sfx_3179.wav]
+0:42.550  f1276.5    -22   +6.4  light sweep shimmer (magic sparkle)  [sfx_3083.wav]
+0:48.000  f1440.0    -27   -7.5  turntable air (wind passing, very low)  [sfx_1167.wav]
+0:48.500  f1455.0    -24   -8.1  highlight glint  [sfx_866.wav]
+0:50.200  f1506.0    -24  -10.3  highlight glint (crystal chime)  [sfx_3108.wav]
+0:51.600  f1548.0    -24  -11.8  highlight glint  [sfx_866.wav]
+0:52.980  f1589.4    -12   +6.7  swell into the packshot (trailer riser)  [sfx_790.wav]
+0:53.000  f1590.0     -9   +5.8  SOFT FINAL BOOM (big impact, low-passed)  [sfx_788.mp3]
+0:53.400  f1602.0    -26   +3.1  cone glow tone (crystal chime, faint)  [sfx_3108.wav]
+0:57.033  f1711.0     -9  +12.9  LOGO STING (movie logo intro impact, peak on the final hit)  [sfx_2900.wav]
+0:57.053  f1711.6    -17  +14.1  logo sting shimmer (crystal chime)  [sfx_3108.wav]
+
+Notes
+- No voice-over and no VO text (client decision). No ducking slots.
+- Beat cuts (shot 8) on grid beats 32-44: frames 811.0, 839.1, 867.2, 895.4, 923.5, 951.6, 979.8
+- Sidechain: the music dips up to 6 dB under every SFX (threshold -26 dBFS, ratio 0.45 dB/dB).
+- Music ducks 3-5 dB under the boom, shatter, splash, landing and logo sting.
+- Mixkit Free License: free for commercial video use, no attribution; raw files are not redistributed (not in git).

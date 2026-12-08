@@ -2,3 +2,5 @@
 __pycache__/
 renders/animatic/burned/
 renders/animatic/frames/
+anim/audio/mixkit/
+renders/final/pipeline_test/

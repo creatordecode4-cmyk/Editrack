@@ -1,0 +1,25 @@
+{
+ "_note": "Mixkit free assets (Mixkit Sound Effects Free License / Mixkit Stock Music Free License, https://mixkit.co/license/). Raw files are not committed (no redistribution as standalone files); run fetch_mixkit.py to download.",
+ "music": {"1183": "Karma - Michael Ramir C. (Dance-Pop, 128 BPM)"},
+ "sfx": {
+  "3179": "Water drop splashes in cave", "2183": "Glass hitting a metal", "2605": "Quick air woosh",
+  "1172": "Wind cold interior", "2834": "Dropping ice into a glass", "116": "Food can quick opening",
+  "3181": "Pouring foamy soda", "2833": "Pouring soda in a glass", "786": "Cinematic suspense swell",
+  "1144": "Short space stutter intro riser", "790": "Cinematic trailer riser", "2593": "Electricity buzz",
+  "2600": "Electricity static power up", "2596": "Electric whoosh", "490": "Human single heart beat",
+  "2599": "Heavy electric shockwave impact", "2782": "Epic impact afar explosion", "788": "Big cinematic impact",
+  "1143": "Cinematic whoosh deep impact", "1311": "Water splash", "1714": "Fast rocket whoosh",
+  "1489": "Air woosh", "1492": "Cinematic whoosh fast transition", "1493": "Swirling whoosh",
+  "2604": "Deep air woosh", "1484": "Speeding swoosh", "1198": "Sea water splash", "1180": "Jump into the water",
+  "2836": "Glasses clinking", "2936": "Wine glass clink", "784": "Reverse cinematic impact trailer",
+  "759": "Glass break with hammer thud", "1693": "Shatter shot explosion", "3108": "Crystal chime",
+  "3083": "Magic sparkle touch", "866": "Fairy arcade sparkle", "2609": "Whoosh resonating metallic hit",
+  "2544": "Metal button radio ping", "3155": "Game liquid game hit", "772": "Quick zoom impact",
+  "781": "Cinematic impact waves", "1317": "Water bubble", "2806": "Bomb drop cold water explosion",
+  "1306": "Cinematic water metal hit", "2399": "Heavy rain drops", "1486": "Cinematic tunnel reverb woosh",
+  "1482": "Ending wind swoosh", "3057": "Apocalyptic stomp impact", "3046": "Golem stomp c",
+  "3158": "Thin metal plate drop", "1167": "Swoosh wind passing", "2902": "Movie impact intro presentation",
+  "498": "Deep heartbeat impact", "2900": "Movie logo intro impact", "2766": "Medieval metal sword blade",
+  "1481": "Cinematic swoosh", "2829": "Pouring drink with ice"
+ }
+}

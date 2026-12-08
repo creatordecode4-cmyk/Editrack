@@ -48,3 +48,21 @@ Legend: ✅ done · 🟡 in progress / waiting · ⬜ not started · ⛔ blocked
 - Matched over 15 measured passes plus 2 rounds of independent critics (colour, light, realism).
 - Output: renders/phase1/light/MAC_hero_light_4x5.png and MAC_light_vs_reference.png
 - Brief deviation (client-approved direction): graphite body -> light pearl-grey; orange -> soft peach. Update brand_sheet once the client gives the final OK.
+
+## FIX PROMPT (review fixes) — client answers
+- Look: **keep the light look** (graphite / no-peach colour requests of the fix prompt are skipped; realism fixes are done).
+- Claims: taste lines only — CLAIM 1 "Ice-cold citrus", CLAIM 2 "Electric orange finish" (no caffeine / sugar / health claims).
+- CTA: "MAC ENERGY · Coming soon" (no website or handle).
+- VO: **no voice and no VO text**. The VO-tied MG word "WAKE" is dropped with it.
+- Sounds: **Mixkit** only. Backgrounds: varied premium per-shot designs (Phase 2 of the fix prompt).
+
+### Fix Phase 1 — technical  🟡 waiting for your OK
+- ✅ Clean assembler `anim/assemble_final.py`: 1920×1080 / 1080×1920, 30 fps, H.264 High CRF 17, yuv420p, bt709 tags, AAC 320 kbps 48 kHz. **No debug overlay** in the clean files.
+- ✅ Separate preview with overlays (`--preview`): shot, timecode, frame, action/title-safe boxes, MG lane label.
+- ✅ Placeholders replaced: claims, BREAK / THROUGH (on grid beats 46 / 47), tagline "Break the Barrier." (beat 88), end card "MAC ENERGY" (beat 96 = f1711) + "Coming soon" (beat 98). All copy inside 80 % title-safe.
+- ✅ Audio v2 from Mixkit only (`anim/audio/make_mixkit_audio.py`, files listed in `mixkit_manifest.json`, download with `fetch_mixkit.py`; raw files not in git):
+  - music "Karma" (Michael Ramir C.), measured 128.00 BPM; its drop downbeat sits on f361; edit = intro (low-passed until the riser) → drop → breakdown bars 36–43 → last bar with the final hit on the end card (f1711)
+  - 57 SFX cues on picture frames (cue_sheet_v2.txt), sidechain ducking under every SFX, no VO slots
+  - **measured (ffmpeg ebur128 peak=true): WAV −14.1 LUFS, TP −1.9 dBTP; inside the MP4 (AAC): −14.2 LUFS, TP −1.7 dBTP, LRA 10.2 LU** (spec −14 LUFS, TP ≤ −1.5 dBTP ✅). Limiter max 5.3 dB (on the boom).
+- ✅ Pipeline test files (animatic frames upscaled, NOT final quality): `renders/final/pipeline_test/` 16x9, 16x9 PREVIEW, 9x16 (centre-crop reframe). ffprobe: 1920×1080, 30/1, 1800 frames, 60.000 s.
+- ⬜ 9:16 final: needs its own camera per shot at the final render (≈ 2× render time). Crop of 16:9 is only the test / lighter fallback.
