@@ -28,7 +28,7 @@ PROFILE = [
     (22.25, 127.75), (21.85, 127.6), (21.5, 128.1), (21.2, 128.75), (20.4, 129.0),
     (12.0, 129.15), (0.0, 129.25),
 ]
-PRINT_Z = (2.0, 127.0)          # printed band on the outside
+PRINT_Z = (10.5, 127.0)         # printed band; base taper + standing ring stay bare alu
 
 
 def catmull_rom(pts, per_seg=10, alpha=0.5):
@@ -85,12 +85,13 @@ def mat_label():
         L(uv.outputs["UV"], t.inputs["Vector"]); tex[key] = t
     L(tex["col"].outputs["Color"], b.inputs["Base Color"])
     L(tex["met"].outputs["Color"], b.inputs["Metallic"])
+    b.inputs["Specular IOR Level"].default_value = 0.32     # soft-touch matte ink: weak sheen
     # roughness: map x fine noise (soft-touch micro variation)
-    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 900.0
-    nz.inputs["Detail"].default_value = 6.0
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 15000.0
+    nz.inputs["Detail"].default_value = 2.0
     L(uv.outputs["Object"], nz.inputs["Vector"])
     rmix = nt.nodes.new("ShaderNodeMath"); rmix.operation = "MULTIPLY_ADD"
-    L(nz.outputs["Fac"], rmix.inputs[0]); rmix.inputs[1].default_value = 0.16; rmix.inputs[2].default_value = 0.92
+    L(nz.outputs["Fac"], rmix.inputs[0]); rmix.inputs[1].default_value = 0.05; rmix.inputs[2].default_value = 0.975
     rmul = nt.nodes.new("ShaderNodeMath"); rmul.operation = "MULTIPLY"
     L(tex["rgh"].outputs["Color"], rmul.inputs[0]); L(rmix.outputs[0], rmul.inputs[1])
     L(rmul.outputs[0], b.inputs["Roughness"])
@@ -105,7 +106,7 @@ def mat_label():
     L(sc.outputs["Fac"], ramp.inputs["Fac"])
     add = nt.nodes.new("ShaderNodeMath"); add.operation = "ADD"
     L(ramp.outputs["Color"], add.inputs[0]); L(nz.outputs["Fac"], add.inputs[1])
-    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.035
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.008
     bump.inputs["Distance"].default_value = 0.00002
     L(add.outputs[0], bump.inputs["Height"]); L(bump.outputs["Normal"], b.inputs["Normal"])
     # Cone-line emission mask, off for stills (animated in shot 4)
@@ -114,18 +115,22 @@ def mat_label():
     em = nt.nodes.new("ShaderNodeMath"); em.operation = "MULTIPLY"; em.name = "ConeGlow"
     em.inputs[1].default_value = 0.0
     L(cone.outputs["Color"], em.inputs[0]); L(em.outputs[0], b.inputs["Emission Strength"])
-    b.inputs["Emission Color"].default_value = (1.0, 0.36, 0.08, 1.0)
+    b.inputs["Emission Color"].default_value = (1.0, 0.102, 0.014, 1.0)   # #FF5A1F linear
     return m
 
 
-def _aniso_alu(name, base, rough, aniso, height_img=None, bump_strength=0.0):
+def _aniso_alu(name, base, rough, aniso, height_img=None, bump_strength=0.0, linear=False):
     m = bpy.data.materials.new(name)
     nt, b = _bsdf(m)
     L = nt.links.new
     b.inputs["Base Color"].default_value = (*base, 1.0)
     b.inputs["Metallic"].default_value = 1.0
     b.inputs["Anisotropic"].default_value = aniso
-    tg = nt.nodes.new("ShaderNodeTangent"); tg.direction_type = "RADIAL"; tg.axis = "Z"
+    tg = nt.nodes.new("ShaderNodeTangent")
+    if linear:          # can ends are rolled sheet: straight grain, not spun
+        tg.direction_type = "UV_MAP"
+    else:
+        tg.direction_type = "RADIAL"; tg.axis = "Z"
     L(tg.outputs["Tangent"], b.inputs["Tangent"])
     co = nt.nodes.new("ShaderNodeTexCoord")
     nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 4000.0
@@ -233,21 +238,50 @@ def build_tab():
     return ob
 
 
+def build_tab_hem():
+    """Rolled hem round the tab outline and finger hole (real tabs are curled, not cut flat)."""
+    cu = bpy.data.curves.new("CAN_Tab_Hem", "CURVE"); cu.dimensions = "3D"
+    cu.bevel_depth = 0.32 * MM; cu.bevel_resolution = 3; cu.fill_mode = "FULL"
+    def add_loop(pts):
+        sp = cu.splines.new("POLY"); sp.points.add(len(pts) - 1)
+        for p, (x, y) in zip(sp.points, pts):
+            p.co = (x * MM, y * MM, 0.05 * MM, 1)
+        sp.use_cyclic_u = True
+    out = []
+    for k in range(64):
+        t = math.pi + math.pi * k / 63
+        out.append((3.9 * math.cos(t), -1.0 + 3.3 * math.sin(t)))
+    for k in range(96):
+        t = math.pi * k / 95
+        out.append((6.0 * math.cos(t), 10.2 + 6.1 * math.sin(t)))
+    add_loop(out)
+    add_loop([(4.7 * math.cos(2 * math.pi * k / 72), 10.8 + 4.3 * math.sin(2 * math.pi * k / 72)) for k in range(72)])
+    ob = bpy.data.objects.new("CAN_Tab_Hem", cu)
+    ob.scale = (1, 1, 0.65)
+    return ob
+
+
 def build():
     col = bpy.data.collections.get("CAN") or bpy.data.collections.new("CAN")
     if col.name not in bpy.context.scene.collection.children:
         bpy.context.scene.collection.children.link(col)
     can = build_can_mesh(); col.objects.link(can)
-    can.data.materials.append(_aniso_alu("MAT_Alu_Bottom", (0.80, 0.81, 0.83), 0.28, 0.5))
+    can.data.materials.append(_aniso_alu("MAT_Alu_Bottom", (0.91, 0.92, 0.93), 0.14, 0.3))
     can.data.materials.append(mat_label())
-    can.data.materials.append(_aniso_alu("MAT_Alu_Lid", (0.80, 0.81, 0.82), 0.22, 0.75, "lid_height.png", 0.6))
+    can.data.materials.append(_aniso_alu("MAT_Alu_Lid", (0.88, 0.89, 0.90), 0.26, 0.3, "lid_height.png", 0.6, linear=True))
     # weighted normals keep the rim/seam crisp under smooth shading
     can.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
 
     tab = build_tab(); col.objects.link(tab)
     tab.location = (0, 0, 129.33 * MM)
-    tab.rotation_euler = (math.radians(1.2), 0, 0)      # ring end very slightly lifted
-    tab.data.materials.append(_aniso_alu("MAT_Tab_Orange", (0.93, 0.42, 0.17), 0.24, 0.45))
+    tab.rotation_euler = (math.radians(3.0), 0, 0)      # ring end lifted off the panel, nose down
+    tab_m = _aniso_alu("MAT_Tab_Orange", (0.95, 0.16, 0.03), 0.30, 0.3)     # anodised volt orange (linear)
+    tb = tab_m.node_tree.nodes["Principled BSDF"]
+    tb.inputs["Coat Weight"].default_value = 0.3; tb.inputs["Coat Roughness"].default_value = 0.08
+    tb.inputs["Coat Tint"].default_value = (1.0, 0.25, 0.05, 1.0)
+    tab.data.materials.append(tab_m)
+    hem = build_tab_hem(); col.objects.link(hem); hem.parent = tab
+    hem.data.materials.append(tab_m)
 
     bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=12, radius=1.55 * MM,
                                          location=(0, 1.0 * MM, 129.25 * MM))

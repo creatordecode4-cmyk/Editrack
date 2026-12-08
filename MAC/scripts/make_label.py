@@ -9,8 +9,8 @@ Outputs (MAC/assets/label/):
 
 Label space: the printed band of the can, unwrapped.
   x: 0..W = 0..360 deg around the can (x = W/2 is the FRONT, facing camera)
-  y: 0..H = top..bottom of the printed band (z = 127 mm .. 2 mm on the can)
-Real size: 166.5 mm (circumference of a 53 mm can) x 125 mm.
+  y: 0..H = top..bottom of the printed band (z = 127 mm .. 10.5 mm on the can)
+Real size: 166.5 mm (circumference of a 53 mm can) x 116.5 mm. The base taper stays bare aluminium.
 """
 import math, os
 import numpy as np
@@ -21,9 +21,9 @@ FONTS = os.path.join(ROOT, "assets", "fonts")
 OUT = os.path.join(ROOT, "assets", "label")
 os.makedirs(OUT, exist_ok=True)
 
-CIRC_MM, BAND_MM = math.pi * 53.0, 125.0
+CIRC_MM, BAND_MM = math.pi * 53.0, 116.5     # print stops where the wall turns (z 10.5..127 mm)
 W = 4096
-H = round(W * BAND_MM / CIRC_MM)          # 3075
+H = round(W * BAND_MM / CIRC_MM)          # 2866
 PX = W / CIRC_MM                           # ~24.6 px per mm
 rng = np.random.default_rng(1)
 
@@ -91,18 +91,23 @@ def smooth_noise(shape, scale, seed):
 # secondary display type.)  Logo run ~88 mm tall on the can.
 logo = text_mask("MAC", ORBITRON, 900, tracking=0.06, weight=900)
 logo = shear(logo, 12)
-run_px = mm(88)
+run_px = mm(82)
 s = run_px / logo.size[0]
 logo = logo.resize((run_px, int(logo.size[1] * s)), Image.LANCZOS)
 logo = logo.rotate(90, expand=True, resample=Image.BICUBIC)   # reads bottom -> top
-LOGO_CX, LOGO_CY = W // 2, int(H * 0.47)
+LOGO_CX, LOGO_CY = W // 2 - mm(3.5), int(H * 0.47)    # lockup (logo + ENERGY) centred on the front
 logo_m = np.zeros((H, W))
 paste_mask(logo_m, logo, LOGO_CX, LOGO_CY)
 lw = logo.size[0]                                       # logo column width in px
 print(f"label {W}x{H}, {PX:.1f}px/mm, logo column {lw/PX:.1f} mm wide, {run_px/PX:.0f} mm tall")
 
 # knockout ring around the logo so the cone lines pass *behind* it
-ko = Image.fromarray((logo_m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(mm(1.6) | 1))
+# row-wise hull: fills the counters (e.g. the C's opening) so no line gets trapped inside a letter
+hull = np.zeros_like(logo_m)
+for yy in np.nonzero(logo_m.max(axis=1) > 0.5)[0]:
+    xs_ = np.nonzero(logo_m[yy] > 0.5)[0]
+    hull[yy, xs_.min():xs_.max() + 1] = 1.0
+ko = Image.fromarray((hull * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(mm(1.6) | 1))
 ko_m = np.asarray(ko, float) / 255.0
 
 # ---------------------------------------------------------------- Mach cone
@@ -113,7 +118,7 @@ cone = Image.new("L", (W * 2, H), 0)                  # double width so wrap is 
 dc = ImageDraw.Draw(cone)
 apex_y = int(H * 0.035)
 drop = H * 0.93
-for i, (dy, width_mm, alpha) in enumerate([(0, 0.9, 255), (mm(7), 0.55, 150), (mm(14), 0.4, 80)]):
+for i, (dy, width_mm, alpha) in enumerate([(0, 1.3, 255), (mm(3.5), 0.8, 160), (mm(7), 0.55, 90)]):
     ay = apex_y + dy
     for sgn in (-1, 1):
         x0, y0 = W + 0, ay                       # apex at x = W (front in double canvas)
@@ -138,9 +143,10 @@ cone_m = np.clip(cone_m * (1 - ko_m), 0, 1)
 
 # ---------------------------------------------------------------- micro text (bare alu = chrome-white)
 alu_m = np.zeros((H, W))
-micro = text_mask("MACH 01  ·  CITRUS VOLT  ·  250 ml", INTER_SB, 120, tracking=0.16)
-micro = micro.resize((int(micro.size[0] * mm(2.0) / micro.size[1]), mm(2.0)), Image.LANCZOS)
-paste_mask(alu_m, micro, W // 2, H - mm(9.5))
+micro = text_mask("MACH 01 · CITRUS VOLT · 250 ml", INTER_SB, 120, tracking=0.10)
+micro = micro.resize((int(micro.size[0] * mm(1.6) / micro.size[1]), mm(1.6)), Image.LANCZOS)
+print(f"micro line {micro.size[0]/PX:.1f} mm wide")
+paste_mask(alu_m, micro, W // 2, H - mm(6.0))
 
 energy = text_mask("ENERGY", INTER_SB, 160, tracking=0.55)
 energy = energy.resize((int(energy.size[0] * mm(2.6) / energy.size[1]), mm(2.6)), Image.LANCZOS)
@@ -148,13 +154,13 @@ energy = energy.rotate(90, expand=True, resample=Image.BICUBIC)
 paste_mask(alu_m, energy, LOGO_CX + lw // 2 + mm(4.5), LOGO_CY + run_px // 2 - energy.size[1] // 2)
 
 # hairline bare-alu ring near the bottom of the print
-y_ring = H - mm(5.2)
+y_ring = H - mm(2.4)
 alu_m[y_ring:y_ring + max(2, mm(0.35)), :] = 1.0
 
 # back panel (x ~ 0 / W): white-ink barcode block + ALU mark + volume
 back = np.zeros((H, W))
 white_m = np.zeros((H, W))
-bx, by = W - mm(14), mm(26)       # back panel, upper back (clear of the cone lines)
+bx, by = W - mm(18), mm(22)       # back panel, upper back (clear of the cone lines)
 bar = np.zeros((mm(12), mm(22)))
 xs = 0
 r2 = np.random.default_rng(7)
@@ -168,9 +174,10 @@ blk = np.ones((bar.shape[0] + 2 * pad + mm(2.5), bar.shape[1] + 2 * pad))
 white_m[by:by + blk.shape[0], bx - blk.shape[1] // 2: bx - blk.shape[1] // 2 + blk.shape[1]] = blk
 bar_full = np.zeros_like(white_m)
 bar_full[by + pad: by + pad + bar.shape[0], bx - bar.shape[1] // 2: bx - bar.shape[1] // 2 + bar.shape[1]] = bar
-alu_back = text_mask("ALU  ·  250 ml  ·  MAC ENERGY", INTER_MD, 120, tracking=0.12)
-alu_back = alu_back.resize((int(alu_back.size[0] * mm(1.6) / alu_back.size[1]), mm(1.6)), Image.LANCZOS)
-paste_mask(alu_m, alu_back, bx, by + blk.shape[0] + mm(4))
+for k, line in enumerate(["ALU · 250 ml", "MAC ENERGY"]):
+    t = text_mask(line, INTER_MD, 120, tracking=0.10)
+    t = t.resize((int(t.size[0] * mm(1.4) / t.size[1]), mm(1.4)), Image.LANCZOS)
+    paste_mask(alu_m, t, bx, by + blk.shape[0] + mm(3.5) + k * mm(2.6))
 
 # ---------------------------------------------------------------- compose
 # misregistration: orange plate offset ~0.05 mm vs the graphite plate (real press tolerance)
@@ -182,7 +189,7 @@ grad_t = np.clip((np.arange(H)[:, None] - (LOGO_CY + run_px / 2)) / (-run_px), 0
 logo_col = VOLT[None, None] * (1 - grad_t[..., None]) + AMBER[None, None] * grad_t[..., None]
 cone_col = VOLT * 0.85 + AMBER * 0.15
 
-ink_var = 1.0 + 0.025 * (smooth_noise((H, W), 64, 3) - 0.5) + 0.012 * (smooth_noise((H, W), 8, 4) - 0.5)
+ink_var = 1.0 + 0.012 * (smooth_noise((H, W), 64, 3) - 0.5) + 0.006 * (smooth_noise((H, W), 8, 4) - 0.5)
 img = np.ones((H, W, 3)) * GRAPHITE * ink_var[..., None]
 orange_a = np.clip(np.maximum(logo_o, cone_o), 0, 1)
 orange_rgb = np.where(logo_o[..., None] >= cone_o[..., None], logo_col, cone_col[None, None])
@@ -195,10 +202,10 @@ img = np.clip(img, 0, 255).astype(np.uint8)
 
 # orange ink sits on a white basecoat (real can printing) -> dielectric gloss ink;
 # only the reverse-printed chrome-white text shows bare aluminium.
-metal = np.clip(alu_m * (1 - white_only), 0, 1)
+metal = ((alu_m > 0.5) & (white_only < 0.5)).astype(float)   # hard edge: no hollow letters
 rough = 0.56 + 0.05 * (smooth_noise((H, W), 32, 9) - 0.5)                  # soft-touch graphite
-rough = rough * (1 - orange_a) + (0.28 + 0.04 * (smooth_noise((H, W), 16, 10) - 0.5)) * orange_a
-rough = rough * (1 - alu_m) + 0.22 * alu_m
+rough = rough * (1 - orange_a) + (0.20 + 0.03 * (smooth_noise((H, W), 16, 10) - 0.5)) * orange_a
+rough = rough * (1 - alu_m) + 0.36 * alu_m
 rough = rough * (1 - white_only) + 0.45 * white_only
 
 Image.fromarray(img).save(os.path.join(OUT, "label_color.png"))

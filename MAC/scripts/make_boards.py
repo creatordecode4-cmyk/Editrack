@@ -53,7 +53,7 @@ def profile_drawing(w=900, h=1300):
     d.line(pts_r, fill=TXT, width=3); d.line(pts_l, fill=TXT, width=3)
     d.line([(cx, base + 20), (cx, base - 136 * s)], fill=LINE, width=1)
     # printed band
-    for z in (2.0, 127.0):
+    for z in (10.5, 127.0):
         d.line([(cx - 29 * s, base - z * s), (cx + 29 * s, base - z * s)], fill=(120, 60, 30), width=1)
     # dims
     fy = base + 60
@@ -66,7 +66,7 @@ def profile_drawing(w=900, h=1300):
     for y in (base, base - 134 * s):
         d.line([(fx - 12, y), (fx + 12, y)], fill=ORANGE, width=2)
     d.text((fx + 20, base - 67 * s), "134.0 mm", font=f(INTER_B, 30), fill=ORANGE, anchor="lm")
-    d.text((cx - 29 * s - 16, base - 64.5 * s), "printed band\n2–127 mm", font=f(INTER, 20), fill=(190, 110, 70), anchor="rm")
+    d.text((cx - 29 * s - 16, base - 64.5 * s), "printed band\n10.5–127 mm", font=f(INTER, 20), fill=(190, 110, 70), anchor="rm")
     cap = capacity_ml()
     d.text((40, 36), "LATHE PROFILE · TRUE SCALE", font=f(MICH, 24), fill=TXT)
     d.text((40, 76), f"Brim-full capacity of the model ≈ {cap:.0f} ml (a 250 ml slim can is filled\nto 250 ml with ~20 ml headspace, so ~265–275 ml brim-full is right).",
@@ -86,7 +86,7 @@ def turnaround_sheet():
     W, H = 3 * cw + 4 * 30, 2 * ch + 3 * 30 + 140
     sh = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(sh)
     d.text((30, 40), "MAC ENERGY · CAN TURNAROUND · PHASE 1", font=f(MICH, 34), fill=TXT)
-    d.text((30, 92), "Cycles 64 spp + OIDN · 100 mm lens · same studio light rig as the hero still", font=f(INTER, 24), fill=SUB)
+    d.text((30, 92), "Cycles 128 spp + OIDN · 100 mm lens · f/16 · same studio light rig as the hero still", font=f(INTER, 24), fill=SUB)
     for k, (v, lab) in enumerate(views):
         p = os.path.join(R, "turnaround", f"view_{v}.png")
         x, y = 30 + (k % 3) * (cw + 30), 140 + (k // 3) * (ch + 30)

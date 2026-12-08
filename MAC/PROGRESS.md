@@ -10,12 +10,13 @@ Legend: ✅ done · 🟡 in progress / waiting · ⬜ not started · ⛔ blocked
 - ⛔ Photo sites (Unsplash/Pexels/Wikimedia/Poly Haven) are blocked from this workspace, so real reference photos must come from you
 
 ## Phase 1 — Can model + label still  🟡 waiting for your OK
-- ✅ Lathe-profile can, true scale Ø53 × 134 mm, 270.8 ml brim-full (`scripts/build_can.py`)
+- ✅ Lathe-profile can, true scale Ø53 × 134 mm, 270.8 ml brim-full (`scripts/build_can.py`); print 10.5–127 mm, bare-alu base
 - ✅ Separate ring-pull tab + rivet, lid score line / beads (`scripts/make_lid.py`)
-- ✅ 4K label (4096 × 3075) + metal / roughness / cone-mask maps (`scripts/make_label.py`)
-- ✅ Materials: matte soft-touch graphite, gloss orange ink, reverse-print bare-alu text, radial-brushed anisotropic lid, orange tab
-- ✅ Studio: black world + HDRI 0.1, softbox key, orange rims, two strip lights, overhead softbox, 10 % cool fill, wet-obsidian floor
-- ✅ Hero packshot 4:5 (Cycles 128 spp + OIDN), clay pass, 6-view turnaround, true-scale profile drawing
+- ✅ 4K label (4096 × 2866) + metal / roughness / cone-mask maps (`scripts/make_label.py`)
+- ✅ Materials: matte soft-touch graphite, gloss orange ink, reverse-print bare-alu text, rolled-sheet anisotropic lid, hemmed volt-orange tab
+- ✅ Studio: black world + HDRI 0.25 (reflections only), side softbox key, orange edge rims, two strip lights, overhead softbox + white bounce card, cool fill, warm-glow sweep, wet-obsidian floor; Khronos PBR Neutral view (true brand hex)
+- ✅ Hero packshot 4:5 (Cycles 128 spp + OIDN), clay pass, 6-view turnaround (128 spp, f/16), true-scale profile drawing
+- ✅ Independent review by 2 critic agents (realism + brand/text) → 14 fixes applied (graphite veil, AgX desaturation, bare-alu base, linear-colour tab, tab hem, cone-in-C, micro-text width, hollow chrome letters, rim spill, floor reflections, DOF)
 - 🟡 Side-by-side vs **real** reference photos: board built, **4 slots waiting for your photos** (`references/README.md`)
 - ⬜ Your feedback
 

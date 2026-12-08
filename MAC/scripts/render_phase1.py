@@ -37,7 +37,7 @@ def world():
     env = nt.nodes.new("ShaderNodeTexEnvironment")
     hdr = os.path.join(bpy.utils.system_resource("DATAFILES"), "studiolights", "world", "studio.exr")
     env.image = bpy.data.images.load(hdr)
-    bg = nt.nodes.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = 0.10
+    bg = nt.nodes.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = 0.25
     nt.links.new(env.outputs["Color"], bg.inputs["Color"])
     black = nt.nodes.new("ShaderNodeBackground"); black.inputs["Color"].default_value = (0, 0, 0, 1)
     lp = nt.nodes.new("ShaderNodeLightPath")
@@ -62,24 +62,31 @@ def area(name, loc, target, size, energy, color=(1, 1, 1), shape="RECTANGLE"):
 def studio():
     world()
     c = (0, 0, CAN_H * 0.5)
-    area("LGT_Key_Softbox", (-0.50, -0.16, 0.42), c, (0.55, 0.35), 3.2, (1.0, 0.97, 0.93))
-    area("LGT_Rim_Orange_R", (0.30, 0.34, 0.16), c, (0.18, 0.60), 9.0, (1.0, 0.33, 0.07))
-    area("LGT_Rim_Orange_L", (-0.32, 0.30, 0.10), c, (0.12, 0.45), 3.5, (1.0, 0.42, 0.10))
+    area("LGT_Key_Softbox", (-0.42, 0.02, 0.32), c, (0.28, 0.40), 2.2, (1.0, 0.99, 0.97))   # side key: one sheen band, front rolls off
+    area("LGT_Rim_Orange_R", (0.30, 0.40, 0.32), c, (0.04, 0.60), 9.0, (1.0, 0.16, 0.02))   # edge line only
+    area("LGT_Rim_Orange_L", (-0.30, 0.40, 0.25), c, (0.03, 0.45), 3.5, (1.0, 0.20, 0.03))
     area("LGT_Strip_R", (0.26, -0.20, 0.07), (0, 0, 0.07), (0.02, 0.90), 7.0, (1.0, 1.0, 1.0))
     area("LGT_Strip_L", (-0.30, -0.10, 0.07), (0, 0, 0.07), (0.015, 0.90), 3.5, (0.92, 0.96, 1.0))
-    area("LGT_Top_Softbox", (0.02, -0.06, 0.62), (0, 0, CAN_H), (0.45, 0.45), 2.2, (1.0, 0.98, 0.95))
-    area("LGT_Fill_Cool", (0.55, -0.45, 0.20), c, (0.60, 0.60), 0.7, (0.72, 0.84, 1.0))
+    area("LGT_Top_Softbox", (0.02, -0.06, 0.62), (0, 0, CAN_H), (0.45, 0.45), 0.8, (1.0, 0.98, 0.95))
+    area("LGT_Fill_Cool", (0.55, -0.45, 0.20), c, (0.60, 0.60), 0.2, (0.72, 0.84, 1.0))
+    bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0.0, 0.20, 0.50), rotation=(math.radians(25), 0, 0))
+    card = bpy.context.active_object; card.name = "SET_Card_Overhead"; card.scale = (1.0, 0.9, 1)
+    mc = bpy.data.materials.new("MAT_Card_Emit"); mc.use_nodes = True
+    ntc = mc.node_tree; ntc.nodes.clear()
+    em = ntc.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1.0
+    oc = ntc.nodes.new("ShaderNodeOutputMaterial"); ntc.links.new(em.outputs[0], oc.inputs[0])
+    card.data.materials.append(mc); card.visible_camera = False; card.visible_shadow = False
     # floor: black glossy (wet-obsidian look, imperfect)
     bpy.ops.mesh.primitive_plane_add(size=4.0, location=(0, 0, 0))
     fl = bpy.context.active_object; fl.name = "SET_Floor"
     m = bpy.data.materials.new("MAT_Floor_Obsidian"); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (0.006, 0.006, 0.007, 1)
-    b.inputs["Specular IOR Level"].default_value = 0.6
+    b.inputs["Specular IOR Level"].default_value = 0.4
     co = nt.nodes.new("ShaderNodeTexCoord")
-    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 18.0; nz.inputs["Detail"].default_value = 8
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 120.0; nz.inputs["Detail"].default_value = 4
     nt.links.new(co.outputs["Object"], nz.inputs["Vector"])
-    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = 0.06; mr.inputs["To Max"].default_value = 0.22
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = 0.10; mr.inputs["To Max"].default_value = 0.16
     nt.links.new(nz.outputs["Fac"], mr.inputs["Value"]); nt.links.new(mr.outputs["Result"], b.inputs["Roughness"])
     # tiny dust specks
     vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 900.0
@@ -92,11 +99,22 @@ def studio():
     # backdrop far behind: catches a little orange rim spill for depth
     bpy.ops.mesh.primitive_plane_add(size=3.0, location=(0, 1.2, 0.6), rotation=(math.radians(90), 0, 0))
     bd = bpy.context.active_object; bd.name = "SET_Backdrop"
+    # lit-sweep look: a dim warm radial glow low behind the can (emission, so no light sits on the floor)
     mb = bpy.data.materials.new("MAT_Backdrop"); mb.use_nodes = True
-    mb.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.012, 0.012, 0.013, 1)
-    mb.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
+    nb = mb.node_tree; nb.nodes.clear()
+    ob_ = nb.nodes.new("ShaderNodeOutputMaterial"); em = nb.nodes.new("ShaderNodeEmission")
+    tc = nb.nodes.new("ShaderNodeTexCoord"); mp = nb.nodes.new("ShaderNodeMapping")
+    mp.inputs["Location"].default_value = (0.0, 0.9, 0); mp.inputs["Scale"].default_value = (1.2, 2.0, 1)
+    gr = nb.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"
+    nb.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nb.links.new(mp.outputs["Vector"], gr.inputs["Vector"])
+    ramp = nb.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0, 0, 0, 1)
+    ramp.color_ramp.elements[1].position = 0.75; ramp.color_ramp.elements[1].color = (0.018, 0.0035, 0.0006, 1)
+    nb.links.new(gr.outputs["Color"], ramp.inputs["Fac"]); nb.links.new(ramp.outputs["Color"], em.inputs["Color"])
+    em.inputs["Strength"].default_value = 1.0
+    nb.links.new(em.outputs[0], ob_.inputs[0])
     bd.data.materials.append(mb)
-    area("LGT_Backdrop_Glow", (0.0, 0.7, 0.05), (0, 1.2, 0.35), (0.6, 0.2), 1.2, (1.0, 0.35, 0.08))
+
 
 
 def camera(loc, target, lens, fstop, focus_obj_dist=None):
@@ -108,7 +126,7 @@ def camera(loc, target, lens, fstop, focus_obj_dist=None):
     cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     cd.dof.use_dof = True; cd.dof.aperture_fstop = fstop
     cd.dof.aperture_blades = 7; cd.dof.aperture_rotation = math.radians(12)
-    cd.dof.focus_distance = focus_obj_dist or (d.length - 26.5 * MM)
+    cd.dof.focus_distance = focus_obj_dist or (d.length - 18 * MM)   # a third into the can
     return cam
 
 
@@ -123,8 +141,8 @@ studio()
 res_x, res_y = a.res
 if a.mode in ("hero", "clay"):
     # 85 mm low hero, can fills ~72% of frame height (4:5)
-    camera((0.08, -0.43, 0.042), (0.0, 0.0, 0.069), 85.0, 5.6)
-    objs["root"].rotation_euler = (0, 0, math.radians(-14))   # slight turn: logo + strip highlight
+    camera((0.08, -0.43, 0.042), (0.0, 0.0, 0.069), 85.0, 11.0, focus_obj_dist=0.437 - 0.018)
+    objs["root"].rotation_euler = (0, 0, math.radians(-6))    # slight turn: lockup near camera axis
     if a.mode == "clay":
         clay_override()
 else:
@@ -138,7 +156,7 @@ else:
     }
     loc, rot = views[a.view]
     tgt = {"top": (0, 0, 0.10), "lid": (0, 0, 0.129)}.get(a.view, (0, 0, 0.067))
-    camera(loc, tgt, {"top": 85.0, "lid": 100.0}.get(a.view, 100.0), 8.0,
+    camera(loc, tgt, {"top": 85.0, "lid": 100.0}.get(a.view, 100.0), 16.0,
            focus_obj_dist=(Vector(tgt) - Vector(loc)).length if a.view == "lid" else None)
     objs["root"].rotation_euler = (0, 0, math.radians(rot))
 
@@ -153,16 +171,13 @@ sc.cycles.use_denoising = True
 sc.cycles.denoiser = "OPENIMAGEDENOISE"
 sc.cycles.max_bounces = 10; sc.cycles.glossy_bounces = 6; sc.cycles.transmission_bounces = 8
 sc.cycles.caustics_reflective = True; sc.cycles.caustics_refractive = True
-sc.cycles.blur_glossy = 0.5
+sc.cycles.blur_glossy = 0.0
 r.resolution_x, r.resolution_y = res_x, res_y; r.resolution_percentage = 100
 r.film_transparent = False
-sc.view_settings.view_transform = "AgX"
-for look in ("AgX - Punchy", "AgX - Medium High Contrast"):
-    try:
-        sc.view_settings.look = look; break
-    except TypeError:
-        pass
-sc.view_settings.exposure = 0.25
+# Khronos PBR Neutral keeps base-colour hue/saturation true (brand hex), unlike AgX which desaturates
+sc.view_settings.view_transform = "Khronos PBR Neutral"
+sc.view_settings.look = "None"
+sc.view_settings.exposure = 0.0
 r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"
 r.filepath = os.path.abspath(a.out)
 r.threads_mode = "AUTO"
