@@ -105,6 +105,52 @@ CALM_E = (0.0, 0.50, 0.0, 1.0, 0.10, 0.0)
 
 REF = {"A": (0.049, 0.774), "C": (0.520, 1.220), "D": (-0.016, 0.975)}
 
+# ------------------------------------------------------------------ round 3: the beat blade + three echoes
+BPM_BEAT = 30 * 60 / 128.0                       # 14.0625 frames
+
+
+def beat(k):
+    return 361.0 + BPM_BEAT * k
+
+
+BLADE_TOP, BLADE_BOT = (0.82, 0.78, 0.72), (1.0, 0.72, 0.56)   # pearl (top of frame) -> peach (bottom)
+BLADE_SIG = 0.06                                 # gaussian sigma across the blade, in frame widths
+# per carrier gain (linear emission added at the blade's peak)
+A_BLADE, B_BLADE, E_BLADE, F_BLADE = 0.40, 0.34, 0.42, 0.34
+# blade passes: (name, [(f, x)] screen-x track, [(f, strength)] envelope). Beat k = 361 + 14.0625 k.
+# A k33 f825.06: right -> left, full width; the can covers screen x 0.17-0.83, so the pass is shaped to hit
+#   the right sliver ON the beat, cross behind the can in a frame and exit through the left sliver.
+PASS_A = ([(823.0, 1.08), (825.06, 0.90), (826.0, 0.52), (827.0, 0.12), (828.5, -0.10)],
+          [(823.0, 0.0), (824.3, 1.0), (826.6, 1.0), (828.5, 0.0)])
+PASS_B = ([(beat(35) - 2.5, 0.50), (beat(35) + 2.5, 1.15)],                       # k35 f853.2, L -> R
+          [(beat(35) - 2.5, 0.0), (beat(35), 1.0), (beat(35) + 2.5, 0.0)])
+PASS_E = ([(beat(41) - 2.5, 0.50), (beat(41) + 2.5, 1.05)],                       # k41 f937.6 in the niche
+          [(beat(41) - 2.5, 0.0), (beat(41), 1.0), (beat(41) + 2.5, 0.0)])
+WIPE = [(950.0, 0.50), (955.0, 1.05)]                                             # k42 f951.6: E -> F wipe
+PASS_W = (WIPE, [(949.5, 0.0), (950.5, 1.0), (954.0, 1.0), (956.0, 0.0)])         # blade rides the wipe edge
+PASS_F = ([(beat(43) - 2.5, 0.50), (beat(43) + 2.5, 1.15)],                       # k43 f965.7 in the screen
+          [(beat(43) - 2.5, 0.0), (beat(43), 1.0), (beat(43) + 2.5, 0.0)])
+E_SHOW_TO, F_SHOW_FROM = 956, 948
+WIPE_SOFT = 0.04
+# E: the niche is now a tall lit slot (crown z NICHE_CROWN on the wall) so it reads through all of E
+NICHE_CROWN = 0.175
+# C: FIZZ, carbonation streams rising out of the wave's far water, burst on the slap (k37 f881.3)
+FIZZ_D = 0.60                                    # bubble plane: this far beyond the can (m)
+FIZZ_SX = (0.50, 0.955)                          # streams at these screen x (f881); the can covers 0.52-0.91
+FIZZ_V = (0.008, 0.017)                          # rise speed m/frame (0.25-0.5 m/s)
+FIZZ_R = (0.0035, 0.0075)
+FIZZ_RIM, FIZZ_CORE = (0.95, 0.90, 0.85), (1.0, 0.72, 0.56)
+# D: SOUND-STONE, a polished travertine floor slab carved with concentric grooves (centre off-frame right),
+# resin-inlaid; each ring burst (f895, f909) sends a peach light out through the inlays from the can
+SS_PITCH, SS_DEPTH, SS_CENTRE_SXY = 0.06, 0.004, (1.30, 0.30)
+SS_LIGHT, SS_GAIN, SS_SIG = (1.0, 0.72, 0.56), 1.6, 0.035
+SS_WAVES = ((895.0, 0.035, 0.55, 9.0, 16.0, 1.0), (909.0, 0.035, 0.42, 8.0, 13.0, 0.8))  # f0, R0, grow, tau, life, amp
+# F: CONDENSATION, three drops on the frosted screen let go with the drip (from f952)
+F_LANES_SX = (0.66, 0.78, 0.90)
+F_LANE_Z0 = (0.130, 0.120, 0.110)
+F_LANE_LAG = (0.0, 2.0, 4.0)
+F_TRAVEL, F_TRAIL_W, F_DROP_R = 0.16, 0.010, 0.0065
+
 
 # ------------------------------------------------------------------ small helpers (module-local)
 def _coll(name, parent=None):
@@ -293,6 +339,85 @@ def window_calm(g, x0, x1, y0, y1, soft, floor):
     return g.maprange(g.math("MULTIPLY", ix, iy), 0.0, 1.0, 1.0, floor)
 
 
+def _track(keys, f):
+    """Piecewise-linear value of [(frame, value)] at f (held outside)."""
+    if f <= keys[0][0]:
+        return keys[0][1]
+    for (f0, v0), (f1, v1) in zip(keys, keys[1:]):
+        if f <= f1:
+            return v0 + (v1 - v0) * (f - f0) / (f1 - f0)
+    return keys[-1][1]
+
+
+def _env(keys, f):
+    """Smoothstep envelope through [(frame, value)]."""
+    if f <= keys[0][0]:
+        return keys[0][1]
+    for (f0, v0), (f1, v1) in zip(keys, keys[1:]):
+        if f <= f1:
+            t = (f - f0) / (f1 - f0)
+            return v0 + (v1 - v0) * t * t * (3 - 2 * t)
+    return keys[-1][1]
+
+
+def _kval(nt, label, fn, f0, f1, step=0.5):
+    """Value node keyed fn(f) every `step` frames on [f0, f1] (LINEAR, held outside)."""
+    n = nt.nodes.new("ShaderNodeValue"); n.name = n.label = label
+    sock = n.outputs[0]
+    f = float(f0)
+    while f <= f1 + 1e-6:
+        sock.default_value = fn(f)
+        sock.keyframe_insert("default_value", frame=f)
+        f += step
+    for fc in lib._fcurves(nt.animation_data.action):
+        if f'"{label}"' in fc.data_path:
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
+            fc.extrapolation = "CONSTANT"
+    return sock
+
+
+def _pass_span(passes):
+    return min(p[1][0][0] for p in passes) - 1.0, max(p[1][-1][0] for p in passes) + 1.0
+
+
+def _blade_vals(nt, passes, tag):
+    """(BladeX, BladeStr) sockets for a list of passes [(x_track, str_env)] in one carrier."""
+    f0, f1 = _pass_span(passes)
+
+    def xf(f):
+        for xt, st in passes:
+            if st[0][0] - 0.5 <= f <= st[-1][0] + 0.5:
+                return _track(xt, f)
+        return -1.0
+
+    def sf(f):
+        return sum(_env(st, f) for _, st in passes)
+
+    return _kval(nt, f"BladeX_{tag}", xf, f0, f1), _kval(nt, f"BladeStr_{tag}", sf, f0, f1)
+
+
+def blade_rgb(g, xs, ss, gain):
+    """The light blade: a soft column at window x = BladeX (gaussian, sigma BLADE_SIG frame widths),
+    peach at the bottom of frame -> pearl at the top, * BladeStr * gain (linear)."""
+    tc = g.N.new("ShaderNodeTexCoord")
+    wx, wy, _ = g.sep(tc.outputs["Window"])
+    col = g.mixcol(wy, BLADE_BOT, BLADE_TOP)
+    k = g.math("MULTIPLY", g.math("MULTIPLY", g.gauss1(wx, xs, BLADE_SIG), ss), gain)
+    return g.scale(col, k)
+
+
+def wipe_mask(g, nt, show_left, tag):
+    """E -> F wipe (k42): 1 where window x < WipeX (show_left, the frosted screen) or > WipeX (the niche)."""
+    wxv = _kval(nt, f"WipeX_{tag}", lambda f: _track(WIPE, f), WIPE[0][0] - 1, WIPE[-1][0] + 1)
+    tc = g.N.new("ShaderNodeTexCoord")
+    wx, _, _ = g.sep(tc.outputs["Window"])
+    d = g.math("SUBTRACT", wx, wxv)
+    if show_left:
+        return g.maprange(d, WIPE_SOFT / 2, -WIPE_SOFT / 2, interp="SMOOTHSTEP")
+    return g.maprange(d, -WIPE_SOFT / 2, WIPE_SOFT / 2, interp="SMOOTHSTEP")
+
+
 def _newmat(name):
     m = bpy.data.materials.new(name)
     if m.node_tree is None:
@@ -384,8 +509,9 @@ def mat_travertine(name):
     return m
 
 
-def mat_lightbox(name, xl, xr):
-    """A: backlit pearl reeded glass, two soft warm blades at local x = xl, xr (Object coords, x across, z up)."""
+def mat_lightbox(name, xl, xr, passes=None):
+    """A: backlit pearl reeded glass, two soft warm blades at local x = xl, xr (Object coords, x across, z up).
+    passes: the beat blade travelling inside the light box, behind the reeds (k33)."""
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
     x, _, z = g.sep(g.obj())
@@ -396,12 +522,19 @@ def mat_lightbox(name, xl, xr):
     blades = g.math("MULTIPLY", blades, g.maprange(z, 0.0, 0.6, 0.7, 1.0))
     col = g.vmath("ADD", field, g.scale(LB_BLADE, blades))
     col = g.vmath("MINIMUM", col, (0.9, 0.9, 0.9))
+    if passes:
+        xs, ss = _blade_vals(nt, passes, "A")
+        bl = blade_rgb(g, xs, ss, A_BLADE)
+        # seen through 3 cm reeds: the column breaks into reed-wide steps (mostly lost to the f/8 blur)
+        bl = g.scale(bl, g.math("ADD", 0.85, g.math("MULTIPLY", g.math("COSINE",
+                     g.math("MULTIPLY", x, 2 * math.pi / 0.03)), 0.15)))
+        col = g.vmath("ADD", col, bl)
     _emission_out(nt, col)
     _no_light_sampling(m)
     return m
 
 
-def mat_lacquer(name, h):
+def mat_lacquer(name, h, passes=None):
     """B: peach lacquer: glossy coated peach body with a soft inner glow #FAA488 (base) -> #FFDCBA (top)."""
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
@@ -415,8 +548,13 @@ def mat_lacquer(name, h):
     t = g.maprange(oz, 0.0, h, 0.0, 1.0, interp="SMOOTHSTEP")
     col = g.mixcol(t, B_LO, B_HI)
     k = g.math("MULTIPLY", B_EMIT, g.maprange(g.noise(o, 8.0, 2.0), 0.3, 0.7, 0.96, 1.04))
-    k = g.math("MULTIPLY", k, window_calm(g, *CALM_B))
-    g.L.new(g.scale(col, k), b.inputs["Emission Color"])
+    calm = window_calm(g, *CALM_B)
+    k = g.math("MULTIPLY", k, calm)
+    em = g.scale(col, k)
+    if passes:                                   # k35: a light blade runs through the translucent lacquer
+        xs, ss = _blade_vals(nt, passes, "B")
+        em = g.vmath("ADD", em, g.scale(blade_rgb(g, xs, ss, B_BLADE), calm))
+    g.L.new(em, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
     _no_light_sampling(m)
     return m
@@ -456,7 +594,7 @@ def mat_band(name, z0, z1):
     return m
 
 
-def mat_halo(name, col, cx, cz, rx, rz, strength, calm):
+def mat_halo(name, col, cx, cz, rx, rz, strength, calm, wipe=None):
     """Additive soft spill (transparent + emission): an elliptical gaussian on the wall around a light."""
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
@@ -465,27 +603,38 @@ def mat_halo(name, col, cx, cz, rx, rz, strength, calm):
     b = g.math("DIVIDE", g.math("SUBTRACT", z, cz), rz)
     s = g.math("EXPONENT", g.math("MULTIPLY", g.math("ADD", g.math("MULTIPLY", a, a), g.math("MULTIPLY", b, b)), -1.0))
     s = g.math("MULTIPLY", g.math("MULTIPLY", s, strength), window_calm(g, *calm))
+    if wipe is not None:
+        s = g.math("MULTIPLY", s, wipe_mask(g, nt, wipe == "left", "H"))
     _emission_out(nt, g.scale(col, s), additive=True)
     _no_light_sampling(m)
     return m
 
 
-def mat_arch(name, centre_z, radius):
-    """E: arched niche glow, hottest at the centre (spherical gradient 1 -> 0.85 at the edge)."""
+def mat_arch(name, centre_z, radius, passes=None):
+    """E: arched niche glow, hottest at the centre (spherical gradient 1 -> 0.85 at the edge).
+    passes: the k41 blade sweeping across the niche's back wall; the niche wipes out to the right on k42."""
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
     rel = g.vmath("SUBTRACT", g.obj(), (0.0, 0.0, centre_z))
     gs = g.N.new("ShaderNodeTexGradient"); gs.gradient_type = "SPHERICAL"
     g.L.new(g.scale(rel, 1.0 / radius), gs.inputs["Vector"])
     soft = g.maprange(gs.outputs["Fac"], 0.0, 0.6, 0.85, 1.0)
-    _emission_out(nt, g.scale(ARCH_COL, g.math("MULTIPLY", soft, ARCH_S)), fade=window_calm(g, *CALM_E))
+    em = g.scale(ARCH_COL, g.math("MULTIPLY", soft, ARCH_S))
+    if passes:
+        xs, ss = _blade_vals(nt, passes, "E")
+        em = g.vmath("ADD", em, blade_rgb(g, xs, ss, E_BLADE))
+    fade = g.math("MULTIPLY", window_calm(g, *CALM_E), wipe_mask(g, nt, False, "E"))
+    _emission_out(nt, em, fade=fade)
     _no_light_sampling(m)
     return m
 
 
-def mat_frosted(name, x0, x1, z1):
+def mat_frosted(name, x0, x1, z1, passes=None, lanes=None):
     """F: backlit frosted-glass screen, F_PANES panes between x0..x1 with thin mullions; brighter towards the top,
-    fine acid-etch stipple, slight per-pane tone shift (cool pearl)."""
+    fine acid-etch stipple, slight per-pane tone shift (cool pearl).
+    Round 3: it wipes in from the left behind the k42 blade (window x < WipeX), carries the k43 blade, and
+    `lanes` [(x, z0, z(f))] are condensation drops that let go with the drip: each runs down its lane and
+    leaves a clear trail (the warm lamp-box interior shows through the cleared glass)."""
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
     o = g.obj()
@@ -498,7 +647,98 @@ def mat_frosted(name, x0, x1, z1):
     vert = g.maprange(z, 0.0, z1, 0.80, 1.0)
     etch = g.maprange(g.noise(o, 400.0, 1.0), 0.3, 0.7, 0.97, 1.03)
     k = g.math("MULTIPLY", g.math("MULTIPLY", mull, tone), g.math("MULTIPLY", vert, etch))
-    _emission_out(nt, g.scale(F_COL, g.math("MULTIPLY", k, F_S)), fade=window_calm(g, *CALM_E))
+    em = g.scale(F_COL, g.math("MULTIPLY", k, F_S))
+    if lanes:
+        trail_all = None
+        head_all = None
+        for i, (lx, z0, zf, f0, f1) in enumerate(lanes):
+            zh = _kval(nt, f"FDrop_{i}", zf, f0, f1)
+            ax = g.math("ABSOLUTE", g.math("SUBTRACT", x, lx))
+            # the cleared trail: from the drop's start (z0) down to its head, slightly beaded width
+            wob = g.math("MULTIPLY", g.math("SUBTRACT", g.noise(o, 60.0, 1.0), 0.5), 0.004)
+            tw = g.maprange(g.math("ADD", ax, wob), F_TRAIL_W * 0.5, F_TRAIL_W * 0.5 + 0.0025, 1.0, 0.0)
+            tz = g.math("MULTIPLY", g.maprange(z, zh, g.math("ADD", zh, 0.004), 0.0, 1.0),
+                        g.maprange(z, z0 + 0.004, z0, 0.0, 1.0))
+            tr = g.math("MULTIPLY", tw, tz)
+            dz = g.math("DIVIDE", g.math("SUBTRACT", z, zh), 1.35)
+            rr = g.math("SQRT", g.math("ADD", g.math("MULTIPLY", ax, ax), g.math("MULTIPLY", dz, dz)))
+            hd = g.maprange(rr, F_DROP_R * 0.75, F_DROP_R, 1.0, 0.0)
+            trail_all = tr if trail_all is None else g.math("MAXIMUM", trail_all, tr)
+            head_all = hd if head_all is None else g.math("MAXIMUM", head_all, hd)
+        clear = g.math("MAXIMUM", trail_all, head_all)
+        # cleared glass shows the warm lamp-box interior (darker, warmer than the diffuser)
+        em = g.mixcol(g.math("MULTIPLY", clear, 0.85), em, (0.62, 0.50, 0.42))
+        # each drop head is a tiny lens: a bright meniscus rim (the lamp, refracted)
+        rim = g.math("MULTIPLY", head_all, g.math("SUBTRACT", 1.0, g.maprange(head_all, 0.4, 1.0, 0.0, 1.0)))
+        em = g.vmath("ADD", em, g.scale((1.0, 0.92, 0.84), g.math("MULTIPLY", rim, 0.55)))
+    if passes:
+        xs, ss = _blade_vals(nt, passes, "F")
+        em = g.vmath("ADD", em, blade_rgb(g, xs, ss, F_BLADE))
+    fade = g.math("MULTIPLY", window_calm(g, *CALM_E), wipe_mask(g, nt, True, "F"))
+    _emission_out(nt, em, fade=fade)
+    _no_light_sampling(m)
+    return m
+
+
+def mat_bubble(name):
+    """C: a carbonation bubble seen as soft bokeh: bright fresnel rim, faint peach core, clear centre."""
+    m = _newmat(name)
+    nt = m.node_tree; g = _G(nt)
+    lw = g.N.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
+    f = lw.outputs["Facing"]
+    rim = g.math("MULTIPLY", f, f)
+    col = g.vmath("ADD", g.scale(FIZZ_RIM, g.math("MULTIPLY", rim, 0.8)), g.scale(FIZZ_CORE, 0.15))
+    _emission_out(nt, col, fade=g.maprange(f, 0.0, 1.0, 0.40, 1.0))
+    _no_light_sampling(m)
+    return m
+
+
+def mat_soundstone(name, O, wave_fns, f0, f1):
+    """D: SOUND-STONE. Polished travertine slab carved with concentric V-grooves (pitch SS_PITCH, depth SS_DEPTH)
+    around O (off-frame right, so only arcs show), each groove inlaid with pale resin. Light: every ring burst
+    sends a peach light out from the can through the inlays (a circle of lit arc-segments riding with s08's
+    shock ring). wave_fns: [(RingR(f), RingAmp(f))], keyed on [f0, f1]."""
+    m = _newmat(name)
+    nt = m.node_tree; g = _G(nt)
+    waves = [(_kval(nt, f"RingR_{i}", rf, f0, f1), _kval(nt, f"RingAmp_{i}", af, f0, f1))
+             for i, (rf, af) in enumerate(wave_fns)]
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.16
+    b.inputs["Specular IOR Level"].default_value = 0.45
+    b.inputs["Coat Weight"].default_value = 0.35
+    b.inputs["Coat Roughness"].default_value = 0.06
+    o = g.obj()
+    rel = g.vmath("MULTIPLY", g.vmath("SUBTRACT", o, (O.x, O.y, 0.0)), (1.0, 1.0, 0.0))
+    r = g.vmath("LENGTH", rel)
+    q = g.math("FRACT", g.math("DIVIDE", r, SS_PITCH))
+    aq = g.math("ABSOLUTE", g.math("SUBTRACT", q, 0.5))          # 0 at the groove centre, 0.5 mid-land
+    gv = g.maprange(aq, 0.0, 0.11, 1.0, 0.0)                      # V profile, ~13 mm wide
+    inlay = g.maprange(aq, 0.028, 0.040, 1.0, 0.0, interp="SMOOTHSTEP")   # ~4 mm resin line
+    # stone: soft travertine mottling + bedding veins along the slab
+    nz = g.noise(o, 3.0, 3.0)
+    mpv = g.N.new("ShaderNodeMapping"); mpv.inputs["Scale"].default_value = (1.0, 12.0, 1.0)
+    g.L.new(o, mpv.inputs["Vector"])
+    vein = g.maprange(g.noise(mpv.outputs["Vector"], 2.5, 4.0), 0.35, 0.65, 0.95, 1.04)
+    kst = g.math("MULTIPLY", g.maprange(nz, 0.3, 0.7, 0.95, 1.04), vein)
+    stone = g.scale(TRAV, g.math("MULTIPLY", kst, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", gv, 0.10))))
+    base = g.mixcol(inlay, stone, (0.70, 0.64, 0.58))
+    g.L.new(base, b.inputs["Base Color"])
+    bump = g.N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.4
+    bump.inputs["Distance"].default_value = SS_DEPTH
+    g.L.new(g.math("SUBTRACT", 1.0, gv), bump.inputs["Height"])
+    g.L.new(bump.outputs["Normal"], b.inputs["Normal"])
+    g.L.new(bump.outputs["Normal"], b.inputs["Coat Normal"])
+    # light wave(s) out from the can (origin) through the inlays
+    rc = g.vmath("LENGTH", g.vmath("MULTIPLY", o, (1.0, 1.0, 0.0)))
+    lit = None
+    for RR, AA in waves:
+        w = g.math("MULTIPLY", g.gauss1(rc, RR, SS_SIG), AA)
+        lit = w if lit is None else g.math("ADD", lit, w)
+    em = g.vmath("ADD", g.scale(base, 0.07),
+                 g.scale(SS_LIGHT, g.math("MULTIPLY", lit, g.math("ADD", g.math("MULTIPLY", inlay, SS_GAIN),
+                                                                 g.math("MULTIPLY", gv, 0.10)))))
+    g.L.new(em, b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1.0
     _no_light_sampling(m)
     return m
 
@@ -610,7 +850,7 @@ def build_A(ctx, coll, a, b, fs, sfx, sh):
         _check("A", c)
     xs = [_x_on_plane(ctx, fs, sx, 0.75, c, fh, rh) for sx in LB_BLADE_SX]
     print(f"BG4 A: blades at local x {xs[0]:+.3f} / {xs[1]:+.3f} m")
-    o = _card(coll, P + f"A_Lightbox{sfx}", 1.4, 0.6, c, fh, rh, mat_lightbox(f"MAT_BG_Swatch_PearlReeds{sfx}", *xs))
+    o = _card(coll, P + f"A_Lightbox{sfx}", 1.4, 0.6, c, fh, rh, mat_lightbox(f"MAT_BG_Swatch_PearlReeds{sfx}", *xs, passes=[PASS_A]))
     _emitter_vis(o)
     return [o]
 
@@ -623,7 +863,7 @@ def build_B(ctx, coll, a, b, fs, sfx, sh):
     # left edge: where the ray through (B_SX0, 0.8) meets the block's front plane
     xl = _x_on_plane(ctx, b - B_EDGE_BACK, B_SX0, 0.8, c, fh, rh)
     me = _box_mesh(P + f"B_Lacquer{sfx}", xl, xl + B_W, 0.0, B_DEPTH, 0.0, B_H)
-    me.materials.append(mat_lacquer(f"MAT_BG_Swatch_PeachLacquer{sfx}", B_H))
+    me.materials.append(mat_lacquer(f"MAT_BG_Swatch_PeachLacquer{sfx}", B_H, passes=[PASS_B]))
     o = _obj(coll, P + f"B_Lacquer{sfx}", me)
     o.matrix_world = _frame(c, fh, rh)
     o.visible_diffuse = False; o.visible_shadow = False
@@ -660,7 +900,59 @@ def build_C(ctx, coll, a, b, fs, sfx, sh):
     s = _obj(coll, P + f"C_Band{sfx}", bm_)
     s.matrix_world = _frame(c, fh, rh) @ Matrix.Translation((0.0, 0.0, 0.0))
     _emitter_vis(s)
-    return [w, s]
+    return [w, s] + build_fizz(ctx, coll, a, b, fs, sfx)
+
+
+def build_fizz(ctx, coll, a, b, fs, sfx):
+    """C FIZZ: carbonation streams rising out of the far water on a plane FIZZ_D beyond the can, in the free
+    slivers beside the can (screen x FIZZ_SX at f881), plus a burst of 25 on the wave slap (k37 f881.3)."""
+    import random
+    Pc, fh, rh = cam_basis(ctx, fs)
+    sc = ctx.sc; keep = sc.frame_current; sc.frame_set(fs)
+    canw = ctx.can.matrix_world.translation.copy()
+    sc.frame_set(keep)
+    dcan = (Vector((canw.x, canw.y, 0.0)) - Vector((Pc.x, Pc.y, 0.0))).dot(fh)
+    c = Pc + fh * (dcan + FIZZ_D)
+    c.z = 0.0
+    feet = []
+    for sx in FIZZ_SX:
+        o_, d_ = screen_ray(ctx, fs, sx, 0.7)
+        h = hit_plane(o_, d_, c, fh)
+        feet.append(Vector((h.x, h.y, 0.0)))
+    rn = random.Random(867)
+    t0s, t1s = a - 30.0, b
+    drops = []
+    for si, ft in enumerate(feet):
+        t = t0s + rn.uniform(0, 1.5)
+        while t < t1s:
+            v = rn.uniform(*FIZZ_V)
+            p = ft + rh * rn.uniform(-0.003, 0.003) + fh * rn.uniform(-0.01, 0.01) + Z * 0.004
+            drops.append(dict(p=tuple(p), v=(rh.x * rn.uniform(-2e-4, 2e-4), rh.y * rn.uniform(-2e-4, 2e-4), v),
+                              t0=t, life=34.0, r=rn.uniform(*FIZZ_R)))
+            t += rn.uniform(1.2, 2.6)
+    mat = mat_bubble(f"MAT_BG_Swatch_FizzBubble{sfx}")
+    st = s08.ballistic_drops(P + f"C_Fizz{sfx}", drops, mat, gravity=0.00012, stretch=0.0, subdiv=2)
+    burst = []
+    fb = beat(37)
+    for i in range(25):
+        ft = feet[i % len(feet)]
+        p = ft + rh * rn.uniform(-0.025, 0.025) + fh * rn.uniform(-0.02, 0.02) + Z * 0.004
+        sp = rn.uniform(0.6, 1.0) * 0.020
+        lat = rn.uniform(-0.002, 0.002)
+        burst.append(dict(p=tuple(p), v=(rh.x * lat, rh.y * lat, sp), t0=fb + rn.uniform(-0.3, 2.5), life=20.0,
+                          r=rn.uniform(0.0025, 0.0060)))
+    bu = s08.ballistic_drops(P + f"C_FizzBurst{sfx}", burst, mat, gravity=0.00025, stretch=0.0, subdiv=2)
+    out = []
+    for o in (st, bu):
+        for cl in list(o.users_collection):
+            cl.objects.unlink(o)
+        coll.objects.link(o)
+        _emitter_vis(o)
+        out.append(o)
+    bu["bg_show"] = (881, 895)
+    print(f"BG4 C fizz: {len(drops)} stream bubbles in {len(feet)} streams + {len(burst)} burst on k37 f{fb:.1f}, "
+          f"plane {dcan + FIZZ_D:.2f} m from the lens")
+    return out
 
 
 def build_D(ctx, coll, a, b, fs, sfx, sh):
@@ -689,7 +981,34 @@ def build_D(ctx, coll, a, b, fs, sfx, sh):
     lt = _light(coll, f"LGT_BG4_D_Rake{sfx}", "AREA", loc, aim, RAKE_W, RAKE_COL, receivers=coll,
                 glossy=True, shape="SQUARE", size=RAKE_SIZE)
     out.append(lt)
+    out.append(build_soundstone(ctx, coll, a, b, fs, sfx))
     return out
+
+
+def build_soundstone(ctx, coll, a, b, fs, sfx):
+    """D SOUND-STONE floor slab (r 2.5 m) under the can; groove centre = the floor point seen at screen
+    SS_CENTRE_SXY on the cut's first frame (off-frame right: only arcs)."""
+    o_, d_ = screen_ray(ctx, a + 1, *SS_CENTRE_SXY)
+    O = hit_plane(o_, d_, Vector((0.0, 0.0, 0.0)), Z)
+    print(f"BG4 D sound-stone: groove centre ({O.x:+.3f}, {O.y:+.3f}), {O.length:.2f} m from the can")
+    me = _disc_mesh(P + f"D_SoundStone{sfx}", 2.5)
+    o = _obj(coll, P + f"D_SoundStone{sfx}", me)
+    o.location = (0.0, 0.0, 0.0003)
+    fns = []
+    for i, (f0, R0, grow, tau, life, amp) in enumerate(SS_WAVES):
+        def rf(f, f0=f0, R0=R0, grow=grow, tau=tau):
+            t = max(0.0, f - f0)
+            return R0 + grow * (1 - math.exp(-t / tau))
+
+        def af(f, f0=f0, life=life, amp=amp):
+            t = f - f0
+            if t < 0 or t > life:
+                return 0.0
+            return amp * (1.0 - (t / life) ** 1.5) * min(1.0, (t + 0.5) / 1.0)
+        fns.append((rf, af))
+    me.materials.append(mat_soundstone(f"MAT_BG_Swatch_SoundStone{sfx}", Vector((O.x, O.y, 0.0)), fns, a, b))
+    o.visible_diffuse = False; o.visible_shadow = False
+    return o
 
 
 def _cream_wall(ctx, coll, fs, sfx, sh):
@@ -718,8 +1037,7 @@ def build_E(ctx, coll, a, b, fs, sfx, sh):
     else:
         hit, sxd = c + rh * 0.13, 0.68
     AX = (hit - c).dot(rh)
-    o_, d_ = screen_ray(ctx, fs, sxd, ARCH_CROWN_SY)
-    crown = hit_plane(o_, d_, c, fh).z
+    crown = NICHE_CROWN                          # round 3: a tall lit slot, readable through all of E
     o0, d0 = screen_ray(ctx, fs, 0.0, 0.5); o1, d1 = screen_ray(ctx, fs, 1.0, 0.5)
     fw = (hit_plane(o1, d1, c, fh) - hit_plane(o0, d0, c, fh)).length
     HW = ARCH_W_FR * fw / 2
@@ -727,16 +1045,17 @@ def build_E(ctx, coll, a, b, fs, sfx, sh):
     print(f"BG4 E: wall {E_D} m, frame {fw:.3f} m wide; arch x {AX:+.3f} hw {HW:.3f} crown z {crown:.3f} "
           f"(drop screen x {sxd:.2f})")
     am = _arch_mesh(P + f"E_Arch{sfx}", hw=HW, spring=SPRING, n=16)
-    am.materials.append(mat_arch(f"MAT_BG_Swatch_Arch{sfx}", SPRING, HW * 1.6))
+    am.materials.append(mat_arch(f"MAT_BG_Swatch_Arch{sfx}", SPRING, HW * 1.6, passes=[PASS_E]))
     ar = _obj(coll, P + f"E_Arch{sfx}", am)
     ar.matrix_world = _frame(c, fh, rh) @ Matrix.Translation((AX, 0.0, 0.0))
     _emitter_vis(ar)
-    hm = _quad_mesh(P + f"E_Halo{sfx}", -4 * HW, 4 * HW, 0.0, SPRING + 4 * HW, y=-0.0015,
-                    mat=mat_halo(f"MAT_BG_Swatch_ArchSpill{sfx}", (1.0, 0.76, 0.52), 0.0, SPRING, 2.0 * HW, 2.4 * HW,
-                                 ARCH_SPILL, CALM_E))
+    hm = _quad_mesh(P + f"E_Halo{sfx}", -4 * HW, 4 * HW, 0.0, crown + 3 * HW, y=-0.0015,
+                    mat=mat_halo(f"MAT_BG_Swatch_ArchSpill{sfx}", (1.0, 0.76, 0.52), 0.0, crown * 0.6, 2.0 * HW,
+                                 crown * 0.7, ARCH_SPILL, CALM_E, wipe="right"))
     hl = _obj(coll, P + f"E_Halo{sfx}", hm)
     hl.matrix_world = ar.matrix_world.copy()
     _emitter_vis(hl)
+    ar["bg_show"] = hl["bg_show"] = (a, E_SHOW_TO)
     out = [ar, hl]
     if w is not None:
         out.append(w)
@@ -749,21 +1068,80 @@ def build_F(ctx, coll, a, b, fs, sfx, sh):
     x1 = _x_on_plane(ctx, fs, F_SX1, 0.6, c, fh, rh)
     z1 = 0.32
     print(f"BG4 F: frosted screen x {x0:+.3f}..{x1:+.3f} on the cream wall (from f{fs})")
-    gm = _quad_mesh(P + f"F_Frosted{sfx}", x0, x1, 0.0, z1, y=-0.004, mat=mat_frosted(f"MAT_BG_Swatch_Frosted{sfx}", x0, x1, z1))
+    lanes = _condensation_lanes(ctx, c, fh, rh, b)
+    gm = _quad_mesh(P + f"F_Frosted{sfx}", x0, x1, 0.0, z1, y=-0.004,
+                    mat=mat_frosted(f"MAT_BG_Swatch_Frosted{sfx}", x0, x1, z1, passes=[PASS_W, PASS_F], lanes=lanes))
     gl = _obj(coll, P + f"F_Frosted{sfx}", gm)
     gl.matrix_world = _frame(c, fh, rh)
     _emitter_vis(gl)
     cx, hw = (x0 + x1) / 2, (x1 - x0) / 2
     hm = _quad_mesh(P + f"F_Halo{sfx}", x0 - 0.25, x1 + 0.1, 0.0, z1 + 0.15, y=-0.002,
                     mat=mat_halo(f"MAT_BG_Swatch_FrostedSpill{sfx}", (0.95, 0.92, 0.90), cx, z1 * 0.6, hw * 1.5, z1,
-                                 F_SPILL, CALM_E))
+                                 F_SPILL, CALM_E, wipe="left"))
     hl = _obj(coll, P + f"F_Halo{sfx}", hm)
     hl.matrix_world = _frame(c, fh, rh)
     _emitter_vis(hl)
+    gl["bg_show"] = hl["bg_show"] = (F_SHOW_FROM, b)
     out = [gl, hl]
     if w is not None:
         out.append(w)
     return out
+
+
+def _drip_progress():
+    """s08's falling drip as progress 0..1 (detach -> floor) per frame, read from its baked z curve."""
+    fall = bpy.data.objects.get("FX_S8_DripFall")
+    fz = None
+    if fall is not None and fall.animation_data and fall.animation_data.action:
+        for fc in lib._fcurves(fall.animation_data.action):
+            if fc.data_path == "location" and fc.array_index == 2:
+                fz = fc
+    if fz is None:
+        z0, g = 0.099, -0.00030
+        return lambda f: min(1.0, max(0.0, -0.5 * g * max(0.0, f - s08.DETACH_F) ** 2 / z0))
+    z0 = fz.evaluate(s08.DETACH_F)
+    z1 = fz.evaluate(s08.DETACH_F + 40)
+    return lambda f: min(1.0, max(0.0, (z0 - fz.evaluate(f)) / max(1e-4, z0 - z1)))
+
+
+def _with_pauses(fn, t, pauses=((0.40, 2.5), (0.70, 2.0))):
+    """Drop progress with stick-pauses: it sticks for `hold` frames when it reaches each fraction."""
+    shift = 0.0
+    for at, hold in pauses:
+        # first time (in un-paused time) the progress reaches `at`
+        tt = 0.0
+        while tt < 60 and fn(tt) < at:
+            tt += 0.25
+        if t - shift <= tt:
+            break
+        if t - shift <= tt + hold:
+            return at
+        shift += hold
+    return fn(t - shift)
+
+
+def _condensation_lanes(ctx, c, fh, rh, end):
+    """F CONDENSATION: three drops at screen x F_LANES_SX (f953) on the frosted screen. Each lets go with the
+    drip (lag 0 / 2 / 4 frames) and runs down: 50 % s08's drip curve + 50 % steady slide (the camera tilts down
+    with the drip, so the drops stay in frame), with stick-pauses at 40 % and 70 % of the run."""
+    prog = _drip_progress()
+    span = 26.0
+
+    def base(t):
+        return 0.5 * prog(s08.DETACH_F + t) + 0.5 * min(1.0, max(0.0, t / span))
+    lanes = []
+    for sx, z0, lag in zip(F_LANES_SX, F_LANE_Z0, F_LANE_LAG):
+        lx = _x_on_plane(ctx, 953, sx, 0.6, c, fh, rh)
+
+        def zf(f, z0=z0, lag=lag):
+            t = f - s08.DETACH_F - lag
+            if t <= 0:
+                return z0
+            return z0 - F_TRAVEL * _with_pauses(base, t)
+        lanes.append((lx, z0, zf, s08.DETACH_F - 1, end + 1))
+        print(f"BG4 F drop: lane x {lx:+.3f} z0 {z0:.3f}; z at f960/966/975 = "
+              f"{zf(960):.3f}/{zf(966):.3f}/{zf(975):.3f}")
+    return lanes
 
 
 def build_G(ctx, coll, a, b, fs, sfx, sh):
@@ -826,6 +1204,8 @@ def apply(ctx, shot):
         for o in objs:
             if o.name.startswith(P + "E_Wall") and tag == "E" and contiguous:
                 lib.show_between(o, wa, wb)
+            elif "bg_show" in o.keys() and (tag not in "EF" or contiguous):
+                lib.show_between(o, *o["bg_show"])        # overlapping E/F for the in-camera wipe, C burst
             else:
                 lib.show_between(o, a, b)
         print(f"BG4 cut {tag}: f{a}-{b - 1} ({len(objs)} items, placed from f{fs})")
