@@ -1,80 +1,108 @@
-"""MAC ATELIER, shot 9: travertine gateways on the orange sea, with a low sun glowing through the arch.
+"""MAC ATELIER, shot 9 (round 3, creative): THE RING ON THE SEA AND THE CITRUS SUN.
 
-"Break the Barrier", staged literally but calmly. Far out on the calm back sea stand three colossal
-honed-travertine gateways, sunk 0.6 m in the liquid, in the right third of frame, as a staggered row:
-Gate1 (9.4 m) carries the low peach sun in its opening; Gate2 (11.6 m) steps out to its left, half
-behind Gate1's left pier; Gate3 (15 m, farthest, smallest) peeks out on the right at the frame edge.
-Each step back is hazier (~0.43 / 0.62 / 0.82). While the can surfs, the wave face hides all of it;
-when the can bursts through the lip (s09.LAUNCH_F) and the camera rises, the gates and the sun in the
-arch are revealed (first visible ~f1060 at the right edge, fully by f1100).
+The poster frame of the film. One colossal honed pearl-travertine ring stands sunk in the calm orange
+back sea, in the right third of frame; the calm far sea mirrors it into a tall land-art "eye". While
+the can surfs, the wave face hides the set. When the can bursts through the lip (s09.LAUNCH_F, beat
+49, f1050) the low sun ignites and rises into the centre of the ring (and the ring, by parallax as the
+camera climbs, settles onto it): they lock at f1150. Seen closely the sun disc is a backlit citrus
+slice (10 pale membranes, a pith ring, a pale core, faint vesicle mottling): the shader contrast is
+~24 % because the 24 mm f/4 lens (focus ~0.46 m) blurs the far set by ~0.9 % of frame width and only
+~1/3 of it survives, so on screen it reads as a soft structure in the haze, never a sticker.
+No per-beat pulses: the cut into s10 lands on a calm frame.
 
-  - SET_BG_horizon_portal_Gate1..3 : one 2D-curve gateway mesh (2.2 w x 3.4 h x 0.45 m, round-headed
-                                     opening 1.2 m, spring 2.1, crown 2.7, 5.5 cm bevel), linked duplicates,
-                                     scale 1 / 0.85 / 0.72, each turned 14-26 deg off its sight line.
-  - MAT_BG_HP_Stone                : smooth warm travertine (0.66,0.50,0.38), soft strata only, roughness
-                                     0.70-0.80, darker glossy wet band at the waterline, aerial haze (ray
-                                     length; camera/glossy/transmission) like s09.mat_wave, shader fill +
-                                     peach sea bounce, never sampled (no noise).
-  - LGT_BG5_Sun                    : sun lamp swung 45 deg right of S, receiver-linked to BG5 only: a thin
-                                     warm rim on each arch's left reveal and right pier flank.
-  - World hook (no geometry)       : horizon haze band + low sun glow on the camera/glossy Background,
-                                     added to (wrapping) the s01.world_glow / s08.warm_edge ramp colour,
-                                     a glossy-only wider sun (soft light path on the sea), and a
-                                     screen-space window_calm over the BREAK THROUGH claim box.
-Measured at 640x360 16 spp (f1150): Gate1 face sRGB (126,98,77), rim +12-24 %, sun in the arch <= 210,
-can luminance change <= 0.21 %, BREAK THROUGH zone std-dev ratio <= 1.012 (f1040-1196).
-The studio rig, the S9 wave lights, the sea and the hidden floor are untouched.
+  - SET_BG_horizon_portal_Ring    : rounded-rectangle profile (0.70 m radial x 0.55 m deep, r 0.12, 24
+                                    verts) revolved 192 x around a horizontal axis, outer R 3.40 / inner
+                                    2.70 (4.6 k faces). Placed from the FINAL camera (REF_F): the ray
+                                    through screen RING_SCR gives the bearing, centre RING_DIST m out at
+                                    z RING_Z (sea at 0), axis toward that camera, yawed RING_YAW deg (sign
+                                    solved so the inner reveal on the screen-right shows). No booleans:
+                                    the far sea hides the sunk part. Not visible to transmission rays.
+  - SET_BG_horizon_portal_FarSea  : the shot's wave body is only 14.7 m wide (the ring bearing leaves it
+                                    at ~15 m) and its camera haze is opaque by 11 m, so nothing far could
+                                    ever be mirrored. This camera-ray-only plane (2 mm above the wave's
+                                    flat back sea, holed over its active part) carries the calm sea to
+                                    the horizon: juice body + Fresnel mirror (ring + sun reflect), the
+                                    wave's own haze ramp capped at 0.55, a transparent blend over the
+                                    wave at the seam, and from 17-60 m a dissolve into a replica of the
+                                    camera-ray sky just above (soft hazy horizon, no line).
+  - MAT_BG_HP_Stone               : honed pearl travertine (0.74,0.62,0.52), strata 0.70 m + thin bedding
+                                    veins 0.23 m, broad tonal patches, roughness 0.55-0.65, darker glossy
+                                    wet band at the waterline, aerial haze by ray length (~0.30 at 18 m),
+                                    shader fill + peach sea bounce.
+  - LGT_BG5_Sun / LGT_BG5_Fill    : ring-only (receiver-linked) sun lamps. Sun: from behind-left in the
+                                    ring frame, a warm rim on the visible inner reveal and the near
+                                    outer flank, face backlit, 0.6 -> 1.0 over f1050-1080. Fill: soft sky
+                                    fill from behind the camera so the honed face reads as pale stone.
+  - World hook (no geometry)      : horizon haze band (+10 % peach lift on the ring bearing), the keyed
+                                    citrus sun (BG5_Rise 0->1 f1050-1150 BEZIER, from SUN_DROP deg below
+                                    to the ring-centre direction; BG5_Glow GLOW f1049 -> f1080), the
+                                    glossy sun path on the sea (BG5_Flare 1.0/1.4/1.0 at f1049/1050/1056),
+                                    the screen-space calm box over the BREAK THROUGH claim (f1000-1126).
+Measured at 640x360 16 spp: ring face sRGB ~(160,135,116), sun core <= (211,162,131), can mean
+luminance +0.14 % vs the plain world, claim-zone std ratio 1.019 (f1040, r2 1.012) / 1.000 (f1100).
+~2.0 s/frame at 480x270 8 spp (1.6 s with MAC_BG=off). The studio rig, the S9 wave lights and the
+wave/sea mesh are untouched.
 """
 import math
 
+import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from shots import s09
 
 SHOTS = [9]
 P = "SET_BG_horizon_portal_"
-SHIMMER = False                                  # caustic shimmer band (Cold Matter graft): off by default
 
-# gateway (metres, curve space: x across, y up): tall monolithic portal, taller than wide
-GW, GH, GD = 2.2, 3.4, 0.45                      # width, height, depth
-OW, SPRING = 1.2, 2.1                            # opening width, spring line (crown = SPRING + OW/2 = 2.7)
-SINK = 0.60                                      # base below the sea (z 0): the gates stand IN the liquid
-CAM_XY = (0.44, -0.99)                           # late S9 camera (f1100-1199 barely moves in xy)
-# Staggered row, placed by bearing / distance from the late camera. Gate1 carries the sun in its
-# opening; Gate2 steps out to the LEFT of it (nearer the horizon centre, half hidden behind Gate1's
-# left pier), Gate3 to the RIGHT (farthest, smallest, its left half behind Gate1's right pier), so all
-# three silhouettes read and every step back is hazier. Yaw = -bearing - TURN: each gate is turned
-# TURN deg off its sight line so its left reveal and right pier flank catch the sun lamp (rim).
-GATES = [  # name, bearing deg, distance m, scale, turn deg
-    ("Gate1", -24.9, 9.4, 1.00, 20.0),
-    ("Gate2", -34.0, 11.6, 0.85, 14.0),
-    ("Gate3", -17.5, 15.0, 0.72, 26.0),
-]
-BEVEL = 0.055
-STONE = (0.66, 0.50, 0.38)                       # warm honed travertine
-STRATA = (0.35, 0.97, 1.02)                      # period m, MapRange to
-ROUGH = (0.70, 0.80)                             # soft roughness variation
-WET = (0.12, 0.80, 0.40)                         # band height above the waterline, albedo mult, roughness
+# ring (metres)
+R_OUT, R_IN, DEPTH, CORNER = 3.40, 2.70, 0.55, 0.12
+SEGS, CORNER_V = 192, 6                          # revolve segments, verts per rounded corner (24 profile)
+REF_F = 1150                                     # the frame the set is composed for
+RING_SCR = (0.73, 0.50)                          # screen point (x right, y up) of the ring centre at REF_F
+RING_DIST, RING_Z = 18.0, 1.2                    # horizontal distance from the REF_F camera, centre height
+RING_YAW = 12.0                                  # deg off the sight line (sign solved so the right reveal shows)
+
+STONE = (0.74, 0.62, 0.52)                       # honed pearl travertine
+STRATA = (0.70, 0.92, 1.06)                      # period m, MapRange to
+VEINS = (0.23, 24.0, 0.90)                       # thin bedding veins: period m, sharpness, albedo in the vein
+ROUGH = (0.55, 0.65)
+WET = (0.14, 0.80, 0.35)                         # band height above the waterline, albedo mult, roughness
 HAZE_COL = (0.31, 0.19, 0.135)                   # s09 sea haze (0.30,0.19,0.145), a touch more peach
-HAZE_RANGE = (3.0, 16.0, 0.85)                   # ray length from -> to, max haze
+HAZE_RANGE = (3.0, 34.0, 0.62)                   # ray length from -> to, max haze (~0.30 at 18 m)
 LIFT = 0.065                                     # sky/sea fill the backlit faces would get (Base * LIFT)
 BOUNCE = (0.05, 0.031, 0.021)                    # peach sea glow on the lower stone (fades over 0.6 m)
 
+# far sea plane
+SEA_Z = 0.002
+SEA_HOLE = (6.8, 3.7)                            # |x| < 6.8 and y < 3.7: the wave's own sea shows
+SEA_FADE = (17.0, 60.0, 1.0)                     # camera rays: sea -> the sky colour above it over 17-60 m
+SEA_BODY = (0.36, 0.135, 0.040)                  # juice body colour seen from above (linear, emission)
+SEA_SPEC = 1.25                                  # Fresnel gain: calm, mirror-like far sea
+SEA_HAZE = (3.0, 11.0, 0.55, 19.0, 70.0, 1.0)    # wave's ramp 3->11 m capped at 0.55 (x1.0 far out)
+
 # world hook
-S_DIR = Vector((-0.42, 0.906, 0.05)).normalized()      # bearing -24.9 deg, elevation 2.9 deg
 HAZE_W = (0.09, 0.05, 0.03)                      # horizon band colour (linear)
 HAZE_ELEV = (0.02, 0.06)                         # centre, width (in D.z)
-SUN_W = (0.31, 0.176, 0.105)
-SUN_DOT = (0.985, 1.0)                           # cos range of the soft glow (~10 deg radius)
+PEACH_LIFT = (0.10, 35.0)                        # +10 % on the band within 35 deg of the ring bearing
+SUN_W = (0.31, 0.176, 0.105)                     # halo colour (added to the world glow)
+CORE_K = 0.63                                    # disc level vs SUN_W (core peak <= ~210 sRGB)
+SUN_CORE = (4.0, 3.6)                            # disc edge, deg (smoothstep from -> to)
+SUN_HALO = (10.0, 4.0, 0.35)                     # halo from -> to deg, weight
+GLOW = (0.35, 1.0)                               # sun glow before the burst (f1049) -> ignited (f1080)
+SUN_DROP = 3.0                                   # deg below the ring-centre direction at the ignition
+SEGMENTS = 10                                    # citrus segments (pith spokes)
+VES_SCALE = 95.0                                 # vesicle cells ~0.15 disc radii
+CITRUS = (0.24, 0.15, 0.05)                      # spoke, pith, vesicle darkening (shader; ~1/3 survives the blur)
+SPOKE_W = 0.120                                  # membrane half-width, disc radii
+SEG_TINT = (1.0, 0.93, 0.82)                     # juice segments (x SUN_W): a touch more saturated
+PITH_TINT = (1.0, 1.08, 1.22)                    # membranes / pith: paler cream
 SUN_PATH = (0.10, 0.055, 0.03)                   # extra glossy-only sun: the light path on the sea
-# Sun lamp: the low sun is exactly behind Gate1 from the camera, so a lamp on S lights no face the
-# camera sees. It is swung LAMP_AZ deg to the right of S (and LAMP_EL up), so it rakes the left reveal
-# of each opening and the right pier flank: a thin warm rim, the fronts stay backlit.
 SUN_LAMP = (2.6, 2.0, (1.0, 0.84, 0.68))         # strength, angle deg, colour
-LAMP_AZ, LAMP_EL = 45.0, 6.0
+LAMP_A, LAMP_EL = 58.0, 6.0                      # lamp travel: deg off the ring axis (ring frame), elevation
+FILL = (1.2, 40.0, (1.0, 0.90, 0.80), 35.0, 30.0)   # strength, angle, colour, az off camera dir, elevation
 CALM_BOX = (0.0, 0.55, 0.50, 1.0, 0.15)          # x0, x1, y0, y1, soft (window coords)
 CALM_ON = (1000, 1126)
+LAUNCH = s09.LAUNCH_F                            # 1050
 
 
 # ------------------------------------------------------------------ helpers (module-local)
@@ -113,6 +141,15 @@ class _G:
         n = self.N.new("ShaderNodeSeparateXYZ"); self._in(n.inputs[0], vec)
         return n.outputs
 
+    def value(self, name, keys, interp):
+        """Value node keyed on global frames; interpolation set on its own F-curve only."""
+        n = self.N.new("ShaderNodeValue"); n.name = name
+        for f, v in keys:
+            n.outputs[0].default_value = v
+            n.outputs[0].keyframe_insert("default_value", frame=f)
+        _set_interp(self.nt, interp, name)
+        return n.outputs[0]
+
 
 def _coll(name):
     c = bpy.data.collections.new(name)
@@ -120,13 +157,21 @@ def _coll(name):
     return c
 
 
-def _set_interp(id_data, interp):
+def _set_interp(id_data, interp, node_name=None):
     import lib
     ad = id_data.animation_data
     if ad and ad.action:
         for fc in lib._fcurves(ad.action):
-            for kp in fc.keyframe_points:
-                kp.interpolation = interp
+            if node_name is None or f'"{node_name}"' in fc.data_path:
+                for kp in fc.keyframe_points:
+                    kp.interpolation = interp
+
+
+def _no_emission_sampling(m):
+    if hasattr(m, "emission_sampling"):
+        m.emission_sampling = "NONE"
+    else:
+        m.cycles.emission_sampling = "NONE"
 
 
 def window_calm(g, x0, x1, y0, y1, soft, floor):
@@ -141,27 +186,74 @@ def window_calm(g, x0, x1, y0, y1, soft, floor):
     return g.math("ADD", 1.0, g.math("MULTIPLY", inside, floor - 1.0))     # mix(1, floor, inside)
 
 
+# ------------------------------------------------------------------ placement (solved from the camera)
+def solve_layout(sc, cam):
+    """Ring centre / orientation from the camera at REF_F (never hard-coded)."""
+    keep = sc.frame_current
+    sc.frame_set(REF_F)
+    mw = cam.matrix_world.copy()
+    d = cam.data
+    hw = 0.5 * d.sensor_width / d.lens                             # sensor fit horizontal
+    hh = hw * sc.render.resolution_y / sc.render.resolution_x
+    v_cam = Vector(((RING_SCR[0] - 0.5) * 2 * hw, (RING_SCR[1] - 0.5) * 2 * hh, -1.0))
+    ray = (mw.to_3x3() @ v_cam).normalized()
+    cam_p = mw.translation.copy()
+    h = Vector((ray.x, ray.y, 0.0)).normalized()
+    centre = Vector((cam_p.x + h.x * RING_DIST, cam_p.y + h.y * RING_DIST, RING_Z))
+    base = math.atan2(-h.x, h.y)                                   # local +Y (ring axis) -> away from camera
+    best = None
+    for sgn in (1.0, -1.0):
+        rz = base + sgn * math.radians(RING_YAW)
+        R = Matrix.Rotation(rz, 3, "Z")
+        # the inner wall on the local +X side (inward normal -X): visible from the camera?
+        p = centre + R @ Vector((R_IN, 0, 0)); n = R @ Vector((-1, 0, 0))
+        vis_px = n.dot(cam_p - p) > 0
+        # screen side of the local +X side
+        sx = (mw.inverted() @ p).x
+        sx0 = (mw.inverted() @ centre).x
+        right_is_px = sx > sx0
+        ok = (vis_px == right_is_px)                               # the visible reveal is the screen-right one
+        if ok or best is None:
+            best = (rz, 1.0 if vis_px else -1.0)
+        if ok:
+            break
+    sc.frame_set(keep)
+    rz, side = best
+    print("BG5 ring centre", tuple(round(v, 2) for v in centre), "bearing %.1f" % math.degrees(math.atan2(h.x, h.y)),
+          "yaw %.1f" % math.degrees(rz), "visible reveal side", side)
+    return centre, rz, side, cam_p
+
+
 # ------------------------------------------------------------------ material
 def mat_stone(name="MAT_BG_HP_Stone"):
-    """Smooth monolithic travertine: soft strata only, roughness drift, wet band, aerial haze."""
+    """Honed pearl travertine: soft strata, roughness drift, wet band, aerial haze."""
     m = bpy.data.materials.new(name)
     if m.node_tree is None:
         m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; g = _G(nt); L = nt.links.new
     b = N["Principled BSDF"]
-    b.inputs["Specular IOR Level"].default_value = 0.30
+    b.inputs["Specular IOR Level"].default_value = 0.35
     tc = N.new("ShaderNodeTexCoord")
-    xyz = g.sep(tc.outputs["Object"])                     # object X across, Y up, Z through the depth
+    xyz = g.sep(tc.outputs["Object"])                     # object Z is world up (ring only yawed)
     wz = g.sep(N.new("ShaderNodeNewGeometry").outputs["Position"])["Z"]   # world height (sea at 0)
-    # travertine strata: soft horizontal bands warped by low noise
-    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 4.0
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.9; nz.inputs["Detail"].default_value = 4.0
     L(tc.outputs["Object"], nz.inputs["Vector"])
-    warp = g.math("MULTIPLY", g.math("SUBTRACT", nz.outputs["Fac"], 0.5), 0.30)
-    band = g.math("SINE", g.math("MULTIPLY", g.math("ADD", xyz["Y"], warp), 2 * math.pi / STRATA[0]))
+    warp = g.math("MULTIPLY", g.math("SUBTRACT", nz.outputs["Fac"], 0.5), 0.55)
+    band = g.math("SINE", g.math("MULTIPLY", g.math("ADD", xyz["Z"], warp), 2 * math.pi / STRATA[0]))
     strata = g.maprange(band, -1.0, 1.0, STRATA[1], STRATA[2])
-    # wet band: darker, glossier stone just above the waterline
+    nv = N.new("ShaderNodeTexNoise"); nv.inputs["Scale"].default_value = 2.6; nv.inputs["Detail"].default_value = 3.0
+    L(tc.outputs["Object"], nv.inputs["Vector"])
+    vz = g.math("ADD", xyz["Z"], g.math("MULTIPLY", g.math("SUBTRACT", nv.outputs["Fac"], 0.5), 0.18))
+    vs = g.math("ABSOLUTE", g.math("SINE", g.math("MULTIPLY", vz, math.pi / VEINS[0])))
+    vein = g.math("POWER", g.math("SUBTRACT", 1.0, vs), VEINS[1])          # 1 on a thin line, 0 between
+    strata = g.math("MULTIPLY", strata, g.math("ADD", 1.0, g.math("MULTIPLY", vein, VEINS[2] - 1.0)))
+    # broad tonal patches of a real slab-built ring (two quarries' worth of cream / peach)
+    nb = N.new("ShaderNodeTexNoise"); nb.inputs["Scale"].default_value = 0.35; nb.inputs["Detail"].default_value = 2.0
+    L(tc.outputs["Object"], nb.inputs["Vector"])
+    patch = g.maprange(nb.outputs["Fac"], 0.35, 0.65, 0.95, 1.04)
+    alb = g.math("MULTIPLY", strata, patch)
     wet = g.maprange(wz, WET[0], 0.0, 0.0, 1.0, "SMOOTHSTEP")
-    alb = g.math("ADD", strata, g.math("MULTIPLY", wet, WET[1] - 1.0))
+    alb = g.math("ADD", alb, g.math("MULTIPLY", wet, WET[1] - 1.0))
     base = g.scale(STONE, alb)
     L(base, b.inputs["Base Color"])
     nr = N.new("ShaderNodeTexNoise"); nr.inputs["Scale"].default_value = 1.3; nr.inputs["Detail"].default_value = 2.0
@@ -169,95 +261,199 @@ def mat_stone(name="MAT_BG_HP_Stone"):
     rough = g.maprange(nr.outputs["Fac"], 0.35, 0.65, ROUGH[0], ROUGH[1])
     rough = g.math("ADD", rough, g.math("MULTIPLY", wet, WET[2] - ROUGH[0]))
     L(rough, b.inputs["Roughness"])
-    # fill + peach sea bounce near the waterline (world z)
     bounce = g.math("MINIMUM", g.math("EXPONENT", g.math("MULTIPLY", wz, -1.0 / 0.6)), 1.0)
     L(g.vmath("ADD", g.scale(base, LIFT), g.scale(BOUNCE, bounce)), b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
-    # aerial haze (camera, glossy and transmission rays), like s09.mat_wave
     lp = N.new("ShaderNodeLightPath")
     hz = g.maprange(lp.outputs["Ray Length"], HAZE_RANGE[0], HAZE_RANGE[1], 0.0, HAZE_RANGE[2], "SMOOTHSTEP")
     cg = g.math("MAXIMUM", lp.outputs["Is Camera Ray"], lp.outputs["Is Glossy Ray"])
-    cg = g.math("MAXIMUM", cg, lp.outputs["Is Transmission Ray"])   # seen through the wave: hazed too
+    cg = g.math("MAXIMUM", cg, lp.outputs["Is Transmission Ray"])
     fac = g.math("MULTIPLY", hz, cg)
     em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*HAZE_COL, 1)
-    em.inputs["Strength"].default_value = 1.0
     mx = N.new("ShaderNodeMixShader")
     L(fac, mx.inputs[0]); L(b.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2])
     L(mx.outputs[0], N["Material Output"].inputs["Surface"])
-    if hasattr(m, "emission_sampling"):
-        m.emission_sampling = "NONE"              # haze is seen, never sampled as a light
-    else:
-        m.cycles.emission_sampling = "NONE"
+    _no_emission_sampling(m)
+    return m
+
+
+def _sky_replica(g, sc, D, h):
+    """The camera-ray sky colour for view direction D, rebuilt from the world's own screen-space glow
+    (Window -> Mapping -> spherical Gradient -> ColorRamp) + this module's horizon band and peach lift.
+    Used where the far sea dissolves into the horizon (Transparent would lose the camera-ray sky)."""
+    wn = sc.world.node_tree.nodes
+    mp0 = [n for n in wn if n.bl_idname == "ShaderNodeMapping"][0]
+    rp0 = [n for n in wn if n.bl_idname == "ShaderNodeValToRGB"][0]
+    N = g.N
+    tc = N.new("ShaderNodeTexCoord")
+    mp = N.new("ShaderNodeMapping")
+    for k in ("Location", "Rotation", "Scale"):
+        mp.inputs[k].default_value = mp0.inputs[k].default_value
+    gr = N.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"
+    rp = N.new("ShaderNodeValToRGB")
+    rp.color_ramp.interpolation = rp0.color_ramp.interpolation
+    e0 = rp0.color_ramp.elements
+    rp.color_ramp.elements[0].position = e0[0].position; rp.color_ramp.elements[0].color = e0[0].color
+    rp.color_ramp.elements[1].position = e0[-1].position; rp.color_ramp.elements[1].color = e0[-1].color
+    for el in list(e0)[1:-1]:
+        ne = rp.color_ramp.elements.new(el.position); ne.color = el.color
+    g.L.new(tc.outputs["Window"], mp.inputs["Vector"]); g.L.new(mp.outputs["Vector"], gr.inputs["Vector"])
+    g.L.new(gr.outputs["Color"], rp.inputs["Fac"])
+    return g.vmath("ADD", rp.outputs["Color"], _haze_band(g, D, h))
+
+
+def _haze_band(g, D, h):
+    """HAZE_W x gaussian band around HAZE_ELEV, +PEACH_LIFT on the ring bearing h (horizontal unit)."""
+    elev = g.sep(D)["Z"]
+    t = g.math("DIVIDE", g.math("SUBTRACT", elev, HAZE_ELEV[0]), HAZE_ELEV[1])
+    band = g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", t, t), -1.0))
+    dh = g.vmath("NORMALIZE", g.vmath("MULTIPLY", D, (1.0, 1.0, 0.0)))
+    lift = g.maprange(g.vmath("DOT_PRODUCT", dh, tuple(h)), math.cos(math.radians(PEACH_LIFT[1])), 1.0,
+                      1.0, 1.0 + PEACH_LIFT[0], "SMOOTHSTEP")
+    return g.scale(g.scale(HAZE_W, band), lift)
+
+
+def mat_far_sea(sc, h, name="MAT_BG_HP_FarSea"):
+    """Calm far sea: juice body + Fresnel mirror, wave-matched camera haze (capped), seam blend, and
+    far out a dissolve into the camera-ray sky (soft horizon)."""
+    m = bpy.data.materials.new(name)
+    if m.node_tree is None:
+        m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; g = _G(nt); L = nt.links.new
+    N.remove(N["Principled BSDF"])
+    body = N.new("ShaderNodeEmission"); body.inputs["Color"].default_value = (*SEA_BODY, 1)
+    gl = N.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.02
+    fr = N.new("ShaderNodeFresnel"); fr.inputs["IOR"].default_value = 1.34
+    ff = g.math("MULTIPLY", fr.outputs[0], SEA_SPEC, clamp=True)
+    sea = N.new("ShaderNodeMixShader")
+    L(ff, sea.inputs[0]); L(body.outputs[0], sea.inputs[1]); L(gl.outputs[0], sea.inputs[2])
+    lp = N.new("ShaderNodeLightPath")
+    rl = lp.outputs["Ray Length"]
+    cam_r = lp.outputs["Is Camera Ray"]
+    # the wave's own haze ramp (3 -> 11 m), capped at SEA_HAZE[2] so the ring and the sun still mirror
+    h1 = g.math("MINIMUM", g.maprange(rl, SEA_HAZE[0], SEA_HAZE[1], interp="SMOOTHSTEP"), SEA_HAZE[2])
+    h1 = g.math("MULTIPLY", h1, g.maprange(rl, SEA_HAZE[3], SEA_HAZE[4], 1.0, SEA_HAZE[5], "SMOOTHSTEP"))
+    em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (0.30, 0.19, 0.145, 1)   # = the wave's
+    mh = N.new("ShaderNodeMixShader")
+    L(g.math("MULTIPLY", h1, cam_r), mh.inputs[0]); L(sea.outputs[0], mh.inputs[1]); L(em.outputs[0], mh.inputs[2])
+    # seam: transparent over the wave's own flat sea near its edges (keeps the wave's look/haze)
+    pos = g.sep(N.new("ShaderNodeNewGeometry").outputs["Position"])
+    wy = g.maprange(pos["Y"], SEA_HOLE[1], SEA_HOLE[1] + 1.8, interp="SMOOTHSTEP")
+    wx = g.maprange(g.math("ABSOLUTE", pos["X"]), SEA_HOLE[0], 7.25, interp="SMOOTHSTEP")
+    w = g.math("MAXIMUM", wy, wx)
+    # far out (camera rays) the sea dissolves into the sky colour just above it: the horizon is haze, not a line
+    far = g.math("MULTIPLY", g.maprange(rl, SEA_FADE[0], SEA_FADE[1], 0.0, SEA_FADE[2], "SMOOTHSTEP"), cam_r)
+    D = g.vmath("NORMALIZE", g.scale(N.new("ShaderNodeNewGeometry").outputs["Incoming"], -1.0))
+    D = g.vmath("MULTIPLY", D, (1.0, 1.0, -1.0))                   # the sky just above: mirrored elevation
+    sky = N.new("ShaderNodeEmission"); L(_sky_replica(g, sc, D, h), sky.inputs["Color"])
+    mf = N.new("ShaderNodeMixShader")
+    L(far, mf.inputs[0]); L(mh.outputs[0], mf.inputs[1]); L(sky.outputs[0], mf.inputs[2])
+    tr = N.new("ShaderNodeBsdfTransparent")
+    mo = N.new("ShaderNodeMixShader")
+    L(w, mo.inputs[0]); L(tr.outputs[0], mo.inputs[1]); L(mf.outputs[0], mo.inputs[2])
+    L(mo.outputs[0], N["Material Output"].inputs["Surface"])
+    _no_emission_sampling(m)
     return m
 
 
 # ------------------------------------------------------------------ geometry
-def gate_mesh():
-    """Single concave outline (piers + round-headed opening reaching the base), extruded +/-GD/2."""
-    cu = bpy.data.curves.new(P + "GateCurve", "CURVE")
-    cu.dimensions = "2D"; cu.fill_mode = "BOTH"; cu.extrude = GD / 2 - BEVEL; cu.resolution_u = 12
-    cu.bevel_depth = BEVEL; cu.bevel_resolution = 2           # softened arrises catch the rim light
-    r = OW / 2
-    pts = [(-GW / 2, 0.0), (-r, 0.0), (-r, SPRING)]
-    for i in range(1, 28):
-        a = math.pi - math.pi * i / 28            # left spring -> crown -> right spring
-        pts.append((r * math.cos(a), SPRING + r * math.sin(a)))
-    pts += [(r, SPRING), (r, 0.0), (GW / 2, 0.0), (GW / 2, GH), (-GW / 2, GH)]
-    sp = cu.splines.new("POLY"); sp.points.add(len(pts) - 1)
-    for p, (x, y) in zip(sp.points, pts):
-        p.co = (x, y, 0.0, 1.0)
-    sp.use_cyclic_u = True
-    tmp = bpy.data.objects.new(P + "GateTmp", cu)
-    bpy.context.scene.collection.objects.link(tmp)
-    dg = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(dg))
-    me.name = P + "GateMesh"
-    bpy.data.objects.remove(tmp); bpy.data.curves.remove(cu)
+def ring_mesh():
+    """Rounded-rectangle profile revolved around local Y (ring plane = local XZ, Z up)."""
+    prof = []
+    cs = [((R_OUT - CORNER, DEPTH / 2 - CORNER), 0.0), ((R_IN + CORNER, DEPTH / 2 - CORNER), 90.0),
+          ((R_IN + CORNER, -DEPTH / 2 + CORNER), 180.0), ((R_OUT - CORNER, -DEPTH / 2 + CORNER), 270.0)]
+    for (cr, cy), a0 in cs:
+        for i in range(CORNER_V):
+            a = math.radians(a0 + 90.0 * i / (CORNER_V - 1))
+            prof.append((cr + CORNER * math.cos(a), cy + CORNER * math.sin(a)))
+    bm = bmesh.new()
+    rows = []
+    for s in range(SEGS):
+        ph = 2 * math.pi * s / SEGS
+        rows.append([bm.verts.new((r * math.cos(ph), y, r * math.sin(ph))) for r, y in prof])
+    npf = len(prof)
+    for s in range(SEGS):
+        a, b = rows[s], rows[(s + 1) % SEGS]
+        for j in range(npf):
+            j2 = (j + 1) % npf
+            bm.faces.new((a[j], a[j2], b[j2], b[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(P + "RingMesh")
+    bm.to_mesh(me); bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
     return me
 
 
-def gate_xy(bearing, dist):
-    b = math.radians(bearing)
-    return CAM_XY[0] + dist * math.sin(b), CAM_XY[1] + dist * math.cos(b)
+def build_ring(coll, mat, centre, rz):
+    me = ring_mesh(); me.materials.append(mat)
+    o = bpy.data.objects.new(P + "Ring", me); coll.objects.link(o)
+    o.location = centre
+    o.rotation_euler = (0.0, 0.0, rz)
+    # not seen THROUGH the liquid: before the burst the wave face would refract the bright ring into
+    # shimmering patches across the BREAK THROUGH claim zone (the set is revealed by the leap instead)
+    o.visible_transmission = False
+    return o
 
 
-def build_gates(coll, mat):
-    me = gate_mesh()
-    me.materials.append(mat)
+def build_far_sea(coll, mat):
+    """Big plane around a hole over the wave's active sea (4 quads), 2 mm above its flat back sea."""
+    X, Y0, Y1 = 450.0, -40.0, 450.0
+    hx, hy = SEA_HOLE[0], SEA_HOLE[1]
+    V = [(-X, Y0), (-hx, Y0), (hx, Y0), (X, Y0), (-X, hy), (-hx, hy), (hx, hy), (X, hy), (-X, Y1), (X, Y1)]
+    verts = [(x, y, SEA_Z) for x, y in V]
+    faces = [(0, 1, 5, 4), (2, 3, 7, 6), (4, 7, 9, 8)]
+    # split the top quad so the hole edge has matching vertices
+    verts += [(-hx, Y1, SEA_Z), (hx, Y1, SEA_Z)]
+    faces = [(0, 1, 5, 4), (2, 3, 7, 6), (4, 5, 10, 8), (5, 6, 11, 10), (6, 7, 9, 11)]
+    me = bpy.data.meshes.new(P + "FarSeaMesh")
+    me.from_pydata(verts, [], faces); me.update()
     for p in me.polygons:
-        p.use_smooth = False
-    out = []
-    for name, bearing, dist, s, turn in GATES:
-        o = bpy.data.objects.new(P + name, me)      # linked duplicates share the mesh
-        coll.objects.link(o)
-        x, y = gate_xy(bearing, dist)
-        o.location = (x, y, -SINK)
-        o.rotation_euler = (math.pi / 2, 0.0, math.radians(-bearing - turn))
-        o.scale = (s, s, s)
-        out.append(o)
-    return out
+        if p.normal.z < 0:
+            p.flip()
+    me.update()
+    me.materials.append(mat)
+    o = bpy.data.objects.new(P + "FarSea", me); coll.objects.link(o)
+    # camera rays only: the wave, the spray and the can keep refracting / mirroring the world exactly as
+    # approved (the plane would otherwise show up inside the wave face and the can's reflections)
+    o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
+    o.visible_transmission = False; o.visible_volume_scatter = False
+    return o
 
 
-def lamp_dir():
-    """Direction the sun lamp light comes FROM: S swung LAMP_AZ to the right, raised LAMP_EL."""
-    az = math.atan2(S_DIR.x, S_DIR.y) + math.radians(LAMP_AZ)
-    el = math.radians(LAMP_EL)
-    return Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
-
-
-def sun_lamp(coll):
-    st, ang, col = SUN_LAMP
-    ld = bpy.data.lights.new("LGT_BG5_Sun", "SUN")
+def fill_lamp(coll, centre, cam_p):
+    """Soft sky fill from behind the camera (upper left), ring only: the honed face reads as stone."""
+    st, ang, col, az, el = FILL
+    ld = bpy.data.lights.new("LGT_BG5_Fill", "SUN")
     ld.energy = st; ld.angle = math.radians(ang); ld.color = col
-    o = bpy.data.objects.new("LGT_BG5_Sun", ld); coll.objects.link(o)
-    o.rotation_euler = (-lamp_dir()).to_track_quat("-Z", "Y").to_euler()   # light travels from the sun side
+    o = bpy.data.objects.new("LGT_BG5_Fill", ld); coll.objects.link(o)
+    d = Vector((centre.x - cam_p.x, centre.y - cam_p.y, 0)).normalized()   # travel ~ along the sight line
+    t = Matrix.Rotation(math.radians(az), 3, "Z") @ d
+    t = Vector((t.x * math.cos(math.radians(el)), t.y * math.cos(math.radians(el)), -math.sin(math.radians(el))))
+    o.rotation_euler = t.to_track_quat("-Z", "Y").to_euler()
     o.visible_camera = False; o.visible_glossy = False
     o.light_linking.receiver_collection = coll
     return o
 
 
+def sun_lamp(coll, rz, side):
+    st, ang, col = SUN_LAMP
+    ld = bpy.data.lights.new("LGT_BG5_Sun", "SUN")
+    ld.energy = st; ld.angle = math.radians(ang); ld.color = col
+    o = bpy.data.objects.new("LGT_BG5_Sun", ld); coll.objects.link(o)
+    a = math.radians(LAMP_A)
+    t_loc = Vector((side * math.sin(a), -math.cos(a), -math.tan(math.radians(LAMP_EL)))).normalized()
+    t = Matrix.Rotation(rz, 3, "Z") @ t_loc                        # light TRAVEL direction (world)
+    o.rotation_euler = t.to_track_quat("-Z", "Y").to_euler()
+    o.visible_camera = False; o.visible_glossy = False
+    o.light_linking.receiver_collection = coll
+    for f, v in ((LAUNCH, 0.6 * st), (LAUNCH + 30, st)):
+        ld.energy = v; ld.keyframe_insert("energy", frame=f)
+    return o
+
+
 # ------------------------------------------------------------------ world hook
-def world_hook(sc):
+def world_hook(sc, centre, cam_p):
     nt = sc.world.node_tree; g = _G(nt)
     bg = None
     for n in nt.nodes:
@@ -270,28 +466,66 @@ def world_hook(sc):
     src = bg.inputs["Color"].links[0].from_socket
     tc = nt.nodes.new("ShaderNodeTexCoord")
     D = g.vmath("NORMALIZE", tc.outputs["Generated"])
-    elev = g.sep(D)["Z"]
-    t = g.math("DIVIDE", g.math("SUBTRACT", elev, HAZE_ELEV[0]), HAZE_ELEV[1])
-    band = g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", t, t), -1.0))
-    sun = g.math("POWER", g.maprange(g.vmath("DOT_PRODUCT", D, tuple(S_DIR)), SUN_DOT[0], SUN_DOT[1],
-                                     interp="SMOOTHSTEP"), 2.0)
-    add = g.vmath("ADD", g.scale(HAZE_W, band), g.scale(SUN_W, sun))
-    # glossy-only extra: the sea mirrors a slightly stronger, wider sun -> a soft light path to the can
+    # sun directions: D1 = ring centre seen from the REF_F camera, D0 = D1 dropped SUN_DROP deg
+    D1 = (centre - cam_p).normalized()
+    e1 = D1.cross(Vector((0, 0, 1))).normalized()                 # horizontal, across the sight line
+    e2 = e1.cross(D1).normalized()                                 # "up" in the sun disc
+    D0 = (Matrix.Rotation(math.radians(-SUN_DROP), 3, e1) @ D1).normalized()
+    if D0.z > D1.z:                                                # rotation sign check: must go DOWN
+        D0 = (Matrix.Rotation(math.radians(SUN_DROP), 3, e1) @ D1).normalized()
+    print("BG5 sun D1 elev %.2f deg, D0 elev %.2f deg" % (math.degrees(math.asin(D1.z)), math.degrees(math.asin(D0.z))))
+    rise = g.value("BG5_Rise", ((LAUNCH, 0.0), (REF_F, 1.0)), "BEZIER")
+    glow = g.value("BG5_Glow", ((LAUNCH - 1, GLOW[0]), (LAUNCH + 30, GLOW[1])), "BEZIER")
+    flare = g.value("BG5_Flare", ((LAUNCH - 1, 1.0), (LAUNCH, 1.4), (LAUNCH + 6, 1.0)), "LINEAR")
+    S = g.vmath("NORMALIZE", g.vmath("ADD", tuple(D0), g.scale(tuple(D1 - D0), rise)))
+    c = g.math("MINIMUM", g.math("MAXIMUM", g.vmath("DOT_PRODUCT", D, S), -1.0), 1.0)
+    tdeg = g.math("MULTIPLY", g.math("ARCCOSINE", c), 180.0 / math.pi)
+    u = g.math("DIVIDE", tdeg, SUN_CORE[0])                       # 0 centre .. 1 disc edge
+    core = g.maprange(tdeg, SUN_CORE[0], SUN_CORE[1], interp="SMOOTHSTEP")
+    halo = g.maprange(tdeg, SUN_HALO[0], SUN_HALO[1], interp="SMOOTHSTEP")
+    halo = g.math("MULTIPLY", g.math("MULTIPLY", halo, halo), SUN_HALO[2])
+    # polar angle around the sun (basis around D1; S stays within 3 deg of it)
+    v = g.vmath("SUBTRACT", D, g.scale(S, c))
+    phi = g.math("ARCTAN2", g.vmath("DOT_PRODUCT", v, tuple(e1)), g.vmath("DOT_PRODUCT", v, tuple(e2)))
+    sa = g.math("FRACT", g.math("ADD", g.math("MULTIPLY", phi, SEGMENTS / (2 * math.pi)), 0.5))
+    da = g.math("MINIMUM", sa, g.math("SUBTRACT", 1.0, sa))        # 0 on a spoke .. 0.5 mid-segment
+    arc = g.math("MULTIPLY", g.math("MULTIPLY", da, 2 * math.pi / SEGMENTS), u)   # arc distance, disc radii
+    # sized to survive the 24 mm f/4 lens blur on the far set (~0.8 % of frame width): broad pale membranes
+    spoke = g.maprange(arc, SPOKE_W, 0.0, interp="SMOOTHSTEP")
+    spoke = g.math("MULTIPLY", spoke, g.math("MULTIPLY", g.maprange(u, 0.08, 0.20, interp="SMOOTHSTEP"),
+                                             g.maprange(u, 0.86, 0.78, interp="SMOOTHSTEP")))
+    pith = g.math("MULTIPLY", g.maprange(u, 0.78, 0.84, interp="SMOOTHSTEP"),
+                  g.maprange(u, 0.97, 0.91, interp="SMOOTHSTEP"))
+    centre_pith = g.maprange(u, 0.14, 0.04, interp="SMOOTHSTEP")  # the pale core where membranes meet
+    pith = g.math("MAXIMUM", pith, g.math("MULTIPLY", centre_pith, 0.7))
+    struct = g.math("MAXIMUM", spoke, pith)
+    # vesicles: juice sacs elongated along the radius (polar coords), inside the segments only
+    vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.voronoi_dimensions = "3D"; vo.feature = "F1"
+    vo.inputs["Scale"].default_value = VES_SCALE                  # isotropic cells on the sky direction (no seam)
+    nt.links.new(D, vo.inputs["Vector"])
+    ves = g.math("SUBTRACT", g.math("MINIMUM", vo.outputs["Distance"], 1.0), 0.45)
+    lum = g.math("ADD", 1.0, g.math("MULTIPLY", spoke, -CITRUS[0]))
+    lum = g.math("ADD", lum, g.math("MULTIPLY", pith, -CITRUS[1]))
+    lum = g.math("ADD", lum, g.math("MULTIPLY", g.math("MULTIPLY", ves, g.math("SUBTRACT", 1.0, struct)),
+                                    -2.0 * CITRUS[2]))
+    limb = g.maprange(u, 0.0, 1.0, 1.0, 0.90)                     # faint limb darkening
+    disc = g.math("MULTIPLY", g.math("MULTIPLY", g.math("MULTIPLY", core, lum), limb), CORE_K)
+    # chroma: membranes / pith a paler cream, the juice segments a touch more saturated (backlit slice)
+    tint = g.vmath("ADD", SEG_TINT, g.scale(tuple(Vector(PITH_TINT) - Vector(SEG_TINT)), struct))
+    sun_col = g.vmath("ADD", g.scale(tint, disc), g.scale((1.0, 1.0, 1.0), halo))
+    sun_col = g.scale(g.vmath("MULTIPLY", sun_col, SUN_W), glow)
+    # horizon haze band, peach-lifted on the ring bearing
+    h = Vector((D1.x, D1.y, 0)).normalized()
+    add = g.vmath("ADD", _haze_band(g, D, h), sun_col)
+    # glossy-only extra: the sea mirrors a slightly stronger, wider sun -> a soft light path; flares on the burst
     lp = nt.nodes.new("ShaderNodeLightPath")
-    wide = g.maprange(g.vmath("DOT_PRODUCT", D, tuple(S_DIR)), 0.96, 1.0, interp="SMOOTHSTEP")
-    add = g.vmath("ADD", add, g.scale(SUN_PATH, g.math("MULTIPLY", wide, lp.outputs["Is Glossy Ray"])))
-    if SHIMMER:
-        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 60.0
-        nt.links.new(D, nz.inputs["Vector"])
-        add = g.vmath("ADD", add, g.scale((0.03, 0.018, 0.01), g.math("MULTIPLY", band, nz.outputs["Fac"])))
+    wide = g.maprange(g.vmath("DOT_PRODUCT", D, S), 0.96, 1.0, interp="SMOOTHSTEP")
+    pathk = g.math("MULTIPLY", g.math("MULTIPLY", wide, lp.outputs["Is Glossy Ray"]), g.math("MULTIPLY", flare, glow))
+    add = g.vmath("ADD", add, g.scale(SUN_PATH, pathk))
     # calm box over the BREAK THROUGH claim, active only CALM_ON[0]..CALM_ON[1]
     calm = window_calm(g, *CALM_BOX, 0.0)
-    on = nt.nodes.new("ShaderNodeValue"); on.name = "BG5_CalmOn"
-    for f, v in ((CALM_ON[0] - 1, 0.0), (CALM_ON[0], 1.0), (CALM_ON[1], 0.0)):
-        on.outputs[0].default_value = v
-        on.outputs[0].keyframe_insert("default_value", frame=f)
-    _set_interp(nt, "CONSTANT")
-    k = g.math("ADD", 1.0, g.math("MULTIPLY", on.outputs[0], g.math("SUBTRACT", calm, 1.0)))   # mix(1, calm, on)
+    on = g.value("BG5_CalmOn", ((CALM_ON[0] - 1, 0.0), (CALM_ON[0], 1.0), (CALM_ON[1], 0.0)), "CONSTANT")
+    k = g.math("ADD", 1.0, g.math("MULTIPLY", on, g.math("SUBTRACT", calm, 1.0)))   # mix(1, calm, on)
     new = g.vmath("ADD", src, g.scale(add, k))
     nt.links.new(new, bg.inputs["Color"])
     return bg
@@ -301,9 +535,12 @@ def world_hook(sc):
 def apply(ctx, shot):
     sc = ctx.sc
     keep_f = sc.frame_current
+    centre, rz, side, cam_p = solve_layout(sc, ctx.cam)
     coll = _coll("BG5")
-    build_gates(coll, mat_stone())
-    sun_lamp(coll)
-    world_hook(sc)
-    _ = s09.LAUNCH_F                                # reveal timing reference (gates hidden by the face before)
+    build_ring(coll, mat_stone(), centre, rz)
+    sea_coll = _coll("BG5_Sea")
+    build_far_sea(sea_coll, mat_far_sea(sc, Vector((centre.x - cam_p.x, centre.y - cam_p.y, 0)).normalized()))
+    sun_lamp(coll, rz, side)
+    fill_lamp(coll, centre, cam_p)
+    world_hook(sc, centre, cam_p)
     sc.frame_set(keep_f)

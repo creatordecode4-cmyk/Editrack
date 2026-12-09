@@ -1,4 +1,15 @@
-"""MAC ATELIER, shots 6-7: a floating dodecagonal plaster rotunda of arched light-windows.
+"""MAC ATELIER, shots 6-7: THE ARMILLARY AT MACH (round 3) inside the dimmed plaster rotunda (round 2).
+
+Round 3 (creative pass): three colossal satin pearl-ceramic gimbal bands (SET_BG_arched_rotunda_Ring_A/B/C,
+R 1.45 / 1.85 / 2.25 m, centred on the can's hang point) orbit the spiralling can like an armillary /
+particle accelerator built by a jeweller. Each band's inner face carries a recessed groove with a frosted
+light inlay (MAT_BG_Accel_*); on every 128 BPM beat a light comet (short head, long soft tail) is launched
+along the groove of a band that is in frame. Shot 7: one band only (ring C, re-aimed through P*), comets
+ride the slow-motion clock, a comet lands exactly behind the ice hit at f694, all grooves ring out and the
+groove cracks with a glowing scar. Light-boxes dimmed x0.70 so the bands lead. See build_accelerator().
+MAC_BG_RINGS=off renders the round-2 rotunda only (with the dimmed light-boxes).
+
+Round 2 rotunda (unchanged geometry / ROT_KEYS):
 
 World-fixed set centred on the hang point (the can floats at the origin, base z ~0.5, in shots 6-7):
   - SET_BG_arched_rotunda_Facet00..11 : 12 linked duplicates of one facet slab (1.42 x 4.2 x 0.30 m,
@@ -29,8 +40,9 @@ so the ice refracts a light/dark edge. Light-boxes 0.86x (~150 luma, <= 0.9x the
 ~1.45. SET_S6_RefractEnv (transmission-only cyc) is grown past the rotunda so ice/liquid refract the set.
 Plaster noise lives in object space + a per-facet offset (no swimming while the set rotates).
 
-Calibrated offline (see the notes at the constants). Cost ~ +0.9 s/frame at 480x270 8 spp
-(s06 ~3.1 s, s07 ~3.6 s per frame total, 4 CPU cores).
+Calibrated offline (see the notes at the constants). Round 3 measured at 480x270 8 spp, 4 cores, render
+only (other builders running): s06 ~3.2 s (rotunda alone 2.9), s07 ~3.8 s (rotunda alone 3.4) per frame.
+The bands add ~0.3-0.4 s/frame; the per-frame camera sampling + comet bake adds ~2.3 s once per run.
 """
 import math
 import os
@@ -94,8 +106,9 @@ TOP_COLOR = (1.0, 0.93, 0.86)
 # hero priority: every light-box measures >= 10 % below the can body (8-bit luma) in every test frame
 # Round 3 (armillary): the light-boxes are dimmed x GLOW_DIM so the accelerator rings lead.
 GLOW_DIM = 0.70
+GLOW7_DIM = 0.88   # s07: back near r2 (0.86) so the shards refract the window's light/dark edge again
 GLOW = {6: ((1.0 * 0.47, 0.64 * 0.47, 0.45 * 0.47), (1.0 * 0.47, 0.78 * 0.47, 0.62 * 0.47), 0.85 * GLOW_DIM),
-        7: ((1.0 * 0.47, 0.62 * 0.47, 0.44 * 0.47), (1.0 * 0.50, 0.76 * 0.50, 0.60 * 0.50), 0.86 * GLOW_DIM)}
+        7: ((1.0 * 0.47, 0.62 * 0.47, 0.44 * 0.47), (1.0 * 0.50, 0.76 * 0.50, 0.60 * 0.50), 0.86 * GLOW7_DIM)}
 # upper-wall falloff (all rays): plaster albedo x 1 -> TOPFADE[2] from world z [0] -> [1]. The upper third of
 # frame sits ~15 % below the mid-wall, so the frame keeps depth instead of a flat lifted field.
 TOPFADE = {6: (0.25, 1.05, 0.84), 7: (0.20, 0.85, 0.80)}
@@ -449,94 +462,113 @@ def _rot_keys(shot):
     return ROT_KEYS.get(shot, [(0, 0.0)]), None
 
 
-# ================================================================== ROUND 3: THE ARMILLARY AT MACH
-# Three colossal satin pearl-ceramic gimbal rings hang around the can (centre = the hang point HANG_C,
-# camera ~0.52-0.61 m from it, i.e. INSIDE every ring: a ray meets a ring only on its far side, >= 0.84 m
-# away, so a ring can never pass in front of the can). Section = rounded flat band (an armillary strip,
-# not a pipe), its inner face toward the can with a recessed groove carrying a frosted light inlay.
-# On every beat (k = 361 + 14.0625 k) a light comet (short head, long soft tail) is launched along the
-# groove of a ring that is in frame, timed so the head enters frame within ~3 frames.
+# ================================================================== ROUND 3b: THE ARMILLARY AT MACH
+# Round 3 put three huge rings (R 1.45-2.25) around the can with the camera INSIDE them: seen from inside, a
+# ring's far side projects as a near-straight line (measured: <= 2 % sagitta at any radius / tilt with the
+# camera 0.56 m from the centre), so they read as pipes / handrails. Round 3b: the rings are seen from
+# OUTSIDE. A nested 3-ring armillary sphere (satin pearl ceramic, R 0.38 / 0.325 / 0.27 m, pinned gimbals)
+# floats ~2 m behind the can, left of it on screen, and turns around the can with the orbit (the assembly
+# yaws about the hang axis at the camera's own orbit rate), so every frame shows three full ellipses
+# (curvature reads as an instrument) while the rotunda sweeps behind. The inner rings swing on their pins
+# (B 63 -> 48 deg, C -80 -> -34 deg over the shot: a gyroscope in motion). Placement / gimbal angles were
+# solved against the real s06 camera every 6 frames: no ring ever crosses the can or the helix zone (can
+# half-width x 2.3 + 3 % of frame), so no crossing / tangency with the hero; every ring stays >= 0.25 open
+# (no edge-on slivers) and >= ~75 % in frame.
+# Each ring's section is a rounded square with a recessed groove (dark lips) on all four faces carrying a
+# frosted light inlay; on every beat a light comet (short bead + ~40 deg soft tail) runs round one ring.
+# Shot 7 (100 mm f/8): one ring of the set, re-placed so its groove passes through P* at the ice hit and
+# arcs up / down behind the shard cluster as a '(' ; a comet lands on P* at f694, the grooves ring out and
+# the groove cracks (glowing scar).
 HANG_C = Vector((0.0, 0.0, 0.567))       # = can hang centre in s06 / s07 (base z 0.50 + CAN_H / 2)
 BPM_F0, BPM_STEP = 361.0, 14.0625
-# name: (major R, band half-width a (along the ring axis), half-depth b (radial), groove half-width g,
-#        tilt deg, yaw deg at f480, precession deg/frame, comet speed deg/frame, comet direction)
-# Orientations are solved for the s06 orbit (camera az -100 -> +80): a low tilt (22-30 deg) keeps the
-# visible far side a 20-30 deg diagonal that sweeps UP / DOWN through the frame as the camera orbits
-# (A f480-560, B f520-660, C f580-660), never parallel to the can (can roll <= 24 deg). The spec's
-# 62/28/78 deg tilts read as near-vertical bars sliding sideways behind the can (tangent to its edges).
+ARM_AZ0_F = 570                           # assembly frame = camera azimuth frame at this frame
+ARM_C = (-0.4290, 2.0098, -0.0627)        # centre, relative to HANG_C, in the f570 frame
+ARM_M0 = ((-0.39409, 0.18721, -0.89980),  # ring A basis (columns: in-plane u, in-plane v, normal)
+          (-0.81878, -0.51623, 0.25120),
+          (-0.41748, 0.83574, 0.35672))
+ARM_KAPPA = 1.0                           # assembly yaw = kappa x camera orbit azimuth (it orbits the can)
+G1 = ((-0.78435, 0.62032, 0.0), 63.18, 48.03)    # ring B pin axis (A-local) and swing angle f480 -> f660
+G2 = ((-0.62032, -0.78435, 0.0), -80.50, -34.02)  # ring C pin axis (B-local) and swing angle
+# name: R, section half-size (axial a, radial b), comet speed deg/frame, direction
 RINGS = {
-    "A": dict(R=1.45, a=0.026, b=0.013, g=0.011, tilt=-16.4, yaw=91.7, prec=0.10, speed=6.4, dir=1.0),
-    "B": dict(R=1.85, a=0.031, b=0.015, g=0.013, tilt=-23.4, yaw=25.9, prec=-0.08, speed=4.8, dir=-1.0),
-    "C": dict(R=2.25, a=0.036, b=0.017, g=0.015, tilt=-16.8, yaw=50.8, prec=0.06, speed=3.2, dir=1.0),
+    "A": dict(R=0.380, speed=6.4, dir=1.0),
+    "B": dict(R=0.305, speed=4.8, dir=-1.0),
+    "C": dict(R=0.230, speed=3.2, dir=1.0),
 }
-GROOVE_D = 0.006            # recessed channel depth (m)
-NSLOT = 3                   # comet slots per ring
+SEC_A, SEC_B = 0.031, 0.031      # 6.2 cm rounded-square section (rings 7.5 cm apart radially: they never touch)
+SEC_CR = 0.011                   # corner radius
+GROOVE_G = 0.0120                # groove half-width (2.4 cm channel, ~9 px at 640 in s06, ~22 px in s07)
+GROOVE_D = 0.0060                # groove depth
+LIP_W = 0.0050                   # dark lip either side of the channel
+NSLOT = 3                        # comet slots per ring
 COMET_LIFE, COMET_IN, COMET_OUT = 28.0, 2.0, 8.0
-HEAD_W = 0.0083             # head gaussian width (rev) ~3 deg
-TAIL_L = 0.111              # tail e-folding length (rev) ~40 deg
-TAIL_K = 0.25               # tail level at the head, relative to the head peak
-SHUTTER = 0.5               # head smear = travel during the shutter (analytic motion blur of the light)
+HEAD_W = 0.0065                  # head gaussian width (rev): a short bead (~3 % of frame incl. smear)
+TAIL_L = 0.111                   # tail e-folding (rev) ~40 deg
+TAIL_K = 0.30                    # tail level at the head, relative to the head peak
+SHUTTER = 0.5
 INLAY_COL = (1.0, 0.80, 0.64)
 CRACK_COL = (1.0, 0.93, 0.85)
-INLAY_GAIN = {6: 3.0, 7: 3.0}   # linear emission per unit of inlay signal (calibrated: head ~190-200 sRGB)
-BASE_GLOW = 0.06            # dormant groove glow (spec 0.18 of a head 1.0; re-scaled to keep the groove ~120 luma)
-BODY_SPILL = 0.05           # comet light bleeding through the frosted inlay onto the band face
-PEARL = (0.62, 0.53, 0.46)  # satin pearl ceramic albedo
-PEARL_LIFT = {6: 0.04, 7: 0.035}   # pre-lit lift (emission = albedo * lift): never a dark band
-TICK_DARK = 0.90            # engraved graduation ticks every 5 deg on the band face (instrument read)
-# beats per shot: (k range, amplitude, amplitude after f740)
+PEARL = (0.70, 0.665, 0.635)     # satin pearl ceramic albedo: cooler than the plaster, still warm-pearl
+PEARL_LIFT = {6: 0.06, 7: 0.05}  # pre-lit lift (emission = albedo * lift)
+GLAZE = (0.10, 0.095, 0.09)        # glazed rim: room reflection at grazing angles (fresnel), camera rays
+SHEEN = (0.14, 0.13, 0.12)       # skylight sheen on up-facing rounded edges
+GROOVE_ALB = 0.60
+LIP_ALB = 0.45
+TICK_DARK = 0.88                 # engraved 5-deg graduations on the flat faces
+INLAY_GAIN = {6: 1.6, 7: 1.0}    # linear emission per unit inlay signal (calibrated at 640x360 16 spp)
+BASE_GLOW = {6: 0.14, 7: 0.12}   # dormant groove glow, relative to a comet head of 1.0
+HEAD_SPILL = 0.55                # the head's light bleeding through the frosted inlay onto the faces (reads through the DOF)
 BEATS = {6: (range(9, 22), 1.0, 1.0), 7: (range(22, 32), 0.7, 0.5)}
-# shot 6 upper-left soft calm (inlay x0.6): window x < 0.40, y > 0.60, soft 0.10
-CALM6 = (0.0, 0.40, 0.60, 1.0, 0.10, 0.6)
-# ---- shot 7 (100 mm f/8): ring C re-aimed through P* (screen point beside the shard burst at the hit)
-S7_P = (0.62, 0.45)         # window coords (x right, y up) of P* at f694
-S7_SLOPE = 25.0             # on-screen angle of ring C through P* (deg, rising to the right)
-S7_YAW_OFF = {"A": 0.0, "B": 45.0}   # s07 is a cut: park A / B out of the 100 mm frame (one quiet ring)
-S7_HIT = 694
-S7_HIT_LAUNCH = 680
-S7_SPEED_K = 1.0            # comet speeds ride the shot's slow-motion clock (s07.speed)
-RINGOUT = (BASE_GLOW * 0.45 / 0.18, BASE_GLOW * 0.20 / 0.18, 12.0)   # inlay base peak (f694-696), settles to, decay tau (frames)
-CRACK_GROW = (694, 699, 0.35)  # radius 0 -> 0.35 m
-CRACK_KEYS = [(693, 0.0), (697, 1.0), (730, 0.35), (810, 0.35)]
+CALM6 = (0.0, 0.40, 0.60, 1.0, 0.10, 0.7)   # shot 6 upper-left soft calm on the inlay (no MG text in 6-7)
+# ---- shot 7 (100 mm f/8): one ring through P* at the hit, a '(' arc behind the shard cluster
+S7_P = (0.62, 0.45)              # window coords (x right, y up) of P* at f694
+S7_DEPTH = 1.90                  # distance along the camera ray to P* (m)
+S7_R = 0.30
+S7_OPEN = 28.0                   # ring normal turned from the view axis about the camera up (deg): an ellipse, not a flat disc
+S7_HIT, S7_HIT_LAUNCH = 694, 680
+S7_DIR_DOWN = True               # the hit comet comes down onto P* (top of the '(')
+RINGOUT = (2.5, 1.11, 12.0)      # base glow multiplier peak (f694-696), settles to, decay tau (frames)
+CRACK_GROW = (694, 699, 0.060)   # crack radius 0 -> 0.06 m around P* (+-11 deg of arc)
+CRACK_GAIN = 5.0
 
 
 def _beat(k):
     return BPM_F0 + BPM_STEP * k
 
 
-def _ring_rot(rd, yaw):
-    return Euler((math.radians(rd["tilt"]), 0.0, math.radians(yaw)), "XYZ").to_matrix()
+def _axis_rot(axis, deg):
+    return Matrix.Rotation(math.radians(deg), 3, Vector(axis).normalized())
 
 
-def _band_section(a, b, g, n_corner=4):
-    """Closed 2D section (rho radial offset, zeta axial), starting at the inner-face centre.
-    Rounded flat band; the inner face (rho = -b) carries a groove of half-width g, depth GROOVE_D."""
-    c = min(a, b) * 0.45                       # corner radius
+def _section(a, b, cr, g, gd, n_face=14, n_corner=5):
+    """Closed (rho, zeta) polygon of a rounded square, a groove of half-width g / depth gd at the centre of
+    each of the four faces."""
+    def depth(s):
+        t = min(1.0, max(0.0, (g - abs(s)) / (0.3 * g)))
+        return gd * t * t * (3 - 2 * t)
     pts = []
-    gd = GROOVE_D
-    # inner face, groove floor first (centre), going toward +zeta
-    pts += [(-b + gd, 0.0), (-b + gd, g * 0.55), (-b + gd * 0.75, g * 0.85), (-b, g), (-b, g + 0.003)]
-    zs = [g + 0.003 + (a - c - g - 0.003) * t for t in (0.33, 0.66, 1.0)]
-    pts += [(-b, z) for z in zs]
-    def corner(cx, cz, a0, a1):
-        out = []
-        for i in range(1, n_corner + 1):
-            t = a0 + (a1 - a0) * i / n_corner
-            out.append((cx + c * math.cos(t), cz + c * math.sin(t)))
-        return out
-    pts += corner(-b + c, a - c, math.pi, math.pi / 2)            # inner/+z corner
-    pts += [(0.0, a)]
-    pts += corner(b - c, a - c, math.pi / 2, 0.0)                 # outer/+z corner
-    pts += [(b, 0.0)]
-    # walk: inner centre -> +zeta side -> outer centre -> mirrored -zeta side -> back to the start
-    minus = [(r, -z) for r, z in reversed(pts[1:]) if abs(z) > 1e-9]
-    seq = pts + minus
-    return seq
+    # each face: (origin, along, inward normal), s from -(half - cr) .. +(half - cr)
+    faces = [((b, 0.0), (0.0, 1.0), (-1.0, 0.0), a),     # outer (+rho), going +zeta
+             ((0.0, a), (-1.0, 0.0), (0.0, -1.0), b),    # top (+zeta), going -rho
+             ((-b, 0.0), (0.0, -1.0), (1.0, 0.0), a),    # inner (-rho), going -zeta
+             ((0.0, -a), (1.0, 0.0), (0.0, 1.0), b)]     # bottom (-zeta), going +rho
+    corners = [(b - cr, a - cr, 0.0), (-b + cr, a - cr, 90.0), (-b + cr, -a + cr, 180.0), (b - cr, -a + cr, 270.0)]
+    for (o, al, inw, half), (cx, cz, a0) in zip(faces, corners):
+        L = half - cr
+        ss = sorted(set([-L + 2 * L * i / n_face for i in range(n_face + 1)] +
+                        [-g, -0.85 * g, -0.7 * g, 0.7 * g, 0.85 * g, g]))
+        for s_ in ss[:-1]:
+            dd = depth(s_)
+            pts.append((o[0] + al[0] * s_ + inw[0] * dd, o[1] + al[1] * s_ + inw[1] * dd))
+        for i in range(n_corner + 1):
+            t = math.radians(a0 + 90.0 * i / n_corner)
+            pts.append((cx + cr * math.cos(t), cz + cr * math.sin(t)))
+        pts.pop()        # the last corner point = the next face's first point
+    return pts
 
 
-def _ring_mesh(name, rd, nu=256):
-    sec = _band_section(rd["a"], rd["b"], rd["g"])
-    R = rd["R"]
+def _ring_mesh(name, R, nu=240):
+    sec = _section(SEC_B, SEC_A, SEC_CR, GROOVE_G, GROOVE_D)
     bm = bmesh.new()
     rows = []
     for i in range(nu):
@@ -553,7 +585,7 @@ def _ring_mesh(name, rd, nu=256):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me); bm.free()
     me.shade_smooth()
-    me.set_sharp_from_angle(angle=math.radians(50))
+    me.set_sharp_from_angle(angle=math.radians(40))
     return me
 
 
@@ -563,88 +595,94 @@ def _val(g, name, v=0.0):
     return n
 
 
-def mat_accel(name, shot, rd, crack_local=None):
-    """Satin pearl ceramic band + frosted groove inlay carrying the comets (and the s07 crack).
-    Camera rays: real Principled (lit by LGT_BG3_Top, coat for real glossy highlights) + emission;
-    every other ray: an emission proxy (zero noise, terminates). Comet slots are Value nodes
-    Head{j} (rev, unwrapped), Amp{j}, Len{j} (travelled rev, clips the tail), plus Base, CrackI, CrackR."""
+def mat_accel(name, shot, R, speed, direction, crack_local=None):
+    """Satin pearl ceramic ring + frosted groove inlay carrying the comets (and the s07 crack).
+    Camera rays: real Principled (coat for a crisp glossy line) + pre-lit emission; other rays: emission proxy.
+    Value nodes: Head{j} (rev), Amp{j}, Len{j} (travelled rev), Base, (CrackI, CrackR)."""
     m = _newmat(name)
     nt = m.node_tree; g = _G(nt)
     b = nt.nodes["Principled BSDF"]
-    b.inputs["Roughness"].default_value = 0.38
-    b.inputs["Coat Weight"].default_value = 0.45
-    b.inputs["Coat Roughness"].default_value = 0.16
-    b.inputs["Specular IOR Level"].default_value = 0.5
+    b.inputs["Roughness"].default_value = 0.30
+    b.inputs["Coat Weight"].default_value = 0.70
+    b.inputs["Coat Roughness"].default_value = 0.10
+    b.inputs["Specular IOR Level"].default_value = 0.55
     tc = nt.nodes.new("ShaderNodeTexCoord")
     ox, oy, oz = g.sep(tc.outputs["Object"])
-    u = g.math("DIVIDE", g.math("ARCTAN2", oy, ox), 2 * math.pi)            # -0.5 .. 0.5 rev
-    rho = g.math("SUBTRACT", g.vmath("LENGTH", g.comb(ox, oy, 0.0)), rd["R"])
-    az = g.math("ABSOLUTE", oz)
-    a_, b_, gw = rd["a"], rd["b"], rd["g"]
-    groove = g.math("MULTIPLY", g.maprange(az, gw * 0.95, gw * 0.55, interp="SMOOTHSTEP"),
-                    g.maprange(rho, -b_ + 0.001, -b_ + 0.004, interp="SMOOTHSTEP"))
-    face = g.maprange(rho, -b_ + 0.004, -b_ + 0.012, 1.0, 0.0, interp="SMOOTHSTEP")   # inner face band
+    u = g.math("DIVIDE", g.math("ARCTAN2", oy, ox), 2 * math.pi)                 # -0.5 .. 0.5 rev
+    rho = g.math("SUBTRACT", g.vmath("LENGTH", g.comb(ox, oy, 0.0)), R)
+    arho = g.math("ABSOLUTE", rho); az = g.math("ABSOLUTE", oz)
+    gw = GROOVE_G
+    on_flat = g.maprange(az, SEC_A * 0.45, SEC_A * 0.65, interp="SMOOTHSTEP")   # axial faces
+    on_cyl = g.maprange(arho, SEC_B * 0.45, SEC_B * 0.65, interp="SMOOTHSTEP")  # outer / inner faces
+    groove = g.math("MAXIMUM", g.math("MULTIPLY", g.maprange(arho, gw, gw * 0.75, interp="SMOOTHSTEP"), on_flat),
+                    g.math("MULTIPLY", g.maprange(az, gw, gw * 0.75, interp="SMOOTHSTEP"), on_cyl))
+
+    def lip(x, onf):
+        return g.math("MULTIPLY", g.math("MULTIPLY", g.maprange(x, gw + LIP_W, gw + 0.0008, interp="SMOOTHSTEP"),
+                                         g.maprange(x, gw * 0.75, gw, interp="SMOOTHSTEP")), onf)
+    lips = g.math("MAXIMUM", lip(arho, on_flat), lip(az, on_cyl))
     # comets
-    base = _val(g, "Base", BASE_GLOW)
-    speed = rd["speed"] * (S7_SPEED_K if shot == 7 else 1.0)
+    base = _val(g, "Base", BASE_GLOW[shot])
     mb = speed * SHUTTER / 360.0
-    sig = base.outputs[0]
-    com = None
+    com = None; head_sum = None
     for j in range(NSLOT):
         H = _val(g, f"Head{j}"); A = _val(g, f"Amp{j}"); Ln = _val(g, f"Len{j}")
         d = g.math("SUBTRACT", g.math("FRACT", g.math("ADD", g.math("MULTIPLY", g.math("SUBTRACT", H.outputs[0], u),
-                                                                                  rd["dir"]), 0.5)), 0.5)
-        dd = g.math("SUBTRACT", d, g.math("MINIMUM", g.math("MAXIMUM", d, 0.0), mb))    # distance to the smear
+                                                                                  direction), 0.5)), 0.5)
+        dd = g.math("SUBTRACT", d, g.math("MINIMUM", g.math("MAXIMUM", d, 0.0), mb))     # distance to the smear
         head = g.math("EXPONENT", g.math("MULTIPLY", -1.0, g.math("POWER", g.math("DIVIDE", dd, HEAD_W), 2.0)))
         tail = g.math("EXPONENT", g.math("DIVIDE", g.math("MAXIMUM", d, 0.0), -TAIL_L))
         tail = g.math("MULTIPLY", tail, g.math("MULTIPLY", g.math("GREATER_THAN", d, 0.0),
                                                g.maprange(d, Ln.outputs[0], g.math("SUBTRACT", Ln.outputs[0], 0.01),
                                                           interp="SMOOTHSTEP")))
         c = g.math("MULTIPLY", A.outputs[0], g.math("ADD", head, g.math("MULTIPLY", tail, TAIL_K)))
+        hs = g.math("MULTIPLY", A.outputs[0], head)
         com = c if com is None else g.math("ADD", com, c)
-    sig = g.math("ADD", sig, com)
+        head_sum = hs if head_sum is None else g.math("ADD", head_sum, hs)
+    sig = g.math("ADD", base.outputs[0], com)
     gain = INLAY_GAIN[shot]
-    calm = window_calm(g, *CALM6) if shot == 6 else None
     inlay = g.math("MULTIPLY", g.math("MULTIPLY", sig, groove), gain)
-    spill = g.math("MULTIPLY", g.math("MULTIPLY", com, g.math("MULTIPLY", face, g.math("SUBTRACT", 1.0, groove))),
-                   gain * BODY_SPILL)
+    # the bead's light diffuses through the frosted inlay into the glaze around it (reads through the blur)
+    spill = g.math("MULTIPLY", g.math("MULTIPLY", head_sum, g.math("SUBTRACT", 1.0, groove)), gain * HEAD_SPILL)
     light = g.math("ADD", inlay, spill)
-    crack_em = None
+    em_col = g.scale(INLAY_COL, light)
     if crack_local is not None:
         ci = _val(g, "CrackI"); cr = _val(g, "CrackR")
-        vor = nt.nodes.new("ShaderNodeTexVoronoi"); vor.feature = "DISTANCE_TO_EDGE"
-        vor.inputs["Scale"].default_value = 18.0
-        vor.inputs["Randomness"].default_value = 1.0
-        # jitter the crack lines a little (jagged, not polygonal)
-        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 60.0
+        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 90.0
         nz.inputs["Detail"].default_value = 3.0
         nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
-        pv = g.vmath("ADD", tc.outputs["Object"], g.scale(g.vmath("SUBTRACT", nz.outputs["Color"], (0.5, 0.5, 0.5)), 0.012))
+        pv = g.vmath("ADD", tc.outputs["Object"], g.scale(g.vmath("SUBTRACT", nz.outputs["Color"], (0.5, 0.5, 0.5)), 0.010))
+        vor = nt.nodes.new("ShaderNodeTexVoronoi"); vor.feature = "DISTANCE_TO_EDGE"
+        vor.inputs["Scale"].default_value = 32.0
+        vor.inputs["Randomness"].default_value = 1.0
         nt.links.new(pv, vor.inputs["Vector"])
-        lines = g.maprange(vor.outputs["Distance"], 0.06, 0.015, interp="SMOOTHSTEP")
+        lines = g.maprange(vor.outputs["Distance"], 0.16, 0.04, interp="SMOOTHSTEP")
         dist = g.vmath("DISTANCE", tc.outputs["Object"], tuple(crack_local))
-        region = g.maprange(dist, cr.outputs[0], g.math("MULTIPLY", cr.outputs[0], 0.55), interp="SMOOTHSTEP")
-        # brightest in the groove, 30 % spilling across the band face (|zeta| < 0.10 covers the face)
-        where = g.math("ADD", groove, g.math("MULTIPLY", g.math("SUBTRACT", 1.0, groove), g.math("MULTIPLY", face, 0.30)))
-        # a soft hot core at P* (the impact point) under the crack network
-        core = g.maprange(dist, 0.0, 0.06, 0.6, 0.0, interp="SMOOTHSTEP")
-        k = g.math("MULTIPLY", g.math("ADD", g.math("MULTIPLY", lines, region), g.math("MULTIPLY", core, groove)), where)
-        crack_em = g.math("MULTIPLY", g.math("MULTIPLY", k, ci.outputs[0]), gain * 0.9)
-    em_col = g.scale(INLAY_COL, light)
-    if crack_em is not None:
+        region = g.maprange(dist, cr.outputs[0], g.math("MULTIPLY", cr.outputs[0], 0.45), interp="SMOOTHSTEP")
+        core = g.maprange(dist, 0.0, g.math("MULTIPLY", cr.outputs[0], 0.55), 1.0, 0.0, interp="SMOOTHSTEP")
+        where = g.math("ADD", 0.45, g.math("MULTIPLY", groove, 0.55))         # brightest in the groove
+        k = g.math("MULTIPLY", g.math("ADD", g.math("MULTIPLY", lines, region), g.math("MULTIPLY", core, 0.7)), where)
+        crack_em = g.math("MULTIPLY", g.math("MULTIPLY", k, ci.outputs[0]), CRACK_GAIN)
         em_col = g.vmath("ADD", em_col, g.scale(CRACK_COL, crack_em))
-    if calm is not None:
-        em_col = g.scale(em_col, calm)
-    # ceramic: engraved graduation ticks every 5 deg (long every 30) on the inner face outside the groove
+    if shot == 6:
+        em_col = g.scale(em_col, window_calm(g, *CALM6))
+    # ceramic: graduations every 5 deg (long every 30) on the flat faces, outside the groove
     tick_u = g.math("ABSOLUTE", g.math("SUBTRACT", g.math("FRACT", g.math("MULTIPLY", u, 72.0)), 0.5))
-    tick = g.maprange(tick_u, 0.5 - 0.035, 0.5 - 0.015, 0.0, 1.0, interp="SMOOTHSTEP")   # 1 between ticks
-    tick_zone = g.math("MULTIPLY", face, g.maprange(az, gw + 0.004, gw + 0.007, interp="SMOOTHSTEP"))
-    tick_zone = g.math("MULTIPLY", tick_zone, g.maprange(az, a_ * 0.62, a_ * 0.55, interp="SMOOTHSTEP"))
+    tick = g.maprange(tick_u, 0.5 - 0.05, 0.5 - 0.02, 0.0, 1.0, interp="SMOOTHSTEP")      # 1 between ticks
+    tick_zone = g.math("MULTIPLY", on_flat, g.maprange(arho, gw + LIP_W + 0.001, gw + LIP_W + 0.003, interp="SMOOTHSTEP"))
     tk = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", g.math("SUBTRACT", 1.0, tick), g.math("MULTIPLY", tick_zone, 1.0 - TICK_DARK)))
-    groove_alb = g.maprange(groove, 0.0, 1.0, 1.0, 0.6)
-    alb = g.scale(PEARL, g.math("MULTIPLY", tk, groove_alb))
+    alb_k = g.math("MULTIPLY", tk, g.maprange(groove, 0.0, 1.0, 1.0, GROOVE_ALB))
+    alb_k = g.math("MULTIPLY", alb_k, g.maprange(lips, 0.0, 1.0, 1.0, LIP_ALB))
+    alb = g.scale(PEARL, alb_k)
     nt.links.new(alb, b.inputs["Base Color"])
-    em = g.vmath("ADD", g.scale(alb, PEARL_LIFT[shot]), em_col)
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    nz_ = g.sep(geo.outputs["Normal"])[2]
+    sheen = g.math("POWER", g.math("MAXIMUM", nz_, 0.0), 3.0)
+    lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.35
+    glaze = g.math("MULTIPLY", lw.outputs["Fresnel"], g.math("SUBTRACT", 1.0, groove))
+    em = g.vmath("ADD", g.scale(alb, PEARL_LIFT[shot]), g.scale(SHEEN, sheen))
+    em = g.vmath("ADD", em, g.scale(GLAZE, glaze))
+    em = g.vmath("ADD", em, em_col)
     nt.links.new(em, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
     proxy = nt.nodes.new("ShaderNodeEmission"); proxy.inputs["Strength"].default_value = 1.0
@@ -655,6 +693,17 @@ def mat_accel(name, shot, rd, crack_local=None):
     nt.links.new(proxy.outputs[0], mix.inputs[1]); nt.links.new(b.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
     _no_light_sampling(m)
+    return m
+
+
+def mat_pin(name):
+    m = _newmat(name)
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.86, 0.74, 0.62, 1.0)      # satin champagne metal
+    b.inputs["Metallic"].default_value = 1.0
+    b.inputs["Roughness"].default_value = 0.28
+    b.inputs["Emission Color"].default_value = (0.10, 0.085, 0.07, 1.0)
+    b.inputs["Emission Strength"].default_value = 1.0
     return m
 
 
@@ -672,96 +721,12 @@ def _project(cam, Mw, p):
     if q.z >= -1e-6:
         return None
     k = cam.data.lens / cam.data.sensor_width
-    asp = bpy.context.scene.render.resolution_x / bpy.context.scene.render.resolution_y
-    return (q.x / -q.z) * k + 0.5, (q.y / -q.z) * k * asp + 0.5
+    return (q.x / -q.z) * k + 0.5, (q.y / -q.z) * k * (16.0 / 9.0) + 0.5
 
 
-def _ring_point(rd, yaw, u):
-    t = 2 * math.pi * u
-    return HANG_C + _ring_rot(rd, yaw) @ Vector((rd["R"] * math.cos(t), rd["R"] * math.sin(t), 0.0))
-
-
-def _visible_entry(cam, Mw, rd, yaw, margin=0.0, n=720):
-    """Visible arc of a ring in this camera: returns (entry_u, arc_len_rev) in the comet's travel
-    direction, or None. u in revs, -0.5..0.5."""
-    Mi = Mw.inverted_safe()
-    k = cam.data.lens / cam.data.sensor_width
-    asp = bpy.context.scene.render.resolution_x / bpy.context.scene.render.resolution_y
-    Rm = _ring_rot(rd, yaw)
-    vis = []
-    for i in range(n):
-        t = 2 * math.pi * i / n
-        q = Mi @ (HANG_C + Rm @ Vector((rd["R"] * math.cos(t), rd["R"] * math.sin(t), 0.0)))
-        ok = False
-        if q.z < -1e-6:
-            x = (q.x / -q.z) * k + 0.5; y = (q.y / -q.z) * k * asp + 0.5
-            ok = -margin <= x <= 1 + margin and -margin <= y <= 1 + margin
-        vis.append(ok)
-    if not any(vis):
-        return None
-    if all(vis):
-        return (0.0, 1.0)
-    # contiguous runs on the circle; take the longest
-    runs, i0 = [], None
-    start = vis.index(False)
-    for s in range(1, n + 1):
-        i = (start + s) % n
-        if vis[i] and i0 is None:
-            i0 = i
-        if not vis[i] and i0 is not None:
-            runs.append((i0, (i - 1) % n)); i0 = None
-    i0, i1 = max(runs, key=lambda r: (r[1] - r[0]) % n)
-    length = (((i1 - i0) % n) + 1) / n
-    entry = i0 / n if rd["dir"] > 0 else i1 / n
-    return entry, length
-
-
-def _schedule(shot, cam, cams, s, e, tau=None, ring_yaw=None, extra=None):
-    """Per-ring list of comets: dict(b=launch frame, u0, amp). Ring choice: k mod 3 if that ring is in
-    frame when the head arrives, else the in-frame ring that fired longest ago."""
-    ks, amp0, amp1 = BEATS[shot]
-    comets = {n: [] for n in RINGS}
-    last = {n: -1e9 for n in RINGS}
-    names = list(RINGS)
-
-    def clock(f):
-        if tau is None:
-            return f
-        f0 = int(math.floor(f)); fr = f - f0
-        return tau[f0] + (tau[f0 + 1] - tau[f0]) * fr
-
-    for k in ks:
-        b = _beat(k)
-        if b < s or b > e - 3:
-            continue
-        fa = min(e, int(round(b + 3)))
-        vis = {}
-        for n in names:
-            r = _visible_entry(cam, cams[fa], RINGS[n], ring_yaw(n, fa), margin=0.0)
-            if r is not None and r[1] > 0.02:
-                vis[n] = r
-        if extra and any(lo - 4 <= b <= hi for lo, hi in extra.get("busy", [])):
-            vis.pop(extra["ring"], None)          # the hit comet owns ring C around the impact
-        pref = names[k % 3]
-        if pref in vis:
-            n = pref
-        elif vis:
-            n = min(vis, key=lambda x: last[x])
-        else:
-            continue                              # no ring in frame: the beat is carried by the others
-        entry = vis[n][0]
-        rd = RINGS[n]
-        sp = rd["speed"] / 360.0 * (S7_SPEED_K if shot == 7 else 1.0)
-        u0 = entry - rd["dir"] * sp * (clock(fa) - clock(b))
-        amp = amp1 if b > 740 else amp0
-        comets[n].append(dict(b=b, u0=u0, amp=amp, k=k))
-        last[n] = b
-    return comets
-
-
-def _bake_comets(mat, rd, comets, s, e, shot, clock):
+def _bake_comets(mat, speed, direction, comets, s, e, clock):
     nodes = mat.node_tree.nodes
-    sp = rd["speed"] / 360.0 * (S7_SPEED_K if shot == 7 else 1.0)
+    sp = speed / 360.0
     slots = [[] for _ in range(NSLOT)]
     for i, c in enumerate(sorted(comets, key=lambda c: c["b"])):
         slots[i % NSLOT].append(c)
@@ -772,15 +737,15 @@ def _bake_comets(mat, rd, comets, s, e, shot, clock):
             h, a, ln = lastH, 0.0, 0.0
             for c in slots[j]:
                 t = f - c["b"]
-                if -1.0 < t < c.get("life", COMET_LIFE):
-                    life = c.get("life", COMET_LIFE)
+                life = c.get("life", COMET_LIFE)
+                if -1.0 < t < life:
                     trav = sp * max(0.0, clock(f) - clock(c["b"]))
-                    h = c["u0"] + rd["dir"] * trav
+                    h = c["u0"] + direction * trav
                     ln = trav
                     env = min(1.0, max(0.0, t / COMET_IN)) * min(1.0, max(0.0, (life - t) / COMET_OUT))
                     if "decay_from" in c and f > c["decay_from"]:
                         env *= math.exp(-(f - c["decay_from"]) / c["decay_tau"])
-                    a = c["amp"] * env
+                    a = c["amp"] * env * (0.0 if os.environ.get("MAC_ACCEL_NOCOMET") else 1.0)
             lastH = h
             H.default_value = h; A.default_value = a; L.default_value = ln
             for sock in (H, A, L):
@@ -796,115 +761,242 @@ def _key_value(mat, name, keys):
         sock.keyframe_insert("default_value", frame=f)
 
 
-def build_accelerator(ctx, shot, coll):
+def _ring_object(coll, name, R, mat, parent):
+    me = _ring_mesh(name, R)
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me); coll.objects.link(o)
+    o.parent = parent
+    o.visible_camera = True; o.visible_glossy = True; o.visible_transmission = True
+    o.visible_diffuse = False; o.visible_shadow = False; o.visible_volume_scatter = False
+    o.rotation_mode = "QUATERNION"
+    return o
+
+
+def _pin(coll, name, mat, parent, axis_local, r0, r1):
+    """Gimbal pin (satin metal) along a ring-local axis between radii r0 and r1, at both ends."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=16, radius1=0.011, radius2=0.011,
+                          depth=(r1 - r0) + 0.03)
+    bm.to_mesh(me); bm.free()
+    me.materials.append(mat)
+    me.shade_smooth()
+    ax = Vector(axis_local).normalized()
+    rot = ax.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    out = []
+    for sgn in (1.0, -1.0):
+        o = bpy.data.objects.new(f"{name}_{'p' if sgn > 0 else 'n'}", me); coll.objects.link(o)
+        o.parent = parent
+        o.matrix_basis = Matrix.Translation(ax * (sgn * 0.5 * (r0 + r1))) @ rot
+        o.visible_diffuse = False; o.visible_shadow = False
+        out.append(o)
+    return out
+
+
+def _schedule6(cams, ring_pts_fn, s, e):
+    """Shot 6 comets: beat k -> ring 'ABC'[k % 3]; launch angle chosen so the head is in frame from launch,
+    runs on the near (front) half of its ring, stays out of the upper-left calm and in the lower 2/3."""
+    ks, amp, _ = BEATS[6]
+    comets = {n: [] for n in RINGS}
+    for k in ks:
+        b = _beat(k)
+        if b < s or b > e - 3:
+            continue
+        n = "ABC"[k % 3]
+        rd = RINGS[n]
+        best = None
+        for i in range(72):
+            u0 = i / 72.0
+            sc = 0.0
+            for dt in (1, 4, 8, 12, 16, 20):
+                f = min(e, int(round(b + dt)))
+                u = u0 + rd["dir"] * rd["speed"] / 360.0 * (f - b)
+                p, front = ring_pts_fn(n, f, u)
+                xy = _project(cams[f]["cam"], cams[f]["M"], p)
+                if xy is None:
+                    sc -= 3; continue
+                x, y = xy
+                if not (0.03 < x < 0.97 and 0.04 < y < 0.96):
+                    sc -= 3 if dt <= 4 else 1.5
+                    continue
+                sc += 1.0 + (0.6 if front else 0.0) - (0.8 if (x < 0.42 and y > 0.58) else 0.0) - (0.5 if y > 0.75 else 0.0)
+            if best is None or sc > best[0]:
+                best = (sc, u0)
+        comets[n].append(dict(b=b, u0=best[1], amp=amp, k=k))
+    return comets
+
+
+def build_armillary6(ctx, coll):
+    """Shot 6: the nested armillary, orbiting the can with the camera."""
     import lib
     sc = ctx.sc; cam = ctx.cam
-    s, e, _ = lib.SHOT_TABLE[shot]
-    frames = list(range(s, e + 1))
-    cams = _cam_cache(sc, cam, frames)
-    tau = None
-    yaw0 = {n: rd["yaw"] for n, rd in RINGS.items()}
-    tilt = {n: rd["tilt"] for n, rd in RINGS.items()}
-    crack_local = None
-    hit = None
-    if shot == 7:
-        from shots import s07
-        tau = s07.make_tau(s, e)
-        for n, off in S7_YAW_OFF.items():
-            yaw0[n] += off
-        # ---- solve P*: camera ray through S7_P at the hit frame, on the sphere |p - C| = R_C
-        Mw = cams[S7_HIT]
-        k = cam.data.lens / cam.data.sensor_width
-        asp = sc.render.resolution_x / sc.render.resolution_y
-        dl = Vector(((S7_P[0] - 0.5) / k, (S7_P[1] - 0.5) / (k * asp), -1.0)).normalized()
-        o = Mw.translation; dw = (Mw.to_3x3() @ dl).normalized()
-        R_C = RINGS["C"]["R"]
-        oc = o - HANG_C
-        bq = oc.dot(dw); cq = oc.dot(oc) - R_C * R_C
-        tq = -bq + math.sqrt(bq * bq - cq)
-        Pst = o + dw * tq
-        right = Mw.to_3x3().col[0].normalized(); up = Mw.to_3x3().col[1].normalized()
-        tdir = right * math.cos(math.radians(S7_SLOPE)) + up * math.sin(math.radians(S7_SLOPE))
-        nrm = (Pst - HANG_C).cross(tdir).normalized()
-        if nrm.z < 0:
-            nrm = -nrm
-        tl = math.degrees(math.acos(max(-1.0, min(1.0, nrm.z))))
-        yw = math.degrees(math.atan2(nrm.x, -nrm.y))
-        tilt["C"] = tl
-        yaw0["C"] = yw - RINGS["C"]["prec"] * (S7_HIT - 480)        # so yaw(S7_HIT) = yw exactly
-        loc = (_ring_rot(dict(tilt=tl), yw).transposed() @ (Pst - HANG_C))
-        u_star = math.atan2(loc.y, loc.x) / (2 * math.pi)
-        rC = RINGS["C"]
-        crack_local = Vector((math.cos(2 * math.pi * u_star), math.sin(2 * math.pi * u_star), 0.0)) * (rC["R"] - rC["b"])
-        # comet direction on C: arrive from the right (with the incoming cube)
-        p0 = _project(cam, Mw, _ring_point(dict(rC, tilt=tl), yw, u_star))
-        p1 = _project(cam, Mw, _ring_point(dict(rC, tilt=tl), yw, u_star + 0.002))
-        RINGS["C"]["dir"] = -1.0 if (p1[0] - p0[0]) > 0 else 1.0     # moving toward -x on screen
-        hit = dict(u=u_star, P=Pst)
-        print(f"[bg_arched_rotunda] s07 P* = {tuple(round(c, 3) for c in Pst)}  ring C tilt {tl:.1f} yaw {yw:.1f} "
-              f"u* {u_star:.4f} screen {p0}")
-    for n in RINGS:
-        RINGS[n]["tilt"] = tilt[n]
+    s, e, _ = lib.SHOT_TABLE[6]
+    Mw = _cam_cache(sc, cam, range(s, e + 1))
+    az = {}
+    prev = None
+    for f in range(s, e + 1):
+        p = Mw[f].translation
+        a = math.atan2(p.y, p.x)
+        if prev is not None:
+            while a - prev > math.pi: a -= 2 * math.pi
+            while a - prev < -math.pi: a += 2 * math.pi
+        az[f] = a; prev = a
+    th = {f: ARM_KAPPA * (az[f] - az[ARM_AZ0_F]) for f in az}
+    root = bpy.data.objects.new(P + "Armillary", None); coll.objects.link(root)
+    root.location = HANG_C
+    for f in range(s - 1, e + 2):
+        ff = min(e, max(s, f))
+        root.rotation_euler = (0.0, 0.0, th[ff]); root.keyframe_insert("rotation_euler", index=2, frame=f)
+    lib.set_interp(root, "LINEAR")
+    M0 = Matrix(ARM_M0)
+    cvec = Vector(ARM_C)
 
-    def ring_yaw(n, f):
-        return yaw0[n] + RINGS[n]["prec"] * (f - 480)
+    def ring_M(n, f):
+        t = (f - s) / (e - s)
+        if n == "A":
+            return M0
+        MB = _axis_rot(M0 @ Vector(G1[0]), G1[1] + (G1[2] - G1[1]) * t) @ M0
+        if n == "B":
+            return MB
+        return _axis_rot(MB @ Vector(G2[0]), G2[1] + (G2[2] - G2[1]) * t) @ MB
+
+    def world_M(n, f):
+        return Matrix.Translation(HANG_C) @ Matrix.Rotation(th[f], 4, "Z") @ Matrix.Translation(cvec) @ ring_M(n, f).to_4x4()
+
+    def ring_pt(n, f, u):
+        R = RINGS[n]["R"]; t = 2 * math.pi * u
+        W = world_M(n, f)
+        p = W @ Vector((R * math.cos(t), R * math.sin(t), 0.0))
+        ctr = W.translation
+        camp = Mw[f].translation
+        return p, (p - camp).length < (ctr - camp).length
+
+    cams = {f: dict(cam=cam, M=Mw[f]) for f in Mw}
+    comets = _schedule6(cams, ring_pt, s, e)
+    pin_m = mat_pin("MAT_BG_Accel_Pin")
+    objs = {}
+    for n, rd in RINGS.items():
+        mat = mat_accel(f"MAT_BG_Accel_{n}", 6, rd["R"], rd["speed"], rd["dir"])
+        o = _ring_object(coll, f"{P}Ring_{n}", rd["R"], mat, root)
+        o.location = cvec
+        prevq = None
+        for f in range(s - 1, e + 2):
+            ff = min(e, max(s, f))
+            q = ring_M(n, ff).to_quaternion()
+            if prevq is not None:
+                q.make_compatible(prevq)
+            prevq = q
+            o.rotation_quaternion = q; o.keyframe_insert("rotation_quaternion", frame=f)
+        lib.set_interp(o, "LINEAR")
+        _bake_comets(mat, rd["speed"], rd["dir"], comets[n], s, e, lambda f: f)
+        objs[n] = o
+        print(f"[bg_arched_rotunda] s06 ring {n}: R {rd['R']} comets "
+              + ", ".join(f"k{c['k']}@{c['b']:.1f}/u{c['u0']:.2f}" for c in comets[n]))
+    RA, RB, RC = (RINGS[n]["R"] for n in "ABC")
+    _pin(coll, P + "Pin_AB", pin_m, objs["A"], G1[0], RB + SEC_B - 0.004, RA - SEC_B + 0.004)
+    _pin(coll, P + "Pin_BC", pin_m, objs["B"], G2[0], RC + SEC_B - 0.004, RB - SEC_B + 0.004)
+    return comets
+
+
+def build_ring7(ctx, coll):
+    """Shot 7: one armillary ring through P* (the hit point), a '(' arc behind the shard cluster."""
+    import lib
+    from shots import s07
+    sc = ctx.sc; cam = ctx.cam
+    s, e, _ = lib.SHOT_TABLE[7]
+    tau = s07.make_tau(s, e)
 
     def clock(f):
-        if tau is None:
-            return f
-        f0 = int(math.floor(f)); fr = f - f0
+        f0 = int(math.floor(f)); fr_ = f - f0
         f0 = max(min(tau), min(max(tau) - 1, f0))
-        return tau[f0] + (tau[f0 + 1] - tau[f0]) * fr
+        return tau[f0] + (tau[f0 + 1] - tau[f0]) * fr_
+    Mw = _cam_cache(sc, cam, range(s, e + 1))
+    M = Mw[S7_HIT]
+    k = cam.data.lens / cam.data.sensor_width
+    dl = Vector(((S7_P[0] - 0.5) / k, (S7_P[1] - 0.5) / (k * 16.0 / 9.0), -1.0)).normalized()
+    R3 = M.to_3x3().normalized()
+    dw = R3 @ dl
+    Pst = M.translation + dw * S7_DEPTH
+    right, up = R3.col[0], R3.col[1]
+    view = -dw
+    n = (_axis_rot(up, S7_OPEN) @ view).normalized()           # ring normal: turned from the view axis
+    t = (up - n * up.dot(n)).normalized()                     # tangent at P* (screen-vertical)
+    w = n.cross(t).normalized()
+    if w.dot(right) < 0:
+        w = -w
+    C = Pst + w * S7_R                                        # P* is the leftmost point: a '(' arc
+    xa = (Pst - C).normalized(); ya = n.cross(xa)
+    Mr = Matrix((xa, ya, n)).transposed()                     # ring local: u = 0 at P*
+    rd = dict(R=S7_R, speed=RINGS["A"]["speed"], dir=1.0)
+    # the hit comet comes DOWN onto P*: pick the direction whose screen y decreases at P*
+    pa = _project(cam, M, C + Mr @ Vector((S7_R * math.cos(0.02), S7_R * math.sin(0.02), 0.0)))
+    pb = _project(cam, M, Pst)
+    rd["dir"] = -1.0 if (pa[1] > pb[1]) == S7_DIR_DOWN else 1.0
+    print(f"[bg_arched_rotunda] s07 P* {tuple(round(c, 3) for c in Pst)} centre {tuple(round(c, 3) for c in C)} "
+          f"screen P* {pb} dir {rd['dir']}")
+    sp = rd["speed"] / 360.0
 
-    extra = dict(ring="C", busy=[(S7_HIT_LAUNCH, S7_HIT + 6)]) if shot == 7 else None
-    comets = _schedule(shot, cam, cams, s, e, tau=tau, ring_yaw=ring_yaw, extra=extra)
-    if shot == 7:
-        rC = RINGS["C"]
-        sp = rC["speed"] / 360.0 * S7_SPEED_K
-        u0 = hit["u"] - rC["dir"] * sp * (clock(S7_HIT) - clock(S7_HIT_LAUNCH))
-        comets["C"].append(dict(b=S7_HIT_LAUNCH, u0=u0, amp=1.0, k="hit", decay_from=S7_HIT, decay_tau=2.0,
-                                life=40.0))
-    for n, rd in RINGS.items():
-        gim = bpy.data.objects.new(f"{P}Gimbal_{n}", None); coll.objects.link(gim)
-        gim.location = HANG_C
-        gim.rotation_mode = "XYZ"
-        for f in (s - 1, e + 1):
-            gim.rotation_euler = (math.radians(rd["tilt"]), 0.0, math.radians(ring_yaw(n, f)))
-            gim.keyframe_insert("rotation_euler", frame=f)
-        lib.set_interp(gim, "LINEAR")
-        me = _ring_mesh(f"{P}Ring_{n}", rd)
-        mat = mat_accel(f"MAT_BG_Accel_{n}", shot, rd, crack_local=crack_local if (n == "C" and shot == 7) else None)
-        me.materials.append(mat)
-        o = bpy.data.objects.new(f"{P}Ring_{n}", me); coll.objects.link(o)
-        o.parent = gim
-        o.visible_camera = True; o.visible_glossy = True; o.visible_transmission = True
-        o.visible_diffuse = False; o.visible_shadow = False; o.visible_volume_scatter = False
-        _bake_comets(mat, rd, comets[n], s, e, shot, clock)
-        if shot == 7:
-            r0, r1, tr = RINGOUT
-            keys = [(s - 1, BASE_GLOW), (S7_HIT, BASE_GLOW), (S7_HIT + 2, r0)]
-            for f in range(S7_HIT + 3, e + 2):
-                keys.append((f, r1 + (r0 - r1) * math.exp(-(f - S7_HIT - 2) / tr)))
-            _key_value(mat, "Base", keys)
-            if n == "C":
-                f0, f1, rr = CRACK_GROW
-                _key_value(mat, "CrackR", [(s - 1, 0.0), (f0, 0.0)] +
-                           [(f, rr * (1 - (1 - (f - f0) / (f1 - f0)) ** 2)) for f in range(f0 + 1, f1 + 1)])
-                ck = []
-                for f in range(S7_HIT - 1, 731):
-                    if f <= 693:
-                        v = 0.0
-                    elif f <= 697:
-                        v = (f - 693) / 4.0
-                    else:
-                        v = 0.35 + 0.65 * math.exp(-(f - 697) / 9.0)
-                    ck.append((f, v))
-                ck.append((e + 1, 0.35)); ck.insert(0, (s - 1, 0.0))
-                _key_value(mat, "CrackI", ck)
-            lib.set_interp(mat.node_tree, "LINEAR")
-        print(f"[bg_arched_rotunda] ring {n}: tilt {rd['tilt']:.1f} yaw0 {yaw0[n]:.1f} comets "
-              + ", ".join(f"k{c['k']}@{c['b']:.1f}" for c in comets[n]))
+    # comets on the slow-motion clock; the hit comet owns the ring around the impact
+    ks, amp0, amp1 = BEATS[7]
+    comets = []
+    for kk in ks:
+        b = _beat(kk)
+        if b < s or b > e - 3 or (S7_HIT_LAUNCH - 6 <= b <= S7_HIT + 8):
+            continue
+        # launch from the top of the '(' (just out of frame) so the head enters within ~3 frames
+        best = None
+        for i in range(72):
+            u0 = i / 72.0
+            sc_ = 0.0
+            for dt in (2, 6, 12, 20):
+                f = min(e, int(round(b + dt)))
+                u = u0 + rd["dir"] * sp * (clock(f) - clock(b))
+                q = C + Mr @ Vector((S7_R * math.cos(2 * math.pi * u), S7_R * math.sin(2 * math.pi * u), 0.0))
+                xy = _project(cam, Mw[f], q)
+                ok = xy is not None and 0.0 < xy[0] < 1.0 and 0.0 < xy[1] < 1.0
+                sc_ += (1.0 if ok else -2.0) * (2.0 if dt == 2 else 1.0)
+            if best is None or sc_ > best[0]:
+                best = (sc_, u0)
+        comets.append(dict(b=b, u0=best[1], amp=amp1 if b > 740 else amp0, k=kk))
+    u_hit = 0.0
+    u0 = u_hit - rd["dir"] * sp * (clock(S7_HIT) - clock(S7_HIT_LAUNCH))
+    comets.append(dict(b=S7_HIT_LAUNCH, u0=u0, amp=1.0, k="hit", decay_from=S7_HIT, decay_tau=2.0, life=40.0))
+    mat = mat_accel("MAT_BG_Accel_S7", 7, S7_R, rd["speed"], rd["dir"],
+                    crack_local=Vector((S7_R, 0.0, 0.0)))
+    root = bpy.data.objects.new(P + "Ring7_Root", None); coll.objects.link(root)
+    o = _ring_object(coll, P + "Ring_S7", S7_R, mat, root)
+    o.location = C
+    o.rotation_quaternion = Mr.to_quaternion()
+    _bake_comets(mat, rd["speed"], rd["dir"], comets, s, e, clock)
+    r0, r1, tr = RINGOUT
+    b0 = BASE_GLOW[7]
+    keys = [(s - 1, b0), (S7_HIT, b0), (S7_HIT + 2, b0 * r0)]
+    for f in range(S7_HIT + 3, e + 2):
+        keys.append((f, b0 * (r1 + (r0 - r1) * math.exp(-(f - S7_HIT - 2) / tr))))
+    _key_value(mat, "Base", keys)
+    f0, f1, rr = CRACK_GROW
+    _key_value(mat, "CrackR", [(s - 1, 0.0), (f0, 0.0)] +
+               [(f, rr * (1 - (1 - (f - f0) / (f1 - f0)) ** 2)) for f in range(f0 + 1, f1 + 1)])
+    ck = [(s - 1, 0.0)]
+    for f in range(S7_HIT - 1, 731):
+        if f <= 693:
+            v = 0.0
+        elif f <= 697:
+            v = (f - 693) / 4.0
+        else:
+            v = 0.35 + 0.65 * math.exp(-(f - 697) / 9.0)
+        ck.append((f, v))
+    ck.append((e + 1, 0.35))
+    _key_value(mat, "CrackI", ck)
+    lib.set_interp(mat.node_tree, "LINEAR")
+    print("[bg_arched_rotunda] s07 comets " + ", ".join(f"k{c['k']}@{c['b']:.1f}" for c in comets))
     return comets
+
+
+def build_accelerator(ctx, shot, coll):
+    if shot == 6:
+        return build_armillary6(ctx, coll)
+    return build_ring7(ctx, coll)
 
 
 # ------------------------------------------------------------------ entry

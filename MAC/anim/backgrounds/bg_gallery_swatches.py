@@ -1,36 +1,54 @@
-"""MAC ATELIER, shot 8: beat-cut gallery, one light-and-material swatch per beat.
+"""MAC ATELIER, shot 8: beat-cut gallery. ROUND 3 (creative pass): THE BEAT BLADE + THREE ECHOES.
 
-Seven swatches, one per beat (the brief's cuts f811+28k). s08 itself has five camera set-ups; its long drip tail
-(f924-989) carries swatches E, F and G, switched ON THE BEAT (f952 detach, f980 whip) like a light cue, with the
-left half of the frame identical across the E->F switch (claim 2 text, f924-978). If s08 is ever re-cut to seven
-set-ups (CUT_F / CUT_G), every cut simply gets the next swatch. All pieces are placed camera-relative from the cut's
-own CAM_Main pose (screen rays), so a re-timed s08 keeps the design right.
+Round 2 gave every beat its own light-and-material swatch (A-G below, all kept: calibrated swatches, calm masks,
+camera-relative placement). Round 3 makes the set PLAY the 128 BPM (beat k = 361 + 14.0625 k): the cuts land on even
+beats and a single frosted light blade fills the odd beats, always inside a physical carrier, and on three beats the
+set echoes the can's own action instead (fizz, shock ring, drip).
 
-  A  f810-838  PEARL REEDED GLASS  backlit reeded pearl panel 1.0 m out, two warm blades in the slivers beside the
-                                   can (the old near-black reeds are gone: frame edges stay warm pearl, sRGB > 150).
-  B  f839-866  PEACH + BLUSH PEARL a blush-pearl satin lacquer table top (r 2.5 m) replaces the whole floor in view
-                                   (frame-wide, flat: claim-1 upper-left lifted ~+65 sRGB, std unchanged), lift grows on
-                                   the far floor so the whip-out (f862-866) stays light (top ~144 sRGB, old 71); plus a
-                                   champagne-peach lacquer block (glow #F7BC9E -> #FFE4CC, clear of the tab hue) 0.4 m out
-                                   on the right, its left edge at screen x 0.60 (clear of the tab silhouette).
-  C  f867-894  SAND                sandstone-sand plaster wall (1.7 m) + a 14 cm warm light band on the right half
-                                   (window_calm keeps claim 1's upper-left plain).
-  D  f895-923  TRAVERTINE          fluted travertine columns + plaster back wall, raked from screen-left (unchanged).
-  E  f924-951  CITRUS CREAM        citrus-cream plaster wall 0.65 m out + a round-topped glowing niche behind the drop.
-  F  f952-979  FROSTED GLASS       same wall; on the detach beat the niche gives way to a tall three-pane frosted glass
-                                   screen (cool pearl-white backlight) on the right half, behind the falling drop.
-  G  f980-989  BRUSHED METAL       a spun, polished-brushed champagne-metal floor disc under the can for the whip-down:
-                                   rough 0.10 radial anisotropy, so the can's streaked reflection stays readable
-                                   (can-column std ~21 vs 8.7 in round 1; frame mean ~192 vs 226).
-Every object renders only inside its window (lib.show_between). Emitters are seen, never sampled (no noise, no
-light on the can's diffuse); spill is shader emission. Masked emitters (window_calm) fade to transparent.
+  ROUND 3b (critic fixes): every background peak sits under the can body; effects read by size, place and depth,
+  not brightness.
+  BLADE (soft column, gaussian sigma 0.06 frame widths, peach at the bottom of frame -> pearl at the top, keyed
+  BladeX / BladeStr Value nodes per carrier material, half-frame keys, held outside its pass):
+    A k33 f825  inside the reeded light box, right -> left, 7.5 frames (f821.5-829), sigma 0.085: the right sliver
+                carries it into the beat (164 -> 192 sRGB mean at f825), it crosses behind the can at f826 and
+                leaves through the left sliver (160 -> 180 at f827). Can body mean ~198.
+    B k35 f853  through the lacquer block + a blade card 0.9 m beyond the can (never in frame), gain 2.5 and
+                LIGHT-LINKED to the table top and the block only: the hero can / drink never reflect it.
+    (k41 E pass deleted: at f937 the can covers screen x 0.45-0.99 and the rest is claim 2's calm half.)
+    W k42 f950-955  the in-camera E -> F wipe: WipeX 0.64 -> 1.05 (LINEAR, window space) - the frosted screen shows
+                left of it, the niche right of it, the blade leads the edge. E shows to f956, F from f948.
+    F k43 f966  inside the frosted screen, left -> right.
+  ECHOES:
+    C FIZZ      carbonation bokeh: 3 single-site streams (screen x 0.49, 0.94, 0.985 at f881; the left one from f873)
+                on a plane 0.15 m beyond the can: constant rise (0.14-0.17 m/s) and release interval, so each stream is
+                a clean column of evenly spaced soft orbs (3-4 mm beads); + 25 burst beads on the slap (k37 f881.3).
+    D SOUND-STONE  the floor under the can (78 % of this crisp 70 mm frame) is a polished travertine slab carved
+                with concentric V-grooves (6 cm pitch, 4 mm) around a centre 1.7 m off-frame right (long gentle arcs),
+                inlaid with a satin resin darker than the stone (soft, noise-varied width). On each ring burst (f895,
+                f909) a soft peach light runs out through the grooves; it is masked +-0.12 window x around the can.
+    F CONDENSATION  frosted screen 0.45 m from the lens, now only right of screen x 0.70 (the drip falls at x ~0.67)
+                and dimmed -25 % in a soft disc that tracks the drip. Three 12 mm beads (screen x 0.75 / 0.865 / 0.98
+                at f953) let go with the drip (lag 0 / 2 / 4) and run down with stick-pauses, each a lens: dark upper
+                body, bright lower crescent, dark rim, and a cleared warm trail.
 
-Measured (640x360 16 spp, MAC_BG on vs off; round 1 unless noted): can-body mean change <= 0.06 %; claim-1 upper-left
-std-dev ratio 0.83-0.88 (f840/845/852, round 2), 0.42-0.92 (f868/880); claim-2 left-half ratio 0.26-0.63 (f924-975); background mean
-outside the can between neighbouring set-ups A->B 38, B->C 27, C->D 25, D->E 40 sRGB; E->F right half 34 (warm -> cool).
-A frame edges ~170 warm pearl. Round 2: B UL 108 -> 176 sRGB, f866 top 71 -> 144, F f965/975 delivered, G whip
-streaks restored. Cost: ~2.4 s/frame at 480x270 8 spp (4.5 s for build + first frame).
+  Round-2 swatches (unchanged unless noted above):
+  A  f810-838  PEARL REEDED GLASS  backlit reeded pearl panel 1.0 m out, two warm blades in the slivers beside the can.
+  B  f839-866  PEACH + BLUSH PEARL blush-pearl satin lacquer table top (r 2.5 m) + champagne-peach lacquer block.
+  C  f867-894  SAND                sandstone-sand plaster wall (1.7 m) + a 14 cm warm light band on the right half.
+  D  f895-923  TRAVERTINE          fluted travertine columns + plaster back wall, raked from screen-left.
+  E  f924-951  CITRUS CREAM        citrus-cream plaster wall 0.65 m out + a glowing niche behind the drop.
+  F  f952-979  FROSTED GLASS       tall three-pane frosted glass screen (cool pearl-white backlight), right half.
+  G  f980-989  BRUSHED METAL       spun champagne-metal floor disc under the can for the whip-down (no blade: the
+                                   whip is the accent).
+Every object renders only inside its window (lib.show_between). Emitters are seen, never sampled (no noise, no light
+on the can's diffuse); spill is shader emission. Masked emitters (window_calm) fade to transparent.
+
+Measured round 3b (640x360 16 spp, std of the zone vs the plain-world stills in old/, same method for r2):
+claim-1 upper-left f840 / f845 / f868 / f880 = 1.38 / 1.28 / 0.93 / 0.42 (r2 1.38 / 1.28 / 0.92 / 0.42);
+claim-2 left half f924 / f950 / f965 / f975 = 0.26 / 0.37 / 0.61 / 0.47 (= r2). Cost ~2.5-6.5 s/frame at
+480x270 8 spp with other renders running.
 """
+
 import math
 
 import bmesh
@@ -90,7 +108,8 @@ ARCH_W_FR, ARCH_CROWN_SY = 0.28, 0.36
 ARCH_SPILL = 0.06
 # F: frosted glass screen
 F_COL, F_S = (1.0, 0.95, 0.90), 1.05
-F_SX0, F_SX1, F_PANES, F_MULL = 0.55, 1.10, 3, 0.012
+F_SX0, F_SX1, F_PANES, F_MULL = 0.70, 1.10, 3, 0.012
+F_DROP_DIM, F_DROP_DIM_R = 0.25, 0.06            # the screen dims -25 % around the falling drip (window radius)
 F_SPILL = 0.05
 # G: spun brushed champagne metal disc
 G_R, G_COL = 0.55, (0.82, 0.70, 0.56)
@@ -116,40 +135,56 @@ def beat(k):
 BLADE_TOP, BLADE_BOT = (0.82, 0.78, 0.72), (1.0, 0.72, 0.56)   # pearl (top of frame) -> peach (bottom)
 BLADE_SIG = 0.06                                 # gaussian sigma across the blade, in frame widths
 # per carrier gain (linear emission added at the blade's peak)
-A_BLADE, B_BLADE, E_BLADE, F_BLADE = 0.40, 0.34, 0.42, 0.34
+A_BLADE, B_BLADE, F_BLADE = 0.50, 0.45, 0.40
+A_SIG = 0.085                                    # A: wider blade (0.25 frame widths of column, critic r3)
+B_REFL, B_BLADE_BEYOND = 2.5, 0.9               # B: emitter gain (seen only in the table's coat) and depth
 # blade passes: (name, [(f, x)] screen-x track, [(f, strength)] envelope). Beat k = 361 + 14.0625 k.
 # A k33 f825.06: right -> left, full width; the can covers screen x 0.17-0.83, so the pass is shaped to hit
 #   the right sliver ON the beat, cross behind the can in a frame and exit through the left sliver.
-PASS_A = ([(823.0, 1.08), (825.06, 0.90), (826.0, 0.52), (827.0, 0.12), (828.5, -0.10)],
-          [(823.0, 0.0), (824.3, 1.0), (826.6, 1.0), (828.5, 0.0)])
+# 7-frame pass (f821.5-828.5): the right sliver carries it into the beat, it crosses behind the can at f826
+# and leaves through the left sliver (f827-828)
+PASS_A = ([(821.5, 1.16), (825.06, 0.90), (826.2, 0.55), (827.0, 0.16), (828.6, 0.04), (829.2, -0.06)],
+          [(821.5, 0.0), (822.8, 1.0), (828.2, 1.0), (829.2, 0.0)])
 PASS_B = ([(beat(35) - 2.5, 0.50), (beat(35) + 2.5, 1.15)],                       # k35 f853.2, L -> R
           [(beat(35) - 2.5, 0.0), (beat(35), 1.0), (beat(35) + 2.5, 0.0)])
-PASS_E = ([(beat(41) - 2.5, 0.50), (beat(41) + 2.5, 1.05)],                       # k41 f937.6 in the niche
-          [(beat(41) - 2.5, 0.0), (beat(41), 1.0), (beat(41) + 2.5, 0.0)])
-WIPE = [(950.0, 0.50), (955.0, 1.05)]                                             # k42 f951.6: E -> F wipe
-PASS_W = (WIPE, [(949.5, 0.0), (950.5, 1.0), (954.0, 1.0), (956.0, 0.0)])         # blade rides the wipe edge
-PASS_F = ([(beat(43) - 2.5, 0.50), (beat(43) + 2.5, 1.15)],                       # k43 f965.7 in the screen
+# (round-3 k41 E pass deleted: at f937 the can covers screen x 0.45-0.99 and the rest is claim 2's calm half,
+#  so no carrier is visible on that beat)
+WIPE = [(950.0, 0.64), (955.0, 1.05)]                                             # k42 f951.6: E -> F wipe
+PASS_W = ([(f, x - 0.05) for f, x in WIPE],                                       # blade leads the wipe edge
+          [(949.5, 0.0), (950.5, 1.0), (954.0, 1.0), (956.0, 0.0)])
+PASS_F = ([(beat(43) - 2.5, 0.68), (beat(43) + 2.5, 1.15)],                       # k43 f965.7 in the screen
           [(beat(43) - 2.5, 0.0), (beat(43), 1.0), (beat(43) + 2.5, 0.0)])
 E_SHOW_TO, F_SHOW_FROM = 956, 948
 WIPE_SOFT = 0.04
 # E: the niche is now a tall lit slot (crown z NICHE_CROWN on the wall) so it reads through all of E
 NICHE_CROWN = 0.175
 # C: FIZZ, carbonation streams rising out of the wave's far water, burst on the slap (k37 f881.3)
-FIZZ_D = 0.60                                    # bubble plane: this far beyond the can (m)
-FIZZ_SX = (0.50, 0.955)                          # streams at these screen x (f881); the can covers 0.52-0.91
-FIZZ_V = (0.008, 0.017)                          # rise speed m/frame (0.25-0.5 m/s)
-FIZZ_R = (0.0035, 0.0075)
+FIZZ_D = 0.15                                    # bubble plane: this far beyond the can (m)
+FIZZ_SX = (0.49, 0.94, 0.985)                    # streams at these screen x (f881); the can covers 0.52-0.91
+FIZZ_LEFT_FROM = 873.0                           # the left stream starts late: during the whip-in (f867-872) it
+                                                 # would sweep through claim 1's upper-left
+FIZZ_V = (0.0045, 0.0055, 0.0050)                # per-stream rise speed m/frame (0.14-0.17 m/s), constant
+FIZZ_DT = (3.0, 2.6, 2.8)                        # per-stream release interval (frames): uniform ~14 mm spacing
+FIZZ_R = (0.0030, 0.0040)
+FIZZ_GLINT = 6.0                                # rim brightness: tiny bright glints -> visible bokeh discs
 FIZZ_RIM, FIZZ_CORE = (0.95, 0.90, 0.85), (1.0, 0.72, 0.56)
 # D: SOUND-STONE, a polished travertine floor slab carved with concentric grooves (centre off-frame right),
 # resin-inlaid; each ring burst (f895, f909) sends a peach light out through the inlays from the can
-SS_PITCH, SS_DEPTH, SS_CENTRE_SXY = 0.06, 0.004, (1.30, 0.30)
-SS_LIGHT, SS_GAIN, SS_SIG = (1.0, 0.72, 0.56), 1.6, 0.035
-SS_WAVES = ((895.0, 0.035, 0.55, 9.0, 16.0, 1.0), (909.0, 0.035, 0.42, 8.0, 13.0, 0.8))  # f0, R0, grow, tau, life, amp
+SS_PITCH, SS_DEPTH = 0.06, 0.004
+SS_CENTRE_RF = (1.30, 1.60)                      # groove centre: 1.3 m right, 1.6 m ahead of D's lens (off-frame
+                                                 # right, ~1.7 m from the can): only long, gentle arcs show
+SS_LIGHT, SS_GAIN, SS_SIG, SS_GLOW = (1.0, 0.72, 0.56), 1.25, 0.05, 0.09
+SS_STONE, SS_RESIN = (0.40, 0.31, 0.25), (0.25, 0.195, 0.16)
+SS_CAN_MASK = (0.12, 0.05)                       # no lit arcs within +-0.12 window x of the can (soft 0.05)   # polished warm travertine, smoked-pearl resin
+# each burst lights the groove through the can, then two lit arcs run apart through the grooves (toward and away
+# from O) with s08's shock-ring law d = grow (1 - exp(-t / tau)); f0, d0, grow, tau, life, amp
+SS_WAVES = ((895.0, 0.0, 0.55, 9.0, 16.0, 1.0), (909.0, 0.0, 0.42, 8.0, 13.0, 0.8))
 # F: CONDENSATION, three drops on the frosted screen let go with the drip (from f952)
-F_LANES_SX = (0.66, 0.78, 0.90)
-F_LANE_Z0 = (0.130, 0.120, 0.110)
+F_LANES_SX = (0.75, 0.865, 0.98)
+F_LANE_Z0 = (0.150, 0.112, 0.075)
 F_LANE_LAG = (0.0, 2.0, 4.0)
-F_TRAVEL, F_TRAIL_W, F_DROP_R = 0.16, 0.010, 0.0065
+F_TRAVEL, F_TRAIL_W, F_DROP_R = 0.15, 0.017, 0.012
+F_D = 0.45                                       # free-standing frosted screen this far from the lens (wall 0.65)
 
 
 # ------------------------------------------------------------------ small helpers (module-local)
@@ -397,13 +432,13 @@ def _blade_vals(nt, passes, tag):
     return _kval(nt, f"BladeX_{tag}", xf, f0, f1), _kval(nt, f"BladeStr_{tag}", sf, f0, f1)
 
 
-def blade_rgb(g, xs, ss, gain):
+def blade_rgb(g, xs, ss, gain, sig=BLADE_SIG):
     """The light blade: a soft column at window x = BladeX (gaussian, sigma BLADE_SIG frame widths),
     peach at the bottom of frame -> pearl at the top, * BladeStr * gain (linear)."""
     tc = g.N.new("ShaderNodeTexCoord")
     wx, wy, _ = g.sep(tc.outputs["Window"])
     col = g.mixcol(wy, BLADE_BOT, BLADE_TOP)
-    k = g.math("MULTIPLY", g.math("MULTIPLY", g.gauss1(wx, xs, BLADE_SIG), ss), gain)
+    k = g.math("MULTIPLY", g.math("MULTIPLY", g.gauss1(wx, xs, sig), ss), gain)
     return g.scale(col, k)
 
 
@@ -524,7 +559,7 @@ def mat_lightbox(name, xl, xr, passes=None):
     col = g.vmath("MINIMUM", col, (0.9, 0.9, 0.9))
     if passes:
         xs, ss = _blade_vals(nt, passes, "A")
-        bl = blade_rgb(g, xs, ss, A_BLADE)
+        bl = blade_rgb(g, xs, ss, A_BLADE, A_SIG)
         # seen through 3 cm reeds: the column breaks into reed-wide steps (mostly lost to the f/8 blur)
         bl = g.scale(bl, g.math("ADD", 0.85, g.math("MULTIPLY", g.math("COSINE",
                      g.math("MULTIPLY", x, 2 * math.pi / 0.03)), 0.15)))
@@ -620,16 +655,13 @@ def mat_arch(name, centre_z, radius, passes=None):
     g.L.new(g.scale(rel, 1.0 / radius), gs.inputs["Vector"])
     soft = g.maprange(gs.outputs["Fac"], 0.0, 0.6, 0.85, 1.0)
     em = g.scale(ARCH_COL, g.math("MULTIPLY", soft, ARCH_S))
-    if passes:
-        xs, ss = _blade_vals(nt, passes, "E")
-        em = g.vmath("ADD", em, blade_rgb(g, xs, ss, E_BLADE))
     fade = g.math("MULTIPLY", window_calm(g, *CALM_E), wipe_mask(g, nt, False, "E"))
     _emission_out(nt, em, fade=fade)
     _no_light_sampling(m)
     return m
 
 
-def mat_frosted(name, x0, x1, z1, passes=None, lanes=None):
+def mat_frosted(name, x0, x1, z1, passes=None, lanes=None, drop_track=None):
     """F: backlit frosted-glass screen, F_PANES panes between x0..x1 with thin mullions; brighter towards the top,
     fine acid-etch stipple, slight per-pane tone shift (cool pearl).
     Round 3: it wipes in from the left behind the k42 blade (window x < WipeX), carries the k43 blade, and
@@ -662,18 +694,36 @@ def mat_frosted(name, x0, x1, z1, passes=None, lanes=None):
             tr = g.math("MULTIPLY", tw, tz)
             dz = g.math("DIVIDE", g.math("SUBTRACT", z, zh), 1.35)
             rr = g.math("SQRT", g.math("ADD", g.math("MULTIPLY", ax, ax), g.math("MULTIPLY", dz, dz)))
-            hd = g.maprange(rr, F_DROP_R * 0.75, F_DROP_R, 1.0, 0.0)
+            hd = g.maprange(rr, F_DROP_R * 0.80, F_DROP_R, 1.0, 0.0)
+            # a bead on backlit frosted glass is a little lens: it flips the light, so its upper part is dark
+            # (the dim lamp-box interior) and its lower part a bright crescent; total internal reflection
+            # darkens its rim. Three tones, each >= 4 mm, so they survive the ~8 mm blur.
+            low = g.math("MULTIPLY", hd, g.maprange(z, g.math("ADD", zh, F_DROP_R * 0.10),
+                                                    g.math("SUBTRACT", zh, F_DROP_R * 0.45), 0.0, 1.0,
+                                                    interp="SMOOTHSTEP"))
+            ring = g.math("MULTIPLY", hd, g.maprange(rr, F_DROP_R * 0.55, F_DROP_R * 0.85, 0.0, 1.0))
             trail_all = tr if trail_all is None else g.math("MAXIMUM", trail_all, tr)
             head_all = hd if head_all is None else g.math("MAXIMUM", head_all, hd)
-        clear = g.math("MAXIMUM", trail_all, head_all)
+            low_all = low if i == 0 else g.math("MAXIMUM", low_all, low)
+            ring_all = ring if i == 0 else g.math("MAXIMUM", ring_all, ring)
         # cleared glass shows the warm lamp-box interior (darker, warmer than the diffuser)
-        em = g.mixcol(g.math("MULTIPLY", clear, 0.85), em, (0.62, 0.50, 0.42))
-        # each drop head is a tiny lens: a bright meniscus rim (the lamp, refracted)
-        rim = g.math("MULTIPLY", head_all, g.math("SUBTRACT", 1.0, g.maprange(head_all, 0.4, 1.0, 0.0, 1.0)))
-        em = g.vmath("ADD", em, g.scale((1.0, 0.92, 0.84), g.math("MULTIPLY", rim, 0.55)))
+        em = g.mixcol(g.math("MULTIPLY", trail_all, 0.85), em, (0.50, 0.40, 0.33))
+        em = g.mixcol(g.math("MULTIPLY", head_all, 0.95), em, (0.30, 0.24, 0.20))     # dark upper body
+        em = g.mixcol(g.math("MULTIPLY", low_all, 0.95), em, (0.98, 0.93, 0.86))      # bright lower crescent
+        em = g.mixcol(g.math("MULTIPLY", ring_all, 0.75), em, (0.16, 0.13, 0.11))     # dark TIR rim
     if passes:
         xs, ss = _blade_vals(nt, passes, "F")
         em = g.vmath("ADD", em, blade_rgb(g, xs, ss, F_BLADE))
+    if drop_track is not None:                   # the falling drip stays the highest-contrast element:
+        fA, fB, fx, fy = drop_track              # the screen dims -25 % in a soft disc around it
+        dxs = _kval(nt, "F_DripSX", fx, fA, fB, step=1.0)
+        dys = _kval(nt, "F_DripSY", fy, fA, fB, step=1.0)
+        wx, wy, _ = g.sep(g.N.new("ShaderNodeTexCoord").outputs["Window"])
+        ddx = g.math("SUBTRACT", wx, dxs)
+        ddy = g.math("MULTIPLY", g.math("SUBTRACT", wy, dys), 9.0 / 16.0)
+        dd = g.math("SQRT", g.math("ADD", g.math("MULTIPLY", ddx, ddx), g.math("MULTIPLY", ddy, ddy)))
+        em = g.scale(em, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", F_DROP_DIM,
+                                                       g.gauss1(dd, 0.0, F_DROP_DIM_R))))
     fade = g.math("MULTIPLY", window_calm(g, *CALM_E), wipe_mask(g, nt, True, "F"))
     _emission_out(nt, em, fade=fade)
     _no_light_sampling(m)
@@ -686,14 +736,16 @@ def mat_bubble(name):
     nt = m.node_tree; g = _G(nt)
     lw = g.N.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
     f = lw.outputs["Facing"]
-    rim = g.math("MULTIPLY", f, f)
-    col = g.vmath("ADD", g.scale(FIZZ_RIM, g.math("MULTIPLY", rim, 0.8)), g.scale(FIZZ_CORE, 0.15))
-    _emission_out(nt, col, fade=g.maprange(f, 0.0, 1.0, 0.40, 1.0))
+    rim = g.maprange(f, 0.55, 0.9, 0.0, 1.0, interp="SMOOTHSTEP")
+    # a carbonation bubble is a tiny lens: a thin bright meniscus rim + a pin glint; defocused, its light
+    # spreads into a soft bokeh disc (the energy, not the size, decides whether it reads)
+    col = g.vmath("ADD", g.scale(FIZZ_RIM, g.math("MULTIPLY", rim, FIZZ_GLINT)), g.scale(FIZZ_CORE, 0.35))
+    _emission_out(nt, col, fade=g.maprange(f, 0.0, 1.0, 0.55, 1.0))
     _no_light_sampling(m)
     return m
 
 
-def mat_soundstone(name, O, wave_fns, f0, f1):
+def mat_soundstone(name, O, wave_fns, f0, f1, canx_fn=None):
     """D: SOUND-STONE. Polished travertine slab carved with concentric V-grooves (pitch SS_PITCH, depth SS_DEPTH)
     around O (off-frame right, so only arcs show), each groove inlaid with pale resin. Light: every ring burst
     sends a peach light out from the can through the inlays (a circle of lit arc-segments riding with s08's
@@ -713,30 +765,42 @@ def mat_soundstone(name, O, wave_fns, f0, f1):
     q = g.math("FRACT", g.math("DIVIDE", r, SS_PITCH))
     aq = g.math("ABSOLUTE", g.math("SUBTRACT", q, 0.5))          # 0 at the groove centre, 0.5 mid-land
     gv = g.maprange(aq, 0.0, 0.11, 1.0, 0.0)                      # V profile, ~13 mm wide
-    inlay = g.maprange(aq, 0.028, 0.040, 1.0, 0.0, interp="SMOOTHSTEP")   # ~4 mm resin line
+    # hand-poured resin: soft edge, width wandering +-30 % along the groove, some lines nearly fade out
+    wv = g.maprange(g.noise(g.scale(o, 1.0), 3.5, 2.0), 0.3, 0.7, 0.7, 1.3)
+    inlay = g.maprange(g.math("MULTIPLY", aq, wv), 0.02, 0.06, 1.0, 0.0, interp="SMOOTHSTEP")
+    inlay = g.math("MULTIPLY", inlay, g.maprange(g.noise(g.scale(o, 1.0), 1.2, 1.0), 0.3, 0.7, 0.55, 1.0))
     # stone: soft travertine mottling + bedding veins along the slab
     nz = g.noise(o, 3.0, 3.0)
     mpv = g.N.new("ShaderNodeMapping"); mpv.inputs["Scale"].default_value = (1.0, 12.0, 1.0)
     g.L.new(o, mpv.inputs["Vector"])
     vein = g.maprange(g.noise(mpv.outputs["Vector"], 2.5, 4.0), 0.35, 0.65, 0.95, 1.04)
     kst = g.math("MULTIPLY", g.maprange(nz, 0.3, 0.7, 0.95, 1.04), vein)
-    stone = g.scale(TRAV, g.math("MULTIPLY", kst, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", gv, 0.10))))
-    base = g.mixcol(inlay, stone, (0.70, 0.64, 0.58))
+    stone = g.scale(SS_STONE, g.math("MULTIPLY", kst, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", gv, 0.12))))
+    base = g.mixcol(inlay, stone, SS_RESIN)
     g.L.new(base, b.inputs["Base Color"])
-    bump = g.N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.4
+    # the resin is satin, not polished: the lines read darker than the stone, never as bright strokes
+    g.L.new(g.maprange(inlay, 0.0, 1.0, 0.16, 0.50), b.inputs["Roughness"])
+    g.L.new(g.maprange(inlay, 0.0, 1.0, 0.35, 0.0), b.inputs["Coat Weight"])
+    bump = g.N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.18
     bump.inputs["Distance"].default_value = SS_DEPTH
     g.L.new(g.math("SUBTRACT", 1.0, gv), bump.inputs["Height"])
     g.L.new(bump.outputs["Normal"], b.inputs["Normal"])
     g.L.new(bump.outputs["Normal"], b.inputs["Coat Normal"])
-    # light wave(s) out from the can (origin) through the inlays
-    rc = g.vmath("LENGTH", g.vmath("MULTIPLY", o, (1.0, 1.0, 0.0)))
+    # light wave(s): from the groove through the can (r = |O|), two lit arcs run apart through the inlays
+    rc = g.math("ABSOLUTE", g.math("SUBTRACT", r, Vector((O.x, O.y)).length))
     lit = None
     for RR, AA in waves:
         w = g.math("MULTIPLY", g.gauss1(rc, RR, SS_SIG), AA)
         lit = w if lit is None else g.math("ADD", lit, w)
-    em = g.vmath("ADD", g.scale(base, 0.07),
+    if canx_fn is not None:                      # never a lit line behind the can / logo
+        cx = _kval(nt, "SS_CanX", canx_fn, f0, f1, step=1.0)
+        wx, _, _ = g.sep(g.N.new("ShaderNodeTexCoord").outputs["Window"])
+        dx = g.math("ABSOLUTE", g.math("SUBTRACT", wx, cx))
+        lit = g.math("MULTIPLY", lit, g.maprange(dx, SS_CAN_MASK[0], SS_CAN_MASK[0] + SS_CAN_MASK[1], 0.0, 1.0,
+                                                 interp="SMOOTHSTEP"))
+    em = g.vmath("ADD", g.scale(base, 0.0),
                  g.scale(SS_LIGHT, g.math("MULTIPLY", lit, g.math("ADD", g.math("MULTIPLY", inlay, SS_GAIN),
-                                                                 g.math("MULTIPLY", gv, 0.10)))))
+                                                                 g.math("MULTIPLY", gv, SS_GLOW)))))
     g.L.new(em, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
     _no_light_sampling(m)
@@ -876,7 +940,39 @@ def build_B(ctx, coll, a, b, fs, sfx, sh):
     fl.data.materials.append(mat_pearl_floor(f"MAT_BG_Swatch_BlushPearl{sfx}"))
     fl.location = (0.0, 0.0, 0.0002)
     fl.visible_diffuse = False; fl.visible_shadow = False
-    return [o, fl]
+    bl = build_B_blade(ctx, coll, a, b, fs, sfx)
+    # light linking: the blade card is seen (camera / glossy) only by the table coat and the lacquer block,
+    # never in the hero can's metal or the drink (round-3 critic: it flooded the lid at f853)
+    recv = bpy.data.collections.new(P + f"B_BladeReceivers{sfx}")
+    for ob in (o, fl):
+        recv.objects.link(ob)
+    bl.light_linking.receiver_collection = recv
+    return [o, fl, bl]
+
+
+def build_B_blade(ctx, coll, a, b, fs, sfx):
+    """B k35: the light blade stands behind the lacquer block, beyond the table's visible edge (the camera looks
+    down 20-32 deg, so the blade itself is never in frame): it is seen as its long reflection sweeping across
+    the blush lacquer table top, left to right through the right half (and inside the block itself)."""
+    Pc, fh, rh = cam_basis(ctx, fs)
+    sc = ctx.sc; keep = sc.frame_current; sc.frame_set(fs)
+    canw = ctx.can.matrix_world.translation.copy()
+    sc.frame_set(keep)
+    dcan = (Vector((canw.x, canw.y, 0.0)) - Vector((Pc.x, Pc.y, 0.0))).dot(fh)
+    c = Pc + fh * (dcan + B_BLADE_BEYOND)
+    c.z = 0.0
+    xm = _x_on_plane(ctx, fs, 0.80, 0.5, c, fh, rh)
+    m = _newmat(f"MAT_BG_Swatch_BladeB{sfx}")
+    nt = m.node_tree; g = _G(nt)
+    xs, ss = _blade_vals(nt, [PASS_B], "BR")
+    # additive (transparent + emission): with the blade off it is invisible, so the table's reflections of the
+    # taupe world (claim 1's upper-left) are exactly as before
+    _emission_out(nt, g.scale(blade_rgb(g, xs, ss, B_REFL), window_calm(g, *CALM_B)), additive=True)
+    _no_light_sampling(m)
+    o = _card(coll, P + f"B_Blade{sfx}", 2.4, 1.4, c + rh * xm, fh, rh, m)
+    _emitter_vis(o)
+    print(f"BG4 B blade: vertical light blade {dcan + B_BLADE_BEYOND:.2f} m from the lens (reflection only)")
+    return o
 
 
 def build_C(ctx, coll, a, b, fs, sfx, sh):
@@ -923,25 +1019,26 @@ def build_fizz(ctx, coll, a, b, fs, sfx):
     t0s, t1s = a - 30.0, b
     drops = []
     for si, ft in enumerate(feet):
-        t = t0s + rn.uniform(0, 1.5)
+        # one nucleation site per stream: constant rise speed and release interval -> evenly spaced beads in a
+        # clean vertical line (only a +-0.6 mm jitter so it is not mechanical)
+        t = (FIZZ_LEFT_FROM if si == 0 else t0s) + rn.uniform(0, 1.0)
+        v, dt = FIZZ_V[si % len(FIZZ_V)], FIZZ_DT[si % len(FIZZ_DT)]
         while t < t1s:
-            v = rn.uniform(*FIZZ_V)
-            p = ft + rh * rn.uniform(-0.003, 0.003) + fh * rn.uniform(-0.01, 0.01) + Z * 0.004
-            drops.append(dict(p=tuple(p), v=(rh.x * rn.uniform(-2e-4, 2e-4), rh.y * rn.uniform(-2e-4, 2e-4), v),
-                              t0=t, life=34.0, r=rn.uniform(*FIZZ_R)))
-            t += rn.uniform(1.2, 2.6)
+            p = ft + rh * rn.uniform(-0.0006, 0.0006) + Z * 0.004
+            drops.append(dict(p=tuple(p), v=(0.0, 0.0, v), t0=t, life=60.0, r=rn.uniform(*FIZZ_R)))
+            t += dt
     mat = mat_bubble(f"MAT_BG_Swatch_FizzBubble{sfx}")
-    st = s08.ballistic_drops(P + f"C_Fizz{sfx}", drops, mat, gravity=0.00012, stretch=0.0, subdiv=2)
+    st = s08.ballistic_drops(P + f"C_Fizz{sfx}", drops, mat, gravity=0.00001, stretch=0.0, subdiv=2)
     burst = []
     fb = beat(37)
     for i in range(25):
         ft = feet[i % len(feet)]
-        p = ft + rh * rn.uniform(-0.025, 0.025) + fh * rn.uniform(-0.02, 0.02) + Z * 0.004
+        p = ft + rh * rn.uniform(-0.006, 0.006) + Z * 0.004
         sp = rn.uniform(0.6, 1.0) * 0.020
-        lat = rn.uniform(-0.002, 0.002)
+        lat = rn.uniform(-0.0006, 0.0006)
         burst.append(dict(p=tuple(p), v=(rh.x * lat, rh.y * lat, sp), t0=fb + rn.uniform(-0.3, 2.5), life=20.0,
-                          r=rn.uniform(0.0025, 0.0060)))
-    bu = s08.ballistic_drops(P + f"C_FizzBurst{sfx}", burst, mat, gravity=0.00025, stretch=0.0, subdiv=2)
+                          r=rn.uniform(0.0015, 0.0030)))
+    bu = s08.ballistic_drops(P + f"C_FizzBurst{sfx}", burst, mat, gravity=0.00025, stretch=0.0, subdiv=1)
     out = []
     for o in (st, bu):
         for cl in list(o.users_collection):
@@ -988,8 +1085,10 @@ def build_D(ctx, coll, a, b, fs, sfx, sh):
 def build_soundstone(ctx, coll, a, b, fs, sfx):
     """D SOUND-STONE floor slab (r 2.5 m) under the can; groove centre = the floor point seen at screen
     SS_CENTRE_SXY on the cut's first frame (off-frame right: only arcs)."""
-    o_, d_ = screen_ray(ctx, a + 1, *SS_CENTRE_SXY)
-    O = hit_plane(o_, d_, Vector((0.0, 0.0, 0.0)), Z)
+    Pc, fh, rh = cam_basis(ctx, a + 1)
+    O = Pc + rh * SS_CENTRE_RF[0] + fh * SS_CENTRE_RF[1]
+    O.z = 0.0
+    print(f"BG4 D sound-stone: centre at screen {to_screen(ctx, a + 1, O)}")
     print(f"BG4 D sound-stone: groove centre ({O.x:+.3f}, {O.y:+.3f}), {O.length:.2f} m from the can")
     me = _disc_mesh(P + f"D_SoundStone{sfx}", 2.5)
     o = _obj(coll, P + f"D_SoundStone{sfx}", me)
@@ -1006,7 +1105,14 @@ def build_soundstone(ctx, coll, a, b, fs, sfx):
                 return 0.0
             return amp * (1.0 - (t / life) ** 1.5) * min(1.0, (t + 0.5) / 1.0)
         fns.append((rf, af))
-    me.materials.append(mat_soundstone(f"MAT_BG_Swatch_SoundStone{sfx}", Vector((O.x, O.y, 0.0)), fns, a, b))
+    can = ctx.can
+    cxs = {}
+    for f in range(a - 1, b + 2):
+        ctx.sc.frame_set(f)
+        cxs[f] = to_screen(ctx, f, can.matrix_world @ Vector((0.0, 0.0, 0.08)))[0]
+    print("BG4 D can screen x: " + " ".join(f"f{f}:{cxs[f]:.2f}" for f in (a, a + 4, a + 14, b - 1)))
+    me.materials.append(mat_soundstone(f"MAT_BG_Swatch_SoundStone{sfx}", Vector((O.x, O.y, 0.0)), fns, a, b,
+                                       canx_fn=lambda f: cxs.get(int(round(f)), 0.5)))
     o.visible_diffuse = False; o.visible_shadow = False
     return o
 
@@ -1045,7 +1151,7 @@ def build_E(ctx, coll, a, b, fs, sfx, sh):
     print(f"BG4 E: wall {E_D} m, frame {fw:.3f} m wide; arch x {AX:+.3f} hw {HW:.3f} crown z {crown:.3f} "
           f"(drop screen x {sxd:.2f})")
     am = _arch_mesh(P + f"E_Arch{sfx}", hw=HW, spring=SPRING, n=16)
-    am.materials.append(mat_arch(f"MAT_BG_Swatch_Arch{sfx}", SPRING, HW * 1.6, passes=[PASS_E]))
+    am.materials.append(mat_arch(f"MAT_BG_Swatch_Arch{sfx}", SPRING, HW * 1.6))
     ar = _obj(coll, P + f"E_Arch{sfx}", am)
     ar.matrix_world = _frame(c, fh, rh) @ Matrix.Translation((AX, 0.0, 0.0))
     _emitter_vis(ar)
@@ -1064,16 +1170,31 @@ def build_E(ctx, coll, a, b, fs, sfx, sh):
 
 def build_F(ctx, coll, a, b, fs, sfx, sh):
     (c, fh, rh, fw_), w = _cream_wall(ctx, coll, fs, sfx, sh)
+    # round 3: a free-standing frosted screen F_D from the lens (in front of the cream wall) so the
+    # condensation drops on it read through the f/4.5 blur (8 % of frame instead of 15 %)
+    cF = c - fh * (E_D - F_D)
+    x0 = _x_on_plane(ctx, fs, F_SX0, 0.6, cF, fh, rh)
+    x1 = _x_on_plane(ctx, fs, F_SX1, 0.6, cF, fh, rh)
+    z1 = 0.32
+    print(f"BG4 F: frosted screen x {x0:+.3f}..{x1:+.3f}, {F_D} m from the lens (from f{fs})")
+    lanes = _condensation_lanes(ctx, cF, fh, rh, b)
+    track = {}
+    for f in range(F_SHOW_FROM - 1, b + 2):
+        ctx.sc.frame_set(f)
+        ob = bpy.data.objects.get("FX_S8_DripBead" if f < s08.DETACH_F else "FX_S8_DripFall")
+        track[f] = to_screen(ctx, f, ob.matrix_world.translation.copy()) if ob is not None else (-1.0, -1.0)
+    print("BG4 F drip screen: " + " ".join(f"f{f}:({track[f][0]:.2f},{track[f][1]:.2f})"
+                                           for f in (950, 953, 960, 966, 975) if f in track))
+    dtr = (F_SHOW_FROM - 1, b + 1, lambda f: track.get(int(round(f)), (-1, -1))[0],
+           lambda f: track.get(int(round(f)), (-1, -1))[1])
+    gm = _quad_mesh(P + f"F_Frosted{sfx}", x0, x1, 0.0, z1, y=0.0,
+                    mat=mat_frosted(f"MAT_BG_Swatch_Frosted{sfx}", x0, x1, z1, passes=[PASS_W, PASS_F], lanes=lanes,
+                                    drop_track=dtr))
+    gl = _obj(coll, P + f"F_Frosted{sfx}", gm)
+    gl.matrix_world = _frame(cF, fh, rh)
+    _emitter_vis(gl)
     x0 = _x_on_plane(ctx, fs, F_SX0, 0.6, c, fh, rh)
     x1 = _x_on_plane(ctx, fs, F_SX1, 0.6, c, fh, rh)
-    z1 = 0.32
-    print(f"BG4 F: frosted screen x {x0:+.3f}..{x1:+.3f} on the cream wall (from f{fs})")
-    lanes = _condensation_lanes(ctx, c, fh, rh, b)
-    gm = _quad_mesh(P + f"F_Frosted{sfx}", x0, x1, 0.0, z1, y=-0.004,
-                    mat=mat_frosted(f"MAT_BG_Swatch_Frosted{sfx}", x0, x1, z1, passes=[PASS_W, PASS_F], lanes=lanes))
-    gl = _obj(coll, P + f"F_Frosted{sfx}", gm)
-    gl.matrix_world = _frame(c, fh, rh)
-    _emitter_vis(gl)
     cx, hw = (x0 + x1) / 2, (x1 - x0) / 2
     hm = _quad_mesh(P + f"F_Halo{sfx}", x0 - 0.25, x1 + 0.1, 0.0, z1 + 0.15, y=-0.002,
                     mat=mat_halo(f"MAT_BG_Swatch_FrostedSpill{sfx}", (0.95, 0.92, 0.90), cx, z1 * 0.6, hw * 1.5, z1,

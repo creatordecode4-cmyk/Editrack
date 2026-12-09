@@ -18,7 +18,11 @@ frost on the glass sheds in a slower expanding ring (a second, slower break) wit
 ridge, a refraction lip and shed flakes, so the barrier breaks in two layers. In the 0.1x hang the
 ring's edge creeps across the left of frame, seen in slices between the blades, and the warm field
 glows behind the can. f361 alone is a +12 % flash on the frost. In the 1.6x ramp / crane-up the
-outer blades half-close again (76 -> 45 deg) and frost re-forms from the edges.
+blades away from the can close back to ~18 deg (a calm, near-shut louvre face) and frost re-forms from
+the edges. r3b (critic fixes): paler stone with stronger strata, uneven settle angles (76 +/- 6 deg), warm
+pearl frost with low-amplitude texture, a crisp meniscus wipe edge (lens + dark rim + bead necklace + 5 cm
+lip), a wider can dip on glass and stone with BeyondGain capped at 0.8 to f372, and in shot 4 a
+pearl-white frost layer with a bright crackle line (with local headroom above the field ceiling).
 
 Light hygiene / cost: everything is PRE-LIT emission (camera / glossy / transmission rays only, never
 sampled, no diffuse / shadow visibility): the can rig is untouched, no noise, the floor reflects the
@@ -65,25 +69,27 @@ WASH_KEYS = [(300, WASH_E), (BOOM - 1, WASH_E), (BOOM, WASH_E * 45 / 27), (BOOM 
 WASH_RGB = (1.0, 0.91, 0.82)
 WASH_A2, WASH_K, WASH_KNEE = 0.8, 1.09, 0.35
 PRELIT = os.environ.get("MAC_BG2_LIT", "prelit") != "bsdf"
-FILL, FILL_RGB = 0.22, (1.0, 0.95, 0.90)
-FIN_RGB = (0.62, 0.52, 0.43)
+FILL, FILL_RGB = 0.30, (1.0, 0.95, 0.90)
+FIN_RGB = (0.74, 0.66, 0.58)                    # pale honed travertine (r3b: not dark dowels)
 TINT_V = 0.03
 HAZE_RGB = (0.33, 0.20, 0.15)
 HAZE_D = (2.0, 6.0, 0.06, 0.20)
 VFALL = (1.8, 5.8, 1.0, 0.82)
 RELIEF = 0.8                                   # blade facets read (flat honed louvres, not round posts)
-RELIEF_KEYS = {4: [(300, RELIEF)], 5: [(360, RELIEF), (450, RELIEF), (470, 0.35), (479, 0.35)]}
+RELIEF_KEYS = {4: [(300, RELIEF)], 5: [(360, RELIEF), (450, RELIEF), (475, 0.2), (479, 0.2)]}
 EXPO = {4: [(300, 1.0)], 5: [(360, 1.0), (366, 1.0), (380, 0.82), (479, 0.82)]}
 
 # beyond-the-barrier field B(z) (linear, before CAL): warm horizon low, pearl higher up
 B_RAMP = [(0.0, (1.0, 0.74, 0.52)), (0.6, (1.0, 0.79, 0.59)), (2.5, (0.86, 0.81, 0.75)), (7.0, (0.74, 0.71, 0.67))]
 B_HORIZON = (0.55, 0.25, 0.15)                 # centre z, width, +15 %
 CAL = 0.62                                     # clear field -> ~sRGB 175-190 under PBR Neutral
-FROST_RGB = (0.86, 0.82, 0.78)
+FROST_RGB = (0.93, 0.85, 0.77)                # warm pearl condensation, not grey smoke
 FROST_MIX, FROST_K = 0.65, 0.76
 SPILL_K = 0.35
-CAN_DIP, CAN_DIP_W = 0.35, math.radians(8.0)
+CAN_DIP, CAN_DIP_W = 0.50, math.radians(12.0)
+PEARL_RGB = (1.0, 0.965, 0.915)                # shot 4: frost reads pale pearl-white against the warm field
 CLAMP = 0.80
+PEARL_K = 0.92
 GLASS_CLAMP = 0.62                             # the glass never outshines the can's lit body (~sRGB 205 max)
 
 
@@ -282,11 +288,11 @@ def mat_blade(name, K):
     cs = g.m("SUBTRACT", g.m("MULTIPLY_ADD", nzv.outputs["Fac"], 3.0, g.m("MULTIPLY", cs, 0.35)), 1.5)
     nz2 = N.new("ShaderNodeTexNoise"); nz2.inputs["Scale"].default_value = 9.0; nz2.inputs["Detail"].default_value = 4.0
     L(tc.outputs["Object"], nz2.inputs["Vector"])
-    k = g.m("MULTIPLY", g.mr(cs, -1.0, 1.0, 0.955, 1.025, clamp=False), g.m("MULTIPLY_ADD", nz2.outputs["Fac"], 0.05, 0.975))
+    k = g.m("MULTIPLY", g.mr(cs, -1.0, 1.0, 0.92, 1.06, clamp=False), g.m("MULTIPLY_ADD", nz2.outputs["Fac"], 0.05, 0.975))
     mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (18.0, 18.0, 45.0)
     L(tc.outputs["Object"], mp.inputs["Vector"])
     vo = N.new("ShaderNodeTexVoronoi"); L(mp.outputs["Vector"], vo.inputs["Vector"])
-    k = g.m("MULTIPLY", k, g.mr(vo.outputs["Distance"], 0.06, 0.20, 0.88, 1.0))
+    k = g.m("MULTIPLY", k, g.mr(vo.outputs["Distance"], 0.06, 0.20, 0.80, 1.0))
     oi = N.new("ShaderNodeObjectInfo")
     k = g.m("MULTIPLY", k, g.m("MULTIPLY_ADD", oi.outputs["Random"], 2 * TINT_V, 1.0 - TINT_V))
     albedo = g.sc(FIN_RGB, k)
@@ -327,6 +333,11 @@ def mat_blade(name, K):
     grad = g.mr(rr, R_FIN - 0.11, R_FIN + 0.11, 0.15, 1.0, smooth=True)
     spill = g.sc(_beyond(g, z), g.m("MULTIPLY", g.m("MULTIPLY", g.m("MULTIPLY", side, grad), sg), SPILL_K * CAL * 1.6))
     col = g.v("ADD", col, g.v("MULTIPLY", spill, g.v("ADD", albedo, (0.35, 0.35, 0.35))))
+    # flagged wash behind the can (shot 5): the stone right behind the hero sits a step darker
+    dphi = g.m("DIVIDE", g.m("SUBTRACT", phi, g.val("CanBearingF", K["CanBearingF"])), CAN_DIP_W)
+    dzz = g.m("DIVIDE", g.m("SUBTRACT", z, g.val("CanZF", K["CanZF"])), g.val("CanZR", K["CanZR"]))
+    canm = g.mr(g.m("SQRT", g.m("MULTIPLY_ADD", dphi, dphi, g.m("MULTIPLY", dzz, dzz))), 1.1, 0.45, smooth=True)
+    col = g.sc(col, g.m("MULTIPLY_ADD", canm, g.m("MULTIPLY", g.val("BladeDip", K["BladeDip"]), -1.0), 1.0))
     N.remove(b)
     _emission_out(g, _look_post(g, z, col, expo))
     return m
@@ -359,19 +370,21 @@ def mat_glass(name, K, C):
     d = g.v("LENGTH", rel, out="Value")
     dr = g.m("SUBTRACT", d, wipe_r)
     relz = N.new("ShaderNodeSeparateXYZ"); L(rel, relz.inputs[0])
-    lip = g.m("MULTIPLY", g.m("MULTIPLY", g.m("DIVIDE", relz.outputs["Z"], g.m("MAXIMUM", d, 0.01)), 0.02), g.gauss(dr, 0.0, 0.05))
+    lip = g.m("MULTIPLY", g.m("MULTIPLY", g.m("DIVIDE", relz.outputs["Z"], g.m("MAXIMUM", d, 0.01)), 0.05), g.gauss(dr, 0.0, 0.05))
     zb = g.m("ADD", z, lip)                                           # refraction lip bends the horizon
     B = g.sc(_beyond(g, zb), CAL)
     # can dip: soft ellipse around the can's backing point (bearing CanBearing, height CanZ)
     dphi = g.m("DIVIDE", g.m("SUBTRACT", phi, canb), CAN_DIP_W)
     dzz = g.m("DIVIDE", g.m("SUBTRACT", z, canz), canzr)
     e = g.m("SQRT", g.m("MULTIPLY_ADD", dphi, dphi, g.m("MULTIPLY", dzz, dzz)))
-    canm = g.mr(e, 1.0, 0.5, smooth=True)
+    canm = g.mr(e, 1.1, 0.45, smooth=True)
     dip = g.m("MULTIPLY_ADD", canm, -CAN_DIP, 1.0)
     clear_col = g.sc(B, g.m("MULTIPLY", beyond_g, dip))
     # ---- frosted layer
     gg = g.m("MAXIMUM", glass_g, g.m("MULTIPLY", canm, col_g))       # inhale: only the can column holds
-    frost = g.sc(g.vmix(FROST_MIX, B, FROST_RGB), g.m("MULTIPLY", g.m("MULTIPLY", gg, dip), FROST_K))
+    pearl = g.val("Pearl", K["Pearl"])
+    frost = g.sc(g.vmix(pearl, g.sc(g.vmix(FROST_MIX, B, FROST_RGB), FROST_K), g.sc(PEARL_RGB, PEARL_K)),
+                 g.m("MULTIPLY", gg, dip))
     # fern crystals: warped Voronoi edges, feathered by distorted wave bands
     wn = N.new("ShaderNodeTexNoise"); wn.inputs["Scale"].default_value = 3.0; L(uz, wn.inputs["Vector"])
     warp = g.v("ADD", uz, g.sc(g.v("SUBTRACT", wn.outputs["Color"], (0.5, 0.5, 0.5)), 0.25))
@@ -387,13 +400,13 @@ def mat_glass(name, K, C):
     # frost "flowers": soft rosettes of denser crystal (20-35 cm), the scale that survives the lens blur
     ro = N.new("ShaderNodeTexVoronoi"); ro.voronoi_dimensions = "2D"; ro.feature = "DISTANCE_TO_EDGE"
     ro.inputs["Scale"].default_value = 3.2; L(warp, ro.inputs["Vector"])
-    fern = g.m("ADD", fern, g.mr(ro.outputs["Distance"], 0.0, 0.22, 0.55, 0.0, smooth=True))
+    fern = g.m("ADD", fern, g.mr(ro.outputs["Distance"], 0.0, 0.22, 0.25, 0.0, smooth=True))
     gn = N.new("ShaderNodeTexNoise"); gn.inputs["Scale"].default_value = 40.0; gn.inputs["Detail"].default_value = 3.0
     L(uz, gn.inputs["Vector"])
     gn2 = N.new("ShaderNodeTexNoise"); gn2.inputs["Scale"].default_value = 2.2; gn2.inputs["Detail"].default_value = 2.0
     L(uz, gn2.inputs["Vector"])
     tex = g.m("ADD", g.m("MULTIPLY_ADD", fern, 0.32, g.m("MULTIPLY_ADD", gn.outputs["Fac"], 0.06, 0.97)),
-              g.m("MULTIPLY", g.m("SUBTRACT", gn2.outputs["Fac"], 0.5), 0.40))
+              g.m("MULTIPLY", g.m("SUBTRACT", gn2.outputs["Fac"], 0.5), 0.12))
     frost = g.sc(frost, tex)
     # condensation beads: Voronoi cells (7 / m), 55 % hold a bead of radius 1.2-3 cm
     bv = N.new("ShaderNodeTexVoronoi"); bv.voronoi_dimensions = "2D"; bv.inputs["Scale"].default_value = 7.0; bv.inputs["Randomness"].default_value = 0.9
@@ -416,9 +429,11 @@ def mat_glass(name, K, C):
     front = g.m("ADD", frost_h, g.m("MULTIPLY", g.m("SUBTRACT", fn.outputs["Fac"], 0.5), 0.24))
     dz_f = g.m("SUBTRACT", z, front)
     fmask = g.mr(dz_f, 0.012, -0.012, smooth=True)                     # 1 below the front
-    crk = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dz_f, -0.02, 0.035), crackle), 0.95)
+    crk = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dz_f, -0.02, 0.02), crackle), 1.6)
     crk = g.m("MULTIPLY", crk, g.mr(fern, 0.0, 0.5, 0.6, 1.0))
-    frost = g.v("ADD", frost, g.sc((0.98, 0.93, 0.88), g.m("MULTIPLY", crk, g.m("MULTIPLY", gg, CAL))))
+    frost = g.v("ADD", frost, g.sc((0.98, 0.95, 0.91), g.m("MULTIPLY", crk, g.m("MULTIPLY", gg, CAL))))
+    # the crackle line is a thin transient glint: allow it local headroom above the field ceiling
+    glass_clamp = g.m("MULTIPLY_ADD", g.m("MINIMUM", crk, 1.0), 0.22, GLASS_CLAMP)
     # ---- shot 5 wipe: clear inside WipeR (and inside the re-forming limit Rmax)
     rn = N.new("ShaderNodeTexNoise"); rn.inputs["Scale"].default_value = 1.4; rn.inputs["Detail"].default_value = 3.0
     L(uz, rn.inputs["Vector"])
@@ -429,17 +444,17 @@ def mat_glass(name, K, C):
     d = g.m("ADD", d, g.m("MULTIPLY", g.m("SUBTRACT", rw.outputs["Fac"], 0.5), 0.16))
     dr = g.m("SUBTRACT", d, wipe_r)
     keep = g.mr(dm, g.m("SUBTRACT", rmax, 0.5), rmax, 1.0, 0.0, smooth=True)
-    cw = g.m("MULTIPLY", g.mr(d, g.m("SUBTRACT", wipe_r, 0.04), g.m("ADD", wipe_r, 0.02), 1.0, 0.0, smooth=True), keep)
+    cw = g.m("MULTIPLY", g.mr(d, g.m("SUBTRACT", wipe_r, 0.015), g.m("ADD", wipe_r, 0.01), 1.0, 0.0, smooth=True), keep)
     clear = g.m("MAXIMUM", g.m("SUBTRACT", 1.0, fmask), cw)
     out = g.vmix(clear, frost, clear_col)
     # pushed-water ridge (lens: bright lower crescent, dark rim just outside) and refraction lip
     low = g.mr(g.m("DIVIDE", relz.outputs["Z"], g.m("MAXIMUM", d, 0.01)), 0.3, -0.8, 0.55, 1.0)
-    lens = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dr, -0.02, 0.045), g.m("MULTIPLY", low, 0.60)), keep)
-    ridge = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dr, 0.04, 0.02), -0.22), keep)
+    lens = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dr, -0.02, 0.025), g.m("MULTIPLY", low, 1.10)), keep)
+    ridge = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dr, 0.04, 0.02), -0.30), keep)
     # bead line on the ridge: the pushed water breaks into a necklace of drops
     nv = N.new("ShaderNodeTexVoronoi"); nv.voronoi_dimensions = "2D"; nv.inputs["Scale"].default_value = 26.0; L(uz, nv.inputs["Vector"])
     neck = g.m("MULTIPLY", g.mr(nv.outputs["Distance"], 0.35, 0.18, smooth=True), g.gauss(dr, 0.0, 0.05))
-    ridge = g.m("ADD", ridge, g.m("MULTIPLY", g.m("MULTIPLY", neck, keep), 0.25))
+    ridge = g.m("ADD", ridge, g.m("MULTIPLY", g.m("MULTIPLY", neck, keep), 0.45))
     out = g.sc(out, g.m("ADD", ridge, 1.0))
     out = g.v("ADD", out, g.sc((1.0, 0.84, 0.68), g.m("MULTIPLY", g.m("MULTIPLY", lens, beyond_g), CAL * 0.75)))
     # shed flakes just outside the ring
@@ -457,7 +472,7 @@ def mat_glass(name, K, C):
     joint = g.m("MAXIMUM", g.gauss(jd, 0.0, 0.007), g.gauss(z, 2.4, 0.008))
     out = g.sc(out, g.m("MULTIPLY_ADD", joint, -0.30, 1.0))
     out = g.sc(out, flash)
-    _emission_out(g, _look_post(g, z, out, expo, clamp=GLASS_CLAMP))
+    _emission_out(g, _look_post(g, z, out, expo, clamp=glass_clamp))
     return m
 
 
@@ -520,7 +535,7 @@ def _can_track(ctx, frames):
         c = ctx.can.matrix_world @ Vector((0, 0, lib.CAN_H / 2))
         dd = (c - o).normalized()
         pg = _ray_cyl(o, dd, R_GLASS); pf = _ray_cyl(o, dd, R_FIN)
-        out[f] = (math.atan2(pg.x, pg.y), pg.z, math.degrees(math.atan2(pf.x, pf.y)), pg)
+        out[f] = (math.atan2(pg.x, pg.y), pg.z, math.degrees(math.atan2(pf.x, pf.y)), pg, pf.z)
     return out
 
 
@@ -589,7 +604,7 @@ def _shot4(track):
         pd.append((f, math.radians(dval))); pa.append((f, max(0.0, aval)))
     K = dict(FrostH=fh, Crackle=crk, GlassGain=gg, ColGain=colg, PacketD=pd, PacketAmp=pa,
              BeyondGain=[(s, 1.0)], WipeR=[(s, -1.0)], Rmax=[(s, 99.0)], FlakeAmp=[(s, 0.0)],
-             FlashGain=[(s, 1.0)], CanZR=[(s, 3.0)], SpillGain=[(f, v) for f, v in gg])
+             FlashGain=[(s, 1.0)], CanZR=[(s, 3.0)], SpillGain=[(f, v) for f, v in gg], Pearl=[(s, 1.0)])
     return fins, K
 
 
@@ -622,7 +637,10 @@ def _shot5(track, C):
         D = (pf - C).length
         t_open = next(t / 50.0 for t in range(0, 2000) if _pchip(SHOCK_R, t / 50.0) >= D)
         near = abs(phi - cb366) <= 8.0
-        peak, settle = (56.0, 50.0) if near else (86.0, 76.0)
+        rnd = math.sin((phi + 91.7) * 12.9898) * 43758.5453
+        rnd = 2.0 * (rnd - math.floor(rnd)) - 1.0                # deterministic -1..1 per blade
+        peak, settle = (56.0, 50.0) if near else (86.0 + 3.0 * rnd, 76.0 + 6.0 * rnd)
+        shut = 18.0 + 2.0 * rnd
         sgn = 1.0 if phi >= math.degrees(math.atan2(C.x, C.y)) else -1.0
         keys = []
         for f in _half(s, e):
@@ -633,21 +651,22 @@ def _shot5(track, C):
                 a = 3.0 + (sgn * peak - 3.0) * _ease_out(t / 3.0)
             else:
                 a = sgn * (peak + (settle - peak) * _ss((t - 3) / 8.0))
-            if f >= 450:                                       # crane-up: outer blades half-close
-                w = _ss((abs(phi - cb_at(f)) - 18.0) / 12.0) * _ss((f - 450) / 29.0)
-                a = a + (sgn * 45.0 - a) * w
+            if f >= 450:                                       # crane-up: the barrier settles nearly shut
+                w = _ss((abs(phi - cb_at(f)) - 7.0) / 10.0) * _ss((f - 450) / 22.0)
+                a = a + (sgn * shut - a) * w
             keys.append((f, math.radians(a)))
         fins[phi] = keys
     hf = _half(s, e)
     wipe = [(f, -1.0 if t_of(f) < 0 else _pchip(WIPE_R, t_of(f))) for f in hf]
     rmax = [(f, 99.0 if f < 449 else 3.3 + 95.7 * (1 - _ss((f - 449) / 30.0)) ** 4) for f in hf]
-    bg = [(s, 0.6), (BOOM, 0.6)] + [(BOOM + j, 0.6 + 0.4 * _ease_out(j / 7.0)) for j in range(1, 8)] + [(e, 1.0)]
+    bg = ([(s, 0.6), (BOOM, 0.6)] + [(BOOM + j, 0.6 + 0.2 * _ease_out(j / 7.0)) for j in range(1, 8)]
+          + [(372, 0.80)] + [(372 + j, 0.80 + 0.2 * _ss(j / 10.0)) for j in range(1, 11)] + [(e, 1.0)])
     K = dict(FrostH=[(s, 99.0)], Crackle=[(s, 0.0)], PacketD=[(s, 1.0)], PacketAmp=[(s, 0.0)],
              GlassGain=[(s, 0.20), (BOOM - 0.5, 0.20), (BOOM, 0.78), (e, 0.78)], ColGain=[(s, 0.78), (BOOM, 0.0)],
              BeyondGain=bg, WipeR=wipe, Rmax=rmax,
              FlakeAmp=[(s, 0.0), (BOOM, 0.0), (BOOM + 1, 1.0), (BOOM + 7, 0.0)],
-             FlashGain=[(s, 1.0), (BOOM - 0.3, 1.12), (BOOM + 0.3, 1.0)], CanZR=[(s, 0.55)],
-             SpillGain=[(s, 0.20), (BOOM, 0.6), (BOOM + 5, 0.95), (e, 0.95)])
+             FlashGain=[(s, 1.0), (BOOM - 0.3, 1.12), (BOOM + 0.3, 1.0)], CanZR=[(s, 0.65)],
+             SpillGain=[(s, 0.20), (BOOM, 0.6), (BOOM + 5, 0.95), (e, 0.95)], Pearl=[(s, 0.0)])
     return fins, K
 
 
@@ -666,6 +685,9 @@ def apply(ctx, shot):
         fins, K = _shot4(track)
     K["CanBearing"] = [(f, track[f][0]) for f in track]
     K["CanZ"] = [(f, track[f][1]) for f in track]
+    K["CanBearingF"] = [(f, math.radians(track[f][2])) for f in track]
+    K["CanZF"] = [(f, track[f][4]) for f in track]
+    K["BladeDip"] = [(s, 0.0)] if shot == 4 else [(s, 0.20)]
     K["Relief"] = RELIEF_KEYS[shot]; K["Expo"] = EXPO[shot]
     K["WashE"] = WASH_KEYS
 

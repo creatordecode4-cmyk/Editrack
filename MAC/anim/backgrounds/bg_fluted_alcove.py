@@ -1,39 +1,45 @@
 """MAC ATELIER, shots 1-3, round 3 (creative pass): CONDENSATION GLASS THAT BREATHES.
 
 The can's own cold sweat becomes the room. The plaster reed alcove of round 2 is rebuilt as back-lit
-reeded, frosted cast glass beaded with big condensation drops, and the room answers the product's first
-two sounds (the tink at f56, the pop at f243) and the 128 BPM grid (beat k = 361 + 14.0625 k).
+reeded, frosted cast glass beaded with condensation, and the room answers the product's first two sounds
+(the tink at f56, the pop at f243) and the 128 BPM grid (beat k = 361 + 14.0625 k).
+Shared helpers / node groups (beat, emitter_vis, G, NG_BeadGlass, NG_PrelitIce, NG_CitrusSlice) live in
+anim/backgrounds/_ng_common.py.
 
-Layout is unchanged from round 2 (it was placed for the locked lenses; see the bpy probe notes below):
-  - SET_BG_fluted_alcove_Reeds : the two outer reed arcs (R 0.85, 60 mm pitch) are now back-lit reeded
-                                 glass: each convex reed lenses the light box behind it into a soft vertical
-                                 line, with condensation beads in object space (nothing swims in the glide).
-  - SET_BG_fluted_alcove_Pier  : the pier behind the can (+ jambs + sill) stays matte mid-taupe limewash,
-                                 unbeaded, so the can silhouette, lid rim and the can's own beads keep contrast.
-  - SET_BG_fluted_alcove_Window: the two panes either side of the pier are reeded condensation glass
-                                 (26 mm flutes, 8-16 mm beads). Shot 2: drops L1/R1 slip on beat k=-13
-                                 (f178.2), L2 on k=-12 (f192.25), stick-slip, each on a fixed meandering path,
-                                 wiping a clear (unfrosted, brighter) trail that fades over 40 frames and sweeps
-                                 the beads out of its path. Beat k=-11 (f206.3): +6 % glint flick on all beads.
-                                 The flute sparkle follows a key azimuth that turns 200 -> 220 deg over f90-300.
-  - shot 1  SET_BG_fluted_alcove_S1Glow : frosted light-box card (camera-only). At the tink (f56) a warm ripple
-            pulse runs out from the impact's projection on the card, with beat echoes on k=-21 (f65.7) and
-            k=-20 (f79.75). At 100 mm f/7.1 the card is ~80 % of frame width out of focus, so this is designed
-            as a TIMED warm luminance pulse in the corners, not as texture.
-  - shot 3  SET_BG_fluted_alcove_S3Reeds: near reed arc (R 0.40) in reed glass at the round-2 plaster level.
-            SET_BG_fluted_alcove_S3Lane* : three frosted light lanes (camera x 0.02 / 0.14 / 0.27). On the pop
-            (f243) they clear top-down in a cascade starting nearest the can (+1 frame each), flare to 1.25x and
-            settle; an 'exhale' wave rolls outward along the arc from behind the tab (+6 % cap at camera x>0.40).
+Layout is unchanged from round 2 (placed for the locked lenses; see the probe notes below):
+  - SET_BG_fluted_alcove_Reeds : the two outer reed arcs (R 0.85, 60 mm pitch): back-lit reeded glass, each
+                                 convex reed lenses the light box into a soft vertical line, NG_BeadGlass beads.
+  - SET_BG_fluted_alcove_Pier  : pier behind the can (+ jambs + sill): matte mid-taupe limewash, unbeaded, so
+                                 the can silhouette, lid rim and the can's own beads keep contrast.
+  - SET_BG_fluted_alcove_Window: the panes either side of the pier: reeded condensation glass (26 mm flutes),
+                                 two bead octaves (a few big 8-16 mm lensing drops on a dense 5-9 mm field,
+                                 density varying in soft patches), bead lift tinted peach (the lamp through the
+                                 bead lens). Shot 2: drops L1/R1 slip on beat k=-13 (f178.2), L2 on k=-12
+                                 (f192.25), stick-slip on a fixed meandering path. A running drop wipes the
+                                 frost: its trail shows the bare peach lamp (a peach slash through pearl frost),
+                                 held 8 frames then refrosting over 40. Beat k=-11 (f206.3): +6 % glint flick.
+                                 The flute sparkle follows a key azimuth turning 200 -> 220 deg over f90-300.
+  - shot 1  SET_BG_fluted_alcove_S1Glow : frosted light-box card. At the tink (f56) a warm ripple runs out
+            from the impact's projection on the card (0.010 m/frame, with a glowing wake), echoes on k=-21
+            (f65.7) and k=-20 (f79.75); it brightens AND swings the hue toward the peach lamp at constant
+            luminance, under a hue-preserving soft cap (corners <= ~205 sRGB). The floor (only, via light
+            linking) sees the card in reflection, so the left strip pulses too.
+  - shot 3  SET_BG_fluted_alcove_S3Reeds: near reed arc (R 0.40) in reed glass at plaster level, with an
+            'exhale' wave rolling outward from behind the tab (+8 %, +4 % cap at camera x > 0.40).
+            SET_BG_fluted_alcove_S3Lane0-2 : three frosted lamp lanes at camera x 0.27 / 0.14 / 0.02 (32 mm,
+            merging into one luminous zone under the ~7 cm blur). On the pop a broad soft clearing front
+            (0.05 m band, ease-out, 10 frames) runs top-down, nearest the can first (+1 frame each); cleared
+            glass shows the lamp at 1.10x, settling to 1.03x.
 Emitters are seen, never sampled (no new noise, no new sampled lights). All animation is keyframed on
-material Value nodes / object props in GLOBAL frames.
+material Value nodes in GLOBAL frames.
 
 Probe (bpy, thin lens, 36 mm sensor) of the locked cameras:
-  s01 f0-89 : cam fixed, 100 mm f/7.1, focus 0.134 m; card at 0.38-0.52 m, blur 0.79-0.85 frame width; the
-              frame's top corners hit card-local (+/-0.083, 0.016).
+  s01 f0-89 : cam fixed, 100 mm f/7.1; the top ~15 % of frame is the card (bottom 2 cm of it), the rest of the
+              background is the glossy floor at 0.35-0.47 m; blur 0.79-0.85 frame width.
   s02 f168  : window 1.06 m, blur 0.43; f180: 1.23 m, blur 0.098; f195: 1.43 m, blur 0.044; f206: 1.49 m,
               blur 0.037 (24 px at 640). f206: outer reeds x<0.074 / x>0.926, panes 0.074-0.227 / 0.773-0.926,
               pier 0.227-0.773, can 0.382-0.618; ~1.2 px/mm on the window.
-  s03 f230-264: arc 0.45-0.56 m, blur 0.27-0.35; only arc z < ~0.10 m is in frame (upper half).
+  s03 f240-264: arc 0.53-0.56 m, blur ~0.3 frame (~7 cm); only arc z 0.03-0.11 m is in frame (upper half).
 """
 import math
 
@@ -41,12 +47,10 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
+from ._ng_common import G, beat, bead_glass, emitter_vis, no_light_sampling
+
 SHOTS = [1, 2, 3]
 P = "SET_BG_fluted_alcove_"
-
-
-def beat(k):
-    return 361 + 14.0625 * k
 
 
 R = 0.85           # reed seam radius (m); crests bulge DEPTH toward the can
@@ -95,12 +99,18 @@ PANE_X = (PIER_X + WIN_D * math.tan(math.radians((GAP[1] - GAP[0]) / 2))) / 2   
 FLUTE_P = 0.026                     # flute pitch (m): 31 px at f206, > the 24 px blur disc (12 mm would vanish)
 BEAD_SCALE, BEAD_RMIN, BEAD_RMAX = 22.0, 0.008, 0.016
 BEAD_CRESC, BEAD_CORE, BEAD_RIM = 0.70, 0.28, 0.30
+FINE_SCALE, FINE_RMIN, FINE_RMAX, FINE_AMP = 46.0, 0.0050, 0.0090, 0.70   # dense fine condensation octave
+BEAD_WARM = (0.56, 0.41, 0.33)      # bead lift colour (~WIN_PEACH, lamp seen through the bead lens)
+LAMP = tuple(c * 0.84 for c in (0.95, 0.66, 0.50))   # bare lamp seen through a wiped trail (under WIN_MAX)
+TRAIL_MIX = 0.92
+HEAD_BASE, HEAD_CRESC, HEAD_RIM = 0.90, 0.22, 0.30
 BEAD_MARGIN = 0.015                 # bead-free margin beside each pier edge
 GRAIN = 0.04
 HEAD_R = 0.016
-TRAIL_SIG = 0.0090
+TRAIL_SIG = 0.0125
 TRAIL_AMT = 0.85                    # a running drop wets the frost clear: the lamp behind reads brighter
 TRAIL_FADE = 40.0
+TRAIL_HOLD = 8.0                    # the wet track stays clear a moment, then refrosts over 40 frames
 Z_START = 0.24
 _K13, _K12, _K11 = beat(-13), beat(-12), beat(-11)
 DROPS = [  # (name, lane x in window object space, [(frame, world z)], path phase)
@@ -113,15 +123,20 @@ DROPS = [  # (name, lane x in window object space, [(frame, world z)], path phas
 S1_DIST = 0.30
 S1_W, S1_Z1 = 0.46, 0.17
 S1_PEARL = (0.80, 0.76, 0.70)
-S1_PEACH = (0.98, 0.66, 0.50)
+S1_PEACH = (0.84, 0.60, 0.46)
+S1_HOT = (1.0, 0.66, 0.47)          # hue the pulse swings toward (peach lamp, normalised to max 1)
 S1_GRAD = 0.075
-S1_LEVEL = 0.93                     # resting level: room for the pulse under the clamp
-S1_CLAMP = (0.80, 0.70, 0.62)       # linear ceiling: keeps the corner pulse below the lit lid metal
-S1_RING_W = 0.025
-S1_WARM = (1.0, 0.93, 0.86)
-S1_A = (0.36, 0.18, 0.09)           # ring amplitudes (tink, k=-21, k=-20); spec 0.22 raised per its risk note
+S1_LEVEL = 0.85                     # resting level: room for the pulse under the cap
+S1_KNEE, S1_TOP = 0.54, 0.64        # hue-preserving soft cap: corners stay <= ~205 sRGB, below the lid metal
+S1_RING_W = 0.035
+S1_V = 0.010                        # ring speed (m / frame): reaches the framed card band ~5-9 f after a hit
+S1_WAKE = 0.35
+S1_A = (0.80, 0.42, 0.24)           # ring amplitudes (tink, k=-21, k=-20)
+S1_HUE, S1_HUE_MAX = 0.8, 0.45
 S1_TAU = 14.0
 S1_STARTS = (56.0, beat(-21), beat(-20))
+S1_GLOSSY, S1_GLOSSY_PULSE = 1.05, 1.6                   # card brightness as seen in the floor reflection (left strip)
+S1_FLOOR = "SET_Floor"
 
 # ---- shot 3 near reed arc + clearing lanes
 S3_R, S3_H, S3_PITCH, S3_DEPTH = 0.40, 0.25, 0.14, 0.030
@@ -132,13 +147,16 @@ S3_SPILL = (0.05, 0.05)
 S3_RAKE = 0.4
 S3_REF_F = 248
 POP = 243
-S3_LANES = [(0.0, 2), (0.13, 1), (0.26, 0)]   # (frame x fraction, clear delay in frames: nearest the can first)
-S3_LANE_W = 0.016
+S3_LANES = [(0.02, 2.0), (0.14, 1.0), (0.27, 0.0)]   # (frame x fraction, clear delay: nearest the can first)
+S3_LANE_W = 0.032                   # wider than the lane spacing (~0.03 m): under ~0.07 m blur one luminous zone
+S3_LANE_K = 0.62                    # lane lamp level
 S3_SLOT_PEARL = (0.92, 0.86, 0.78)
 S3_SLOT_PEACH = (0.98, 0.70, 0.54)
-S3_FROST, S3_CLEAR = 0.55, 1.0
+S3_FROST, S3_CLEAR = 0.82, 1.0
+S3_GAIN, S3_GAIN_END = 1.10, 1.03
+S3_FRONT0, S3_FRONT1, S3_TRAVEL, S3_EASE, S3_BAND = 0.15, -0.06, 10.0, 1.3, 0.05
 EXHALE_SIG, EXHALE_V = 0.06, 0.04
-EXHALE_AMP, EXHALE_CAP = 0.16, 0.06
+EXHALE_AMP, EXHALE_CAP = 0.08, 0.04
 
 
 # ------------------------------------------------------------------ small helpers (module-local)
@@ -152,21 +170,6 @@ def _obj(coll, name, me):
     o = bpy.data.objects.new(name, me)
     coll.objects.link(o)
     return o
-
-
-def _no_light_sampling(m):
-    if hasattr(m, "emission_sampling"):
-        m.emission_sampling = "NONE"
-    else:
-        m.cycles.emission_sampling = "NONE"
-
-
-def emitter_vis(o, glossy=True, transmission=True):
-    o.visible_camera = True; o.visible_glossy = glossy; o.visible_transmission = transmission
-    o.visible_diffuse = False; o.visible_shadow = False; o.visible_volume_scatter = False
-    for m in o.data.materials:
-        if m is not None:
-            _no_light_sampling(m)
 
 
 def _exclude_from(light_obj, coll):
@@ -194,119 +197,6 @@ def _area(coll, name, loc, target, size, size_y, energy, color, receivers=None, 
     return o
 
 
-def _fcurves(id_):
-    ad = id_.animation_data
-    if not ad or not ad.action:
-        return []
-    try:
-        out = []
-        for layer in ad.action.layers:
-            for strip in layer.strips:
-                for cb in strip.channelbags:
-                    out.extend(cb.fcurves)
-        return out
-    except AttributeError:
-        return list(ad.action.fcurves)
-
-
-class _G:
-    """Tiny node-graph builder for shader math."""
-
-    def __init__(self, nt):
-        self.nt = nt; self.N = nt.nodes; self.L = nt.links
-
-    def _in(self, sock, v):
-        if isinstance(v, bpy.types.NodeSocket):
-            self.L.new(v, sock)
-        else:
-            sock.default_value = v
-
-    def math(self, op, a, b=0.0, c=None, clamp=False):
-        n = self.N.new("ShaderNodeMath"); n.operation = op; n.use_clamp = clamp
-        self._in(n.inputs[0], a); self._in(n.inputs[1], b)
-        if c is not None:
-            self._in(n.inputs[2], c)
-        return n.outputs[0]
-
-    def add(self, a, b):
-        return self.math("ADD", a, b)
-
-    def mul(self, a, b):
-        return self.math("MULTIPLY", a, b)
-
-    def sub(self, a, b):
-        return self.math("SUBTRACT", a, b)
-
-    def vmath(self, op, a, b=(0, 0, 0), scale=None):
-        n = self.N.new("ShaderNodeVectorMath"); n.operation = op
-        self._in(n.inputs[0], a); self._in(n.inputs[1], b)
-        if scale is not None:
-            self._in(n.inputs["Scale"], scale)
-        return n.outputs["Vector"] if op not in ("LENGTH", "DOT_PRODUCT", "DISTANCE") else n.outputs["Value"]
-
-    def scale(self, vec, s):
-        return self.vmath("SCALE", vec, scale=s)
-
-    def maprange(self, v, f0, f1, t0=0.0, t1=1.0, interp="LINEAR"):
-        n = self.N.new("ShaderNodeMapRange"); n.interpolation_type = interp; n.clamp = True
-        self._in(n.inputs[0], v); self._in(n.inputs[1], f0); self._in(n.inputs[2], f1)
-        self._in(n.inputs[3], t0); self._in(n.inputs[4], t1)
-        return n.outputs[0]
-
-    def mix(self, a, b, t):
-        return self.vmath("ADD", a, self.scale(self.vmath("SUBTRACT", b, a), t))
-
-    def lerp(self, a, b, t):
-        return self.add(a, self.mul(self.sub(b, a), t))
-
-    def gauss1(self, x, cx, sx):
-        a = self.math("DIVIDE", self.sub(x, cx), sx)
-        return self.math("EXPONENT", self.mul(self.mul(a, a), -1.0))
-
-    def gauss(self, x, cx, sx, y, cy, sy):
-        a = self.math("DIVIDE", self.sub(x, cx), sx)
-        b = self.math("DIVIDE", self.sub(y, cy), sy)
-        s = self.add(self.mul(a, a), self.mul(b, b))
-        return self.math("EXPONENT", self.mul(s, -1.0))
-
-    def sep(self, v):
-        n = self.N.new("ShaderNodeSeparateXYZ"); self.L.new(v, n.inputs[0])
-        return n.outputs["X"], n.outputs["Y"], n.outputs["Z"]
-
-    def comb(self, x, y, z=0.0):
-        n = self.N.new("ShaderNodeCombineXYZ")
-        self._in(n.inputs[0], x); self._in(n.inputs[1], y); self._in(n.inputs[2], z)
-        return n.outputs[0]
-
-    def value(self, name, keys, interp="LINEAR"):
-        """Value node keyed on GLOBAL frames [(frame, value)]. Returns its output socket."""
-        n = self.N.new("ShaderNodeValue"); n.name = name; n.label = name
-        for f, v in keys:
-            n.outputs[0].default_value = v
-            n.outputs[0].keyframe_insert("default_value", frame=f)
-        path = f'nodes["{name}"].outputs[0].default_value'
-        for fc in _fcurves(self.nt):
-            if fc.data_path == path:
-                for kp in fc.keyframe_points:
-                    kp.interpolation = interp
-        return n.outputs[0]
-
-    def soft_clip(self, col, knee, top):
-        """Per-channel soft shoulder: c below knee unchanged, above it rolls off to `top` (no hue flats)."""
-        sx = self.N.new("ShaderNodeSeparateColor"); self.L.new(col, sx.inputs[0])
-        outs = []
-        w = top - knee
-        for i in range(3):
-            c = sx.outputs[i]
-            over = self.math("MAXIMUM", self.sub(c, knee), 0.0)
-            roll = self.mul(self.sub(1.0, self.math("EXPONENT", self.mul(self.math("DIVIDE", over, w), -1.0))), w)
-            outs.append(self.add(self.math("MINIMUM", c, knee), roll))
-        cc = self.N.new("ShaderNodeCombineColor")
-        for i in range(3):
-            self.L.new(outs[i], cc.inputs[i])
-        return cc.outputs[0]
-
-
 # ------------------------------------------------------------------ shared shader pieces
 def _newmat(name):
     m = bpy.data.materials.new(name)
@@ -323,26 +213,6 @@ def _emission_out(nt, col, strength=1.0):
         e.inputs["Color"].default_value = (*col, 1)
     nt.links.new(e.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
     return e
-
-
-def ng_bead_glass(g, u, v, bead_scale, rmin, rmax, keep=0.18, w=0.0):
-    """Condensation beads on back-lit frosted glass, in object space (u across, v up, metres).
-    Returns (factor_delta, core): factor = 1 + delta. A bead lenses the back-light: a bright crescent
-    low in the bead, a slightly lifted core and a darker meniscus rim."""
-    vo = g.N.new("ShaderNodeTexVoronoi"); vo.voronoi_dimensions = "2D"; vo.feature = "F1"
-    vo.inputs["Scale"].default_value = bead_scale; vo.inputs["Randomness"].default_value = 0.9
-    g.L.new(g.comb(u, v, w), vo.inputs["Vector"])
-    d = g.math("DIVIDE", vo.outputs["Distance"], bead_scale)
-    _, py, _ = g.sep(vo.outputs["Position"])
-    py = g.math("DIVIDE", py, bead_scale)
-    cs = g.N.new("ShaderNodeSeparateColor"); g.L.new(vo.outputs["Color"], cs.inputs[0])
-    r = g.lerp(rmin, rmax, cs.outputs[0])
-    on = g.math("GREATER_THAN", cs.outputs[1], keep)
-    core = g.maprange(d, g.mul(r, 0.6), r, 1.0, 0.0, "SMOOTHSTEP")
-    rim = g.mul(g.maprange(d, g.mul(r, 0.6), r), g.maprange(d, r, g.mul(r, 1.2), 1.0, 0.0))
-    cresc = g.mul(core, g.maprange(g.sub(py, v), 0.0, r))
-    delta = g.add(g.add(g.mul(cresc, BEAD_CRESC), g.mul(core, BEAD_CORE)), g.mul(rim, -BEAD_RIM))
-    return g.mul(delta, on), g.mul(core, on)
 
 
 def _flute(g, x, key_az, pitch):
@@ -368,7 +238,7 @@ def mat_plaster(name="MAT_BG_Alcove_Plaster", albedo=PLASTER, lift=LIFT, crest=C
                 spill_col=SPILL_COL):
     """Limewash plaster (the pier): emission = base*lift + base*crest*facing^4 + cove bounce at the foot."""
     m = _newmat(name)
-    nt = m.node_tree; g = _G(nt)
+    nt = m.node_tree; g = G(nt)
     b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = 0.80
     b.inputs["Specular IOR Level"].default_value = 0.30
@@ -391,7 +261,7 @@ def mat_plaster(name="MAT_BG_Alcove_Plaster", albedo=PLASTER, lift=LIFT, crest=C
     em = g.vmath("ADD", g.scale(base, glow), g.scale(tuple(c * amp for c in spill_col), sp))
     nt.links.new(em, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
-    _no_light_sampling(m)
+    no_light_sampling(m)
     return m
 
 
@@ -402,7 +272,7 @@ def mat_reed_glass(name, r_seam, peach=REED_PEACH, pearl=REED_PEARL, lo=REED_LO,
     A low-albedo glossy surface keeps real reflections of the rake light. Beads in (arc length, z).
     exhale: optional (s0, ExR socket builder) for shot 3's outward wave."""
     m = _newmat(name)
-    nt = m.node_tree; g = _G(nt)
+    nt = m.node_tree; g = G(nt)
     b = nt.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*albedo, 1)
     b.inputs["Roughness"].default_value = 0.28
@@ -417,12 +287,10 @@ def mat_reed_glass(name, r_seam, peach=REED_PEACH, pearl=REED_PEARL, lo=REED_LO,
     s_arc = g.mul(g.math("ARCTAN2", px, py), r_seam)          # arc length (m), world-fixed
     fac = None
     if beads:
-        delta, _ = ng_bead_glass(g, s_arc, pz, BEAD_SCALE, BEAD_RMIN, BEAD_RMAX)
-        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 60.0
-        nz.inputs["Detail"].default_value = 6.0
-        nt.links.new(geo.outputs["Position"], nz.inputs["Vector"])
-        grain = g.mul(g.sub(nz.outputs["Fac"], 0.5), 2 * GRAIN)
-        fac = g.add(g.add(1.0, delta), grain)
+        keep = g.maprange(g.noise(geo.outputs["Position"], 5.0, 1.0), 0.35, 0.65, 0.60, 0.10)
+        bg = bead_glass(g, g.comb(s_arc, pz), BeadScale=BEAD_SCALE, Rmin=BEAD_RMIN, Rmax=BEAD_RMAX, Keep=keep,
+                        Cresc=BEAD_CRESC, CoreAmt=BEAD_CORE, Rim=BEAD_RIM, Grain=GRAIN)
+        fac = bg.outputs["Factor"]
     if exhale is not None:
         ex = exhale(g, s_arc)
         fac = ex if fac is None else g.mul(fac, ex)
@@ -430,7 +298,7 @@ def mat_reed_glass(name, r_seam, peach=REED_PEACH, pearl=REED_PEARL, lo=REED_LO,
         col = g.scale(col, fac)
     nt.links.new(col, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
-    _no_light_sampling(m)
+    no_light_sampling(m)
     return m
 
 
@@ -451,7 +319,7 @@ def mat_window():
     """Reeded condensation glass light box (emission only). Object coords: x across +/-WIN_W/2 (window
     right), y up (world z - WIN_C.z). Shot 2 sees world z ~0..0.225 of it."""
     m = _newmat("MAT_BG_Alcove_CondGlass")
-    nt = m.node_tree; N = nt.nodes; g = _G(nt)
+    nt = m.node_tree; N = nt.nodes; g = G(nt)
     N.remove(N["Principled BSDF"])
     tc = N.new("ShaderNodeTexCoord")
     x, y, _ = g.sep(tc.outputs["Object"])
@@ -479,7 +347,7 @@ def mat_window():
         lane = g.gauss1(dx, 0.0, TRAIL_SIG)
         above = g.mul(g.maprange(g.sub(z, dz), 0.0, 0.006), g.maprange(z, Z_START, Z_START - 0.01))
         age = g.sub(frame, _f_pass(g, z, keys))
-        fade = g.maprange(age, 0.0, TRAIL_FADE, 1.0, 0.0, "SMOOTHSTEP")
+        fade = g.maprange(age, TRAIL_HOLD, TRAIL_HOLD + TRAIL_FADE, 1.0, 0.0, "SMOOTHSTEP")
         tm = g.mul(g.mul(lane, above), fade)
         # swept band (wider than the trail): beads already collected by the drop
         sw = g.mul(g.maprange(g.math("ABSOLUTE", dx), 0.014, 0.022, 1.0, 0.0), above)
@@ -490,25 +358,38 @@ def mat_window():
         core = g.maprange(dd, 0.6, 1.0, 1.0, 0.0, "SMOOTHSTEP")
         rim = g.mul(g.maprange(dd, 0.7, 1.0), g.maprange(dd, 1.0, 1.15, 1.0, 0.0))
         cres = g.mul(core, g.maprange(g.sub(dz, z), 0.0, HEAD_R))
-        hd = g.add(g.add(g.mul(cres, 0.75), g.mul(core, 0.35)), g.mul(rim, -0.28))
+        hd = g.add(g.add(g.mul(cres, HEAD_CRESC), g.mul(core, 0.08)), g.mul(rim, -HEAD_RIM))
         hm = g.maprange(dd, 1.0, 1.15, 1.0, 0.0)
         trail = tm if trail is None else g.math("MAXIMUM", trail, tm)
         sweep = sw if sweep is None else g.math("MAXIMUM", sweep, sw)
         head_m = hm if head_m is None else g.math("MAXIMUM", head_m, hm)
         head_d = g.mul(hd, hm) if head_d is None else g.add(head_d, g.mul(hd, hm))
-    # ---- beads (object space), only on the panes, not inside the swept trails
-    delta, bcore = ng_bead_glass(g, x, y, BEAD_SCALE, BEAD_RMIN, BEAD_RMAX)
+    # ---- condensation (object space), only on the panes, not inside the swept trails. Two octaves: a few
+    # big lensing drops on a dense field of fine beads; bead density varies in soft patches (never a grid).
+    co = tc.outputs["Object"]
+    keep_big = g.maprange(g.noise(co, 6.0, 1.0), 0.35, 0.65, 0.62, 0.12)
+    keep_fine = g.maprange(g.noise(g.vmath("ADD", co, (3.1, 1.7, 0.0)), 4.0, 1.0), 0.35, 0.65, 0.45, 0.02)
+    big = bead_glass(g, g.comb(x, y), BeadScale=BEAD_SCALE, Rmin=BEAD_RMIN, Rmax=BEAD_RMAX, Keep=keep_big,
+                     Cresc=BEAD_CRESC, CoreAmt=BEAD_CORE, Rim=BEAD_RIM, Grain=0.0)
+    fine = bead_glass(g, g.comb(g.add(x, 0.371), g.add(y, 0.113)), BeadScale=FINE_SCALE, Rmin=FINE_RMIN,
+                      Rmax=FINE_RMAX, Keep=keep_fine, Cresc=BEAD_CRESC * FINE_AMP, CoreAmt=BEAD_CORE * FINE_AMP,
+                      Rim=BEAD_RIM * FINE_AMP, Grain=0.0)
+    bigc = big.outputs["Core"]
+    delta = g.add(big.outputs["Delta"], g.mul(fine.outputs["Delta"], g.sub(1.0, g.math("MINIMUM", g.mul(bigc, 2.0), 1.0))))
     pane = g.maprange(g.math("ABSOLUTE", x), PIER_X + BEAD_MARGIN - 0.004, PIER_X + BEAD_MARGIN)
     bm = g.mul(pane, g.sub(1.0, sweep))
-    nzn = N.new("ShaderNodeTexNoise"); nzn.inputs["Scale"].default_value = 60.0; nzn.inputs["Detail"].default_value = 6.0
-    nt.links.new(tc.outputs["Object"], nzn.inputs["Vector"])
-    grain = g.mul(g.mul(g.sub(nzn.outputs["Fac"], 0.5), 2 * GRAIN), g.sub(1.0, trail))
-    fac = g.add(1.0, g.add(g.mul(delta, bm), grain))
-    fac = g.add(fac, g.mul(trail, TRAIL_AMT))
-    fac = g.add(g.mul(fac, g.sub(1.0, head_m)), g.add(head_m, head_d))     # head replaces what's under it
-    fac = g.add(fac, g.mul(glint, g.math("MAXIMUM", g.mul(bcore, bm), head_m)))
-    col = g.scale(base, fac)
-    col = g.soft_clip(col, WIN_KNEE, WIN_MAX)
+    delta = g.mul(delta, bm)
+    grain = g.mul(g.mul(g.sub(g.noise(co, 60.0, 6.0), 0.5), 2 * GRAIN), g.sub(1.0, trail))
+    # a bead lenses the warm lamp behind the frost: its lift is peach, its meniscus rim darkens in hue
+    col = g.vmath("ADD", g.scale(base, g.add(g.add(1.0, grain), g.math("MINIMUM", delta, 0.0))),
+                  g.scale(BEAD_WARM, g.math("MAXIMUM", delta, 0.0)))
+    # a running drop wipes the frost: the trail shows the bare lamp (a peach slash through pearl frost)
+    col = g.mix(col, LAMP, g.mul(trail, TRAIL_MIX))
+    headcol = g.scale(LAMP, g.add(HEAD_BASE, head_d))
+    col = g.mix(col, headcol, head_m)
+    gl = g.math("MAXIMUM", g.mul(g.add(bigc, g.mul(fine.outputs["Core"], 0.5)), bm), head_m)
+    col = g.scale(col, g.add(1.0, g.mul(glint, gl)))
+    col = g.soft_clip_hue(col, WIN_KNEE, WIN_MAX)
     _emission_out(nt, col)
     return m
 
@@ -516,9 +397,11 @@ def mat_window():
 def mat_s1_glow(c, name="MAT_BG_Alcove_S1Glow"):
     """Shot 1 frosted light-box card: pearl (left) -> peach (right), brighter toward the top. At the tink a
     warm ripple pulse runs out from c (the impact's projection on the card plane, card-local x, z), with two
-    beat echoes. Pre-tink the room sits at 0.92 and breathes up to 1.0 as the drop lands (anticipation)."""
+    beat echoes; the pulse both brightens and swings the hue toward the peach lamp. Pre-tink the room sits
+    at 0.92 and breathes up to 1.0 as the drop lands (anticipation). Glossy rays (the floor only, via light
+    linking) see the card at S1_GLOSSY so the floor reflection carries the same pulse into the left strip."""
     m = _newmat(name)
-    nt = m.node_tree; N = nt.nodes; g = _G(nt)
+    nt = m.node_tree; N = nt.nodes; g = G(nt)
     N.remove(N["Principled BSDF"])
     tc = N.new("ShaderNodeTexCoord")
     x, y, _ = g.sep(tc.outputs["Object"])
@@ -529,43 +412,56 @@ def mat_s1_glow(c, name="MAT_BG_Alcove_S1Glow"):
     rr = g.math("SQRT", g.add(g.mul(g.sub(x, c[0]), g.sub(x, c[0])), g.mul(g.sub(y, c[1]), g.sub(y, c[1]))))
     pulse = None
     for i, (a0, f0) in enumerate(zip(S1_A, S1_STARTS)):
-        rk = [(0, 0.02), (f0, 0.02), (f0 + 34, 0.02 + 0.005 * 34)]
+        rk = [(0, 0.02), (f0, 0.02), (f0 + 40, 0.02 + S1_V * 40)]
         ak = [(0, 0.0), (math.floor(f0), 0.0)]
-        for k in range(0, 46):
-            ff = f0 + k
-            ak.append((ff, a0 * math.exp(-k / S1_TAU)))
-        ak.append((f0 + 46, 0.0))
+        for k in range(0, 56):
+            ak.append((f0 + k, a0 * math.exp(-k / S1_TAU)))
+        ak.append((f0 + 56, 0.0))
         ri = g.value(f"R{i}", rk); ai = g.value(f"A{i}", ak)
         ring = g.gauss1(rr, ri, S1_RING_W)
-        p = g.mul(ai, ring)
+        # the ring leaves a soft wake inside it (the light box keeps glowing where the wave has passed)
+        wake = g.mul(g.maprange(g.sub(ri, rr), 0.0, S1_RING_W * 2.0), S1_WAKE)
+        p = g.mul(ai, g.math("MAXIMUM", ring, wake))
         pulse = p if pulse is None else g.add(pulse, p)
-    warm = g.vmath("ADD", (1.0, 1.0, 1.0), g.scale(S1_WARM, pulse))
-    col = g.vmath("MULTIPLY", g.scale(col, pre), warm)
-    col = g.vmath("MINIMUM", col, S1_CLAMP)
+    lit = g.scale(g.scale(col, pre), g.add(1.0, pulse))
+    # hue swing: the pulse pushes the colour toward the peach lamp at the same brightness
+    lum = g.vmath("DOT_PRODUCT", lit, (0.2126, 0.7152, 0.0722))
+    hot = g.scale(S1_HOT, g.math("DIVIDE", lum, sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), S1_HOT))))
+    col = g.mix(lit, hot, g.math("MINIMUM", g.mul(pulse, S1_HUE), S1_HUE_MAX))      # same luminance, warmer
+    col = g.soft_clip_hue(col, S1_KNEE, S1_TOP)
+    # floor reflection (glossy rays, floor only via light linking): the far glossy floor blurs the card a
+    # lot, so its share of the pulse is boosted to stay readable in the left strip
+    lp = N.new("ShaderNodeLightPath")
+    gl = g.mul(S1_GLOSSY, g.add(1.0, g.mul(pulse, S1_GLOSSY_PULSE)))
+    col = g.scale(col, g.lerp(1.0, gl, lp.outputs["Is Glossy Ray"]))
     _emission_out(nt, col)
     return m
 
 
 def mat_s3_lane(name, f0):
-    """Shot 3 frosted light lane: pearl top -> peach foot. Holds frosted (0.80) until the pop, then clears
-    top-down over 6 frames (ease-out) from f0 and flares with the shared Gain (1.25 at f247 -> 1.05)."""
+    """Shot 3 frosted light lane: pearl top -> peach foot. Holds frosted (S3_FROST) until the pop, then a
+    broad soft clearing front runs top-down from f0 (S3_TRAVEL frames, ease-out, 0.08 m soft band): above
+    the front the lane is clear glass showing the lamp at S3_CLEAR * Gain (1.10 at f249 -> 1.03)."""
     m = _newmat(name)
-    nt = m.node_tree; N = nt.nodes; g = _G(nt)
+    nt = m.node_tree; N = nt.nodes; g = G(nt)
     N.remove(N["Principled BSDF"])
     tc = N.new("ShaderNodeTexCoord")
-    _, y, _ = g.sep(tc.outputs["Object"])
+    x, y, _ = g.sep(tc.outputs["Object"])
     t = g.maprange(y, 0.02, 0.16, interp="SMOOTHSTEP")
-    col = g.mix(S3_SLOT_PEACH, S3_SLOT_PEARL, t)
-    wk = [(0, 0.0), (f0, 0.0)]
-    for k in range(1, 7):
-        u = k / 6.0
-        wk.append((f0 + k, 0.25 * (1 - (1 - u) ** 2)))
-    wipe = g.value("Wipe", wk)
-    gain = g.value("Gain", [(0, 1.0), (POP - 1, 1.0), (POP + 4, 1.20), (POP + 23, 1.05)], interp="BEZIER")
-    ztop = S3_H - 0.01
-    clear = g.maprange(y, g.sub(ztop, wipe), g.add(g.sub(ztop, wipe), 0.02))
+    col = g.scale(g.mix(S3_SLOT_PEACH, S3_SLOT_PEARL, t), S3_LANE_K)
+    n = int(math.ceil(S3_TRAVEL))
+    fk = [(0, S3_FRONT0), (f0, S3_FRONT0)]
+    for k in range(1, n + 1):
+        u = min(1.0, k / S3_TRAVEL)
+        fk.append((f0 + k, S3_FRONT0 - (S3_FRONT0 - S3_FRONT1) * (1 - (1 - u) ** S3_EASE)))
+    front = g.value("Front", fk)
+    gain = g.value("Gain", [(0, 1.0), (POP - 1, 1.0), (POP + 6, S3_GAIN), (POP + 23, S3_GAIN_END)],
+                   interp="BEZIER")
+    clear = g.maprange(y, g.sub(front, S3_BAND), front, interp="SMOOTHSTEP")
     lvl = g.lerp(S3_FROST, g.mul(S3_CLEAR, gain), clear)
-    _emission_out(nt, g.scale(col, lvl))
+    # soft lane edges (cast-glass lane in a frosted frame), so overlapping lanes merge without a seam
+    edge = g.maprange(g.math("ABSOLUTE", x), S3_LANE_W * 0.30, S3_LANE_W * 0.5, 1.0, 0.80, "SMOOTHSTEP")
+    _emission_out(nt, g.scale(col, g.mul(lvl, edge)))
     return m
 
 
@@ -722,7 +618,14 @@ def build_s1_glow(ctx, coll):
     tt = (c - cam).dot(n) / d.dot(n)
     loc = Mc.inverted() @ (cam + d * tt)
     o = _plane(coll, P + "S1Glow", mat_s1_glow((loc.x, loc.y)), S1_W, S1_Z1 + 0.002, Mc, y0=-0.002)
-    emitter_vis(o, glossy=False, transmission=False)
+    emitter_vis(o, glossy=True, transmission=False)
+    fl = bpy.data.objects.get(S1_FLOOR)
+    if fl is not None:                          # only the floor sees the card in reflection, not the lid
+        rc = bpy.data.collections.new("BG1_S1Recv")
+        rc.objects.link(fl)
+        o.light_linking.receiver_collection = rc
+    else:
+        o.visible_glossy = False
     print(f"[bg_fluted_alcove] s01 ripple centre card-local ({loc.x:.3f}, {loc.y:.3f})")
     return o
 
@@ -762,7 +665,7 @@ def build_s3(ctx, coll):
     bm = bmesh.new()
     _reed_arc(bm, S3_R, S3_ARC[0], S3_ARC[1], S3_PITCH, S3_DEPTH, S3_H)
     glass = mat_reed_glass("MAT_BG_Alcove_S3ReedGlass", S3_R - S3_DEPTH / 2,
-                           peach=(0.30, 0.22, 0.175), pearl=(0.27, 0.245, 0.225), lo=0.30, hi=0.34,
+                           peach=(0.30, 0.22, 0.175), pearl=(0.27, 0.245, 0.225), lo=0.26, hi=0.30,
                            albedo=S3_PLASTER, beads=False, z_top=0.16, exhale=exhale)
     o = _finish(coll, P + "S3Reeds", bm, glass)
     o.visible_shadow = False
@@ -771,8 +674,9 @@ def build_s3(ctx, coll):
         p = _ray_circle(org, d, S3_R - S3_DEPTH - 0.004)
         inward = (-p).normalized()
         right = Vector((inward.y, -inward.x, 0.0))
-        lm = mat_s3_lane(f"MAT_BG_Alcove_S3Lane{delay}", POP + delay)
-        s = _plane(coll, f"{P}S3Lane{delay}", lm, S3_LANE_W, S3_H - 0.02, _facing_matrix(p, right, inward), y0=0.01)
+        li = S3_LANES.index((xf, delay))
+        lm = mat_s3_lane(f"MAT_BG_Alcove_S3Lane{li}", POP + delay)
+        s = _plane(coll, f"{P}S3Lane{li}", lm, S3_LANE_W, S3_H - 0.02, _facing_matrix(p, right, inward), y0=0.01)
         emitter_vis(s)
     fwd = -(M.to_3x3() @ Vector((0, 0, 1)))
     h = Vector((fwd.x, fwd.y, 0)).normalized()
