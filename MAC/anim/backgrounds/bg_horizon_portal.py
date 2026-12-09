@@ -55,21 +55,21 @@ SHOTS = [9]
 P = "SET_BG_horizon_portal_"
 
 # ring (metres)
-R_OUT, R_IN, DEPTH, CORNER = 3.40, 2.70, 0.55, 0.12
+R_OUT, R_IN, DEPTH, CORNER = 3.40, 2.70, 0.85, 0.15
 SEGS, CORNER_V = 192, 6                          # revolve segments, verts per rounded corner (24 profile)
 REF_F = 1150                                     # the frame the set is composed for
 RING_SCR = (0.73, 0.50)                          # screen point (x right, y up) of the ring centre at REF_F
-RING_DIST, RING_Z = 18.0, 1.2                    # horizontal distance from the REF_F camera, centre height
-RING_YAW = 12.0                                  # deg off the sight line (sign solved so the right reveal shows)
+RING_DIST, RING_Z = 18.0, 2.4                    # horizontal distance from the REF_F camera, centre height
+RING_YAW = 18.0                                  # deg off the sight line (sign solved so the right reveal shows)
 
-STONE = (0.74, 0.62, 0.52)                       # honed pearl travertine
-STRATA = (0.70, 0.92, 1.06)                      # period m, MapRange to
-VEINS = (0.23, 24.0, 0.90)                       # thin bedding veins: period m, sharpness, albedo in the vein
+STONE = (0.78, 0.63, 0.49)                       # honed pearl travertine
+STRATA = (0.70, 0.80, 1.12)                      # period m, MapRange to
+VEINS = (0.23, 24.0, 0.95)                       # thin bedding veins: period m, sharpness, albedo in the vein
 ROUGH = (0.55, 0.65)
 WET = (0.14, 0.80, 0.35)                         # band height above the waterline, albedo mult, roughness
 HAZE_COL = (0.31, 0.19, 0.135)                   # s09 sea haze (0.30,0.19,0.145), a touch more peach
-HAZE_RANGE = (3.0, 34.0, 0.62)                   # ray length from -> to, max haze (~0.30 at 18 m)
-LIFT = 0.065                                     # sky/sea fill the backlit faces would get (Base * LIFT)
+HAZE_RANGE = (3.0, 34.0, 0.40)                   # ray length from -> to, max haze (~0.30 at 18 m)
+LIFT = 0.030                                     # sky/sea fill the backlit faces would get (Base * LIFT)
 BOUNCE = (0.05, 0.031, 0.021)                    # peach sea glow on the lower stone (fades over 0.6 m)
 
 # far sea plane
@@ -79,26 +79,27 @@ SEA_FADE = (17.0, 60.0, 1.0)                     # camera rays: sea -> the sky c
 SEA_BODY = (0.36, 0.135, 0.040)                  # juice body colour seen from above (linear, emission)
 SEA_SPEC = 1.25                                  # Fresnel gain: calm, mirror-like far sea
 SEA_HAZE = (3.0, 11.0, 0.55, 19.0, 70.0, 1.0)    # wave's ramp 3->11 m capped at 0.55 (x1.0 far out)
+SEA_HAZE_RING, SEA_SECTOR = 0.40, (22.0, 12.0)   # lower cap within ~12-22 deg of the ring bearing (its mirror)
 
 # world hook
 HAZE_W = (0.09, 0.05, 0.03)                      # horizon band colour (linear)
 HAZE_ELEV = (0.02, 0.06)                         # centre, width (in D.z)
 PEACH_LIFT = (0.10, 35.0)                        # +10 % on the band within 35 deg of the ring bearing
 SUN_W = (0.31, 0.176, 0.105)                     # halo colour (added to the world glow)
-CORE_K = 0.63                                    # disc level vs SUN_W (core peak <= ~210 sRGB)
-SUN_CORE = (4.0, 3.6)                            # disc edge, deg (smoothstep from -> to)
-SUN_HALO = (10.0, 4.0, 0.35)                     # halo from -> to deg, weight
-GLOW = (0.35, 1.0)                               # sun glow before the burst (f1049) -> ignited (f1080)
+CORE_K = 0.40                                    # disc level vs SUN_W (core peak <= ~210 sRGB)
+SUN_CORE = (3.2, 2.9)                            # disc edge, deg (smoothstep from -> to)
+SUN_HALO = (8.0, 3.2, 0.36)                     # halo from -> to deg, weight
+GLOW = (0.70, 1.0)                               # sun glow before the burst (f1049) -> ignited (f1080)
 SUN_DROP = 3.0                                   # deg below the ring-centre direction at the ignition
 SEGMENTS = 10                                    # citrus segments (pith spokes)
 VES_SCALE = 95.0                                 # vesicle cells ~0.15 disc radii
-CITRUS = (0.24, 0.15, 0.05)                      # spoke, pith, vesicle darkening (shader; ~1/3 survives the blur)
+CITRUS = (0.42, 0.24, 0.07)                      # spoke, pith, vesicle darkening (shader; measured ~2 % on screen)
 SPOKE_W = 0.120                                  # membrane half-width, disc radii
 SEG_TINT = (1.0, 0.93, 0.82)                     # juice segments (x SUN_W): a touch more saturated
 PITH_TINT = (1.0, 1.08, 1.22)                    # membranes / pith: paler cream
 SUN_PATH = (0.10, 0.055, 0.03)                   # extra glossy-only sun: the light path on the sea
-SUN_LAMP = (2.6, 2.0, (1.0, 0.84, 0.68))         # strength, angle deg, colour
-LAMP_A, LAMP_EL = 58.0, 6.0                      # lamp travel: deg off the ring axis (ring frame), elevation
+SUN_LAMP = (2.0, 2.0, (1.0, 0.84, 0.68))         # strength, angle deg, colour
+LAMP_A, LAMP_EL = 60.0, 12.0                      # lamp travel: deg off the ring axis (ring frame), elevation
 FILL = (1.2, 40.0, (1.0, 0.90, 0.80), 35.0, 30.0)   # strength, angle, colour, az off camera dir, elevation
 CALM_BOX = (0.0, 0.55, 0.50, 1.0, 0.15)          # x0, x1, y0, y1, soft (window coords)
 CALM_ON = (1000, 1126)
@@ -212,7 +213,7 @@ def solve_layout(sc, cam):
         sx = (mw.inverted() @ p).x
         sx0 = (mw.inverted() @ centre).x
         right_is_px = sx > sx0
-        ok = (vis_px == right_is_px)                               # the visible reveal is the screen-right one
+        ok = (vis_px != right_is_px)                               # the visible reveal is the screen-LEFT one
         if ok or best is None:
             best = (rz, 1.0 if vis_px else -1.0)
         if ok:
@@ -238,9 +239,14 @@ def mat_stone(name="MAT_BG_HP_Stone"):
     wz = g.sep(N.new("ShaderNodeNewGeometry").outputs["Position"])["Z"]   # world height (sea at 0)
     nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.9; nz.inputs["Detail"].default_value = 4.0
     L(tc.outputs["Object"], nz.inputs["Vector"])
-    warp = g.math("MULTIPLY", g.math("SUBTRACT", nz.outputs["Fac"], 0.5), 0.55)
+    warp = g.math("MULTIPLY", g.math("SUBTRACT", nz.outputs["Fac"], 0.5), 0.85)
     band = g.math("SINE", g.math("MULTIPLY", g.math("ADD", xyz["Z"], warp), 2 * math.pi / STRATA[0]))
     strata = g.maprange(band, -1.0, 1.0, STRATA[1], STRATA[2])
+    # natural bedding: the band strength wanders along the ring (no regular corrugation)
+    na = N.new("ShaderNodeTexNoise"); na.inputs["Scale"].default_value = 0.55; na.inputs["Detail"].default_value = 2.0
+    L(tc.outputs["Object"], na.inputs["Vector"])
+    amt = g.maprange(na.outputs["Fac"], 0.32, 0.68, 0.25, 1.0, "SMOOTHSTEP")
+    strata = g.math("ADD", 1.0, g.math("MULTIPLY", g.math("SUBTRACT", strata, 1.0), amt))
     nv = N.new("ShaderNodeTexNoise"); nv.inputs["Scale"].default_value = 2.6; nv.inputs["Detail"].default_value = 3.0
     L(tc.outputs["Object"], nv.inputs["Vector"])
     vz = g.math("ADD", xyz["Z"], g.math("MULTIPLY", g.math("SUBTRACT", nv.outputs["Fac"], 0.5), 0.18))
@@ -331,7 +337,13 @@ def mat_far_sea(sc, h, name="MAT_BG_HP_FarSea"):
     rl = lp.outputs["Ray Length"]
     cam_r = lp.outputs["Is Camera Ray"]
     # the wave's own haze ramp (3 -> 11 m), capped at SEA_HAZE[2] so the ring and the sun still mirror
-    h1 = g.math("MINIMUM", g.maprange(rl, SEA_HAZE[0], SEA_HAZE[1], interp="SMOOTHSTEP"), SEA_HAZE[2])
+    # cap: SEA_HAZE[2], lowered to SEA_HAZE_RING in the ring's bearing sector so its mirror image reads
+    inc = g.vmath("NORMALIZE", g.vmath("MULTIPLY", g.scale(N.new("ShaderNodeNewGeometry").outputs["Incoming"], -1.0),
+                                       (1.0, 1.0, 0.0)))
+    sect = g.maprange(g.vmath("DOT_PRODUCT", inc, tuple(h)), math.cos(math.radians(SEA_SECTOR[0])),
+                      math.cos(math.radians(SEA_SECTOR[1])), interp="SMOOTHSTEP")
+    cap = g.math("ADD", SEA_HAZE[2], g.math("MULTIPLY", sect, SEA_HAZE_RING - SEA_HAZE[2]))
+    h1 = g.math("MINIMUM", g.maprange(rl, SEA_HAZE[0], SEA_HAZE[1], interp="SMOOTHSTEP"), cap)
     h1 = g.math("MULTIPLY", h1, g.maprange(rl, SEA_HAZE[3], SEA_HAZE[4], 1.0, SEA_HAZE[5], "SMOOTHSTEP"))
     em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (0.30, 0.19, 0.145, 1)   # = the wave's
     mh = N.new("ShaderNodeMixShader")
@@ -508,7 +520,7 @@ def world_hook(sc, centre, cam_p):
     lum = g.math("ADD", lum, g.math("MULTIPLY", pith, -CITRUS[1]))
     lum = g.math("ADD", lum, g.math("MULTIPLY", g.math("MULTIPLY", ves, g.math("SUBTRACT", 1.0, struct)),
                                     -2.0 * CITRUS[2]))
-    limb = g.maprange(u, 0.0, 1.0, 1.0, 0.90)                     # faint limb darkening
+    limb = g.maprange(u, 0.0, 1.0, 1.0, 0.78, "SMOOTHSTEP")     # limb darkening: a glowing orb, not a flat disc
     disc = g.math("MULTIPLY", g.math("MULTIPLY", g.math("MULTIPLY", core, lum), limb), CORE_K)
     # chroma: membranes / pith a paler cream, the juice segments a touch more saturated (backlit slice)
     tint = g.vmath("ADD", SEG_TINT, g.scale(tuple(Vector(PITH_TINT) - Vector(SEG_TINT)), struct))

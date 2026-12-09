@@ -13,16 +13,18 @@ World-fixed set (shot 11 turns the can and podium, never the set):
         spill that warms the stone behind the lit peel (same light runs, same path as the geometry).
   - SET_BG_bg_travertine_apse_Peel : a 7.6 cm x 1.2 cm strip of peel wound as a HELICAL COIL (radius 5.6 cm,
         pitch 12.5 cm, the strip face tangent to the coil cylinder, zest outside, pith inside) around a path:
-        a vertical right leg at x +0.345 (from under the floor to z 0.16), an elliptical arch (crown z 0.41, leaning
-        6 cm toward the camera) and a free end hanging on the left at x -0.375 down to z 0.20 (the strip tapers to
-        a cut point). The corkscrew silhouette reads through the 3-6 % depth-of-field blur where pores do not.
+        a vertical right leg at x +0.345 rising out of the floor, a wide shoulder (it bends inward at the frame top),
+        a lintel at z 0.51 over the can (always out of frame: in s11 it must clear the can's tab), a tight corner and
+        a free end hanging on the left at x -0.375 down to z 0.19 (the strip tapers to a cut point). The corkscrew silhouette reads through the 3-6 % depth-of-field blur where pores do not.
         Solidify 0.012 (zest = outside faces, pith = inside shell, cut rim = its own slot), subdivision 1.
         Materials: MAT_BG_Apse_Zest (peel orange, +-12 % mottle, pitted dimple bump that survives blur, oil-gland
         coat glints) and MAT_BG_Apse_Pith / _PithRim (pearl pith, fibre bump, additive glow = level(s, t) x edge).
-        Ray visibility: no diffuse rays (no bounce on the can); it casts a REAL soft shadow only from the Wash
+        Ray visibility: no diffuse rays (no bounce on the can); it casts a REAL soft shadow of the Wash on the stone
         (shadow linking: excluded as a blocker from every other light) and is excluded as a receiver from every
-        can-rig light, so only the receiver-linked Wash lights it.
-  - LGT_BG_bg_travertine_apse_Wash : one AREA light raking the apse from camera-left, receiver-linked to BG6.
+        can-rig light.
+  - LGT_BG_bg_travertine_apse_Wash : one AREA light raking the apse from camera-left, receiver-linked to the stone.
+  - LGT_BG_bg_travertine_apse_PeelKey : the same light at 0.6x, receiver-linked to the peel only (headroom for the
+        glow under the can body: peel p99.9 luminance 0.72-0.82x the can body in s10).
 
 Peel parameter s: 0 at the right foot (floor), 1 at the free end; a = per-end parameter (0 at the foot / free
 end, 1 at the crown).
@@ -69,7 +71,7 @@ WASH_LOC, WASH_AIM = (-0.9, 0.35, 1.1), (0.2, 1.5, 0.10)
 WASH_SIZE = (1.6, 0.5)
 WASH_E = 3.0
 WASH_RGB = (1.0, 0.89, 0.84)
-PEEL_KEY = 0.65                          # the peel gets its own copy of the Wash at this fraction (glow headroom)
+PEEL_KEY = 0.60                          # the peel gets its own copy of the Wash at this fraction (glow headroom)
 
 # ---- the peel: one corkscrew twist
 PEEL_XR, PEEL_XL = 0.345, -0.375         # right leg / left free end (coil axis x)
@@ -91,12 +93,12 @@ TIP_LEN = 0.09                           # the strip tapers to a cut point over 
 ZEST_RGB = (0.86, 0.50, 0.30)
 PITH_RGB = (0.93, 0.81, 0.69)
 GLOW_RGB = (1.0, 0.82, 0.68)
-GLOW_GAIN = 0.90                         # pith glow at level 1.0
+GLOW_GAIN = 0.55                         # pith glow at level 1.0
 ZEST_GLOW_RGB = (1.0, 0.55, 0.32)        # the zest glows orange when the light runs through the peel
-ZEST_GLOW = 0.75
+ZEST_GLOW = 0.42
 RIM_GLOW = 0.75
 FACE_GLOW = 0.30
-PITH_SELF = 0.12                         # constant warm translucency of the pith (it never reads as cold grey)
+PITH_SELF = 0.06                         # constant warm translucency of the pith (it never reads as cold grey)
 IDLE = 0.25
 HOT = 0.35                               # leading hot band of the landing front (x level)
 FRONT_W = 0.05                           # sharpness of the lit front (a units)
@@ -253,7 +255,8 @@ KEYS = {
         cap=[(1410, 0.60), (1440, 0.60), (1470, 1.0)],
         pulse_pos=[(1410, -1.0)], pulse_amp=[(1410, 0.0)],
         head=[kv for f, d in _runs11() for kv in _head_keys(f, d)],
-        run_amp=[kv for f, d in _runs11() for kv in ((f, 0.0), (f + 3, 1.0), (f + d - 4, 1.0), (f + d, 0.0))],
+        run_amp=[kv for (f, d), amp in zip(_runs11(), (1.0, 1.0, 0.7))           # the coda lands on the free end,
+                 for kv in ((f, 0.0), (f + 3, amp), (f + d - 4, amp), (f + d, 0.0))],  # nearest the can: softer
     ),
 }
 RUN_HEAD, RUN_TAIL, RUN_SIG = 0.60, 0.18, 0.04   # light-run head, tail level, head width (s units)
@@ -630,7 +633,7 @@ def build_peel(coll, keys):
                mat_pith("MAT_BG_Apse_PithRim", keys, rim=True)):
         me.materials.append(mt)
     so = peel.modifiers.new("solidify", "SOLIDIFY")
-    so.thickness = PEEL_T; so.offset = -1.0; so.use_even_offset = True
+    so.thickness = PEEL_T; so.offset = -1.0; so.use_even_offset = False; so.use_quality_normals = True
     so.material_offset = 1; so.material_offset_rim = 2
     sub = peel.modifiers.new("subsurf", "SUBSURF"); sub.levels = 1; sub.render_levels = 1
     peel.visible_diffuse = False; peel.visible_volume_scatter = False

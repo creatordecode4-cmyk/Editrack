@@ -495,41 +495,45 @@ RINGS = {
     "B": dict(R=0.305, speed=4.8, dir=-1.0),
     "C": dict(R=0.230, speed=3.2, dir=1.0),
 }
-SEC_A, SEC_B = 0.031, 0.031      # 6.2 cm rounded-square section (rings 7.5 cm apart radially: they never touch)
-SEC_CR = 0.011                   # corner radius
-GROOVE_G = 0.0120                # groove half-width (2.4 cm channel, ~9 px at 640 in s06, ~22 px in s07)
-GROOVE_D = 0.0060                # groove depth
-LIP_W = 0.0050                   # dark lip either side of the channel
+SEC_A, SEC_B = 0.040, 0.010      # hoop section: an 8 cm wide, 2 cm thick band (armillary strip; rings 7.5 cm apart)
+SEC_CR = 0.0045                  # corner radius
+GROOVE_G = 0.0150                # groove half-width (3 cm channel of the 8 cm band: ~11 px at 640 in s06, ~28 px in s07)
+GROOVE_D = 0.0030                # groove depth
+LIP_W = 0.0040                   # dark lip either side of the channel
 NSLOT = 3                        # comet slots per ring
 COMET_LIFE, COMET_IN, COMET_OUT = 28.0, 2.0, 8.0
 HEAD_W = 0.0065                  # head gaussian width (rev): a short bead (~3 % of frame incl. smear)
 TAIL_L = 0.111                   # tail e-folding (rev) ~40 deg
-TAIL_K = 0.30                    # tail level at the head, relative to the head peak
+TAIL_K = 0.60                    # tail level at the head, relative to the head peak
 SHUTTER = 0.5
-INLAY_COL = (1.0, 0.80, 0.64)
+INLAY_COL = (1.0, 0.64, 0.45)
 CRACK_COL = (1.0, 0.93, 0.85)
 PEARL = (0.70, 0.665, 0.635)     # satin pearl ceramic albedo: cooler than the plaster, still warm-pearl
-PEARL_LIFT = {6: 0.06, 7: 0.05}  # pre-lit lift (emission = albedo * lift)
+PEARL_LIFT = {6: 0.085, 7: 0.07}  # pre-lit lift (emission = albedo * lift)
 GLAZE = (0.10, 0.095, 0.09)        # glazed rim: room reflection at grazing angles (fresnel), camera rays
 SHEEN = (0.14, 0.13, 0.12)       # skylight sheen on up-facing rounded edges
-GROOVE_ALB = 0.60
+GROOVE_ALB = 0.50
+GLINT = (0.55, 0.53, 0.50)       # skylight glint strength (camera rays), see mat_accel
+GLINT_DIR, GLINT_EXP = (0.0, 0.0, 1.0), 24.0
+INNER_K = 0.80                   # inner (concave) faces darker than the outer: the bands read as strips
 LIP_ALB = 0.45
 TICK_DARK = 0.88                 # engraved 5-deg graduations on the flat faces
-INLAY_GAIN = {6: 1.6, 7: 1.0}    # linear emission per unit inlay signal (calibrated at 640x360 16 spp)
-BASE_GLOW = {6: 0.14, 7: 0.12}   # dormant groove glow, relative to a comet head of 1.0
-HEAD_SPILL = 0.55                # the head's light bleeding through the frosted inlay onto the faces (reads through the DOF)
+INLAY_GAIN = {6: 0.9, 7: 0.45}    # linear emission per unit inlay signal (calibrated at 640x360 16 spp)
+BASE_GLOW = {6: 0.35, 7: 0.25}   # dormant groove glow, relative to a comet head of 1.0
+HEAD_SPILL = 0.35                # the head's light bleeding through the frosted inlay onto the faces (reads through the DOF)
+TAIL_SPILL = 0.40                # the tail's share on the faces
 BEATS = {6: (range(9, 22), 1.0, 1.0), 7: (range(22, 32), 0.7, 0.5)}
 CALM6 = (0.0, 0.40, 0.60, 1.0, 0.10, 0.7)   # shot 6 upper-left soft calm on the inlay (no MG text in 6-7)
 # ---- shot 7 (100 mm f/8): one ring through P* at the hit, a '(' arc behind the shard cluster
 S7_P = (0.62, 0.45)              # window coords (x right, y up) of P* at f694
 S7_DEPTH = 1.90                  # distance along the camera ray to P* (m)
 S7_R = 0.30
-S7_OPEN = 28.0                   # ring normal turned from the view axis about the camera up (deg): an ellipse, not a flat disc
+S7_OPEN = 42.0                   # ring normal turned from the view axis about the camera up (deg): an ellipse, not a flat disc
 S7_HIT, S7_HIT_LAUNCH = 694, 680
 S7_DIR_DOWN = True               # the hit comet comes down onto P* (top of the '(')
 RINGOUT = (2.5, 1.11, 12.0)      # base glow multiplier peak (f694-696), settles to, decay tau (frames)
 CRACK_GROW = (694, 699, 0.060)   # crack radius 0 -> 0.06 m around P* (+-11 deg of arc)
-CRACK_GAIN = 5.0
+CRACK_GAIN = 0.4
 
 
 def _beat(k):
@@ -541,8 +545,8 @@ def _axis_rot(axis, deg):
 
 
 def _section(a, b, cr, g, gd, n_face=14, n_corner=5):
-    """Closed (rho, zeta) polygon of a rounded square, a groove of half-width g / depth gd at the centre of
-    each of the four faces."""
+    """Closed (rho, zeta) polygon of a rounded-rect hoop section (a axial, b radial half-sizes), a groove of
+    half-width g / depth gd along the centre of the outer and inner (broad) faces."""
     def depth(s):
         t = min(1.0, max(0.0, (g - abs(s)) / (0.3 * g)))
         return gd * t * t * (3 - 2 * t)
@@ -553,12 +557,15 @@ def _section(a, b, cr, g, gd, n_face=14, n_corner=5):
              ((-b, 0.0), (0.0, -1.0), (1.0, 0.0), a),    # inner (-rho), going -zeta
              ((0.0, -a), (1.0, 0.0), (0.0, 1.0), b)]     # bottom (-zeta), going +rho
     corners = [(b - cr, a - cr, 0.0), (-b + cr, a - cr, 90.0), (-b + cr, -a + cr, 180.0), (b - cr, -a + cr, 270.0)]
-    for (o, al, inw, half), (cx, cz, a0) in zip(faces, corners):
+    for fi, ((o, al, inw, half), (cx, cz, a0)) in enumerate(zip(faces, corners)):
         L = half - cr
-        ss = sorted(set([-L + 2 * L * i / n_face for i in range(n_face + 1)] +
-                        [-g, -0.85 * g, -0.7 * g, 0.7 * g, 0.85 * g, g]))
+        grooved = fi in (0, 2)
+        nf = n_face if grooved else 2
+        ss = [-L + 2 * L * i / nf for i in range(nf + 1)]
+        if grooved:
+            ss = sorted(set(ss + [-g, -0.85 * g, -0.7 * g, 0.7 * g, 0.85 * g, g]))
         for s_ in ss[:-1]:
-            dd = depth(s_)
+            dd = depth(s_) if grooved else 0.0
             pts.append((o[0] + al[0] * s_ + inw[0] * dd, o[1] + al[1] * s_ + inw[1] * dd))
         for i in range(n_corner + 1):
             t = math.radians(a0 + 90.0 * i / n_corner)
@@ -612,15 +619,13 @@ def mat_accel(name, shot, R, speed, direction, crack_local=None):
     rho = g.math("SUBTRACT", g.vmath("LENGTH", g.comb(ox, oy, 0.0)), R)
     arho = g.math("ABSOLUTE", rho); az = g.math("ABSOLUTE", oz)
     gw = GROOVE_G
-    on_flat = g.maprange(az, SEC_A * 0.45, SEC_A * 0.65, interp="SMOOTHSTEP")   # axial faces
     on_cyl = g.maprange(arho, SEC_B * 0.45, SEC_B * 0.65, interp="SMOOTHSTEP")  # outer / inner faces
-    groove = g.math("MAXIMUM", g.math("MULTIPLY", g.maprange(arho, gw, gw * 0.75, interp="SMOOTHSTEP"), on_flat),
-                    g.math("MULTIPLY", g.maprange(az, gw, gw * 0.75, interp="SMOOTHSTEP"), on_cyl))
+    groove = g.math("MULTIPLY", g.maprange(az, gw, gw * 0.75, interp="SMOOTHSTEP"), on_cyl)   # broad faces only
 
     def lip(x, onf):
         return g.math("MULTIPLY", g.math("MULTIPLY", g.maprange(x, gw + LIP_W, gw + 0.0008, interp="SMOOTHSTEP"),
                                          g.maprange(x, gw * 0.75, gw, interp="SMOOTHSTEP")), onf)
-    lips = g.math("MAXIMUM", lip(arho, on_flat), lip(az, on_cyl))
+    lips = lip(az, on_cyl)
     # comets
     base = _val(g, "Base", BASE_GLOW[shot])
     mb = speed * SHUTTER / 360.0
@@ -643,7 +648,9 @@ def mat_accel(name, shot, R, speed, direction, crack_local=None):
     gain = INLAY_GAIN[shot]
     inlay = g.math("MULTIPLY", g.math("MULTIPLY", sig, groove), gain)
     # the bead's light diffuses through the frosted inlay into the glaze around it (reads through the blur)
-    spill = g.math("MULTIPLY", g.math("MULTIPLY", head_sum, g.math("SUBTRACT", 1.0, groove)), gain * HEAD_SPILL)
+    spill = g.math("ADD", g.math("MULTIPLY", head_sum, HEAD_SPILL),
+                   g.math("MULTIPLY", g.math("SUBTRACT", com, head_sum), TAIL_SPILL))
+    spill = g.math("MULTIPLY", g.math("MULTIPLY", spill, g.math("SUBTRACT", 1.0, groove)), gain)
     light = g.math("ADD", inlay, spill)
     em_col = g.scale(INLAY_COL, light)
     if crack_local is not None:
@@ -669,10 +676,12 @@ def mat_accel(name, shot, R, speed, direction, crack_local=None):
     # ceramic: graduations every 5 deg (long every 30) on the flat faces, outside the groove
     tick_u = g.math("ABSOLUTE", g.math("SUBTRACT", g.math("FRACT", g.math("MULTIPLY", u, 72.0)), 0.5))
     tick = g.maprange(tick_u, 0.5 - 0.05, 0.5 - 0.02, 0.0, 1.0, interp="SMOOTHSTEP")      # 1 between ticks
-    tick_zone = g.math("MULTIPLY", on_flat, g.maprange(arho, gw + LIP_W + 0.001, gw + LIP_W + 0.003, interp="SMOOTHSTEP"))
+    tick_zone = g.math("MULTIPLY", on_cyl, g.maprange(az, gw + LIP_W + 0.001, gw + LIP_W + 0.003, interp="SMOOTHSTEP"))
+    tick_zone = g.math("MULTIPLY", tick_zone, g.maprange(az, SEC_A - 0.006, SEC_A - 0.009, interp="SMOOTHSTEP"))
     tk = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", g.math("SUBTRACT", 1.0, tick), g.math("MULTIPLY", tick_zone, 1.0 - TICK_DARK)))
     alb_k = g.math("MULTIPLY", tk, g.maprange(groove, 0.0, 1.0, 1.0, GROOVE_ALB))
     alb_k = g.math("MULTIPLY", alb_k, g.maprange(lips, 0.0, 1.0, 1.0, LIP_ALB))
+    alb_k = g.math("MULTIPLY", alb_k, g.maprange(rho, -0.004, 0.004, INNER_K, 1.0))   # inner faces sit in the sphere's shade
     alb = g.scale(PEARL, alb_k)
     nt.links.new(alb, b.inputs["Base Color"])
     geo = nt.nodes.new("ShaderNodeNewGeometry")
@@ -682,6 +691,11 @@ def mat_accel(name, shot, R, speed, direction, crack_local=None):
     glaze = g.math("MULTIPLY", lw.outputs["Fresnel"], g.math("SUBTRACT", 1.0, groove))
     em = g.vmath("ADD", g.scale(alb, PEARL_LIFT[shot]), g.scale(SHEEN, sheen))
     em = g.vmath("ADD", em, g.scale(GLAZE, glaze))
+    # studio glint: the skylight's reflection along each band (a crisp glossy line = glazed ceramic, not plastic)
+    refl = g.vmath("REFLECT", geo.outputs["Incoming"], geo.outputs["Normal"])
+    spec = g.math("POWER", g.math("MAXIMUM", g.vmath("DOT_PRODUCT", refl, Vector(GLINT_DIR).normalized()), 0.0), GLINT_EXP)
+    spec = g.math("MULTIPLY", spec, g.math("SUBTRACT", 1.0, groove))
+    em = g.vmath("ADD", em, g.scale(GLINT, spec))
     em = g.vmath("ADD", em, em_col)
     nt.links.new(em, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
