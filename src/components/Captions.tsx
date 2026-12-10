@@ -122,8 +122,9 @@ export const Captions: React.FC = () => {
   // how many words are visible, and spring between the previous and current layout
   let n = 0;
   chunk.words.forEach((w, i) => {
-    if (t >= w.start - 0.03) n = i + 1;
+    if (t >= w.start - 0.04) n = i + 1;
   });
+  n = Math.max(1, n);
   const morph = Math.min(1.03, sp(t, chunk.words[n - 1].start - 0.03, 17, 200));
   const cur = layout(chunk, n);
   let prevTotal: number;
@@ -161,7 +162,7 @@ export const Captions: React.FC = () => {
 };
 
 const CaptionWord: React.FC<{ word: Word; t: number; x: number }> = ({ word, t, x }) => {
-  const p = sp(t, word.start - 0.03, 14, 220);
+  const p = sp(t, word.start - 0.04, 14, 220);
   const speaking = t < word.end;
   // heat: 1 while spoken, cools to 0 over 0.25 s after
   const heat = speaking ? 1 : Math.max(0, 1 - (t - word.end) / 0.25);
