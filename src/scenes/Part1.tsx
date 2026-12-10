@@ -23,7 +23,7 @@ export const SceneCombo: React.FC = () => {
         <Chip label="Animation" icon={<Icon.play size={46} color={C.accent} />} size={52} />
       </Pop>
       <Pop at={W(1)} x={960} y={CY} until={W(7)} from="scale">
-        <LiquidGlass width={110} height={110} radius={R.pill} tint="dark" blur={6}>
+        <LiquidGlass solid width={110} height={110} radius={R.pill} tint="dark" blur={6}>
           <At x={55} y={55}>
             <Txt size={70} weight={500} color={C.white}>
               +
@@ -61,7 +61,7 @@ export const SceneOrder: React.FC = () => {
   const designX = lerp(1250, 670, swap);
   const motionX = lerp(670, 1250, swap);
   const tile = (label: string, serif: boolean, icon: React.ReactNode, glow: number) => (
-    <LiquidGlass width={470} height={300} radius={R.card} blur={8} sheen={glow > 0 ? glow : -1}>
+    <LiquidGlass solid width={470} height={300} radius={R.card} blur={8} sheen={glow > 0 ? glow : -1}>
       <At x={235} y={115}>
         <Fade>{icon}</Fade>
       </At>
@@ -101,7 +101,7 @@ export const SceneOrder: React.FC = () => {
         {badge("02", "then")}
       </Pop>
       <Pop at={W(19) + 0.1} x={960} y={CY + 30} from="scale">
-        <LiquidGlass width={100} height={100} radius={R.pill} tint="dark" blur={6}>
+        <LiquidGlass solid width={100} height={100} radius={R.pill} tint="dark" blur={6}>
           <At x={50} y={50}>
             <Fade>
               <Icon.arrow size={50} color={C.white} />
@@ -162,7 +162,7 @@ export const SceneSearch: React.FC = () => {
                 <Icon.play size={40} color="#fff" />
               </div>
             </Fade>
-            <LiquidGlass width={winW - 44 * 2 - 112} height={84} radius={R.pill} tint="clear" blur={4}>
+            <LiquidGlass solid width={winW - 44 * 2 - 112} height={84} radius={R.pill} tint="clear" blur={4}>
               <div style={{ position: "absolute", left: 30, top: 0, bottom: 0, display: "flex", alignItems: "center", gap: 18 }}>
                 <Fade>
                   <Icon.search size={40} color={C.inkSoft} />

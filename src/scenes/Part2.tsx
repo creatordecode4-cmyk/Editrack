@@ -54,7 +54,7 @@ export const SceneFree: React.FC = () => {
         </LiquidGlass>
       </Pop>
       <Pop at={W(63)} x={960 + 380} y={CY - 200} from="scale">
-        <LiquidGlass width={150} height={150} radius={R.pill} tint="dark" blur={6}>
+        <LiquidGlass solid width={150} height={150} radius={R.pill} tint="dark" blur={6}>
           <At x={75} y={75}>
             <Txt size={58} weight={700} color={C.white}>
               ₹0
@@ -81,11 +81,11 @@ export const SceneLearner: React.FC = () => {
           <LiquidGlass width={cardW} height={cardH} radius={60} blur={10} tint="clear" refraction={80} />
           {/* inner card, nested like the reference */}
           <div style={{ position: "absolute", left: 26, top: 120, width: cardW - 52 }}>
-            <LiquidGlass width={cardW - 52} height={cardH - 146} radius={44} blur={6} />
+            <LiquidGlass solid width={cardW - 52} height={cardH - 146} radius={44} blur={6} />
           </div>
           {/* avatar: glossy 3D pearl inside a glass ring */}
           <div style={{ position: "absolute", left: 70, top: 40 }}>
-            <LiquidGlass width={220} height={220} radius={R.pill} tint="dark" blur={4} refraction={40}>
+            <LiquidGlass solid width={220} height={220} radius={R.pill} tint="dark" blur={4} refraction={40}>
               <At x={110} y={110}>
                 <Fade>
                   <Img3D name="pearl" size={240} t={t} />
@@ -118,7 +118,7 @@ export const SceneLearner: React.FC = () => {
           </div>
           {/* bottom row: progress pill + round buttons, like Follow / mail / bell */}
           <div style={{ position: "absolute", left: 70, top: 410, display: "flex", gap: 24, alignItems: "center" }}>
-            <LiquidGlass width={560} height={110} radius={R.pill} tint="dark" blur={6}>
+            <LiquidGlass solid width={560} height={110} radius={R.pill} tint="dark" blur={6}>
               <div style={{ position: "absolute", left: 40, top: 0, bottom: 0, display: "flex", alignItems: "center", gap: 18 }}>
                 <Fade>
                   <Icon.book size={40} color={C.white} />
@@ -132,7 +132,7 @@ export const SceneLearner: React.FC = () => {
               </div>
             </LiquidGlass>
             {[Icon.notes, Icon.sparkle].map((Ic, i) => (
-              <LiquidGlass key={i} width={110} height={110} radius={R.pill} tint="dark" blur={6}>
+              <LiquidGlass solid key={i} width={110} height={110} radius={R.pill} tint="dark" blur={6}>
                 <At x={55} y={55}>
                   <Fade>
                     <Ic size={44} color={C.white} />
@@ -194,7 +194,7 @@ export const SceneProcess: React.FC = () => {
                 transform: `scaleX(${stretch})`,
               }}
             >
-              <LiquidGlass width={slot - 28} height={pillH - 28} radius={R.pill} tint="dark" blur={4} refraction={40} />
+              <LiquidGlass solid width={slot - 28} height={pillH - 28} radius={R.pill} tint="dark" blur={4} refraction={40} />
             </div>
           ) : null}
           {NAV.map((n, i) => {

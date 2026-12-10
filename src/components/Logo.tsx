@@ -12,7 +12,7 @@ export const LogoMark: React.FC<{ size: number; draw?: number; opacity?: number 
 }) => {
   const len = 230;
   return (
-    <LiquidGlass width={size} height={size} radius={size * 0.3} tint="light" blur={6} refraction={40} opacity={opacity}>
+    <LiquidGlass solid width={size} height={size} radius={size * 0.3} tint="light" blur={6} refraction={40} opacity={opacity}>
       <svg viewBox="0 0 100 100" width={size} height={size} style={{ position: "absolute", inset: 0 }}>
         <defs>
           <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">

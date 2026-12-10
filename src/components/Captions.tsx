@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { continueRender, delayRender } from "remotion";
 import { C, FONT, R } from "../theme";
 import { ease, lerp, PresenceContext, sp, useTime, words, Word } from "../lib/time";
-import { LiquidGlass } from "./LiquidGlass";
 import { estW } from "./ui";
 
 /**
@@ -12,7 +11,7 @@ import { estW } from "./ui";
  * one phrase to the next.
  */
 
-const SIZE = 46;
+const SIZE = 52;
 const PILL_H = 100;
 const MAX_WORDS = 6;
 const MAX_CHARS = 32;
@@ -61,7 +60,7 @@ const measure = (text: string) => {
   if (hit !== undefined) return hit;
   if (!ctx) ctx = document.createElement("canvas").getContext("2d");
   if (!ctx) return estW(text, SIZE);
-  ctx.font = `600 ${SIZE}px Poppins`;
+  ctx.font = `700 ${SIZE}px Poppins`;
   const w = ctx.measureText(text).width - SIZE * 0.01 * text.length;
   widthCache.set(text, w);
   return w;
@@ -72,8 +71,7 @@ const useFontsReady = () => {
   const [handle] = useState(() => delayRender("caption fonts"));
   useEffect(() => {
     Promise.all([
-      document.fonts.load(`600 ${SIZE}px Poppins`, "अ"),
-      document.fonts.load(`600 ${SIZE}px Poppins`, "a"),
+      document.fonts.load(`700 ${SIZE}px Poppins`, "a"),
     ])
       .then(() => document.fonts.ready)
       .then(() => {
@@ -149,13 +147,13 @@ export const Captions: React.FC = () => {
           transform: `translateY(${(1 - presence) * 30}px)`,
         }}
       >
-        <LiquidGlass width={w} height={PILL_H} radius={R.pill} tint="light" blur={9} refraction={55}>
+        <div style={{ position: "relative", width: w, height: PILL_H }}>
           <div style={{ position: "absolute", left: w / 2, top: 0, bottom: 0, opacity: presence }}>
             {chunk.words.slice(0, n).map((wd, i) => {
               return <CaptionWord key={i} word={wd} t={t} x={cur.xs[i] + shift} />;
             })}
           </div>
-        </LiquidGlass>
+        </div>
       </div>
     </PresenceContext.Provider>
   );
@@ -174,7 +172,7 @@ const CaptionWord: React.FC<{ word: Word; t: number; x: number }> = ({ word, t, 
         left: x,
         top: "50%",
         fontFamily: FONT.sans,
-        fontWeight: 600,
+        fontWeight: 700,
         fontSize: SIZE,
         letterSpacing: "-0.01em",
         lineHeight: 1,
@@ -183,7 +181,14 @@ const CaptionWord: React.FC<{ word: Word; t: number; x: number }> = ({ word, t, 
         transform: `translateY(calc(-50% + ${(1 - Math.min(p, 1)) * 18 + 2}px)) scale(${0.88 + 0.12 * Math.min(p, 1.04)})`,
         transformOrigin: "50% 60%",
         filter: p < 0.95 ? `blur(${(1 - p) * 6}px)` : undefined,
-        textShadow: heat > 0.01 ? `0 0 ${18 * heat}px ${C.accentGlow}` : undefined,
+        // no pill behind the words: a soft cream halo keeps them readable on any background
+        textShadow: [
+          "0 0 16px rgba(255,246,240,0.95)",
+          "0 0 4px rgba(255,246,240,0.9)",
+          heat > 0.01 ? `0 0 ${18 * heat}px ${C.accentGlow}` : "",
+        ]
+          .filter(Boolean)
+          .join(", "),
         whiteSpace: "nowrap",
       }}
     >

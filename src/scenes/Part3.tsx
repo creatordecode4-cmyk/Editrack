@@ -130,7 +130,7 @@ export const SceneSeries: React.FC = () => {
       <Pop at={W(155) - 0.05} x={960} y={CY - 250} from="scale">
         <div style={{ display: "flex", alignItems: "center", gap: 30 }}>
           <div style={{ transform: `scale(${bump})` }}>
-            <LiquidGlass width={160} height={160} radius={R.pill} tint="dark" blur={6}>
+            <LiquidGlass solid width={160} height={160} radius={R.pill} tint="dark" blur={6}>
               <At x={80} y={84}>
                 <Txt size={104} weight={800} color={C.white}>
                   6
@@ -145,7 +145,7 @@ export const SceneSeries: React.FC = () => {
       </Pop>
       {Array.from({ length: 6 }).map((_, i) => (
         <Pop key={i} at={W(154) + i * 0.11} x={x0 + i * (tileW + gap)} y={CY + 60} from="down" dist={60}>
-          <LiquidGlass width={tileW} height={250} radius={R.tile} blur={5} sheen={out(t, W(159) + i * 0.06, W(159) + 0.6 + i * 0.06)}>
+          <LiquidGlass solid width={tileW} height={250} radius={R.tile} blur={5} sheen={out(t, W(159) + i * 0.06, W(159) + 0.6 + i * 0.06)}>
             <At x={tileW / 2} y={78}>
               <Txt size={30} weight={600} color={C.inkSoft} style={{ letterSpacing: "0.14em" }}>
                 EP
@@ -203,9 +203,9 @@ export const ScenePipeline: React.FC = () => {
         const check = sp(t, W(182) + i * 0.1, 12, 200);
         return (
           <Pop key={s.title} at={s.at() - 0.05} x={xs[i]} y={CY + 20} from="up" dist={50}>
-            <LiquidGlass width={340} height={360} radius={R.card} blur={7} sheen={out(t, s.at(), s.at() + 1)}>
+            <LiquidGlass solid width={340} height={360} radius={R.card} blur={7} sheen={out(t, s.at(), s.at() + 1)}>
               <At x={170} y={110}>
-                <LiquidGlass width={120} height={120} radius={R.pill} tint="dark" blur={5}>
+                <LiquidGlass solid width={120} height={120} radius={R.pill} tint="dark" blur={5}>
                   <At x={60} y={60}>
                     <Fade>
                       <Ic size={56} color={C.white} />
@@ -225,7 +225,7 @@ export const ScenePipeline: React.FC = () => {
               </At>
               {done ? (
                 <div style={{ position: "absolute", right: -16, top: -16, transform: `scale(${Math.min(1.1, check)})` }}>
-                  <LiquidGlass width={76} height={76} radius={R.pill} tint="dark" blur={4}>
+                  <LiquidGlass solid width={76} height={76} radius={R.pill} tint="dark" blur={4}>
                     <At x={38} y={38}>
                       <Icon.check size={40} color={C.white} />
                     </At>

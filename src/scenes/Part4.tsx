@@ -119,7 +119,7 @@ const PlayerCard: React.FC<ScreenProps & { playing: number }> = ({ playing, ...s
     <LiquidGlass width={CARD_W} height={CARD_H} radius={R.card} blur={9}>
       <FrameScreen {...screen} />
       <div style={{ position: "absolute", left: 40, top: SCREEN_H + 62, display: "flex", alignItems: "center", gap: 26 }}>
-        <LiquidGlass width={70} height={70} radius={R.pill} tint="dark" blur={4}>
+        <LiquidGlass solid width={70} height={70} radius={R.pill} tint="dark" blur={4}>
           <At x={36} y={35}>
             <Fade>{playing > 0.5 ? <Icon.play size={30} color={C.white} /> : <PauseIcon />}</Fade>
           </At>
@@ -218,7 +218,7 @@ export const SceneFrameFirst: React.FC = () => {
   const split = sp(t, W(251) - 0.05, 16, 120);
   const animX = lerp(960, 1250, Math.min(1.02, split));
   const tile = (label: string, serif: boolean, icon: React.ReactNode) => (
-    <LiquidGlass width={440} height={290} radius={R.card} blur={8}>
+    <LiquidGlass solid width={440} height={290} radius={R.card} blur={8}>
       <At x={220} y={105}>
         <Fade>{icon}</Fade>
       </At>
@@ -315,7 +315,7 @@ export const SceneTitle: React.FC = () => {
         </LiquidGlass>
       </Pop>
       <Pop at={W(267) - 0.1} x={960} y={790} from="up">
-        <LiquidGlass width={720} height={92} radius={R.pill} tint="clear" blur={6}>
+        <LiquidGlass solid width={720} height={92} radius={R.pill} tint="clear" blur={6}>
           <div style={{ position: "absolute", left: 34, top: 0, bottom: 0, display: "flex", alignItems: "center", gap: 18 }}>
             <Fade>
               <Icon.search size={38} color={C.inkSoft} />

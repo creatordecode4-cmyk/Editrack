@@ -24,6 +24,7 @@ type Props = {
   blur?: number;
   sheen?: number; // 0..1 position of the moving highlight sweep, -1 = none
   opacity?: number;
+  solid?: boolean; // plain soft card, no glass
   style?: React.CSSProperties;
   children?: React.ReactNode;
 };
@@ -42,6 +43,12 @@ const displacementMap = (w: number, h: number, r: number, edge: number) => {
 <rect x="${edge}" y="${edge}" width="${w - edge * 2}" height="${h - edge * 2}" rx="${Math.min(r, inner)}" fill="#808080" filter="url(#b)"/>
 </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+};
+
+const SOLID: Record<Tint, string> = {
+  light: "linear-gradient(165deg, #fffbf8, #fce8e0)",
+  clear: "linear-gradient(165deg, #fffbf8, #fce8e0)",
+  dark: "linear-gradient(165deg, #8e2c40, #5e1526)",
 };
 
 const TINTS: Record<Tint, { fill: string; rim: string; inner: string }> = {
@@ -71,6 +78,7 @@ export const LiquidGlass: React.FC<Props> = ({
   blur = 10,
   sheen = -1,
   opacity = 1,
+  solid = false,
   style,
   children,
 }) => {
@@ -86,6 +94,29 @@ export const LiquidGlass: React.FC<Props> = ({
   // backdrop-filter element (that would cut the glass off from the background).
   const o = opacity * usePresence();
   const oStyle = o < 0.999 ? { opacity: Math.max(0, o) } : {};
+
+  if (solid) {
+    return (
+      <div style={{ position: "relative", width: w, height: h, borderRadius: r, ...style }}>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            borderRadius: r,
+            background: SOLID[tint],
+            ...oStyle,
+            boxShadow: [
+              `inset 0 0 0 1px ${tint === "dark" ? "rgba(255,210,220,0.25)" : "rgba(255,255,255,0.95)"}`,
+              `0 ${Math.round(h * 0.06 + 6)}px ${Math.round(h * 0.16 + 20)}px rgba(110,28,40,0.16)`,
+              `0 3px 8px rgba(110,28,40,0.08)`,
+            ].join(", "),
+            overflow: "hidden",
+          }}
+        />
+        <div style={{ position: "relative", width: "100%", height: "100%", ...oStyle }}>{children}</div>
+      </div>
+    );
+  }
 
   return (
     <div

@@ -139,13 +139,14 @@ export const Chip: React.FC<{
   minWidth?: number;
   sheen?: number;
   strike?: number; // 0..1 strike-through progress
-}> = ({ label, icon, size = 40, tint = "light", color, height, minWidth = 0, sheen, strike = 0 }) => {
+  glass?: boolean;
+}> = ({ label, icon, size = 40, tint = "light", color, height, minWidth = 0, sheen, strike = 0, glass = false }) => {
   const h = height ?? Math.round(size * 2.1);
   const iconW = icon ? size * 1.15 : 0;
   const w = Math.max(minWidth, estW(label, size) + iconW + h * 0.9);
   const col = color ?? (tint === "dark" ? C.white : C.ink);
   return (
-    <LiquidGlass width={w} height={h} radius={R.pill} tint={tint} blur={6} refraction={50} sheen={sheen}>
+    <LiquidGlass width={w} height={h} radius={R.pill} tint={tint} blur={6} refraction={50} sheen={sheen} solid={!glass}>
       <div
         style={{
           position: "absolute",
