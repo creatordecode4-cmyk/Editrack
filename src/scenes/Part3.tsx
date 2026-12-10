@@ -1,6 +1,6 @@
 import React from "react";
 import { random } from "remotion";
-import { C, R } from "../theme";
+import { C, FONT, R } from "../theme";
 import { ease, out, PresenceContext, sp, usePresence, useTime, W } from "../lib/time";
 import { LiquidGlass } from "../components/LiquidGlass";
 import { At, Chip, Fade, Icon, Pop, Scene, Txt } from "../components/ui";
@@ -166,82 +166,172 @@ export const SceneSeries: React.FC = () => {
   );
 };
 
+/*
+ * 0:59 Pipeline, motion borrowed from a "workflow run" reference (reanimate's
+ * vercel-workflow recording): a parent bar grows with the clock, the steps fill in
+ * as a waterfall, each one starting where the last ended, a live counter inside
+ * every bar, status Running -> Completed. Here each step starts on its spoken word.
+ */
 const STEPS = [
-  { title: "Creative", sub: "Ideation", icon: Icon.bulb, at: () => W(166) },
-  { title: "Aesthetic", sub: "Frame build", icon: Icon.frame, at: () => W(172) },
-  { title: "Animate", sub: "Bring it alive", icon: Icon.play, at: () => W(177) },
+  { name: "Creative ideation", from: () => W(166), to: () => W(170) },
+  { name: "Meaningful frame", from: () => W(170), to: () => W(172) },
+  { name: "Aesthetic look", from: () => W(172), to: () => W(174) },
+  { name: "Frame build", from: () => W(174), to: () => W(177) },
+  { name: "Animate", from: () => W(177), to: () => W(182) },
 ];
 
-/** 0:59 Pipeline: ideation -> aesthetic frame -> animate, everything covered. */
+const PW = 1240; // panel
+const PH = 600;
+const LABEL_W = 330;
+const TRACK_X = 40 + LABEL_W;
+const TRACK_W = PW - TRACK_X - 50;
+const ROW_Y = 226;
+const ROW_H = 62;
+
 export const ScenePipeline: React.FC = () => {
   const t = useTime();
-  const xs = [520, 960, 1400];
-  const line1 = out(t, W(170), W(172));
-  const line2 = out(t, W(175), W(177));
-  const done = t >= W(182);
+  const p = usePresence();
+  const T0 = W(166);
+  const T1 = W(182);
+  const span = T1 - T0;
+  const x = (time: number) => ((time - T0) / span) * TRACK_W;
+  const clock = Math.max(0, Math.min(t, T1) - T0);
+  const done = t >= T1;
+  const doneP = sp(t, T1, 13, 180);
+  const pulse = 0.55 + 0.45 * Math.sin(t * 9);
+  const bar = (left: number, width: number, parent: boolean, active: boolean, label: string, key: string) => (
+    <div
+      key={key}
+      style={{
+        position: "absolute",
+        left,
+        top: 0,
+        width: Math.max(4, width),
+        height: parent ? 44 : 38,
+        borderRadius: 12,
+        background: parent
+          ? "linear-gradient(90deg, rgba(255,255,255,0.92), rgba(255,240,234,0.92))"
+          : `linear-gradient(90deg, #e8577a, ${C.accent})`,
+        border: parent ? `2px solid ${C.accent}` : "none",
+        boxShadow: active ? `0 0 26px ${C.accentGlow}` : "0 4px 12px rgba(58,15,26,0.12)",
+        display: "flex",
+        alignItems: "center",
+        paddingLeft: 14,
+        overflow: "hidden",
+        fontFamily: FONT.sans,
+        fontWeight: 600,
+        fontSize: 22,
+        color: parent ? C.accent : "#fff",
+        whiteSpace: "nowrap",
+        opacity: p,
+      }}
+    >
+      {width > 70 ? label : ""}
+    </div>
+  );
+  const fmt = (s: number) => `${s.toFixed(1)}s`;
   return (
     <Scene from={W(164)} to={W(184)}>
-      {/* connectors */}
-      {[line1, line2].map((p, i) => (
-        <Fade key={i}>
-          <div
-            style={{
-              position: "absolute",
-              left: xs[i] + 170,
-              top: CY + 20 - 3,
-              width: (xs[i + 1] - xs[i] - 340) * p,
-              height: 6,
-              borderRadius: 4,
-              background: "rgba(255,255,255,0.95)",
-              boxShadow: `0 0 18px ${C.accentGlow}`,
-            }}
-          />
-        </Fade>
-      ))}
-      {STEPS.map((s, i) => {
-        const Ic = s.icon;
-        const check = sp(t, W(182) + i * 0.1, 12, 200);
-        return (
-          <Pop key={s.title} at={s.at() - 0.05} x={xs[i]} y={CY + 20} from="up" dist={50}>
-            <LiquidGlass solid width={340} height={360} radius={R.card} blur={7} sheen={out(t, s.at(), s.at() + 1)}>
-              <At x={170} y={110}>
-                <LiquidGlass solid width={120} height={120} radius={R.pill} tint="dark" blur={5}>
-                  <At x={60} y={60}>
-                    <Fade>
-                      <Ic size={56} color={C.white} />
-                    </Fade>
-                  </At>
-                </LiquidGlass>
-              </At>
-              <At x={170} y={230}>
-                <Txt size={54} weight={700}>
-                  {s.title}
-                </Txt>
-              </At>
-              <At x={170} y={290}>
-                <Txt size={44} serif italic color={C.accent}>
-                  {s.sub}
-                </Txt>
-              </At>
-              {done ? (
-                <div style={{ position: "absolute", right: -16, top: -16, transform: `scale(${Math.min(1.1, check)})` }}>
-                  <LiquidGlass solid width={76} height={76} radius={R.pill} tint="dark" blur={4}>
-                    <At x={38} y={38}>
-                      <Icon.check size={40} color={C.white} />
-                    </At>
-                  </LiquidGlass>
-                </div>
-              ) : null}
-            </LiquidGlass>
-          </Pop>
-        );
-      })}
-      <Pop at={W(164) + 0.2} x={960} y={CY - 260} from="down" dist={20}>
+      <Pop at={W(164) + 0.2} x={960} y={CY - 318} from="down" dist={20}>
         <Txt size={40} weight={500} color={C.inkSoft} style={{ letterSpacing: "0.12em" }}>
           WHAT THE SERIES COVERS
         </Txt>
       </Pop>
-      <Pop at={W(182)} x={960} y={CY + 300} from="up">
+      <Pop at={W(164) + 0.05} x={960} y={CY + 10} from="up" dist={60}>
+        <LiquidGlass width={PW} height={PH} radius={R.card} blur={12} refraction={60} sheen={out(t, T1, T1 + 1.2)}>
+          {/* header */}
+          <div style={{ position: "absolute", left: 40, top: 34, display: "flex", alignItems: "center", gap: 18 }}>
+            <Txt size={38} weight={700}>motion-series</Txt>
+            <Txt size={26} weight={400} color={C.inkSoft}>run_ep01-06</Txt>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                padding: "8px 18px",
+                borderRadius: R.pill,
+                background: done ? C.accent : "rgba(255,255,255,0.75)",
+                transform: `scale(${done ? 0.9 + 0.1 * doneP : 1})`,
+                opacity: p,
+              }}
+            >
+              {done ? (
+                <Icon.check size={24} color="#fff" />
+              ) : (
+                <div style={{ width: 14, height: 14, borderRadius: 7, background: "#f2a33a", opacity: pulse, boxShadow: "0 0 10px #f2a33a" }} />
+              )}
+              <span style={{ fontFamily: FONT.sans, fontWeight: 600, fontSize: 24, color: done ? "#fff" : C.ink }}>
+                {done ? "Completed" : t >= T0 ? "Running" : "Queued"}
+              </span>
+            </div>
+          </div>
+          {/* meta */}
+          <div style={{ position: "absolute", left: 40, top: 100, display: "flex", gap: 60, opacity: p }}>
+            {[
+              ["Episodes", "6"],
+              ["Steps", "5"],
+              ["Duration", fmt(clock)],
+            ].map(([k, v]) => (
+              <div key={k} style={{ fontFamily: FONT.sans }}>
+                <div style={{ fontSize: 20, color: C.inkSoft, fontWeight: 400 }}>{k}</div>
+                <div style={{ fontSize: 28, color: C.ink, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{v}</div>
+              </div>
+            ))}
+          </div>
+          {/* grid lines + ruler */}
+          {[0, 1, 2, 3, 4].map((k) => (
+            <div key={k} style={{ position: "absolute", left: TRACK_X + (k / 4) * TRACK_W, top: ROW_Y - 40, height: PH - ROW_Y, opacity: p }}>
+              <div style={{ position: "absolute", top: 0, left: 6, fontFamily: FONT.sans, fontSize: 18, color: C.inkSoft, whiteSpace: "nowrap" }}>
+                {fmt((k / 4) * span)}
+              </div>
+              <div style={{ position: "absolute", top: 30, width: 0, height: PH - ROW_Y - 50, borderLeft: "2px dashed rgba(58,15,26,0.12)" }} />
+            </div>
+          ))}
+          {/* rows */}
+          {[{ name: "series", parent: true }, ...STEPS.map((s) => ({ ...s, parent: false }))].map((r, i) => {
+            const y = ROW_Y + i * ROW_H;
+            const from = r.parent ? T0 : (r as (typeof STEPS)[number]).from();
+            const to = r.parent ? T1 : (r as (typeof STEPS)[number]).to();
+            const started = t >= from;
+            const now = Math.min(t, to);
+            const active = started && t < to;
+            const w = started ? x(now) - x(from) : 0;
+            const len = Math.max(0, now - from);
+            return (
+              <React.Fragment key={r.name}>
+                <div
+                  style={{
+                    position: "absolute",
+                    left: 40,
+                    top: y,
+                    height: 44,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 12,
+                    fontFamily: FONT.sans,
+                    fontSize: 25,
+                    fontWeight: r.parent || active ? 700 : 500,
+                    color: started ? C.ink : "rgba(58,15,26,0.4)",
+                    opacity: p,
+                  }}
+                >
+                  <span style={{ color: C.accent, width: 22 }}>{r.parent ? "◆" : t >= to ? "✓" : "›"}</span>
+                  {r.name}
+                </div>
+                <div style={{ position: "absolute", left: TRACK_X, top: y + (r.parent ? 0 : 3) }}>
+                  {/* start tick before the bar arrives, as in the reference */}
+                  {!started ? (
+                    <div style={{ position: "absolute", left: x(from), top: 12, width: 2, height: 16, background: "rgba(58,15,26,0.18)", opacity: p }} />
+                  ) : (
+                    bar(x(from), w, r.parent, active, fmt(len), r.name)
+                  )}
+                </div>
+              </React.Fragment>
+            );
+          })}
+        </LiquidGlass>
+      </Pop>
+      <Pop at={W(182)} x={960} y={CY + 360} from="up">
         <Chip label="Everything covered" icon={<Icon.check size={38} color={C.accent} />} size={36} />
       </Pop>
     </Scene>
