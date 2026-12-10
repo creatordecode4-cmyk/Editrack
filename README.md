@@ -74,3 +74,14 @@ BROWSER=/opt/pw-browsers/chromium node scripts/repair_frames.mjs out/seq $(pytho
 ffmpeg -framerate 30 -i out/seq/element-%04d.jpeg -i public/audio/voice.mp3 -filter_complex "[1:a]apad[a]" -map 0:v -map "[a]" -t 92.2 \
   -c:v libx264 -crf 22 -preset slow -tune grain -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart out/motion-design-ep01.mp4
 ```
+
+### Sound design (v1)
+
+Real recorded sounds and a lo-fi bed from Mixkit (free Mixkit licence; the files are downloaded, not committed), cue times read from the scene code:
+
+```bash
+python3 scripts/sound/fetch_assets.py
+python3 scripts/sound/build_sound.py          # stems, cue_sheet.txt, music_map.txt in out/sound/
+ffmpeg -i out/sound/mix_prelimit.wav -af "alimiter=limit=0.708:attack=3:release=60:level=false:latency=1" out/sound/master.wav
+ffmpeg -i out/motion-design-ep01.mp4 -i out/sound/master.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k out/Sound_Designed_Video_v1.mp4
+```
