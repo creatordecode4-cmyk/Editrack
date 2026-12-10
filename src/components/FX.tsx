@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, random } from "remotion";
+import { AbsoluteFill, random, staticFile } from "remotion";
 import { SECTIONS } from "./Background";
 import { C, FONT } from "../theme";
 import { W, ease, useTime } from "../lib/time";
@@ -79,7 +79,7 @@ export const CameraRig: React.FC<{ children: React.ReactNode }> = ({ children })
   return (
     <AbsoluteFill
       style={{
-        transform: `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${scale})`,
+        transform: `translate(${Math.round(x)}px, ${Math.round(y)}px) scale(${scale.toFixed(4)})`,
         transformOrigin: "50% 46%",
       }}
     >
@@ -270,8 +270,7 @@ const LightLeaks: React.FC<{ t: number }> = ({ t }) => {
   return (
     <AbsoluteFill
       style={{
-        mixBlendMode: "screen",
-        opacity: a,
+        opacity: a * 0.6,
         background: `radial-gradient(ellipse 55% 45% at ${lx}% ${ly}%, rgba(255, 170, 110, 0.9), rgba(255, 120, 120, 0) 70%),
           radial-gradient(ellipse 40% 60% at ${100 - lx * 0.6}% ${90 - ly}%, rgba(255, 110, 150, 0.8), rgba(255, 110, 150, 0) 70%),
           linear-gradient(${100 + t * 6}deg, rgba(255, 220, 180, 0) 30%, rgba(255, 230, 200, ${0.5 * flare}) 50%, rgba(255, 220, 180, 0) 70%)`,
@@ -279,10 +278,6 @@ const LightLeaks: React.FC<{ t: number }> = ({ t }) => {
     />
   );
 };
-
-const GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2'/></filter><rect width='256' height='256' filter='url(%23n)'/></svg>`,
-)}")`;
 
 /** Film grain + soft vignette to glue everything into one image. */
 const Finish: React.FC<{ t: number }> = ({ t }) => {
@@ -296,10 +291,9 @@ const Finish: React.FC<{ t: number }> = ({ t }) => {
       />
       <AbsoluteFill
         style={{
-          backgroundImage: GRAIN,
+          backgroundImage: `url(${staticFile("fx/grain.png")})`,
           backgroundPosition: `${Math.floor(random(`gx${f}`) * 256)}px ${Math.floor(random(`gy${f}`) * 256)}px`,
-          mixBlendMode: "overlay",
-          opacity: 0.22,
+          opacity: 0.06,
         }}
       />
     </>
