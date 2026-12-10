@@ -200,7 +200,7 @@ export const SceneWeak: React.FC = () => {
                 <Txt size={124} serif italic color={C.accent}>
                   Smoothly
                 </Txt>
-                <Txt size={100} weight={800}>
+                <Txt size={96} weight={800} display>
                   weak.
                 </Txt>
               </div>
@@ -228,7 +228,7 @@ export const SceneFrameFirst: React.FC = () => {
             {label}
           </Txt>
         ) : (
-          <Txt size={76} weight={800}>
+          <Txt size={70} weight={800} display>
             {label}
           </Txt>
         )}
@@ -263,7 +263,7 @@ export const SceneFrameFirst: React.FC = () => {
             </Txt>
           </At>
           <At x={200} y={225}>
-            <Txt size={170} weight={800} color={C.accent} style={{ textShadow: `0 0 40px ${C.accentGlow}` }}>
+            <Txt size={160} weight={800} color={C.accent} display style={{ textShadow: `0 0 40px ${C.accentGlow}` }}>
               01
             </Txt>
           </At>
@@ -292,11 +292,11 @@ export const SceneTitle: React.FC = () => {
         <LiquidGlass width={1340} height={380} radius={R.card + 10} blur={9} sheen={out(t, W(265), W(265) + 1.3)}>
           <At x={670} y={125}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 26 }}>
-              <Txt size={118} weight={800}>
+              <Txt size={108} weight={800} display>
                 Design
               </Txt>
               {t >= W(263) - 0.03 ? (
-                <Txt size={118} weight={800}>
+                <Txt size={108} weight={800} display>
                   Principles
                 </Txt>
               ) : null}
@@ -307,7 +307,7 @@ export const SceneTitle: React.FC = () => {
               <Txt size={136} serif italic color={C.accent}>
                 &amp;
               </Txt>
-              <Txt size={118} weight={800} style={{ opacity: t >= W(265) - 0.03 ? 1 : 0 }}>
+              <Txt size={108} weight={800} display style={{ opacity: t >= W(265) - 0.03 ? 1 : 0 }}>
                 Composition
               </Txt>
             </div>

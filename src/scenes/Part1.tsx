@@ -38,7 +38,7 @@ export const SceneCombo: React.FC = () => {
         <LiquidGlass width={1080} height={250} radius={R.pill} sheen={out(t, W(8) + 0.2, W(8) + 1.4)} blur={8}>
           <At x={540} y={125}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 28, transform: `scale(${0.9 + 0.1 * Math.min(big, 1)})` }}>
-              <Txt size={124} weight={800}>
+              <Txt size={112} weight={800} display>
                 Motion
               </Txt>
               <Txt size={140} serif italic color={C.accent}>
@@ -71,7 +71,7 @@ export const SceneOrder: React.FC = () => {
             {label}
           </Txt>
         ) : (
-          <Txt size={84} weight={800}>
+          <Txt size={80} weight={800} display>
             {label}
           </Txt>
         )}

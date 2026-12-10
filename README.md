@@ -61,4 +61,5 @@ Composition id: `MotionDesignEp01`. Liquid-glass UI on the warm gradient backgro
   `python3 scripts/align_words.py public/audio/voice.mp3 scripts/transcript.txt src/data/words.json scripts/transcript_hinglish.txt`.
   If you add or remove words, change both files and check the `W(n)` indexes in `src/scenes` (each visual is tied to a word index).
 - **Brand name / colours:** `src/theme.ts`.
+- **Fonts:** Sora for all text. Hero words use Cropar when `public/fonts/Cropar.otf` (or .ttf/.woff2) exists, otherwise Sora.
 - **Re-render 3D objects:** `pip install bpy`, then `python3 scripts/render_3d.py`.

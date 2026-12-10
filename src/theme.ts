@@ -1,11 +1,10 @@
-import "@fontsource/poppins/300.css";
-import "@fontsource/poppins/400.css";
-import "@fontsource/poppins/500.css";
-import "@fontsource/poppins/600.css";
-import "@fontsource/poppins/700.css";
-import "@fontsource/poppins/800.css";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/sora/200.css";
+import "@fontsource/sora/300.css";
+import "@fontsource/sora/400.css";
+import "@fontsource/sora/500.css";
+import "@fontsource/sora/600.css";
+import "@fontsource/sora/700.css";
+import "@fontsource/sora/800.css";
 
 export const FPS = 30;
 export const WIDTH = 1920;
@@ -23,9 +22,12 @@ export const C = {
   shadow: "rgba(110,28,40,0.22)",
 };
 
+// Fonts from the user's references: Sora for everything, Cropar for hero display words.
+// Cropar is a commercial font: drop its file at public/fonts/Cropar.otf (or .ttf) and it is
+// picked up automatically; until then display words fall back to Sora.
 export const FONT = {
-  sans: "Poppins, sans-serif",
-  serif: "'Instrument Serif', serif",
+  sans: "Sora, sans-serif",
+  display: "Cropar, Sora, sans-serif",
 };
 
 // One radius system for every glass element.

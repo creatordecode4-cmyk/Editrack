@@ -132,7 +132,7 @@ export const SceneSeries: React.FC = () => {
           <div style={{ transform: `scale(${bump})` }}>
             <LiquidGlass solid width={160} height={160} radius={R.pill} tint="dark" blur={6}>
               <At x={80} y={84}>
-                <Txt size={104} weight={800} color={C.white}>
+                <Txt size={96} weight={800} color={C.white} display>
                   6
                 </Txt>
               </At>
@@ -152,7 +152,7 @@ export const SceneSeries: React.FC = () => {
               </Txt>
             </At>
             <At x={tileW / 2} y={155}>
-              <Txt size={92} weight={800} color={i === 0 ? C.accent : C.ink}>
+              <Txt size={84} weight={800} color={i === 0 ? C.accent : C.ink} display>
                 {String(i + 1).padStart(2, "0")}
               </Txt>
             </At>

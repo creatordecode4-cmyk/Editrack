@@ -55,10 +55,10 @@ const Wordmark: React.FC<{ size: number; reveal: number }> = ({ size, reveal }) 
       transform: `translateX(${(1 - reveal) * -30}px)`,
     }}
   >
-    <span style={{ fontFamily: FONT.sans, fontWeight: 700, fontSize: size, color: C.ink, letterSpacing: "-0.03em" }}>
+    <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: size, color: C.ink, letterSpacing: "0.01em" }}>
       {BRAND.name.split(" ")[0]}
     </span>
-    <span style={{ fontFamily: FONT.serif, fontStyle: "italic", fontSize: size * 1.12, color: C.accent }}>
+    <span style={{ fontFamily: FONT.sans, fontWeight: 300, fontSize: size, color: C.accent, letterSpacing: "-0.03em" }}>
       {BRAND.name.split(" ").slice(1).join(" ")}
     </span>
   </div>

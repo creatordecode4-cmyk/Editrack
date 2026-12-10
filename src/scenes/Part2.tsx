@@ -38,8 +38,9 @@ export const SceneFree: React.FC = () => {
         <LiquidGlass width={820} height={400} radius={R.card} blur={8} sheen={out(t, W(61), W(61) + 1.4)}>
           <At x={410} y={170}>
             <Txt
-              size={190}
+              size={180}
               weight={800}
+              display
               color={C.accent}
               style={{ textShadow: `0 0 40px ${C.accentGlow}`, letterSpacing: "0.02em" }}
             >

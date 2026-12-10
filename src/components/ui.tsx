@@ -86,22 +86,22 @@ export const Txt: React.FC<{
   size: number;
   weight?: number;
   color?: string;
-  serif?: boolean;
+  serif?: boolean; // accent style: Sora Light (the "special word" font role)
   italic?: boolean;
+  display?: boolean; // Cropar display font (falls back to Sora)
   style?: React.CSSProperties;
   children: React.ReactNode;
-}> = ({ size, weight = 600, color = C.ink, serif, italic, style, children }) => {
+}> = ({ size, weight = 600, color = C.ink, serif, display, style, children }) => {
   const p = usePresence();
   return (
     <div
       style={{
-        fontFamily: serif ? FONT.serif : FONT.sans,
-        fontStyle: italic ? "italic" : "normal",
-        fontWeight: serif ? 400 : weight,
-        fontSize: size,
+        fontFamily: display ? FONT.display : FONT.sans,
+        fontWeight: serif ? 300 : weight,
+        fontSize: serif ? size * 0.8 : size,
         color,
         lineHeight: 1.12,
-        letterSpacing: serif ? "-0.01em" : "-0.02em",
+        letterSpacing: display ? "0.02em" : serif ? "-0.03em" : "-0.03em",
         whiteSpace: "nowrap",
         opacity: p,
         filter: p < 0.98 ? `blur(${(1 - p) * 10}px)` : undefined,

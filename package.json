@@ -11,8 +11,7 @@
     "render:ep01": "remotion render MotionDesignEp01 out/motion-design-ep01.mp4 --crf=18 --audio-codec=aac --audio-bitrate=256k"
   },
   "dependencies": {
-    "@fontsource/instrument-serif": "^5.3.1",
-    "@fontsource/poppins": "^5.3.1",
+    "@fontsource/sora": "^5.3.1",
     "@remotion/cli": "^4.0.549",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

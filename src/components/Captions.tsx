@@ -11,7 +11,7 @@ import { estW } from "./ui";
  * one phrase to the next.
  */
 
-const SIZE = 52;
+const SIZE = 48;
 const PILL_H = 100;
 const MAX_WORDS = 6;
 const MAX_CHARS = 32;
@@ -52,7 +52,7 @@ const buildChunks = (): Chunk[] => {
 
 const CHUNKS = buildChunks();
 
-// Real text widths, measured with the loaded Poppins font (Devanagari shaping included).
+// Real text widths, measured with the loaded Sora font.
 let ctx: CanvasRenderingContext2D | null = null;
 const widthCache = new Map<string, number>();
 const measure = (text: string) => {
@@ -60,7 +60,7 @@ const measure = (text: string) => {
   if (hit !== undefined) return hit;
   if (!ctx) ctx = document.createElement("canvas").getContext("2d");
   if (!ctx) return estW(text, SIZE);
-  ctx.font = `700 ${SIZE}px Poppins`;
+  ctx.font = `700 ${SIZE}px Sora`;
   const w = ctx.measureText(text).width - SIZE * 0.01 * text.length;
   widthCache.set(text, w);
   return w;
@@ -71,7 +71,8 @@ const useFontsReady = () => {
   const [handle] = useState(() => delayRender("caption fonts"));
   useEffect(() => {
     Promise.all([
-      document.fonts.load(`700 ${SIZE}px Poppins`, "a"),
+      document.fonts.load(`700 ${SIZE}px Sora`, "a"),
+      document.fonts.load(`300 ${SIZE}px Sora`, "a"),
     ])
       .then(() => document.fonts.ready)
       .then(() => {
