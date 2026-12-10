@@ -63,3 +63,14 @@ Composition id: `MotionDesignEp01`. Liquid-glass UI on the warm gradient backgro
 - **Brand name / colours:** `src/theme.ts`.
 - **Fonts:** Sora for all text. Hero words use Cropar when `public/fonts/Cropar.otf` (or .ttf/.woff2) exists, otherwise Sora.
 - **Re-render 3D objects:** `pip install bpy`, then `python3 scripts/render_3d.py`.
+
+### Rendering without glitches
+
+Headless Chrome sometimes draws a liquid-glass frame as a grid of tiny copies. Render to frames, repair, then encode:
+
+```bash
+npx remotion render MotionDesignEp01 out/seq --sequence --image-format=jpeg --jpeg-quality=95 --concurrency=4
+BROWSER=/opt/pw-browsers/chromium node scripts/repair_frames.mjs out/seq $(python3 scripts/find_tiled_frames.py out/seq)
+ffmpeg -framerate 30 -i out/seq/element-%04d.jpeg -i public/audio/voice.mp3 -filter_complex "[1:a]apad[a]" -map 0:v -map "[a]" -t 92.2 \
+  -c:v libx264 -crf 22 -preset slow -tune grain -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart out/motion-design-ep01.mp4
+```
