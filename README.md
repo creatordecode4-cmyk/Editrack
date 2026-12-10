@@ -16,6 +16,7 @@ npm install
 | --- | --- |
 | `npm start` | Opens Remotion Studio (live preview in browser) |
 | `npm run render` | Renders `HelloMotion` to `out/hello-motion.mp4` |
+| `npm run render:ep01` | Renders the Motion Design Ep 01 video to `out/motion-design-ep01.mp4` |
 | `npm run typecheck` | Checks TypeScript types |
 
 ### Project layout
@@ -32,3 +33,31 @@ If Remotion cannot find a browser, pass one explicitly:
 ```bash
 npx remotion render HelloMotion out/hello-motion.mp4 --browser-executable=/path/to/chromium
 ```
+
+
+## Motion Design Ep 01 (16:9, 1:32)
+
+Composition id: `MotionDesignEp01`. Liquid-glass UI on the warm gradient backgrounds, 3D objects from Blender, word-by-word captions, voice only (no music or SFX).
+
+| Path | What it is |
+| --- | --- |
+| `src/MotionVideo.tsx` | The whole video: background, scenes, glass wipe, logo, captions, audio |
+| `src/theme.ts` | Colours, fonts, radius system, brand name and tagline |
+| `src/components/LiquidGlass.tsx` | Liquid glass panel: SVG edge refraction via backdrop-filter, frost, rim light, sheen |
+| `src/components/Captions.tsx` | Word-by-word captions in a glass pill |
+| `src/components/Background.tsx` | Background sections, 3D object layouts, glass wipe transition |
+| `src/components/Logo.tsx` | "Motion Series" logo intro that docks in the corner |
+| `src/scenes/Part1-4.tsx` | Scenes, each element timed to a spoken word with `W(index)` |
+| `src/data/words.json` | Word timings (generated) |
+| `scripts/transcript.txt` | Transcript segments: `start|end|text` |
+| `scripts/align_words.py` | Builds `words.json` from the transcript + audio energy |
+| `scripts/render_3d.py` | Blender (bpy) script for the 3D loops in `public/3d` |
+| `scripts/stills.mjs` | Renders check stills at given seconds |
+
+### Editing
+
+- **Fix a caption word:** edit `scripts/transcript.txt`, then run
+  `python3 scripts/align_words.py public/audio/voice.mp3 scripts/transcript.txt src/data/words.json`.
+  If you add or remove words, check the `W(n)` indexes in `src/scenes` (each visual is tied to a word index).
+- **Brand name / colours:** `src/theme.ts`.
+- **Re-render 3D objects:** `pip install bpy`, then `python3 scripts/render_3d.py`.
