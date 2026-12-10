@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { Background, GlassWipe } from "./components/Background";
 import { Captions } from "./components/Captions";
+import { CameraRig, FXBehind, FXFront } from "./components/FX";
 import { LogoIntro } from "./components/Logo";
 import { SceneCombo, SceneOrder, SceneSearch } from "./scenes/Part1";
 import { SceneFree, SceneLearner, SceneProcess } from "./scenes/Part2";
@@ -18,6 +19,8 @@ export const MotionVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#f3d9cc" }}>
       <Background frame={frame} />
+      <FXBehind />
+      <CameraRig>
       <SceneCombo />
       <SceneOrder />
       <SceneSearch />
@@ -31,6 +34,8 @@ export const MotionVideo: React.FC = () => {
       <SceneWeak />
       <SceneFrameFirst />
       <SceneTitle />
+      </CameraRig>
+      <FXFront />
       <GlassWipe />
       <LogoIntro dockAt={1.6} />
       <Captions />
