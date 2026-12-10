@@ -4,11 +4,16 @@ No speech model is available offline, so each segment's words are spread
 over its speech-active time in proportion to their syllable count. Quiet
 stretches (pauses) get little weight, so word boundaries fall into them.
 Output: src/data/words.json  [{text, start, end, seg}] in seconds.
+
+Optional 4th argument: a display transcript (one line per segment, same
+word count per line) whose words replace the timing transcript's words in
+the output, e.g. Hinglish captions timed from the Devanagari transcript.
 """
 import json, re, subprocess, sys
 import numpy as np
 
 AUDIO, TXT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+DISPLAY = open(sys.argv[4], encoding="utf-8").read().strip().splitlines() if len(sys.argv) > 4 else None
 SR = 16000
 pcm = subprocess.run(["ffmpeg", "-v", "quiet", "-i", AUDIO, "-ac", "1", "-ar", str(SR),
                       "-f", "s16le", "-"], capture_output=True, check=True).stdout
@@ -32,6 +37,9 @@ for si, line in enumerate(open(TXT, encoding="utf-8").read().strip().splitlines(
     s, e, text = line.split("|", 2)
     s, e = float(s), float(e)
     toks = text.split()
+    shown = DISPLAY[si].split() if DISPLAY else toks
+    if len(shown) != len(toks):
+        sys.exit(f"line {si + 1}: {len(toks)} timing words vs {len(shown)} display words")
     wts = []
     for t in toks:
         w = syllables(t) + 0.5
@@ -44,7 +52,7 @@ for si, line in enumerate(open(TXT, encoding="utf-8").read().strip().splitlines(
     cum_w = np.concatenate([[0], np.cumsum(wts)]) / sum(wts)
     times = s + np.interp(cum_w, cum_t, np.arange(len(cum_t)) / 100)
     for k, t in enumerate(toks):
-        words.append({"text": t, "start": round(float(times[k]), 3),
+        words.append({"text": shown[k], "start": round(float(times[k]), 3),
                       "end": round(float(times[k + 1]), 3), "seg": si})
 json.dump(words, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print(len(words), "words")

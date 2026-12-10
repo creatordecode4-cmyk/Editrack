@@ -56,8 +56,9 @@ Composition id: `MotionDesignEp01`. Liquid-glass UI on the warm gradient backgro
 
 ### Editing
 
-- **Fix a caption word:** edit `scripts/transcript.txt`, then run
-  `python3 scripts/align_words.py public/audio/voice.mp3 scripts/transcript.txt src/data/words.json`.
-  If you add or remove words, check the `W(n)` indexes in `src/scenes` (each visual is tied to a word index).
+- **Fix a caption word:** captions show `scripts/transcript_hinglish.txt`; timing comes from the Devanagari
+  `scripts/transcript.txt` (same word count per line). Edit the Hinglish line, then run
+  `python3 scripts/align_words.py public/audio/voice.mp3 scripts/transcript.txt src/data/words.json scripts/transcript_hinglish.txt`.
+  If you add or remove words, change both files and check the `W(n)` indexes in `src/scenes` (each visual is tied to a word index).
 - **Brand name / colours:** `src/theme.ts`.
 - **Re-render 3D objects:** `pip install bpy`, then `python3 scripts/render_3d.py`.
