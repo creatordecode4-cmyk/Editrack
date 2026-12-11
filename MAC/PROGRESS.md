@@ -98,3 +98,10 @@ Creative pass (3 creative directors, 2 judges, build + independent critic + fix)
 ### Fix Phase 3 — realism, shot by shot  🔄 in progress
 - Step 1 (now): shots 2, 5, 9 (client wants old vs new for these before the full render): item 12 printed wrapped label, item 14 sonic boom (vapour cone, shock rings, droplets, shake, speed ramp), item 18 wave foam/breakup/surf. Light look kept (colour items of the fix prompt were declined by the client).
 - Step 2 (after your OK): shots 1, 3, 6, 7, 8, 10, 11, 12, 13.
+- Step 1 result (shots 2, 5, 9), boards in renders/phase3/boards/:
+  - Shot 2 (item 12): no overlay existed; the print now has translucent ink over the pearl flake plus a thin satin coat, beads get a softbox highlight, trails are a soft film, rime is finer. Gain is modest; ink still reads fairly flat on the H. Status: partly.
+  - Shot 5 (item 14): vapour cone is now a self-shadowed cloud collar that forms over ~5 frames; 3 refractive ring fronts; old glowing discs and white flash blob removed; mixed drops. Cone still looks a bit like cotton puffs. Status: mostly done.
+  - Shot 9 (item 18): drink colour back to saturated orange, torn lip highlights at f1050, launch spray thinned out of the BREAK THROUGH zone. Foam and crest breakup are subtle. Status: partly.
+  - First critic round failed all three; one refix round ran; the refix was not re-judged by a critic.
+  - Waiting for the client's OK before step 2.
+

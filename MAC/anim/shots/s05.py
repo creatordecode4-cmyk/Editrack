@@ -1,15 +1,32 @@
 """Shot 5 (f360-480, 0:12-0:16) "SONIC BOOM launch".
 
 f360   one frame of held breath: the charged cone lines are white-hot, the can sits on the floor.
-f361   BOOM: white flash, the can blasts upward; a Prandtl-Glauert vapour cone forms around it
-       (the same cone shape as the label graphic, opening downward), refractive shockwave rings
-       burst out along the floor and around the can, a vapour skirt rolls out over the glossy floor,
-       the condensation beads and the floor run-off explode outward.
-f361-363  3-frame camera impact shake (exactly at the boom).
-Speed ramp (one shared clock `tau` drives every element):
-       real time f361-367 -> eases into ~0.1x slow motion (f378-450) with the can hanging in its
-       vapour cone, droplets drifting -> ramps back to 1.6x (f450-472) and the can rockets out of the top of
-       frame (~f472), leaving the cone / rings / mist behind -> cut to shot 6 (can in the air).
+f361   BOOM: flash (a camera-invisible light only), the can blasts upward.
+VAPOUR CONE (Prandtl-Glauert): an analytic VOLUME around the can, not a card. A bell-shaped sleeve
+       (rc = RB + K*zp^0.55: round shoulder off the lid, hugging the wall, flaring gently) soft where it
+       condenses behind the nose, densest toward its rear, cut off by a ragged lip where the air
+       recompresses; two octaves of billow (~4.5 / ~2 cm lobes) so the flanks are never straight,
+       domain warp and evolving breakup, self-shadowed, lit by a light-linked FX key. It visibly
+       CONDENSES over ~4 frames (density 250 -> 500 -> 760, sheet growing back from the shoulder), is
+       thinned where it crosses the label as seen from the lens (hero readable), thins through the hang,
+       is left behind at f454 and spreads / evaporates by ~f467.
+SHOCKWAVES: the bow and tail shocks of the N-wave are expanding spherical fronts centred on the can's
+       path, each a gradient-index sphere whose IOR (1.025 / 1.020) departs from 1 only in a narrow band
+       at the limb (entry side only): from any camera height they read as two thin concentric RINGS that
+       slightly bend the travertine blades, with a broken Wilson-cloud bloom along them. A refractive
+       ground ring follows the bow front's footprint over the floor (3 rings). Strong f362-380, gone ~f425.
+DROPLETS: condensation torn off the can wall as ligaments that pinch off into a primary + 1-3
+       satellites that separate visibly along its path; 2/3 thrown obliquely toward the lens side;
+       mixed sizes 0.3-6.5 mm incl. ~26 big hero drops; size-dependent drag (drops > 1 mm keep their
+       momentum, fine spray stalls into mist), plus a floor run-off crown. Keyed per frame (LINEAR) so
+       Cycles' 180-deg shutter gives real motion blur in f361-367; a small drop-only catch light
+       (light-linked) gives every drop a glint. Drops land as flattened beads.
+f361-363  3-frame impact camera shake: translation + roll (1.3 / -0.9 / 0.35 deg) + a lens punch
+       (33.6 -> 35 mm), decaying; settled at f364.
+Speed ramp (one shared clock `tau` drives every element, UNCHANGED from Phase 2, the background module
+bg_ribbed_light_slots reads it through make_tau): real time f361-367 -> eases into ~0.1x slow motion
+(f378-450), can hanging in its vapour cone, droplets drifting -> ramps to 1.6x (f450-472) and the
+can rockets up while the camera lets it go -> cut to shot 6.
 Camera: 35 mm, low and wide, cranes up and tilts to follow the can, then lets it go.
 """
 import math
@@ -17,7 +34,7 @@ import random
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 import lib
 from shots import s01, s04
@@ -64,7 +81,30 @@ def can_height(t):
     return 0.022 * t / (1.0 + 0.09 * t) + 0.0045 * t + 0.00022 * t * t
 
 
-# ---------------------------------------------------------------- materials
+# ---------------------------------------------------------------- fast keying (hundreds of droplets)
+_INTERP = {"CONSTANT": 0, "LINEAR": 1, "BEZIER": 2}
+
+
+def _bake(o, path, frames, vals, interp="LINEAR"):
+    """Key o.<path> (vector) at every frame in one go: vals[i] = tuple for frames[i]."""
+    n = len(vals[0])
+    setattr(o, path, vals[0])
+    o.keyframe_insert(path, frame=frames[0])
+    fcs = {fc.array_index: fc for fc in lib._fcurves(o.animation_data.action) if fc.data_path == path}
+    for i in range(n):
+        fc = fcs[i]
+        kp = fc.keyframe_points
+        kp.clear()
+        kp.add(len(frames))
+        co = []
+        for f, v in zip(frames, vals):
+            co += [float(f), float(v[i])]
+        kp.foreach_set("co", co)
+        kp.foreach_set("interpolation", [_INTERP[interp]] * len(frames))
+        fc.update()
+
+
+# ---------------------------------------------------------------- node helpers
 def _math(N, L, op, a, b=None, c=None):
     n = N.new("ShaderNodeMath"); n.operation = op
     for i, v in enumerate((a, b, c)):
@@ -77,92 +117,231 @@ def _math(N, L, op, a, b=None, c=None):
     return n.outputs[0]
 
 
-def mat_pg_cone(name, apex_z, half_angle_deg, keys_density, keys_w, keys_open):
-    """Prandtl-Glauert vapour cone as an analytic volume in the object's space (origin = can base,
-    +Z = flight direction). A thin conical sheet of condensation hanging from `apex_z`,
-    sharp at the leading (upper) edge, ragged and fading toward the trailing edge.
-    keys_*: [(frame, value)] for density, noise evolution (w) and opening (sheet length scale)."""
+def _smooth(N, L, x, a, b):
+    """smoothstep of x from a -> b (a > b inverts)."""
+    mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"
+    mr.inputs["From Min"].default_value = a; mr.inputs["From Max"].default_value = b
+    L(x, mr.inputs["Value"])
+    return mr.outputs["Result"]
+
+
+def _noise(N, L, vec, scale, detail, rough=0.55, w_keys=None, w_mul=1.0, distortion=0.0):
+    nz = N.new("ShaderNodeTexNoise")
+    nz.noise_dimensions = "4D" if w_keys else "3D"
+    nz.inputs["Scale"].default_value = scale; nz.inputs["Detail"].default_value = detail
+    nz.inputs["Roughness"].default_value = rough; nz.inputs["Distortion"].default_value = distortion
+    L(vec, nz.inputs["Vector"])
+    if w_keys:
+        for f, v in w_keys:
+            s01.key_socket(nz.inputs["W"], f, v * w_mul)
+    return nz
+
+
+# ---------------------------------------------------------------- materials
+CONE_TH0, CONE_TH1 = 0.003, 0.05          # sheet half-thickness: th = TH0 + TH1 * zp
+CONE_BIL0, CONE_BIL1 = 0.004, 0.62          # billow amplitude (full range) = BIL0 + BIL1 * zp
+CONE_WARP = 0.012                           # domain-warp amplitude (m)
+CONE_LEN = 0.095                            # cone length behind the apex at Open = 1 (m)
+CONE_ANG = 22.0                             # mean flare half-angle over the cone length (deg)
+CONE_RB = 0.022                             # sheet radius at the apex (just inside the can wall, r 0.033)
+CONE_P = 0.55                               # bell profile: rc = RB + K * zp^P (round shoulder, hugs the can)
+CONE_JIT = 0.048                            # rear-lip jitter (full range, m)
+FRONT_THIN = 0.55                           # density cut where the sheet crosses the label (camera side)
+
+
+def cone_k(half_angle_deg=CONE_ANG):
+    """Bell profile gain K so that the mean flare over CONE_LEN matches half_angle_deg."""
+    return math.tan(math.radians(half_angle_deg)) * CONE_LEN / CONE_LEN ** CONE_P
+
+
+def cone_rc(zp, half_angle_deg=CONE_ANG):
+    return CONE_RB + cone_k(half_angle_deg) * max(zp, 0.0) ** CONE_P
+
+
+def mat_pg_cone(name, apex_z, half_angle_deg, keys_density, keys_w, keys_open, keys_cam=()):
+    """Prandtl-Glauert vapour cone as an analytic VOLUME in the object's space (origin = can base,
+    +Z = flight direction). A thick condensation sheet hanging from `apex_z`: a crisp but soft leading
+    edge with a dense collar just behind the shock, a billowed (non-straight) radius, domain-warped
+    cloud breakup and soft fraying toward the trailing edge.
+    keys_*: [(frame, value)] for density, noise evolution (w) and opening (sheet length scale);
+    keys_cam: [(frame, (cx, cy))] horizontal unit direction can -> camera (world): the sheet is thinned
+    where it lies across the label as seen from the lens (FRONT_THIN), so the hero stays readable."""
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; L = nt.links.new
     N.remove(N["Principled BSDF"])
     tc = N.new("ShaderNodeTexCoord")
-    sep = N.new("ShaderNodeSeparateXYZ"); L(tc.outputs["Object"], sep.inputs[0])
+    # domain warp (low frequency, evolving): kills straight CG edges
+    wn = _noise(N, L, tc.outputs["Object"], 14.0, 1.0, 0.5, keys_w, 0.8)
+    wv = N.new("ShaderNodeVectorMath"); wv.operation = "SUBTRACT"; wv.inputs[1].default_value = (0.5, 0.5, 0.5)
+    L(wn.outputs["Color"], wv.inputs[0])
+    ws = N.new("ShaderNodeVectorMath"); ws.operation = "SCALE"; ws.inputs["Scale"].default_value = 2.0 * CONE_WARP
+    L(wv.outputs[0], ws.inputs[0])
+    P = N.new("ShaderNodeVectorMath"); P.operation = "ADD"
+    L(tc.outputs["Object"], P.inputs[0]); L(ws.outputs[0], P.inputs[1])
+    sep = N.new("ShaderNodeSeparateXYZ"); L(P.outputs[0], sep.inputs[0])
     r = _math(N, L, "SQRT", _math(N, L, "MULTIPLY_ADD", sep.outputs["X"], sep.outputs["X"],
                                    _math(N, L, "MULTIPLY", sep.outputs["Y"], sep.outputs["Y"])))
-    zp = _math(N, L, "SUBTRACT", apex_z, sep.outputs["Z"])            # distance behind the apex
+    zp_raw = _math(N, L, "SUBTRACT", apex_z, sep.outputs["Z"])             # distance behind the apex
+    zp = _math(N, L, "MAXIMUM", zp_raw, 0.0)
     opn = N.new("ShaderNodeValue"); opn.name = "Open"
     for f, v in keys_open:
         s01.key_socket(opn.outputs[0], f, v)
-    tan = math.tan(math.radians(half_angle_deg))
-    rc = _math(N, L, "MULTIPLY", zp, tan)
-    # sheet thickness grows behind the apex
-    th = _math(N, L, "MULTIPLY_ADD", zp, 0.07, 0.003)
+    # bell radius: round shoulder off the lid, hugging the can wall, flaring gently toward the rear
+    rc0 = _math(N, L, "MULTIPLY_ADD", _math(N, L, "POWER", _math(N, L, "MAXIMUM", zp, 1e-5), CONE_P),
+                cone_k(half_angle_deg), CONE_RB)
+    # billowed radius: two octaves of lobes (~4.5 cm and ~2 cm) so the flanks are never straight,
+    # growing toward the trailing edge
+    bn = _noise(N, L, P.outputs[0], 22.0, 3.0, 0.5, keys_w, 0.6)
+    bn2 = _noise(N, L, P.outputs[0], 45.0, 2.0, 0.5, keys_w, 0.9)
+    bsum = _math(N, L, "MULTIPLY_ADD", _math(N, L, "SUBTRACT", bn2.outputs["Fac"], 0.5), 0.35,
+                 _math(N, L, "SUBTRACT", bn.outputs["Fac"], 0.5))
+    bil = _math(N, L, "MULTIPLY", bsum, _math(N, L, "MULTIPLY_ADD", zp, CONE_BIL1, CONE_BIL0))
+    rc = _math(N, L, "ADD", rc0, bil)
+    th = _math(N, L, "MULTIPLY_ADD", zp, CONE_TH1, CONE_TH0)
     q = _math(N, L, "DIVIDE", _math(N, L, "SUBTRACT", r, rc), th)
     shell = _math(N, L, "EXPONENT", _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", q, q), -1.0))
-    # leading edge: hard start just behind the apex; trailing fade scaled by Open
-    lead = N.new("ShaderNodeMapRange"); lead.inputs["From Min"].default_value = 0.0
-    lead.inputs["From Max"].default_value = 0.007; L(zp, lead.inputs["Value"])
-    # densest right behind the shock front, thinning out toward the trailing edge
-    trail_len = _math(N, L, "MULTIPLY", opn.outputs[0], 0.032)
-    trail = _math(N, L, "EXPONENT", _math(N, L, "DIVIDE", _math(N, L, "MULTIPLY", zp, -1.0), trail_len))
-    # wispy breakup (4D noise, evolves with the sim clock)
-    nz = N.new("ShaderNodeTexNoise"); nz.noise_dimensions = "4D"
-    nz.inputs["Scale"].default_value = 70.0; nz.inputs["Detail"].default_value = 5.0
-    nz.inputs["Roughness"].default_value = 0.6; nz.inputs["Distortion"].default_value = 0.3
-    L(tc.outputs["Object"], nz.inputs["Vector"])
-    for f, v in keys_w:
-        s01.key_socket(nz.inputs["W"], f, v)
-    sh = N.new("ShaderNodeMapRange"); sh.inputs["From Min"].default_value = 0.36
-    sh.inputs["From Max"].default_value = 0.80; L(nz.outputs["Fac"], sh.inputs["Value"])
-    # streaks along the flow (stretched noise: radial 'rays' of condensation)
-    mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (260.0, 260.0, 18.0)
-    L(tc.outputs["Object"], mp.inputs["Vector"])
-    nz2 = N.new("ShaderNodeTexNoise"); nz2.inputs["Scale"].default_value = 1.0; nz2.inputs["Detail"].default_value = 2.0
-    L(mp.outputs["Vector"], nz2.inputs["Vector"])
-    st = _math(N, L, "POWER", _math(N, L, "MULTIPLY_ADD", nz2.outputs["Fac"], 1.6, -0.2), 2.0)
-    dens = _math(N, L, "MULTIPLY", shell, lead.outputs["Result"])
-    dens = _math(N, L, "MULTIPLY", dens, trail)
-    dens = _math(N, L, "MULTIPLY", dens, sh.outputs["Result"])
+    # Along the axis the condensation is SOFT at the front and CRISP at the rear: it condenses in the
+    # expansion behind the nose and re-evaporates abruptly at the recompression shock (the cone's
+    # sharp rear lip). Lc = cone length (keyed through Open); the lip is ragged via its own noise.
+    Lc = _math(N, L, "MULTIPLY", opn.outputs[0], CONE_LEN)
+    ramp = _math(N, L, "POWER", _math(N, L, "MINIMUM", _math(N, L, "DIVIDE", zp, Lc), 1.0), 2.2)
+    rn = _noise(N, L, P.outputs[0], 9.0, 3.0, 0.6, keys_w, 1.3)
+    zpr = _math(N, L, "MULTIPLY_ADD", _math(N, L, "SUBTRACT", rn.outputs["Fac"], 0.5), CONE_JIT * 2.5, zp)
+    lip = N.new("ShaderNodeMapRange"); lip.interpolation_type = "SMOOTHSTEP"
+    L(zpr, lip.inputs["Value"])
+    L(_math(N, L, "SUBTRACT", Lc, 0.003), lip.inputs["From Min"])
+    L(_math(N, L, "ADD", Lc, 0.004), lip.inputs["From Max"])
+    lip.inputs["To Min"].default_value = 1.0; lip.inputs["To Max"].default_value = 0.0
+    # thin evaporating wisps behind the lip
+    wisp = _math(N, L, "MULTIPLY", _math(N, L, "EXPONENT", _math(N, L, "DIVIDE", _math(N, L, "SUBTRACT", Lc, zp), 0.018)),
+                 0.10)
+    wisp = _math(N, L, "MINIMUM", wisp, 0.10)
+    prof_z = _math(N, L, "ADD", _math(N, L, "MULTIPLY", ramp, lip.outputs["Result"]), wisp)
+    lead = _smooth(N, L, zp_raw, -0.001, 0.010)
+    prof_z = _math(N, L, "MULTIPLY", prof_z, lead)
+    # cloud breakup (domain-warped fBm, evolving): soft holes and tufts, not a uniform card
+    brk_n = _noise(N, L, P.outputs[0], 20.0, 2.0, 0.5, keys_w, 1.0)
+    brk = _smooth(N, L, brk_n.outputs["Fac"], 0.38, 0.64)
+    # faint flow streaks (stretched along the flight axis), only a modulation
+    mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (150.0, 150.0, 10.0)
+    L(P.outputs[0], mp.inputs["Vector"])
+    stn = _noise(N, L, mp.outputs["Vector"], 1.0, 1.0, 0.5)
+    st = _math(N, L, "MULTIPLY_ADD", stn.outputs["Fac"], 0.7, 0.65)
+    dens = _math(N, L, "MULTIPLY", shell, prof_z)
+    dens = _math(N, L, "MULTIPLY", dens, brk)
     dens = _math(N, L, "MULTIPLY", dens, st)
     dv = N.new("ShaderNodeValue"); dv.name = "Density"
     for f, v in keys_density:
         s01.key_socket(dv.outputs[0], f, v)
     dens = _math(N, L, "MULTIPLY", dens, dv.outputs[0])
+    if keys_cam:
+        # world-space horizontal direction of the sample from the cone axis, dotted with can -> camera
+        geo = N.new("ShaderNodeNewGeometry"); oi = N.new("ShaderNodeObjectInfo")
+        rel = N.new("ShaderNodeVectorMath"); rel.operation = "SUBTRACT"
+        L(geo.outputs["Position"], rel.inputs[0]); L(oi.outputs["Location"], rel.inputs[1])
+        sp = N.new("ShaderNodeSeparateXYZ"); L(rel.outputs[0], sp.inputs[0])
+        cx = N.new("ShaderNodeValue"); cx.name = "CamX"; cy = N.new("ShaderNodeValue"); cy.name = "CamY"
+        for f, (vx, vy) in keys_cam:
+            s01.key_socket(cx.outputs[0], f, vx); s01.key_socket(cy.outputs[0], f, vy)
+        rw = _math(N, L, "SQRT", _math(N, L, "MULTIPLY_ADD", sp.outputs["X"], sp.outputs["X"],
+                                        _math(N, L, "MULTIPLY_ADD", sp.outputs["Y"], sp.outputs["Y"], 1e-8)))
+        dot = _math(N, L, "DIVIDE", _math(N, L, "MULTIPLY_ADD", sp.outputs["X"], cx.outputs[0],
+                                          _math(N, L, "MULTIPLY", sp.outputs["Y"], cy.outputs[0])), rw)
+        thin = _math(N, L, "MULTIPLY_ADD", _smooth(N, L, dot, 0.55, 0.88), -FRONT_THIN, 1.0)
+        dens = _math(N, L, "MULTIPLY", dens, thin)
     pv = N.new("ShaderNodeVolumePrincipled")
-    pv.inputs["Color"].default_value = (0.96, 0.95, 0.94, 1); pv.inputs["Anisotropy"].default_value = 0.45
+    pv.inputs["Color"].default_value = (0.97, 0.955, 0.94, 1); pv.inputs["Anisotropy"].default_value = 0.35
     L(dens, pv.inputs["Density"])
     L(pv.outputs[0], N["Material Output"].inputs["Volume"])
     return m
 
 
-def mat_shock(name, fade_keys, ior=1.12, edge=0.6):
-    """Refractive shockwave shell: clear refraction + a faint white fresnel edge; fades via keys."""
+def mat_shock(name, fade_keys, ior=1.06, haze=0.0, haze_scale=60.0):
+    """Refractive shockwave tube: clear glass with a lens profile (bends what is behind it), a thin
+    Wilson-cloud condensation haze inside (soft, broken up), all fading out via keys.
+    A transmission-depth guard swaps the glass for plain transparency after 3 refractive hits so
+    overlapping rings never run out of bounces (no black pixels)."""
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; L = nt.links.new
     b = N["Principled BSDF"]
     b.inputs["Roughness"].default_value = 0.0; b.inputs["Transmission Weight"].default_value = 1.0
-    b.inputs["IOR"].default_value = ior
-    lw = N.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.25
-    em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (1.0, 0.93, 0.86, 1)
-    em.inputs["Strength"].default_value = edge
-    add = N.new("ShaderNodeAddShader")
-    me = N.new("ShaderNodeMixShader"); L(lw.outputs["Facing"], me.inputs[0])
+    lw = N.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
+    prof = _smooth(N, L, lw.outputs["Facing"], 0.85, 0.35)          # 1 facing the ray, 0 at the grazing edge
+    L(_math(N, L, "MULTIPLY_ADD", prof, ior - 1.0, 1.0), b.inputs["IOR"])
+    lp = N.new("ShaderNodeLightPath")
+    deep = _math(N, L, "GREATER_THAN", lp.outputs["Transmission Depth"], 1.5)
+    guard = N.new("ShaderNodeMixShader")
     tr0 = N.new("ShaderNodeBsdfTransparent")
-    L(tr0.outputs[0], me.inputs[1]); L(em.outputs[0], me.inputs[2])
-    L(b.outputs[0], add.inputs[0]); L(me.outputs[0], add.inputs[1])
+    L(deep, guard.inputs[0]); L(b.outputs[0], guard.inputs[1]); L(tr0.outputs[0], guard.inputs[2])
     tr = N.new("ShaderNodeBsdfTransparent")
     mx = N.new("ShaderNodeMixShader"); mx.name = "Fade"
+    fv = N.new("ShaderNodeValue"); fv.name = "FadeV"
     for f, v in fade_keys:
-        s01.key_socket(mx.inputs[0], f, v)
-    L(tr.outputs[0], mx.inputs[1]); L(add.outputs[0], mx.inputs[2])
+        s01.key_socket(fv.outputs[0], f, v)
+    L(fv.outputs[0], mx.inputs[0])
+    L(tr.outputs[0], mx.inputs[1]); L(guard.outputs[0], mx.inputs[2])
     L(mx.outputs[0], N["Material Output"].inputs["Surface"])
+    if haze > 0:
+        tc = N.new("ShaderNodeTexCoord")
+        nz = _noise(N, L, tc.outputs["Object"], haze_scale, 4.0, 0.6)
+        hz = _smooth(N, L, nz.outputs["Fac"], 0.42, 0.72)
+        d = _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", hz, fv.outputs[0]), haze)
+        pv = N.new("ShaderNodeVolumePrincipled")
+        pv.inputs["Color"].default_value = (0.97, 0.955, 0.94, 1); pv.inputs["Anisotropy"].default_value = 0.3
+        L(d, pv.inputs["Density"])
+        L(pv.outputs[0], N["Material Output"].inputs["Volume"])
+    return m
+
+
+def SHOCK_R(R0, g, tt):
+    """Shock-front radius (m) tt sim frames after emission: fast at first, creeping in the hang."""
+    return R0 + g * max(tt, 0.0) ** 0.75
+
+
+def mat_shock_front(name, fade_keys, ior=1.05, haze=0.12):
+    """Spherical shock front as a gradient-index sphere: the IOR only departs from 1 in a thin band
+    near the limb (where a real thin front is seen edge-on), so the inside of the sphere is clear and
+    the limb reads as a refracting ring with soft edges. A faint translucent Wilson-cloud bloom rides
+    the same band. Transmission-depth guard as mat_shock."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    b = N["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.0; b.inputs["Transmission Weight"].default_value = 1.0
+    b.inputs["Specular IOR Level"].default_value = 0.0                 # a density step does not mirror
+    lw = N.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
+    band = _math(N, L, "MULTIPLY", _smooth(N, L, lw.outputs["Facing"], 0.78, 0.90),
+                 _smooth(N, L, lw.outputs["Facing"], 0.99, 0.97))
+    fv = N.new("ShaderNodeValue"); fv.name = "FadeV"
+    for f, v in fade_keys:
+        s01.key_socket(fv.outputs[0], f, v)
+    bf = _math(N, L, "MULTIPLY", band, fv.outputs[0])
+    L(_math(N, L, "MULTIPLY_ADD", bf, ior - 1.0, 1.0), b.inputs["IOR"])
+    # condensation bloom (lit by the scene + FX key), broken up along the front
+    tc = N.new("ShaderNodeTexCoord")
+    nz = _noise(N, L, tc.outputs["Object"], 7.0, 3.0, 0.6)
+    hz = _math(N, L, "MULTIPLY", _math(N, L, "MULTIPLY", bf, _smooth(N, L, nz.outputs["Fac"], 0.40, 0.70)), haze)
+    tl = N.new("ShaderNodeBsdfTranslucent"); tl.inputs["Color"].default_value = (0.97, 0.955, 0.94, 1)
+    df = N.new("ShaderNodeBsdfDiffuse"); df.inputs["Color"].default_value = (0.97, 0.955, 0.94, 1)
+    cl = N.new("ShaderNodeMixShader"); cl.inputs[0].default_value = 0.5
+    L(df.outputs[0], cl.inputs[1]); L(tl.outputs[0], cl.inputs[2])                  # thin cloud: scatters both ways
+    hm = N.new("ShaderNodeMixShader"); L(hz, hm.inputs[0]); L(b.outputs[0], hm.inputs[1]); L(cl.outputs[0], hm.inputs[2])
+    # refract on the entry side only: a real front is thin, it never traps light (no TIR on the way out)
+    lp = N.new("ShaderNodeLightPath")
+    geo = N.new("ShaderNodeNewGeometry")
+    deep = _math(N, L, "MAXIMUM", _math(N, L, "GREATER_THAN", lp.outputs["Transmission Depth"], 1.5),
+                 geo.outputs["Backfacing"])
+    deep = _math(N, L, "MAXIMUM", deep, _math(N, L, "LESS_THAN", bf, 0.004))     # outside the band: plain air
+    tr0 = N.new("ShaderNodeBsdfTransparent")
+    guard = N.new("ShaderNodeMixShader")
+    L(deep, guard.inputs[0]); L(hm.outputs[0], guard.inputs[1]); L(tr0.outputs[0], guard.inputs[2])
+    L(guard.outputs[0], N["Material Output"].inputs["Surface"])
     return m
 
 
 def mat_mist(name, scale=4.0, aniso=0.3, contrast=2.2, drift=(), dens_keys=(), color=(0.95, 0.94, 0.93),
              torus_minor=None):
-    """Soft rolling mist volume (own helper; shots/s01 no longer provides one): object-space noise,
-    contrast-shaped, drifting via keyed mapping offset, density keyed over time."""
+    """Soft rolling mist volume: object-space noise, contrast-shaped, drifting via keyed mapping offset,
+    density keyed over time."""
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; L = nt.links.new
     N.remove(N["Principled BSDF"])
@@ -198,15 +377,6 @@ def mat_mist(name, scale=4.0, aniso=0.3, contrast=2.2, drift=(), dens_keys=(), c
 
 
 # ---------------------------------------------------------------- geometry
-def _bounds_cylinder(name, radius, z0, z1, segs=32):
-    me = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=radius, radius2=radius, depth=z1 - z0)
-    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, (z0 + z1) / 2))
-    bm.to_mesh(me); bm.free()
-    return me
-
-
 def _sphere_mesh(name, seg=16, rings=8):
     me = bpy.data.meshes.new(name)
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=rings, radius=1.0)
@@ -221,16 +391,16 @@ def _torus(name, minor=0.06, major_segs=128, minor_segs=12):
     return o
 
 
-def _cone_shell(name, apex_z, half_angle_deg, zp_max=0.17, segs=96, rings=14):
-    """Closed conical shell hugging the vapour sheet (tight bounds = cheap volume)."""
-    tan = math.tan(math.radians(half_angle_deg))
+def _cone_shell(name, apex_z, half_angle_deg, zp_max=0.165, segs=96, rings=18):
+    """Closed bell-shaped shell bounding the vapour sheet incl. its billow + warp (tight bounds = cheap volume)."""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     prof = []                                    # (zp, r_in, r_out)
     for j in range(rings + 1):
-        zp = -0.004 + (zp_max + 0.004) * (j / rings) ** 1.3
-        half = 2.6 * (0.003 + 0.07 * max(zp, 0.0)) + 0.002
-        rc = tan * max(zp, 0.0)
+        zp = -0.012 + (zp_max + 0.012) * (j / rings) ** 1.3
+        zc = max(zp, 0.0)
+        half = 2.4 * (CONE_TH0 + CONE_TH1 * zc) + 0.42 * (CONE_BIL0 + CONE_BIL1 * zc) + CONE_WARP + 0.002
+        rc = cone_rc(zc, half_angle_deg)
         prof.append((zp, max(0.0005, rc - half), rc + half))
     outer, inner = [], []
     for zp, ri, ro in prof:
@@ -254,6 +424,157 @@ def _cone_shell(name, apex_z, half_angle_deg, zp_max=0.17, segs=96, rings=14):
     return me
 
 
+# ---------------------------------------------------------------- droplets
+G_EFF = 0.00045          # gravity in the shot's stylised sim clock (m / sim-frame^2), as Phase 2
+FX_KEY_W = 18.0          # FX key (light-linked to the vapour / shock / drops only), W
+DROP_GLINT_W = 300.0     # drop catch light (light-linked to the droplets only), W
+
+
+def _drag_tau(r):
+    """Velocity relaxation time (sim frames) of a drop of radius r: small drops stall fast, drops over
+    1 mm carry their momentum (drag ~ r^2, mass ~ r^3)."""
+    rm = r / 0.001
+    return 4.0 * rm + 1.0 if rm <= 1.0 else 8.0 * rm - 3.0
+
+
+def _traj(p0, v0, r, t):
+    """Closed-form position / velocity with linear drag + gravity, t sim frames after emission."""
+    k = _drag_tau(r)
+    vt = Vector((0.0, 0.0, -G_EFF * k))                  # terminal velocity
+    e = math.exp(-t / k)
+    p = p0 + vt * t + (v0 - vt) * (k * (1.0 - e))
+    v = vt + (v0 - vt) * e
+    return p, v
+
+
+def _lognorm(rnd, mu_mm, sigma, lo, hi):
+    return min(hi, max(lo, math.exp(rnd.gauss(math.log(mu_mm), sigma)))) * 0.001
+
+
+def _spawn_drops(tau, s, e):
+    """Droplet population: (p0, v0, r, t_emit (sim), kind, phase) with kind in
+    'prim' (torn-off primary: ligament stretch then wobble), 'sat' (satellite), 'mist', 'floor'."""
+    rnd = random.Random(31)
+    t_boom = tau[BOOM]
+    out = []
+    # A) condensation torn off the can wall during the kick: primaries + satellites
+    for k in range(110):
+        te = t_boom + rnd.uniform(0.0, 2.0)
+        # 2/3 on the camera-facing half, thrown out obliquely (not straight down the lens axis) so
+        # they sweep across frame instead of stacking over the label
+        a = (rnd.uniform(0, 2 * math.pi) if k % 3 == 0
+             else -math.pi / 2 + rnd.choice((-1, 1)) * rnd.uniform(0.45, 1.35))
+        z0 = rnd.uniform(0.012, 0.128)
+        dirr = Vector((math.cos(a), math.sin(a), 0.0))
+        hc = can_height(te)
+        vcan = can_height(te + 0.5) - can_height(te - 0.5)
+        r = _lognorm(rnd, 1.7, 0.55, 0.6, 5.0)
+        p0 = dirr * (lib.CAN_R + r) + Vector((0, 0, hc + z0))
+        vr = min(0.08, 0.028 * (0.0015 / r) ** 0.35 * rnd.uniform(0.7, 1.4))   # small = faster
+        vz = vcan * rnd.uniform(0.55, 1.15) + rnd.uniform(-0.002, 0.003)
+        v0 = dirr * vr + Vector((0, 0, vz))
+        out.append((p0, v0, r, te, "prim", rnd.uniform(0, 6.28)))
+        if r >= 0.0009:                                    # Rayleigh-Plateau satellites trail the primary
+            for j in range(rnd.choice((1, 1, 2, 2, 3))):
+                rs = max(0.0003, r * rnd.uniform(0.2, 0.42))
+                lag = (j + 1) * rnd.uniform(0.40, 0.65)       # pinched off later, from the ligament tail
+                pp, _ = _traj(p0, v0, r, lag)
+                ps = p0 + (pp - p0) * rnd.uniform(0.45, 0.7)   # born behind the primary, on its path
+                vs = v0 * rnd.uniform(0.80, 0.92) + Vector((rnd.gauss(0, 0.0012), rnd.gauss(0, 0.0012),
+                                                            rnd.gauss(0, 0.0008)))
+                out.append((ps, vs, rs, te + lag, "sat", 0.0))
+    # A2) hero drops: a couple of dozen big (4-6.5 mm) drops shed toward the lens side at moderate speed,
+    #     big enough on screen (10-20 px) that their glint and refraction survive the real-time motion
+    #     blur and the denoiser, each trailing 1-2 satellites
+    rh = random.Random(57)
+    for k in range(26):
+        te = t_boom + rh.uniform(0.0, 1.2)
+        a = -math.pi / 2 + rh.choice((-1, 1)) * rh.uniform(0.35, 1.45)
+        z0 = rh.uniform(0.02, 0.125)
+        dirr = Vector((math.cos(a), math.sin(a), 0.0))
+        r = rh.uniform(0.0020, 0.0033)
+        p0 = dirr * (lib.CAN_R + r) + Vector((0, 0, can_height(te) + z0))
+        vcan = can_height(te + 0.5) - can_height(te - 0.5)
+        vr = rh.uniform(0.015, 0.026)
+        v0 = dirr * vr + Vector((0, 0, vcan * rh.uniform(0.35, 0.8) + rh.uniform(-0.002, 0.004)))
+        out.append((p0, v0, r, te, "prim", rh.uniform(0, 6.28)))
+        for j in range(rh.choice((1, 1, 2))):
+            lag = (j + 1) * rh.uniform(0.45, 0.7)
+            pp, _ = _traj(p0, v0, r, lag)
+            out.append((p0 + (pp - p0) * rh.uniform(0.45, 0.65), v0 * rh.uniform(0.78, 0.9),
+                        r * rh.uniform(0.22, 0.38), te + lag, "sat", 0.0))
+    # B) fine spray / mist: very small, very fast, stalls within a couple of sim frames
+    for k in range(70):
+        te = t_boom + rnd.uniform(0.0, 1.4)
+        a = rnd.uniform(0, 2 * math.pi)
+        dirr = Vector((math.cos(a), math.sin(a), rnd.uniform(-0.15, 0.35))).normalized()
+        z0 = rnd.uniform(0.01, 0.13)
+        r = _lognorm(rnd, 0.45, 0.3, 0.32, 0.8)
+        p0 = Vector((dirr.x, dirr.y, 0)).normalized() * (lib.CAN_R + 0.001) + Vector((0, 0, can_height(te) + z0))
+        v0 = dirr * rnd.uniform(0.02, 0.045) + Vector((0, 0, (can_height(te + 0.5) - can_height(te - 0.5)) * 0.5))
+        out.append((p0, v0, r, te, "mist", 0.0))
+    # C) floor run-off: a low crown of mixed drops thrown out at the launch spot
+    for k in range(48):
+        a = rnd.uniform(0, 2 * math.pi)
+        dirr = Vector((math.cos(a), math.sin(a), 0.0))
+        r = _lognorm(rnd, 1.1, 0.5, 0.4, 3.0)
+        p0 = dirr * (lib.CAN_R + rnd.uniform(0.002, 0.018)) + Vector((0, 0, r))
+        el = math.radians(rnd.uniform(10, 55)); sp = rnd.uniform(0.010, 0.026) * (0.001 / r) ** 0.3
+        out.append((p0, dirr * sp * math.cos(el) + Vector((0, 0, sp * math.sin(el))), r,
+                    t_boom + rnd.uniform(0.0, 0.8), "floor", rnd.uniform(0, 6.28)))
+    return out
+
+
+def _drop_track(p0, v0, r, te, kind, ph, tau, frames):
+    """Per frame (location, rotation_euler, scale) of one drop; scale 0 = not yet born / gone."""
+    locs, rots, scls = [], [], []
+    landed = None
+    prev = Euler((0, 0, 0))
+    wob_T = 1.6 * (r / 0.002) ** 1.5 + 0.4             # oscillation period (sim frames), big drops slower
+    for f in frames:
+        t = tau[f] - te
+        if t < 0:
+            locs.append(tuple(p0)); rots.append(tuple(prev)); scls.append((0.0, 0.0, 0.0))
+            continue
+        p, v = _traj(p0, v0, r, t)
+        if landed is not None or p.z < r * 0.5:
+            if landed is None:
+                landed = Vector((p.x, p.y, r * 0.38))
+            locs.append(tuple(landed)); rots.append(tuple(Euler((0, 0, 0))))
+            scls.append((r * 1.45, r * 1.45, r * 0.42))
+            continue
+        # orientation: long axis along the velocity (euler kept continuous for motion blur)
+        q = Vector((0, 0, 1)).rotation_difference(v.normalized() if v.length > 1e-7 else Vector((0, 0, 1)))
+        eu = q.to_euler("XYZ", prev)
+        prev = eu
+        if kind == "prim":
+            lig = max(0.0, 1.0 - t / 0.9)                 # ligament -> pinch-off -> wobbling drop
+            wob = 0.22 * math.exp(-t / 7.0) * math.sin(2 * math.pi * t / wob_T + ph)
+            ax = 1.0 + 2.2 * lig * lig + wob
+        elif kind == "floor":
+            lig = max(0.0, 1.0 - t / 0.6)
+            ax = 1.0 + 1.4 * lig + 0.15 * math.exp(-t / 5.0) * math.sin(2 * math.pi * t / wob_T + ph)
+        else:
+            ax = 1.0
+        rr = r / math.sqrt(ax)
+        sc = (rr, rr, r * ax)
+        if math.hypot(p.x, p.y) > 0.42:                  # left the set / too close to the lens: gone
+            sc = (0.0, 0.0, 0.0)
+        locs.append(tuple(p)); rots.append(tuple(eu)); scls.append(sc)
+    return locs, rots, scls
+
+
+# ---------------------------------------------------------------- camera path helpers
+def _sstep(x0, x1, x):
+    t = min(1.0, max(0.0, (x - x0) / (x1 - x0)))
+    return t * t * (3 - 2 * t)
+
+
+def _cam_az(f):
+    """Camera azimuth around the can (rad): a slow real-time ~32 deg arc through the slow motion."""
+    return math.radians(-16.0 + 32.0 * _sstep(364, 462, f))
+
+
 # ---------------------------------------------------------------- shot 5
 def build(ctx):
     s, e, _ = lib.SHOT_TABLE[5]           # 360, 480
@@ -270,7 +591,6 @@ def build(ctx):
 
     # ---- the can: launch on the shared clock, slight spin + tilt building into shot 6's spiral
     can = ctx.can
-    rnd = random.Random(5)
     for f in range(s, e):
         t = tau[f]
         h = can_height(t)
@@ -285,34 +605,55 @@ def build(ctx):
     lib.set_interp(can, "LINEAR")
     lib.lights_follow(ctx)
 
-    # ---- boom flash (bloom does the rest)
+    # ---- boom flash (bloom does the rest): one frame of light, decaying over three
     fd = bpy.data.lights.new("LGT_S5_Flash", "POINT"); fd.color = (1.0, 0.78, 0.60); fd.shadow_soft_size = 0.05
     fl = bpy.data.objects.new("LGT_S5_Flash", fd); sc.collection.objects.link(fl)
+    fl.visible_camera = False; fl.visible_glossy = False; fl.visible_transmission = False   # light, not a glowing ball
     fl.location = (0.0, -0.03, 0.03)
     for f, w in [(s, 0.0), (BOOM, 14.0), (BOOM + 1, 2.5), (BOOM + 3, 0.3), (BOOM + 6, 0.0)]:
         fd.energy = w; fd.keyframe_insert("energy", frame=f)
-    flash = bpy.data.objects.new("FX_S5_FlashBall", _sphere_mesh("FX_S5_FlashBall", 24, 12))
-    sc.collection.objects.link(flash)
-    lib.link(flash, lib.mat_emit("MAT_S5_Flash", (1.0, 0.85, 0.7), 18.0))
-    flash.visible_shadow = False
-    for f, r_ in [(BOOM, 0.022), (BOOM + 1, 0.03), (BOOM + 2, 0.01)]:
-        flash.location = (0, 0, 0.012 + can_height(tau[f]) * 0.3)
-        flash.scale = (r_, r_, r_ * 0.45); flash.keyframe_insert("scale", frame=f); flash.keyframe_insert("location", frame=f)
-    lib.show_between(flash, BOOM, BOOM + 2)
+
+    # ---- FX key: a big soft source from upper front-left, light-linked to the vapour / rings / drops
+    #      only (the approved can lighting and the pre-lit set are untouched). Vapour is lit like a
+    #      real cloud in a studio: bright where it faces the source, self-shadowed underneath.
+    fxc = bpy.data.collections.new("FX_S5"); sc.collection.children.link(fxc)
+    kd = bpy.data.lights.new("LGT_S5_FXKey", "AREA"); kd.shape = "DISK"; kd.size = 0.45
+    kd.energy = FX_KEY_W; kd.color = (1.0, 0.965, 0.93)
+    kl = bpy.data.objects.new("LGT_S5_FXKey", kd); sc.collection.objects.link(kl)
+    kl.parent = ctx.rig
+    kl.location = (-0.50, -0.20, 0.36)
+    kl.rotation_euler = (Vector((0, 0, 0.09)) - Vector(kl.location)).to_track_quat("-Z", "Y").to_euler()
+    kl.light_linking.receiver_collection = fxc
+    # drop catch light: a small hard source front-right, linked to the droplets only, so every drop
+    # carries a specular glint and the real-time frames' motion blur reads as bright streaks
+    fxd = bpy.data.collections.new("FX_S5_Drops"); sc.collection.children.link(fxd)
+    gd = bpy.data.lights.new("LGT_S5_DropGlint", "AREA"); gd.shape = "DISK"; gd.size = 0.22
+    gd.energy = DROP_GLINT_W; gd.color = (1.0, 0.97, 0.94)
+    gl = bpy.data.objects.new("LGT_S5_DropGlint", gd); sc.collection.objects.link(gl)
+    gl.parent = ctx.rig
+    gl.location = (0.34, -0.46, 0.30)
+    gl.rotation_euler = (Vector((0, 0, 0.08)) - Vector(gl.location)).to_track_quat("-Z", "Y").to_euler()
+    gl.light_linking.receiver_collection = fxd
+    gl.visible_camera = False
 
     # ---- Prandtl-Glauert vapour cone (rides with the can, left behind when it rockets off)
     apex = 0.127                                         # just under the rim: the lid noses out of the cloud
-    CONE_ANG = 42.0
     cone_o = bpy.data.objects.new("FX_S5_PGCone", _cone_shell("FX_S5_PGCone", apex, CONE_ANG))
-    sc.collection.objects.link(cone_o)
-    dens_keys = [(s, 0.0), (BOOM, 0.0), (BOOM + 1, 1300.0), (BOOM + 4, 1050.0), (378, 820.0), (450, 650.0),
-                 (460, 420.0), (466, 160.0), (472, 40.0), (e - 1, 0.0)]
-    open_keys = [(BOOM, 0.15), (BOOM + 2, 0.6), (BOOM + 6, 0.9), (450, 1.0), (e - 1, 1.8)]
-    w_keys = [(f, 0.02 * tau[f]) for f in range(s, e, 2)]
-    lib.link(cone_o, mat_pg_cone("MAT_S5_PGCone", apex, CONE_ANG, dens_keys, w_keys, open_keys))
+    sc.collection.objects.link(cone_o); fxc.objects.link(cone_o)
+    # condenses out of the pressure drop over ~4 frames, growing back from the shoulder (Open), peaks as
+    # the kick ends, thins through the hang
+    dens_keys = [(s, 0.0), (BOOM, 0.0), (BOOM + 1, 250.0), (BOOM + 2, 500.0), (BOOM + 4, 760.0), (BOOM + 7, 700.0),
+                 (378, 470.0), (410, 300.0),
+                 (450, 225.0), (455, 140.0), (459, 55.0), (463, 14.0), (467, 0.0), (e - 1, 0.0)]
+    open_keys = [(BOOM, 0.05), (BOOM + 1, 0.20), (BOOM + 2, 0.38), (BOOM + 4, 0.60), (BOOM + 7, 0.80), (378, 0.95),
+                 (450, 1.06), (e - 1, 1.35)]
+    w_keys = [(f, 0.03 * tau[f]) for f in range(s, e, 2)]
+    cam_keys = [(f, (math.sin(_cam_az(f)), -math.cos(_cam_az(f)))) for f in range(s, e, 4)]
+    lib.link(cone_o, mat_pg_cone("MAT_S5_PGCone", apex, CONE_ANG, dens_keys, w_keys, open_keys, cam_keys))
     cone_o.active_material.cycles.volume_step_rate = 2.0
-    cone_o.visible_shadow = False
+    cone_o.visible_shadow = True                         # self-shadowing: reads as density, not a card
     rel = 454                                            # after this the cone stops following
+    last = Vector((0, 0, 0))
     for f in range(s, e):
         if f <= rel:
             loc = Vector((0, 0, can_height(tau[f])))
@@ -322,8 +663,8 @@ def build(ctx):
             v_rel = can_height(tau[rel] + 0.5) - can_height(tau[rel] - 0.5)
             loc = last + Vector((0, 0, v_rel * 6.0 * (1 - math.exp(-dt / 6.0))))
         cone_o.location = loc
-        k = 1.0 if f <= rel else 1.0 + 0.03 * (tau[f] - tau[rel])
-        cone_o.scale = (k, k, 1.0)
+        k = 1.0 if f <= rel else 1.0 + 0.045 * (tau[f] - tau[rel])          # left behind: spreads as it evaporates
+        cone_o.scale = (k, k, 1.0 + 0.5 * (k - 1.0))
         tl = math.radians(min(7.0, 0.6 * tau[min(f, rel)]))
         cone_o.rotation_euler = (tl * 0.6, -tl, CAN_ROT_Z + math.radians(1.6 * tau[f]))
         cone_o.keyframe_insert("location", frame=f); cone_o.keyframe_insert("scale", frame=f)
@@ -331,42 +672,59 @@ def build(ctx):
     lib.set_interp(cone_o, "LINEAR")
     lib.show_between(cone_o, BOOM, e + 1)
 
-    # ---- shockwave rings: one racing over the floor, three around the can (refractive)
-    rings = [  # (t0 frame, z, R0, growth, lifetime, minor scale, ior)
-        (BOOM, 0.0015, 0.035, 0.055, 22.0, 0.006, 1.10),
-        (BOOM, 0.030, 0.032, 0.042, 20.0, 0.0022, 1.06),
-        (BOOM + 1, 0.080, 0.030, 0.036, 19.0, 0.0018, 1.06),
-        (BOOM + 2, 0.130, 0.028, 0.030, 18.0, 0.0015, 1.05),
+    # ---- shockwaves. The bow and tail shocks of the N-wave are expanding spherical fronts centred on
+    #      the can's path; a shock front only bends light where the ray grazes it, so each reads as a
+    #      RING (its limb) from any camera height, with the travertine / can visibly bent inside the
+    #      band and a faint Wilson-cloud bloom along it. Where the bow front meets the floor, a
+    #      refractive ground ring (Mach stem) races out over the glossy floor.
+    shells = [  # (emit frame, centre z above the can base at emission, R0, growth, lifetime, ior, haze)
+        (BOOM, 0.072, 0.040, 0.034, 17.0, 1.025, 0.45),
+        (BOOM + 1, 0.072, 0.030, 0.029, 14.5, 1.020, 0.45),
     ]
-    TUBE = 0.012                                 # torus minor radius in mesh space (major = 1)
-    for i, (f0, z, R0, g, life, mn, ior) in enumerate(rings):
-        o = _torus(f"FX_S5_Shock{i}", minor=TUBE, major_segs=160, minor_segs=10)
+    smesh = _sphere_mesh("FX_S5_ShockSph", 64, 32)
+    for i, (f0, zc, R0, g, life, ior, haze) in enumerate(shells):
+        o = bpy.data.objects.new(f"FX_S5_Shock{i + 1}", smesh.copy())
+        sc.collection.objects.link(o); fxc.objects.link(o)
         o.visible_shadow = False
         t0 = tau[f0]
-        fade = []
-        for f in range(f0, e):
+        cz = can_height(t0) + zc
+        frames = list(range(f0, e))
+        locs, scls, fade = [], [], []
+        for f in frames:
             tt = tau[f] - t0
-            R = R0 + g * tt ** 0.72
-            th = mn * (1.0 + 0.04 * tt)              # tube half-height (m)
-            if i == 0:                               # floor ring: flattened, hugging the floor
-                th *= 0.35
-            zz = z + (can_height(tau[f0]) if i else 0.0)
-            o.location = (0, 0, zz + (th if i == 0 else 0.0))
-            o.scale = (R, R, th / TUBE)
-            o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
-            fade.append((f, max(0.0, 1.0 - tt / life) ** 0.7))
-        lib.set_interp(o, "LINEAR")
-        lib.link(o, mat_shock(f"MAT_S5_Shock{i}", [(f0 - 1, 0.0)] + fade[::2], ior=ior, edge=0.25 if i == 0 else 0.12))
+            R = SHOCK_R(R0, g, tt)
+            locs.append((0.0, 0.0, cz)); scls.append((R, R, R))
+            fade.append((f, max(0.0, 1.0 - tt / life) ** 0.8))
+        _bake(o, "location", frames, locs); _bake(o, "scale", frames, scls)
+        lib.link(o, mat_shock_front(f"MAT_S5_Shock{i + 1}", [(f0 - 1, 0.0)] + fade[::2], ior=ior, haze=haze))
         lib.show_between(o, f0, e + 1)
+    # ground ring: follows the bow front's footprint on the floor
+    f0, zc, R0, g, life = shells[0][:5]
+    cz = can_height(tau[f0]) + zc
+    TUBE = 0.028                                 # torus minor radius in mesh space (major = 1)
+    o = _torus("FX_S5_Shock0", minor=TUBE, major_segs=192, minor_segs=16); fxc.objects.link(o)
+    o.visible_shadow = False
+    frames = list(range(f0, e))
+    locs, scls, fade = [], [], []
+    for f in frames:
+        tt = tau[f] - tau[f0]
+        R = SHOCK_R(R0, g, tt)
+        Rg = math.sqrt(max(R * R - cz * cz, 0.0)) + 0.03 * math.exp(-tt / 2.0)
+        th = 0.0030 * (1.0 + 0.05 * tt)
+        locs.append((0, 0, th * 0.9)); scls.append((max(Rg, 0.03), max(Rg, 0.03), th / TUBE))
+        fade.append((f, max(0.0, 1.0 - tt / life) ** 0.8))
+    _bake(o, "location", frames, locs); _bake(o, "scale", frames, scls)
+    lib.link(o, mat_shock("MAT_S5_Shock0", [(f0 - 1, 0.0)] + fade[::2], ior=1.08, haze=200.0))
+    lib.show_between(o, f0, e + 1)
 
     # ---- vapour skirt rolling out over the floor
-    sk = _torus("FX_S5_Skirt", minor=0.42, major_segs=64, minor_segs=12)
+    sk = _torus("FX_S5_Skirt", minor=0.42, major_segs=64, minor_segs=12)        # (not FX-key lit: stays a low mist)
     sk.visible_shadow = False
     lib.link(sk, mat_mist("MAT_S5_Skirt", scale=9.0, aniso=0.3, contrast=3.0, torus_minor=0.42,
                           drift=[(f, (0.0, 0.0, -0.03 * tau[f])) for f in range(s, e, 3)],
-                          dens_keys=[(s, 0.0), (BOOM, 0.0), (BOOM + 1, 60.0), (BOOM + 5, 70.0), (420, 55.0),
-                                     (458, 26.0), (466, 7.0), (472, 0.0)]))
-    sk.active_material.cycles.volume_step_rate = 3.0
+                          dens_keys=[(s, 0.0), (BOOM, 0.0), (BOOM + 1, 10.0), (BOOM + 3, 30.0), (BOOM + 6, 42.0), (420, 34.0),
+                                     (458, 18.0), (466, 5.0), (472, 0.0)]))
+    sk.active_material.cycles.volume_step_rate = 4.0
     for f in range(BOOM, e):
         tt = min(tau[f], 16.0)                    # stop growing once the can rockets off (never reaches camera)
         R = 0.03 + 0.050 * tt ** 0.62
@@ -377,85 +735,45 @@ def build(ctx):
     lib.set_interp(sk, "LINEAR")
     lib.show_between(sk, BOOM, e + 1)
 
-    # ---- exploding droplets: condensation shaken off the can wall DURING the kick (they inherit part of
-    #      the can's upward speed, so they hang around / below the can in the slow motion as a burst
-    #      that follows the vapour cone), plus the floor run-off splashing out at the launch spot.
+    # ---- droplets: ligaments -> primaries + satellites, mixed sizes, drag, wobble, real motion blur
     water = s01.mat_water_drop("MAT_S5_Drops")
-    dmesh = _sphere_mesh("FX_S5_Drop", 14, 7)
-    rnd = random.Random(31)
-    g = 0.00042                               # gravity, m / sim-frame^2
-    t_boom = tau[BOOM]
-    drops = []                                # (p0, v0, radius, emission sim time)
-    for k in range(120):                      # off the can wall, emitted over the first sim frames
-        te = t_boom + rnd.uniform(0.0, 2.2)
-        a = rnd.uniform(0, 2 * math.pi) if k % 3 else -math.pi / 2 + rnd.uniform(-1.1, 1.1)   # bias to camera
-        z0 = rnd.uniform(0.012, 0.128)
-        dirr = Vector((math.cos(a), math.sin(a), 0.0))
-        hc = can_height(te)
-        vcan = can_height(te + 0.5) - can_height(te - 0.5)
-        p0 = dirr * (lib.CAN_R + 0.0012) + Vector((0, 0, hc + z0))
-        vr = rnd.uniform(0.005, 0.015)
-        vz = vcan * rnd.uniform(0.35, 0.85) + rnd.uniform(-0.001, 0.002)
-        drops.append((p0, dirr * vr + Vector((0, 0, vz)), rnd.uniform(0.0016, 0.0042), te))
-    for k in range(60):                       # floor run-off ring
-        a = rnd.uniform(0, 2 * math.pi)
-        dirr = Vector((math.cos(a), math.sin(a), 0.0))
-        p0 = dirr * (lib.CAN_R + rnd.uniform(0.002, 0.018)) + Vector((0, 0, 0.001))
-        el = math.radians(rnd.uniform(12, 55)); sp = rnd.uniform(0.006, 0.017)
-        drops.append((p0, dirr * sp * math.cos(el) + Vector((0, 0, sp * math.sin(el))),
-                      rnd.uniform(0.0012, 0.0030), t_boom + rnd.uniform(0.0, 1.0)))
-    for k, (p0, v0, r, te) in enumerate(drops):
-        o = bpy.data.objects.new(f"FX_S5_Drop{k:03d}", dmesh); sc.collection.objects.link(o)
+    dmesh = _sphere_mesh("FX_S5_Drop", 16, 8)
+    dmesh_s = _sphere_mesh("FX_S5_DropS", 8, 5)           # tiny ones: cheaper sphere, same look
+    frames = list(range(s, e))
+    for k, (p0, v0, r, te, kind, ph) in enumerate(_spawn_drops(tau, s, e)):
+        o = bpy.data.objects.new(f"FX_S5_Drop{k:03d}", dmesh if r > 0.0008 else dmesh_s)
+        sc.collection.objects.link(o); fxc.objects.link(o); fxd.objects.link(o)
         lib.link(o, water)
-        landed = None
-        f_on = next(f for f in range(s, e + 1) if tau[f] >= te)
-        for f in range(s, e):
-            t = tau[f] - te
-            if t < 0:
-                o.location = p0; o.scale = (r, r, r * 0.6)
-            else:
-                p = p0 + v0 * t + Vector((0, 0, -0.5 * g * t * t))
-                if p.z < r * 0.4:
-                    if landed is None:
-                        landed = Vector((p.x, p.y, r * 0.35))
-                    p = landed
-                    o.scale = (r * 1.5, r * 1.5, r * 0.45)
-                else:
-                    vel = v0 + Vector((0, 0, -g * t))
-                    st = 1.0 + min(0.8, 25.0 * vel.length * speed(f))     # stretched while fast
-                    o.scale = (r / math.sqrt(st), r / math.sqrt(st), r * st)
-                    o.rotation_euler = vel.to_track_quat("Z", "Y").to_euler()   # stretch along velocity
-                    o.keyframe_insert("rotation_euler", frame=f)
-                o.location = p
-                if math.hypot(p.x, p.y) > 0.33:      # flew past the frame / too close to the lens: gone
-                    o.scale = (0.0, 0.0, 0.0)
-            o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
-        lib.set_interp(o, "LINEAR")
-        lib.show_between(o, f_on, e + 1)
+        o.visible_shadow = r > 0.0012                        # mist does not need to cast shadows
+        locs, rots, scls = _drop_track(p0, v0, r, te, kind, ph, tau, frames)
+        _bake(o, "location", frames, locs); _bake(o, "rotation_euler", frames, rots)
+        _bake(o, "scale", frames, scls)
+        f_on = next((f for f in frames if tau[f] >= te), e)
+        lib.show_between(o, max(s, f_on - 1), e + 1)
 
-    # ---- camera: 35 mm, low and wide; 3-frame shake at the boom. Cranes with the can; during the slow
-    #      motion it keeps moving in REAL time (a slow ~30 deg bullet-time arc + gentle push-in) so the
-    #      hang never feels frozen; then whip-tilts after the can as it rockets out of the top of frame.
+    # ---- camera: 35 mm, low and wide; 3-frame impact shake at the boom (translation + roll + lens
+    #      punch, decaying). Cranes with the can; during the slow motion it keeps moving in REAL time
+    #      (a slow ~30 deg bullet-time arc + gentle push-in) so the hang never feels frozen; then
+    #      whip-tilts after the can as it rockets up.
     cam, aim = lib.camera_rig(ctx, lens=35.0, fstop=4.0)
     cam.data.clip_start = 0.01
-    shake = {BOOM: (0.0065, -0.004, 0.012, -0.008), BOOM + 1: (-0.0045, 0.0035, -0.008, 0.007),
-             BOOM + 2: (0.0022, -0.0015, 0.004, -0.003)}               # (cam dx, cam dz, aim dx, aim dz)
+    shake = {BOOM: (0.0075, -0.006, 0.015, -0.012), BOOM + 1: (-0.0055, 0.0045, -0.011, 0.010),
+             BOOM + 2: (0.0026, -0.002, 0.005, -0.004)}               # (cam dx, cam dz, aim dx, aim dz)
+    roll = {BOOM: 1.3, BOOM + 1: -0.9, BOOM + 2: 0.35}                 # degrees
+    punch = {BOOM: 33.6, BOOM + 1: 34.4, BOOM + 2: 34.85}             # lens (mm): the hit pushes the frame
 
-    def sstep(x0, x1, x):
-        t = min(1.0, max(0.0, (x - x0) / (x1 - x0)))
-        return t * t * (3 - 2 * t)
     hold = 458                                   # camera crane stops following here
     for f in range(s, e):
         h = can_height(tau[min(f, hold)])
         hf = h if f <= hold else h + 0.10 * (1 - math.exp(-(f - hold) / 7.0))
-        arc = sstep(364, 462, f)                 # real-time arc through the slow motion
-        az_f = math.radians(-16.0 + 32.0 * arc)
-        dist = 0.57 - 0.07 * arc + 0.03 * sstep(458, 476, f)
+        arc = _sstep(364, 462, f)                # real-time arc through the slow motion
+        az_f = _cam_az(f)
+        dist = 0.57 - 0.07 * arc + 0.03 * _sstep(458, 476, f)
         cz = 0.055 + 0.55 * hf
         cam.location = Vector((math.sin(az_f) * dist, -math.cos(az_f) * dist, cz))
         aim.location = Vector((0.0, 0.0, 0.062 + 0.92 * hf))
         if f > hold:                             # whip-tilt up after the can as it rockets off
-            k = sstep(hold, 474, f) * 0.80
+            k = _sstep(hold, 474, f) * 0.80
             target = can_height(tau[f]) + lib.CAN_H * 0.3
             aim.location.z += (target - aim.location.z) * k
         if f in shake:
@@ -463,6 +781,18 @@ def build(ctx):
             cam.location += Vector((cdx, 0.0, cdz)); aim.location += Vector((adx, 0.0, adz))
         cam.keyframe_insert("location", frame=f); aim.keyframe_insert("location", frame=f)
     lib.set_interp(cam, "LINEAR"); lib.set_interp(aim, "LINEAR")
+    # roll: an empty's Z rotation multiplied AFTER the track-to result (camera-space roll)
+    rl = bpy.data.objects.new("CAM_S5_Roll", None); sc.collection.objects.link(rl)
+    for f in (s, BOOM - 1, BOOM, BOOM + 1, BOOM + 2, BOOM + 3, e - 1):
+        rl.rotation_euler = (0.0, 0.0, math.radians(roll.get(f, 0.0)))
+        rl.keyframe_insert("rotation_euler", frame=f)
+    lib.set_interp(rl, "LINEAR")
+    cr = cam.constraints.new("COPY_ROTATION"); cr.target = rl
+    cr.mix_mode = "AFTER"; cr.owner_space = "WORLD"; cr.target_space = "WORLD"     # = roll about the view axis
+    for f in (s, BOOM - 1, BOOM, BOOM + 1, BOOM + 2, BOOM + 3, e - 1):
+        cam.data.lens = punch.get(f, 35.0)
+        cam.data.keyframe_insert("lens", frame=f)
+    lib.set_interp(cam.data, "LINEAR")
     # focus follows the can (not the aim) so the can stays sharp while the frame leads it
     foc = bpy.data.objects.new("CAM_S5_Focus", None); sc.collection.objects.link(foc)
     foc.parent = can; foc.location = (0, 0, lib.CAN_H / 2)
