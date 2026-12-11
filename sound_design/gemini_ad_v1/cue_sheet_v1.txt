@@ -1,0 +1,168 @@
+time_s	stem	source	mixkit_title	peak_dBFS	align	pitch_st	pan	what_on_screen
+  0.00	bed	synth	air bed pink noise 180-3200 Hz (not Mixkit)	-46.0	rms	+0.00		room air under the whole reel
+  0.05	sparkle	mixkit-2672	Heavenly swell	-30.0	on	+0.00		soft intro shimmer swell
+  0.27	ui	mixkit-2997	Plastic bubble click	-25.0	on	-2.00	-0.30	hook word 1
+  0.49	ui	mixkit-2357	Explainer video pops whoosh light pop	-25.0	on	-1.50	-0.20	hook word 2
+  0.62	ui	mixkit-2997	Plastic bubble click	-25.0	on	-1.00	-0.10	hook word 3
+  0.75	ui	mixkit-2357	Explainer video pops whoosh light pop	-25.0	on	-0.50	+0.00	hook word 4
+  0.92	ui	mixkit-2997	Plastic bubble click	-25.0	on	+0.00	+0.10	hook word 5
+  1.09	ui	mixkit-2357	Explainer video pops whoosh light pop	-25.0	on	+0.50	+0.20	hook word 6
+  1.22	ui	mixkit-2997	Plastic bubble click	-23.0	on	+1.00	+0.30	hook word 7
+  1.88	whoosh	mixkit-2521	UI zoom out	-21.0	pk	+0.00		text pulls back (UI zoom out)
+  2.30	sparkle	mixkit-871	Magic sparkle whoosh	-17.0	pk	+0.00		pink light streak draws across
+  2.70	whoosh	mixkit-168	Fast sweep transition	-13.0	pk	+0.00		WHIP 1 into prompt bar
+  2.71	hits	mixkit-2153	Knocking sub bass	-17.0	on	+0.00		sub knock under whip
+  3.12	ui	mixkit-902	Mouse hard clicking	-17.0	on	+0.00	-0.35	cursor clicks into prompt bar
+  3.22	keys	key	laptop key (sliced from Mixkit 1387)	-20.3	on	-0.19	-0.40	type
+  3.31	keys	key	laptop key (sliced from Mixkit 1387)	-22.1	on	-0.35	-0.38	type
+  3.40	keys	key	laptop key (sliced from Mixkit 1387)	-23.1	on	-0.14	-0.36	type
+  3.50	keys	key	laptop key (sliced from Mixkit 1387)	-23.6	on	-0.04	-0.33	type
+  3.60	keys	key	laptop key (sliced from Mixkit 1387)	-21.8	on	+0.20	-0.31	type
+  3.68	keys	key	laptop key (sliced from Mixkit 1387)	-19.8	on	-0.20	-0.29	type
+  3.78	keys	key	laptop key (sliced from Mixkit 1387)	-24.1	on	-0.33	-0.27	type
+  3.88	keys	key	laptop key (sliced from Mixkit 1387)	-23.1	on	+0.29	-0.24	type
+  3.97	keys	key	laptop key (sliced from Mixkit 1387)	-23.0	on	-0.18	-0.22	type
+  4.07	keys	key	laptop key (sliced from Mixkit 1387)	-23.7	on	+0.13	-0.20	type
+  4.15	keys	key	laptop key (sliced from Mixkit 1387)	-22.2	on	+0.23	-0.18	type
+  4.25	keys	key	laptop key (sliced from Mixkit 1387)	-23.6	on	+0.27	-0.16	type
+  4.34	keys	key	laptop key (sliced from Mixkit 1387)	-22.7	on	+0.17	-0.13	type
+  4.43	keys	key	laptop key (sliced from Mixkit 1387)	-22.9	on	+0.01	-0.11	type
+  4.55	keys	key	laptop key (sliced from Mixkit 1387)	-22.8	on	-0.31	-0.09	type
+  4.63	keys	key	laptop key (sliced from Mixkit 1387)	-21.4	on	-0.24	-0.07	type
+  4.72	keys	key	laptop key (sliced from Mixkit 1387)	-21.9	on	+0.06	-0.04	type
+  4.81	keys	key	laptop key (sliced from Mixkit 1387)	-22.7	on	+0.12	-0.02	type
+  4.90	keys	key	laptop key (sliced from Mixkit 1387)	-23.6	on	-0.07	-0.00	type
+  5.01	keys	key	laptop key (sliced from Mixkit 1387)	-21.9	on	-0.20	+0.02	type
+  5.10	keys	key	laptop key (sliced from Mixkit 1387)	-20.1	on	+0.11	+0.04	type
+  5.19	keys	key	laptop key (sliced from Mixkit 1387)	-22.2	on	+0.31	+0.07	type
+  5.28	keys	key	laptop key (sliced from Mixkit 1387)	-23.9	on	-0.22	+0.09	type
+  5.38	keys	key	laptop key (sliced from Mixkit 1387)	-22.9	on	-0.22	+0.11	type
+  5.47	keys	key	laptop key (sliced from Mixkit 1387)	-22.8	on	-0.09	+0.13	type
+  5.56	keys	key	laptop key (sliced from Mixkit 1387)	-21.6	on	-0.32	+0.16	type
+  5.66	keys	key	laptop key (sliced from Mixkit 1387)	-22.9	on	-0.12	+0.18	type
+  5.74	keys	key	laptop key (sliced from Mixkit 1387)	-22.1	on	-0.09	+0.00	last key
+  5.86	whoosh	mixkit-2624	UI zoom in	-24.0	on	+0.00		camera pushes in to send button
+  6.13	ui	mixkit-902	Mouse hard clicking	-13.0	on	+0.00	+0.20	SEND click (mouse)
+  6.19	ui	mixkit-2364	Message pop alert	-18.0	on	+0.00	+0.20	send button press pop
+  6.37	sparkle	mixkit-3082	Sparkling fairy glow	-18.0	pk	+0.00		suck-in into the orb (reversed sparkle)
+  6.39	hits	mixkit-2149	Futuristic bass hit	-15.0	on	+0.00		HIT: cut to Gemini orb (bass hit)
+  6.40	hits	mixkit-2153	Knocking sub bass	-18.0	on	+0.00		sub under the cut
+  6.66	sparkle	mixkit-3116	Crystal chime	-17.0	on	+0.00		orb glass chime
+  6.80	ui	mixkit-2997	Plastic bubble click	-24.0	on	+0.00	-0.50	orb pops in
+  6.85	ui	mixkit-2997	Plastic bubble click	-24.0	on	+2.00	+0.45	orb pops in
+  6.86	ui	mixkit-1104	Paper slide	-24.0	on	+0.00	+0.50	prompt chip slides in (paper slide)
+  6.90	ui	mixkit-2997	Plastic bubble click	-24.0	on	+4.00	+0.35	orb pops in
+  6.95	ui	mixkit-2997	Plastic bubble click	-24.0	on	-2.00	-0.20	orb pops in
+  7.02	sparkle	mixkit-2635	Technology computer calculations	-24.0	on	+0.00		Thinking... computing texture
+  7.15	ui	mixkit-1125	Classic click	-29.0	on	+4.00		Thinking loader tick
+  7.45	ui	mixkit-1125	Classic click	-30.0	on	+5.00		Thinking loader tick
+  7.75	ui	mixkit-1125	Classic click	-29.0	on	+6.00		Thinking loader tick
+  8.05	ui	mixkit-1125	Classic click	-30.0	on	+4.00		Thinking loader tick
+  8.35	ui	mixkit-1125	Classic click	-29.0	on	+5.00		Thinking loader tick
+  8.75	sparkle	mixkit-3083	Magic glitter or particles	-21.0	pk	+0.00		sparkle leaves orb
+  9.10	whoosh	mixkit-2624	UI zoom in	-20.0	on	+0.00		glass card grows (UI zoom in)
+  9.12	ui	mixkit-1104	Paper slide	-22.0	on	-3.00		card glass slide
+  9.60	whoosh	mixkit-1469	Fast transitions swoosh	-15.0	pk	+0.00		WHIP 2: 3D swing to plan card
+  9.86	ui	mixkit-2364	Message pop alert	-18.0	on	+0.00		title: Here is your 30-day launch plan
+  9.98	ui	mixkit-2925	Dry pop up notification alert	-19.0	on	+0.00	-0.20	week row 1 lands
+  9.99	ui	mixkit-1119	Modern click box check	-27.0	on	+0.00		row number badge tick
+ 10.57	ui	mixkit-2925	Dry pop up notification alert	-19.0	on	+2.00	-0.20	week row 2 lands
+ 10.58	ui	mixkit-1119	Modern click box check	-27.0	on	+2.00		row number badge tick
+ 11.17	ui	mixkit-2925	Dry pop up notification alert	-19.0	on	+4.00	-0.20	week row 3 lands
+ 11.18	ui	mixkit-1119	Modern click box check	-27.0	on	+4.00		row number badge tick
+ 11.69	ui	mixkit-2997	Plastic bubble click	-24.0	on	+5.00	+0.50	Rs0 counter appears
+ 11.80	ui	mixkit-1125	Classic click	-30.0	on	+2.00	+0.45	counter rolling tick
+ 11.85	ui	mixkit-1125	Classic click	-30.0	on	+2.60	+0.45	counter rolling tick
+ 11.89	ui	mixkit-1125	Classic click	-30.0	on	+3.20	+0.45	counter rolling tick
+ 11.94	ui	mixkit-1125	Classic click	-30.0	on	+3.80	+0.45	counter rolling tick
+ 11.99	ui	mixkit-1125	Classic click	-30.0	on	+4.40	+0.45	counter rolling tick
+ 12.04	ui	mixkit-1125	Classic click	-30.0	on	+5.00	+0.45	counter rolling tick
+ 12.05	whoosh	mixkit-1468	Fast sweeping transition	-15.0	pk	+0.00		WHIP 3 to chart
+ 12.11	ui	mixkit-1125	Classic click	-30.0	on	+5.60	+0.45	counter rolling tick
+ 12.17	ui	mixkit-1125	Classic click	-30.0	on	+6.20	+0.45	counter rolling tick
+ 12.20	ui	mixkit-2357	Explainer video pops whoosh light pop	-23.0	on	-3.00	+0.10	bar 1 grows
+ 12.24	ui	mixkit-1125	Classic click	-30.0	on	+6.80	+0.45	counter rolling tick
+ 12.30	ui	mixkit-2357	Explainer video pops whoosh light pop	-23.0	on	-1.00	+0.20	bar 2 grows
+ 12.32	ui	mixkit-1125	Classic click	-30.0	on	+7.40	+0.45	counter rolling tick
+ 12.40	ui	mixkit-2357	Explainer video pops whoosh light pop	-23.0	on	+1.00	+0.30	bar 3 grows
+ 12.41	ui	mixkit-1125	Classic click	-30.0	on	+8.00	+0.45	counter rolling tick
+ 12.50	ui	mixkit-2357	Explainer video pops whoosh light pop	-23.0	on	+3.00	+0.40	bar 4 grows
+ 12.78	ui	mixkit-1119	Modern click box check	-21.0	on	+3.00	+0.40	counter locks Rs40,000
+ 12.80	sparkle	mixkit-3116	Crystal chime	-26.0	on	+0.00		lock shimmer
+ 12.80	whoosh	mixkit-2521	UI zoom out	-22.0	pk	+0.00		camera pulls back
+ 13.02	sparkle	mixkit-2583	Magic sparkle touch	-19.0	on	+0.00	+0.40	star sparkle appears
+ 13.33	whoosh	mixkit-2909	Air zoom vacuum	-17.0	pk	+0.00		star wipe swells to white
+ 13.34	hits	mixkit-2297	Movie trailer whoosh hit	-14.0	pk	+0.00		HIT: white flash (trailer whoosh-hit)
+ 13.35	hits	mixkit-2153	Knocking sub bass	-18.0	on	+0.00		sub under flash
+ 13.70	sparkle	mixkit-3083	Magic glitter or particles	-27.0	on	+0.00		feature words fade in (glitter)
+ 14.02	ui	mixkit-2357	Explainer video pops whoosh light pop	-22.0	on	+0.00		Not
+ 14.19	ui	mixkit-2357	Explainer video pops whoosh light pop	-22.0	on	+2.00		just
+ 14.35	ui	mixkit-2364	Message pop alert	-20.0	on	+4.00		answers.
+ 14.36	sparkle	mixkit-3082	Sparkling fairy glow	-25.0	on	+0.00		gradient word shimmer
+ 15.70	whoosh	mixkit-1492	Air woosh	-15.0	pk	+0.00		WHIP 4 pan to features
+ 16.00	ui	mixkit-2925	Dry pop up notification alert	-19.0	on	-2.00	+0.00	Create images card + title lands
+ 16.55	sparkle	mixkit-2353	Fairy glitter	-18.0	pk	+0.00		image renders (glitter)
+ 16.68	ui	mixkit-2997	Plastic bubble click	-24.0	on	+3.00		CHAI sign lights
+ 17.50	whoosh	mixkit-174	Quick swoosh accent	-15.0	pk	+0.00		WHIP 5 (quick swoosh accent)
+ 17.50	whoosh	mixkit-3115	Short wind swoosh	-20.0	pk	+0.00		air layer on whip 5
+ 17.68	ui	mixkit-2925	Dry pop up notification alert	-19.0	on	+0.00		Write & fix code card lands
+ 17.79	keys	key	laptop key (sliced from Mixkit 1387)	-25.9	on	+0.11	+0.00	code typing
+ 17.89	keys	key	laptop key (sliced from Mixkit 1387)	-26.9	on	+0.26	+0.00	code typing
+ 17.98	keys	key	laptop key (sliced from Mixkit 1387)	-26.6	on	-0.10	+0.00	code typing
+ 18.07	keys	key	laptop key (sliced from Mixkit 1387)	-26.4	on	+0.29	+0.00	code typing
+ 18.16	keys	key	laptop key (sliced from Mixkit 1387)	-28.2	on	+0.18	+0.00	code typing
+ 18.25	keys	key	laptop key (sliced from Mixkit 1387)	-27.9	on	-0.06	+0.00	code typing
+ 18.35	keys	key	laptop key (sliced from Mixkit 1387)	-26.7	on	+0.21	+0.00	code typing
+ 18.44	keys	key	laptop key (sliced from Mixkit 1387)	-26.5	on	-0.19	+0.00	code typing
+ 18.62	ui	mixkit-1119	Modern click box check	-19.0	on	+2.00	+0.30	bug fixed badge (check click)
+ 18.65	ui	mixkit-2995	Positive interface beep	-26.0	on	+0.00	+0.30	fixed: positive beep (soft)
+ 19.03	whoosh	mixkit-1469	Fast transitions swoosh	-16.0	pk	-2.00		WHIP 6 (lower)
+ 19.20	ui	mixkit-2925	Dry pop up notification alert	-19.0	on	+2.00		Talk it out card lands
+ 19.25	ui	mixkit-1117	On or off light switch tap	-21.0	on	+0.00		mic switches on
+ 19.35	sparkle	mixkit-3201	Short sci-fi swell	-24.0	on	+0.00		live voice swell under waveform
+ 19.55	ui	mixkit-2357	Explainer video pops whoosh light pop	-26.0	on	+5.00		transcript line appears
+ 20.60	whoosh	mixkit-168	Fast sweep transition	-15.0	pk	+1.00		WHIP 7 (fast sweep)
+ 20.80	ui	mixkit-1104	Paper slide	-18.0	on	+0.00		PDF card slides in (paper)
+ 20.84	ui	mixkit-2925	Dry pop up notification alert	-21.0	on	+4.00		Understand any file title
+ 20.95	ui	mixkit-1125	Classic click	-30.0	on	+0.00		progress bar tick
+ 21.04	ui	mixkit-1125	Classic click	-30.0	on	+1.00		progress bar tick
+ 21.13	ui	mixkit-1125	Classic click	-30.0	on	+2.00		progress bar tick
+ 21.22	ui	mixkit-1125	Classic click	-30.0	on	+3.00		progress bar tick
+ 21.31	ui	mixkit-1125	Classic click	-30.0	on	+4.00		progress bar tick
+ 21.47	ui	mixkit-1119	Modern click box check	-18.0	on	+4.00		Summary ready check
+ 21.49	sparkle	mixkit-3116	Crystal chime	-26.0	on	+0.00		summary shimmer
+ 21.62	ui	mixkit-2357	Explainer video pops whoosh light pop	-25.0	on	+0.00		summary bullet 1
+ 21.75	ui	mixkit-2357	Explainer video pops whoosh light pop	-25.0	on	+2.00		summary bullet 2
+ 21.88	ui	mixkit-2357	Explainer video pops whoosh light pop	-25.0	on	+4.00		summary bullet 3
+ 22.28	whoosh	mixkit-1474	Cinematic tunnel reverb woosh	-15.0	pk	+0.00		WHIP 8 zoom-out (tunnel woosh)
+ 22.66	ui	mixkit-2364	Message pop alert	-18.0	on	+0.00	-0.30	One AI
+ 22.74	ui	mixkit-2925	Dry pop up notification alert	-22.0	on	-3.00	-0.50	feature card 1 lands
+ 22.81	ui	mixkit-2925	Dry pop up notification alert	-22.0	on	-2.00	+0.00	feature card 2 lands
+ 22.86	sparkle	mixkit-3082	Sparkling fairy glow	-24.0	on	+0.00		sparkle icon + for everything you do
+ 22.88	ui	mixkit-2925	Dry pop up notification alert	-22.0	on	-1.00	+0.50	feature card 3 lands
+ 22.96	ui	mixkit-2925	Dry pop up notification alert	-22.0	on	+0.00	-0.50	feature card 4 lands
+ 23.04	ui	mixkit-2925	Dry pop up notification alert	-22.0	on	+1.00	+0.00	feature card 5 lands
+ 23.12	ui	mixkit-2925	Dry pop up notification alert	-22.0	on	+2.00	+0.50	feature card 6 lands
+ 24.60	whoosh	mixkit-3201	Short sci-fi swell	-18.0	pk	+0.00		riser: push into sparkle
+ 25.03	whoosh	mixkit-2408	Movie whoosh impact presentation	-17.0	pk	+0.00		whoosh into logo
+ 25.05	sparkle	mixkit-2675	Magic whip swell	-16.0	pk	+0.00		star outline blooms (magic whip swell)
+ 25.50	hits	mixkit-2149	Futuristic bass hit	-16.0	on	+0.00		LOGO SLAM bass hit
+ 25.52	hits	mixkit-2153	Knocking sub bass	-19.0	on	+0.00		logo sub
+ 25.53	sparkle	mixkit-3116	Crystal chime	-17.0	on	+0.00		logo glass chime
+ 25.60	sparkle	mixkit-2672	Heavenly swell	-29.0	on	+0.00		logo shimmer bed (ring-out)
+ 25.66	hits	mixkit-2153	Knocking sub bass	-22.0	on	-3.00		thump pair 2nd hit
+ 25.88	ui	mixkit-2997	Plastic bubble click	-27.0	on	+0.00	-0.25	Gemini letter
+ 25.95	ui	mixkit-2997	Plastic bubble click	-27.0	on	+0.70	-0.15	Gemini letter
+ 26.03	ui	mixkit-2997	Plastic bubble click	-27.0	on	+1.40	-0.05	Gemini letter
+ 26.10	ui	mixkit-2997	Plastic bubble click	-27.0	on	+2.10	+0.05	Gemini letter
+ 26.18	ui	mixkit-2997	Plastic bubble click	-27.0	on	+2.80	+0.15	Gemini letter
+ 26.25	ui	mixkit-2997	Plastic bubble click	-27.0	on	+3.50	+0.25	Gemini letter
+ 26.80	ui	mixkit-1125	Classic click	-28.0	on	+3.00		Ready
+ 26.90	ui	mixkit-1125	Classic click	-28.0	on	+4.00		when
+ 26.98	ui	mixkit-1125	Classic click	-28.0	on	+5.00		you
+ 27.07	ui	mixkit-1125	Classic click	-28.0	on	+6.00		are.
+ 27.37	ui	mixkit-2364	Message pop alert	-21.0	on	-2.00		Try Gemini button pops in
+ 28.42	ui	mixkit-1119	Modern click box check	-27.0	on	+5.00		hover on button
+ 28.70	ui	mixkit-902	Mouse hard clicking	-14.0	on	+0.00		CLICK Try Gemini
+ 28.74	ui	mixkit-2575	Software interface start	-22.0	on	+0.00		button confirm tone
+ 28.76	sparkle	mixkit-3082	Sparkling fairy glow	-24.0	on	+0.00		button glow sparkle

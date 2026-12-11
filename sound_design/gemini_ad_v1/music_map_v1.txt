@@ -1,0 +1,28 @@
+MUSIC MAP v1 - Gemini Ad (30 s)  |  Brief: NO MUSIC, SFX only
+==============================================================
+Music tracks: none (as asked).
+
+Beds and textures instead of music
+  0.00-30.00  Air bed: pink noise 180-3200 Hz, about -46 dBFS RMS pre-master, slow drift,
+              fades in over 0.6 s and out over the last 1.2 s. (Synthesised, not Mixkit.)
+  0.05-2.60   Soft intro shimmer (Mixkit 2672, low-passed) under the hook text, -30 dB
+  7.02-8.30   "Thinking..." computing texture (Mixkit 2635) + loader ticks every 0.3 s
+  19.35-20.6  Live-voice swell (Mixkit 3201) under the waveform
+  25.60-29.90 Logo shimmer ring-out (Mixkit 2672, low-passed), -29 dB, 2 s fade
+
+Silence valleys / breathing room
+  6.30-6.38   Bed muted: tiny breath right before the orb hit (send -> cut)
+  13.50-13.95 After the white-flash hit only its tail rings; nothing new starts
+  23.20-24.20 "One AI" hold: only the air bed (measured about -27.5 dBFS RMS after master),
+              so the push-in riser and the logo slam feel big
+
+Story beats (sound energy)
+  0-2.7    Hook: soft word pops, light streak, whip in          (light)
+  2.7-6.4  Prompt: real laptop keys, mouse click on send        (rising)
+  6.4-9.6  Thinking: bass hit, glass chime, loader ticks        (suspense)
+  9.6-13.3 Plan + money counter + chart                         (busy, positive)
+  13.3     White star wipe -> BIG HIT                           (peak 1)
+  14-22.4  Feature carousel: one whoosh type per card           (steady rhythm)
+  22.6-25  One AI grid, then quiet hold                         (valley)
+  25-25.7  Star bloom + LOGO SLAM                               (peak 2)
+  25.7-30  Gemini letters, button, final click, ring-out        (resolve)
