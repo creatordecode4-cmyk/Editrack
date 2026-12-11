@@ -1,0 +1,4 @@
+node_modules/
+gemini-sales-ad/node_modules/
+gemini-sales-ad/out/test/
+gemini-sales-ad/out/qa*/

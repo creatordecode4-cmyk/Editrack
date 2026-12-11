@@ -1,0 +1,17 @@
+time_s  frame  gain_dB  cue
+  0.03      1   -30.0  hook shimmer (sparkle grows)
+  0.23      7   -27.0  sparks converge - air swish (peak f12)
+  3.93    118   -31.0  badge pop Email (f118)
+  4.27    128   -31.0  badge pop Reports (f128)
+  4.60    138   -31.0  badge pop Slides (f138)
+  2.42     72   -19.0  PUSH INTO UI WINDOW - deep swoosh (peak f86)
+  7.30    219   -20.0  STAR-MATTE REVEAL - reverse swell (peak f246)
+  9.73    292   -21.0  sparkle flatten - low thud (f292)
+ 12.83    385   -22.0  TILT-ORBIT - air swish (peak f390)
+ 17.90    537   -20.0  cursor press - click (f537)
+ 18.03    541   -29.0  Analyzing glow pill - soft shimmer (f541-556)
+ 21.61    648   -23.0  GLOW PILL MORPH - flutter sweep (peak f660)
+ 25.50    765   -20.0  MOTION-BLUR CAROUSEL PAN - doppler fly-by (peak f777)
+ 26.07    782   -30.0  CTA light ring draws - shimmer (f782)
+ 27.00    810   -22.0  CTA pill landing - low thud (f810)
+  0.00      0   -28.0  ambient pad bed (Cadd9), fade-in 2 s, ring-out over the final hold

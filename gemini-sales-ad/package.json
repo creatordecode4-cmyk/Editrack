@@ -1,0 +1,19 @@
+{
+  "name": "gemini-sales-ad",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render GeminiSalesAd30s out/gemini_sales_ad_30s_16x9.mp4",
+    "poster": "remotion still GeminiSalesAd30s out/poster_12s.png --frame=360"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@remotion/motion-blur": "^4.0.549",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549",
+    "typescript": "^7.0.2"
+  }
+}
