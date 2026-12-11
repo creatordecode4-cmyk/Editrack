@@ -5,17 +5,19 @@ back sea, in the right third of frame; the calm far sea mirrors it into a tall l
 the can surfs, the wave face hides the set. When the can bursts through the lip (s09.LAUNCH_F, beat
 49, f1050) the low sun ignites and rises into the centre of the ring (and the ring, by parallax as the
 camera climbs, settles onto it): they lock at f1150. Seen closely the sun disc is a backlit citrus
-slice (10 pale membranes, a pith ring, a pale core, faint vesicle mottling): the shader contrast is
-~24 % because the 24 mm f/4 lens (focus ~0.46 m) blurs the far set by ~0.9 % of frame width and only
-~1/3 of it survives, so on screen it reads as a soft structure in the haze, never a sticker.
+slice (10 pale membranes, a pith ring, a pale core, faint vesicle mottling). The shader contrast is
+higher than it reads: the 24 mm f/4 lens (focus ~0.46 m) blurs the far set, so on screen the
+spoke-to-segment contrast measures ~2 % (1080p crop, 32 spp) / ~2 % (640x360): visible, never a sticker.
+The ignition ramp (glow 0.70 -> 1.0, ring rim 0.6 -> 1.0) runs f1050 -> GLOW_END 1110 because the sun
+first clears the wave crest / frame bottom at ~f1085: the brightening and the rise are both seen.
 No per-beat pulses: the cut into s10 lands on a calm frame.
 
-  - SET_BG_horizon_portal_Ring    : rounded-rectangle profile (0.70 m radial x 0.55 m deep, r 0.12, 24
+  - SET_BG_horizon_portal_Ring    : rounded-rectangle profile (0.70 m radial x 0.85 m deep, r 0.15, 24
                                     verts) revolved 192 x around a horizontal axis, outer R 3.40 / inner
-                                    2.70 (4.6 k faces). Placed from the FINAL camera (REF_F): the ray
+                                    2.70 (4.6 k faces). Placed from the FINAL camera (REF_F): ray
                                     through screen RING_SCR gives the bearing, centre RING_DIST m out at
                                     z RING_Z (sea at 0), axis toward that camera, yawed RING_YAW deg (sign
-                                    solved so the inner reveal on the screen-right shows). No booleans:
+                                    solved so one inner reveal shows: the screen-left limb). No booleans:
                                     the far sea hides the sunk part. Not visible to transmission rays.
   - SET_BG_horizon_portal_FarSea  : the shot's wave body is only 14.7 m wide (the ring bearing leaves it
                                     at ~15 m) and its camera haze is opaque by 11 m, so nothing far could
@@ -25,23 +27,24 @@ No per-beat pulses: the cut into s10 lands on a calm frame.
                                     wave's own haze ramp capped at 0.55, a transparent blend over the
                                     wave at the seam, and from 17-60 m a dissolve into a replica of the
                                     camera-ray sky just above (soft hazy horizon, no line).
-  - MAT_BG_HP_Stone               : honed pearl travertine (0.74,0.62,0.52), strata 0.70 m + thin bedding
-                                    veins 0.23 m, broad tonal patches, roughness 0.55-0.65, darker glossy
-                                    wet band at the waterline, aerial haze by ray length (~0.30 at 18 m),
+  - MAT_BG_HP_Stone               : honed warm travertine (0.78,0.63,0.49), strata 0.70 m (0.80-1.12) + thin
+                                    bedding veins 0.23 m, broad tonal patches, roughness 0.55-0.65, darker
+                                    glossy wet band at the waterline, aerial haze by ray length (max 0.40),
                                     shader fill + peach sea bounce.
   - LGT_BG5_Sun / LGT_BG5_Fill    : ring-only (receiver-linked) sun lamps. Sun: from behind-left in the
                                     ring frame, a warm rim on the visible inner reveal and the near
-                                    outer flank, face backlit, 0.6 -> 1.0 over f1050-1080. Fill: soft sky
+                                    outer flank, face backlit, 0.6 -> 1.0 over f1050-GLOW_END. Fill: soft sky
                                     fill from behind the camera so the honed face reads as pale stone.
   - World hook (no geometry)      : horizon haze band (+10 % peach lift on the ring bearing), the keyed
                                     citrus sun (BG5_Rise 0->1 f1050-1150 BEZIER, from SUN_DROP deg below
-                                    to the ring-centre direction; BG5_Glow GLOW f1049 -> f1080), the
+                                    to the ring-centre direction; BG5_Glow GLOW f1049 -> GLOW_END), the
                                     glossy sun path on the sea (BG5_Flare 1.0/1.4/1.0 at f1049/1050/1056),
                                     the screen-space calm box over the BREAK THROUGH claim (f1000-1126).
-Measured at 640x360 16 spp: ring face sRGB ~(160,135,116), sun core <= (211,162,131), can mean
-luminance +0.14 % vs the plain world, claim-zone std ratio 1.019 (f1040, r2 1.012) / 1.000 (f1100).
-~2.0 s/frame at 480x270 8 spp (1.6 s with MAC_BG=off). The studio rig, the S9 wave lights and the
-wave/sea mesh are untouched.
+Measured at 640x360 16 spp (f1150): ring outer face luma ~122-136, lit inner reveal (screen-left limb)
+~165-171 (peak 184), shadowed left outer flank darker than the right; sun core sRGB ~(182,140,114),
+luma ~147 (can body median ~206); sun centre = ring centre on screen (f1150 0.000, f1196 0.003).
+Claim-zone std ratio vs the plain world: 1.023 (f1040, r2 1.011, mean abs change 0.22 levels) / 1.001 (f1100).
+~2.0 s/frame at 480x270 8 spp. The studio rig, the S9 wave lights and the wave/sea mesh are untouched.
 """
 import math
 
@@ -86,10 +89,11 @@ HAZE_W = (0.09, 0.05, 0.03)                      # horizon band colour (linear)
 HAZE_ELEV = (0.02, 0.06)                         # centre, width (in D.z)
 PEACH_LIFT = (0.10, 35.0)                        # +10 % on the band within 35 deg of the ring bearing
 SUN_W = (0.31, 0.176, 0.105)                     # halo colour (added to the world glow)
-CORE_K = 0.40                                    # disc level vs SUN_W (core peak <= ~210 sRGB)
+CORE_K = 0.32                                    # disc level vs SUN_W (core peak <= ~210 sRGB)
 SUN_CORE = (3.2, 2.9)                            # disc edge, deg (smoothstep from -> to)
-SUN_HALO = (8.0, 3.2, 0.36)                     # halo from -> to deg, weight
-GLOW = (0.70, 1.0)                               # sun glow before the burst (f1049) -> ignited (f1080)
+SUN_HALO = (8.0, 3.2, 0.30)                     # halo from -> to deg, weight
+GLOW = (0.70, 1.0)                               # sun glow before the burst (f1049) -> ignited (GLOW_END)
+GLOW_END = 1110                                  # the sun first clears the wave/frame ~f1085: the ignition is SEEN
 SUN_DROP = 3.0                                   # deg below the ring-centre direction at the ignition
 SEGMENTS = 10                                    # citrus segments (pith spokes)
 VES_SCALE = 95.0                                 # vesicle cells ~0.15 disc radii
@@ -98,9 +102,9 @@ SPOKE_W = 0.120                                  # membrane half-width, disc rad
 SEG_TINT = (1.0, 0.93, 0.82)                     # juice segments (x SUN_W): a touch more saturated
 PITH_TINT = (1.0, 1.08, 1.22)                    # membranes / pith: paler cream
 SUN_PATH = (0.10, 0.055, 0.03)                   # extra glossy-only sun: the light path on the sea
-SUN_LAMP = (2.0, 2.0, (1.0, 0.84, 0.68))         # strength, angle deg, colour
+SUN_LAMP = (1.7, 2.0, (1.0, 0.84, 0.68))         # strength, angle deg, colour
 LAMP_A, LAMP_EL = 60.0, 12.0                      # lamp travel: deg off the ring axis (ring frame), elevation
-FILL = (1.2, 40.0, (1.0, 0.90, 0.80), 35.0, 30.0)   # strength, angle, colour, az off camera dir, elevation
+FILL = (1.4, 40.0, (1.0, 0.90, 0.80), 35.0, 30.0)   # strength, angle, colour, az off camera dir, elevation
 CALM_BOX = (0.0, 0.55, 0.50, 1.0, 0.15)          # x0, x1, y0, y1, soft (window coords)
 CALM_ON = (1000, 1126)
 LAUNCH = s09.LAUNCH_F                            # 1050
@@ -459,7 +463,7 @@ def sun_lamp(coll, rz, side):
     o.rotation_euler = t.to_track_quat("-Z", "Y").to_euler()
     o.visible_camera = False; o.visible_glossy = False
     o.light_linking.receiver_collection = coll
-    for f, v in ((LAUNCH, 0.6 * st), (LAUNCH + 30, st)):
+    for f, v in ((LAUNCH, 0.6 * st), (GLOW_END, st)):
         ld.energy = v; ld.keyframe_insert("energy", frame=f)
     return o
 
@@ -487,7 +491,7 @@ def world_hook(sc, centre, cam_p):
         D0 = (Matrix.Rotation(math.radians(SUN_DROP), 3, e1) @ D1).normalized()
     print("BG5 sun D1 elev %.2f deg, D0 elev %.2f deg" % (math.degrees(math.asin(D1.z)), math.degrees(math.asin(D0.z))))
     rise = g.value("BG5_Rise", ((LAUNCH, 0.0), (REF_F, 1.0)), "BEZIER")
-    glow = g.value("BG5_Glow", ((LAUNCH - 1, GLOW[0]), (LAUNCH + 30, GLOW[1])), "BEZIER")
+    glow = g.value("BG5_Glow", ((LAUNCH - 1, GLOW[0]), (GLOW_END, GLOW[1])), "BEZIER")
     flare = g.value("BG5_Flare", ((LAUNCH - 1, 1.0), (LAUNCH, 1.4), (LAUNCH + 6, 1.0)), "LINEAR")
     S = g.vmath("NORMALIZE", g.vmath("ADD", tuple(D0), g.scale(tuple(D1 - D0), rise)))
     c = g.math("MINIMUM", g.math("MAXIMUM", g.vmath("DOT_PRODUCT", D, S), -1.0), 1.0)
