@@ -81,3 +81,16 @@ System "MAC ATELIER": 7 light-look set designs in `anim/backgrounds/` (auto-appl
 - Boards: `renders/bg_design/BOARD_round2_A.png`, `BOARD_round2_B.png` (old top / new bottom). Render cost 2.4–5.4 s/frame at 480×270 8 spp.
 - Tab: anodised brushed aluminium with soft peach tint (`lib._tab_metal`), `renders/look/tab_old_vs_new.png`.
 - Grade: filmic S-curve, saturation ~0.92, warm highlights, in `assemble_final.py --grade` (default on), `renders/look/grade_before_after.png`.
+
+#### Fix Phase 2 — creative pass ("Bg ko aur creative karo") and final choice  🟡 waiting for your OK
+Creative pass (3 creative directors, 2 judges, build + independent critic + fix). Big idea: "Break the Barrier: ice-cold citrus, built to scale", with sets that react to the 128 BPM beat. No set passed the strict critic; the last fixes were blocked (Claude subscription payment issue). Client said "jo sahi vo karo", so the best version per set was kept:
+| Shots | Kept | Why |
+|---|---|---|
+| 1–3 | creative: condensation glass that pulses on the tink, drops slip on the beat | at least as good as round 2, adds beat life |
+| 4–5 | creative: frost louvre barrier, blown open on the boom | strongest story beat of the film |
+| 6–7 | round 2: arched rotunda | creative gyroscope rings read as tangled hoses |
+| 8 | round 2: gallery swatches | creative blade barely visible, parts looked cheaper |
+| 9 | creative: travertine ring on the orange sea + citrus sun | poster frame |
+| 10–11 | round 2: apse + halo arc | peel twist read as screws through the blur |
+| 12–13 | round 2: cove gallery + lit niche | clearer and calmer for tagline/end card |
+- Board: `renders/bg_design/CHOSEN_backgrounds.png`; comparison boards `FINAL_creative_A/B.png`. Restored round-2 modules re-rendered and checked against the r2 stills (mean diff ≤ 0.06/255).
