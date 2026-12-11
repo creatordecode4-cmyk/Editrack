@@ -67,7 +67,7 @@ Legend: ✅ done · 🟡 in progress / waiting · ⬜ not started · ⛔ blocked
 - ✅ Pipeline test files (animatic frames upscaled, NOT final quality): `renders/final/pipeline_test/` 16x9, 16x9 PREVIEW, 9x16 (centre-crop reframe). ffprobe: 1920×1080, 30/1, 1800 frames, 60.000 s.
 - ⬜ 9:16 final: needs its own camera per shot at the final render (≈ 2× render time). Crop of 16:9 is only the test / lighter fallback.
 
-### Fix Phase 2 — premium backgrounds per shot + natural grade + tab metal  🟡 waiting for your OK
+### Fix Phase 2 — premium backgrounds per shot + natural grade + tab metal  ✅ approved
 System "MAC ATELIER": 7 light-look set designs in `anim/backgrounds/` (auto-applied after each shot build; `MAC_BG=off` = old world). Built, then judged by independent critics, reworked, re-checked (2 rounds).
 | Shots | Design | Status |
 |---|---|---|
@@ -82,7 +82,7 @@ System "MAC ATELIER": 7 light-look set designs in `anim/backgrounds/` (auto-appl
 - Tab: anodised brushed aluminium with soft peach tint (`lib._tab_metal`), `renders/look/tab_old_vs_new.png`.
 - Grade: filmic S-curve, saturation ~0.92, warm highlights, in `assemble_final.py --grade` (default on), `renders/look/grade_before_after.png`.
 
-#### Fix Phase 2 — creative pass ("Bg ko aur creative karo") and final choice  🟡 waiting for your OK
+#### Fix Phase 2 — creative pass and final choice  ✅ approved ("Ok")
 Creative pass (3 creative directors, 2 judges, build + independent critic + fix). Big idea: "Break the Barrier: ice-cold citrus, built to scale", with sets that react to the 128 BPM beat. No set passed the strict critic; the last fixes were blocked (Claude subscription payment issue). Client said "jo sahi vo karo", so the best version per set was kept:
 | Shots | Kept | Why |
 |---|---|---|
@@ -94,3 +94,7 @@ Creative pass (3 creative directors, 2 judges, build + independent critic + fix)
 | 10–11 | round 2: apse + halo arc | peel twist read as screws through the blur |
 | 12–13 | round 2: cove gallery + lit niche | clearer and calmer for tagline/end card |
 - Board: `renders/bg_design/CHOSEN_backgrounds.png`; comparison boards `FINAL_creative_A/B.png`. Restored round-2 modules re-rendered and checked against the r2 stills (mean diff ≤ 0.06/255).
+
+### Fix Phase 3 — realism, shot by shot  🔄 in progress
+- Step 1 (now): shots 2, 5, 9 (client wants old vs new for these before the full render): item 12 printed wrapped label, item 14 sonic boom (vapour cone, shock rings, droplets, shake, speed ramp), item 18 wave foam/breakup/surf. Light look kept (colour items of the fix prompt were declined by the client).
+- Step 2 (after your OK): shots 1, 3, 6, 7, 8, 10, 11, 12, 13.
