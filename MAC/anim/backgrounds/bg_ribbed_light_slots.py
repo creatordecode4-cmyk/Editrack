@@ -18,11 +18,14 @@ frost on the glass sheds in a slower expanding ring (a second, slower break) wit
 ridge, a refraction lip and shed flakes, so the barrier breaks in two layers. In the 0.1x hang the
 ring's edge creeps across the left of frame, seen in slices between the blades, and the warm field
 glows behind the can. f361 alone is a +12 % flash on the frost. In the 1.6x ramp / crane-up the
-blades away from the can close back to ~18 deg (a calm, near-shut louvre face) and frost re-forms from
-the edges. r3b (critic fixes): paler stone with stronger strata, uneven settle angles (76 +/- 6 deg), warm
-pearl frost with low-amplitude texture, a crisp meniscus wipe edge (lens + dark rim + bead necklace + 5 cm
-lip), a wider can dip on glass and stone with BeyondGain capped at 0.8 to f372, and in shot 4 a
-pearl-white frost layer with a bright crackle line (with local headroom above the field ceiling).
+blades more than 24 deg from the can ease back to ~45 deg (half-open, spec) and frost re-forms from
+the edges behind a ragged, glinting crystallising front. r3c (critic fixes): the breach is a real value
+step (clear field ~176-183 sRGB, frost ~142-145 at f380/f420, measured with MAC_RLS_DBG=clear/frost,nofins),
+a +35 % peach glow band in the field at z 1.3 m (the wall z the 35 mm camera sees, 0-2 m at f366-450),
+lighten-only frost texture (pearl fern / rosettes, catch-lit beads, no dark mottles), a legible meniscus
+wipe edge (5 cm lens, 4 cm dark rim, 12/m bead necklace, 8 cm lip), warmer frost / haze / spill (r2 chroma),
+relief held at 0.8+ in the crane-up, a 16 deg can-dip column f361-372, and in shot 4 the pearl frost
+in the slits capped (PEARL_K 0.78) so the slit band stays under the can's lit body.
 
 Light hygiene / cost: everything is PRE-LIT emission (camera / glossy / transmission rays only, never
 sampled, no diffuse / shadow visibility): the can rig is untouched, no noise, the floor reflects the
@@ -70,27 +73,30 @@ WASH_RGB = (1.0, 0.91, 0.82)
 WASH_A2, WASH_K, WASH_KNEE = 0.8, 1.09, 0.35
 PRELIT = os.environ.get("MAC_BG2_LIT", "prelit") != "bsdf"
 FILL, FILL_RGB = 0.30, (1.0, 0.95, 0.90)
-FIN_RGB = (0.74, 0.66, 0.58)                    # pale honed travertine (r3b: not dark dowels)
+FIN_RGB = (0.75, 0.64, 0.53)                    # honed travertine, warm (r3c: back to r2 chroma, not greige)
 TINT_V = 0.03
-HAZE_RGB = (0.33, 0.20, 0.15)
+HAZE_RGB = (0.40, 0.24, 0.15)          # aerial haze leans peach, not grey
 HAZE_D = (2.0, 6.0, 0.06, 0.20)
 VFALL = (1.8, 5.8, 1.0, 0.82)
 RELIEF = 0.8                                   # blade facets read (flat honed louvres, not round posts)
-RELIEF_KEYS = {4: [(300, RELIEF)], 5: [(360, RELIEF), (450, RELIEF), (475, 0.2), (479, 0.2)]}
+RELIEF_KEYS = {4: [(300, RELIEF)], 5: [(360, RELIEF), (479, 0.85)]}   # facets + arrises read as stone through the crane-up
 EXPO = {4: [(300, 1.0)], 5: [(360, 1.0), (366, 1.0), (380, 0.82), (479, 0.82)]}
 
 # beyond-the-barrier field B(z) (linear, before CAL): warm horizon low, pearl higher up
 B_RAMP = [(0.0, (1.0, 0.74, 0.52)), (0.6, (1.0, 0.79, 0.59)), (2.5, (0.86, 0.81, 0.75)), (7.0, (0.74, 0.71, 0.67))]
 B_HORIZON = (0.55, 0.25, 0.15)                 # centre z, width, +15 %
-CAL = 0.62                                     # clear field -> ~sRGB 175-190 under PBR Neutral
-FROST_RGB = (0.93, 0.85, 0.77)                # warm pearl condensation, not grey smoke
-FROST_MIX, FROST_K = 0.65, 0.76
-SPILL_K = 0.35
+# r3c: the horizon of light the 35 mm camera actually sees through the open blades (z 1.2-2.2 m at f366-450):
+# +35 % glowing peach air, falling off to the pearl ramp above ~3 m
+B_GLOW = (1.30, 0.50, 0.35, (1.0, 0.72, 0.52), 0.70)   # centre z, width, gain, colour, colour mix (measured: f380-450 see wall z 0-2.05)
+CAL = {4: 0.62, 5: 0.70}                       # shot 5 clear field -> ~sRGB 175-190 away from the can
+FROST_RGB = (0.96, 0.86, 0.76)                # warm pearl condensation, not grey smoke
+FROST_MIX, FROST_K = 0.65, 0.60               # frosted layer sits a clear value step (>= 30 levels) under the breach
+SPILL_K = 0.50
 CAN_DIP, CAN_DIP_W = 0.50, math.radians(12.0)
 PEARL_RGB = (1.0, 0.965, 0.915)                # shot 4: frost reads pale pearl-white against the warm field
 CLAMP = 0.80
-PEARL_K = 0.92
-GLASS_CLAMP = 0.62                             # the glass never outshines the can's lit body (~sRGB 205 max)
+PEARL_K = 0.78                                 # shot 4 slit band stays >= 25 levels under the can body
+GLASS_CLAMP = 0.70                             # glass ceiling (linear, after expo): never outshines the can's lit body
 
 
 def point(r, phi_deg, z=0.0):
@@ -236,7 +242,10 @@ def _beyond(g, z):
     ramp.color_ramp.interpolation = "EASE"
     g.L(zz, ramp.inputs["Fac"])
     hb = g.m("MULTIPLY_ADD", g.gauss(z, B_HORIZON[0], B_HORIZON[1]), B_HORIZON[2], 1.0)
-    return g.sc(ramp.outputs["Color"], hb)
+    zc, zw, gain, rgb, mx = B_GLOW
+    band = g.gauss(z, zc, zw)
+    col = g.vmix(g.m("MULTIPLY", band, mx), ramp.outputs["Color"], rgb)
+    return g.sc(col, g.m("MULTIPLY", hb, g.m("MULTIPLY_ADD", band, gain, 1.0)))
 
 
 def _look_post(g, z, col, expo, clamp=CLAMP):
@@ -267,7 +276,7 @@ def _newmat(name):
 
 
 # ---------------------------------------------------------------- travertine blades
-def mat_blade(name, K):
+def mat_blade(name, K, cal):
     """Honed travertine blade. Albedo: noise-wobbled horizontal strata + bedding veins + pores in OBJECT
     space (they turn with the blade), +/-3 % per-blade value (Object Info Random). Pre-lit: analytic
     LGT_BG2_Wash softbox + calibrated fill + floor contact AO, plus spill from the glowing glass on the
@@ -331,10 +340,10 @@ def mat_blade(name, K):
     # ... strongest toward the blade's back edge (the slit mouth, nearest the glass): a backlit gradient
     rr = g.v("LENGTH", g.v("MULTIPLY", P, (1.0, 1.0, 0.0)), out="Value")
     grad = g.mr(rr, R_FIN - 0.11, R_FIN + 0.11, 0.15, 1.0, smooth=True)
-    spill = g.sc(_beyond(g, z), g.m("MULTIPLY", g.m("MULTIPLY", g.m("MULTIPLY", side, grad), sg), SPILL_K * CAL * 1.6))
+    spill = g.sc(_beyond(g, z), g.m("MULTIPLY", g.m("MULTIPLY", g.m("MULTIPLY", side, grad), sg), SPILL_K * cal * 1.6))
     col = g.v("ADD", col, g.v("MULTIPLY", spill, g.v("ADD", albedo, (0.35, 0.35, 0.35))))
     # flagged wash behind the can (shot 5): the stone right behind the hero sits a step darker
-    dphi = g.m("DIVIDE", g.m("SUBTRACT", phi, g.val("CanBearingF", K["CanBearingF"])), CAN_DIP_W)
+    dphi = g.m("DIVIDE", g.m("SUBTRACT", phi, g.val("CanBearingF", K["CanBearingF"])), g.val("CanDipW", K["CanDipW"]))
     dzz = g.m("DIVIDE", g.m("SUBTRACT", z, g.val("CanZF", K["CanZF"])), g.val("CanZR", K["CanZR"]))
     canm = g.mr(g.m("SQRT", g.m("MULTIPLY_ADD", dphi, dphi, g.m("MULTIPLY", dzz, dzz))), 1.1, 0.45, smooth=True)
     col = g.sc(col, g.m("MULTIPLY_ADD", canm, g.m("MULTIPLY", g.val("BladeDip", K["BladeDip"]), -1.0), 1.0))
@@ -344,7 +353,7 @@ def mat_blade(name, K):
 
 
 # ---------------------------------------------------------------- frosted condensation glass
-def mat_glass(name, K, C):
+def mat_glass(name, K, C, cal):
     """Emission-only back glass. Clear = the beyond field B(z); frosted = B pushed toward a pearl taupe,
     dimmer, with feathered fern crystals, grain and condensation beads (little lenses showing the warm
     field, dark rim, a catch-light). Shot 4: frost grows to FrostH with a crackle band at the front and
@@ -370,22 +379,23 @@ def mat_glass(name, K, C):
     d = g.v("LENGTH", rel, out="Value")
     dr = g.m("SUBTRACT", d, wipe_r)
     relz = N.new("ShaderNodeSeparateXYZ"); L(rel, relz.inputs[0])
-    lip = g.m("MULTIPLY", g.m("MULTIPLY", g.m("DIVIDE", relz.outputs["Z"], g.m("MAXIMUM", d, 0.01)), 0.05), g.gauss(dr, 0.0, 0.05))
+    lip = g.m("MULTIPLY", g.m("MULTIPLY", g.m("DIVIDE", relz.outputs["Z"], g.m("MAXIMUM", d, 0.01)), 0.08), g.gauss(dr, 0.0, 0.05))
     zb = g.m("ADD", z, lip)                                           # refraction lip bends the horizon
-    B = g.sc(_beyond(g, zb), CAL)
+    B = g.sc(_beyond(g, zb), cal)
     # can dip: soft ellipse around the can's backing point (bearing CanBearing, height CanZ)
-    dphi = g.m("DIVIDE", g.m("SUBTRACT", phi, canb), CAN_DIP_W)
+    dphi = g.m("DIVIDE", g.m("SUBTRACT", phi, canb), g.val("CanDipW", K["CanDipW"]))
     dzz = g.m("DIVIDE", g.m("SUBTRACT", z, canz), canzr)
     e = g.m("SQRT", g.m("MULTIPLY_ADD", dphi, dphi, g.m("MULTIPLY", dzz, dzz)))
     canm = g.mr(e, 1.1, 0.45, smooth=True)
     dip = g.m("MULTIPLY_ADD", canm, -CAN_DIP, 1.0)
     clear_col = g.sc(B, g.m("MULTIPLY", beyond_g, dip))
-    # ---- frosted layer
+    # ---- frosted layer: a dimmer warm-pearl sheet (a clear value step under the breach)
     gg = g.m("MAXIMUM", glass_g, g.m("MULTIPLY", canm, col_g))       # inhale: only the can column holds
     pearl = g.val("Pearl", K["Pearl"])
-    frost = g.sc(g.vmix(pearl, g.sc(g.vmix(FROST_MIX, B, FROST_RGB), FROST_K), g.sc(PEARL_RGB, PEARL_K)),
-                 g.m("MULTIPLY", gg, dip))
-    # fern crystals: warped Voronoi edges, feathered by distorted wave bands
+    fk = g.m("MULTIPLY", gg, dip)
+    frost = g.sc(g.vmix(pearl, g.sc(g.vmix(FROST_MIX, B, FROST_RGB), FROST_K), g.sc(PEARL_RGB, PEARL_K)), fk)
+    # crystal texture is LIGHTEN-ONLY (r3c): no dark mottles / grime. Fern crystals = warped Voronoi edges,
+    # feathered by distorted wave bands, plus 20-35 cm frost rosettes, added in pearl at +8-12 %.
     wn = N.new("ShaderNodeTexNoise"); wn.inputs["Scale"].default_value = 3.0; L(uz, wn.inputs["Vector"])
     warp = g.v("ADD", uz, g.sc(g.v("SUBTRACT", wn.outputs["Color"], (0.5, 0.5, 0.5)), 0.25))
     fern = None
@@ -397,18 +407,15 @@ def mat_glass(name, K, C):
     wv = N.new("ShaderNodeTexWave"); wv.inputs["Scale"].default_value = 8.0; wv.inputs["Distortion"].default_value = 12.0
     L(uz, wv.inputs["Vector"])
     fern = g.m("MULTIPLY", fern, g.mr(wv.outputs["Fac"], 0.2, 0.9))
-    # frost "flowers": soft rosettes of denser crystal (20-35 cm), the scale that survives the lens blur
     ro = N.new("ShaderNodeTexVoronoi"); ro.voronoi_dimensions = "2D"; ro.feature = "DISTANCE_TO_EDGE"
     ro.inputs["Scale"].default_value = 3.2; L(warp, ro.inputs["Vector"])
-    fern = g.m("ADD", fern, g.mr(ro.outputs["Distance"], 0.0, 0.22, 0.25, 0.0, smooth=True))
+    fern = g.m("MINIMUM", g.m("ADD", fern, g.mr(ro.outputs["Distance"], 0.0, 0.22, 0.45, 0.0, smooth=True)), 1.0)
     gn = N.new("ShaderNodeTexNoise"); gn.inputs["Scale"].default_value = 40.0; gn.inputs["Detail"].default_value = 3.0
     L(uz, gn.inputs["Vector"])
-    gn2 = N.new("ShaderNodeTexNoise"); gn2.inputs["Scale"].default_value = 2.2; gn2.inputs["Detail"].default_value = 2.0
-    L(uz, gn2.inputs["Vector"])
-    tex = g.m("ADD", g.m("MULTIPLY_ADD", fern, 0.32, g.m("MULTIPLY_ADD", gn.outputs["Fac"], 0.06, 0.97)),
-              g.m("MULTIPLY", g.m("SUBTRACT", gn2.outputs["Fac"], 0.5), 0.12))
-    frost = g.sc(frost, tex)
-    # condensation beads: Voronoi cells (7 / m), 55 % hold a bead of radius 1.2-3 cm
+    frost = g.sc(frost, g.m("MULTIPLY_ADD", gn.outputs["Fac"], 0.05, 1.0))       # fine grain, lighten only
+    frost = g.v("ADD", frost, g.sc(PEARL_RGB, g.m("MULTIPLY", fern, g.m("MULTIPLY", fk, 0.11 * 0.80))))
+    # condensation beads: Voronoi cells (7 / m), 55 % hold a bead of radius 1.2-3 cm; each is a little lens
+    # showing the brighter field behind (so it reads as water on glass), a soft rim and a +35 % catch-light
     bv = N.new("ShaderNodeTexVoronoi"); bv.voronoi_dimensions = "2D"; bv.inputs["Scale"].default_value = 7.0; bv.inputs["Randomness"].default_value = 0.9
     L(uz, bv.inputs["Vector"])
     bc = N.new("ShaderNodeSeparateColor"); L(bv.outputs["Color"], bc.inputs[0])
@@ -416,13 +423,13 @@ def mat_glass(name, K, C):
     bdist = g.m("DIVIDE", bv.outputs["Distance"], 7.0)
     has = g.m("LESS_THAN", bc.outputs[1], 0.55)
     q = g.m("DIVIDE", bdist, br)
-    inside = g.m("MULTIPLY", g.mr(q, 1.0, 0.82, smooth=True), has)
-    rim = g.m("MULTIPLY", g.gauss(q, 0.92, 0.10), has)
+    inside = g.m("MULTIPLY", g.mr(q, 1.0, 0.85, smooth=True), has)
+    rim = g.m("MULTIPLY", g.gauss(q, 0.95, 0.07), has)
     bpos = g.v("SUBTRACT", bv.outputs["Position"], uz)                          # cell centre - P (m)
     hl = g.v("ADD", g.v("DIVIDE", bpos, g.xyz(br, br, 1.0)), (-0.35, 0.40, 0.0))  # catch-light up-left
-    hl = g.m("MULTIPLY", g.gauss(g.v("LENGTH", hl, out="Value"), 0.0, 0.22), has)
-    frost = g.vmix(g.m("MULTIPLY", inside, 0.65), frost, g.sc(clear_col, 0.92))
-    frost = g.sc(frost, g.m("MULTIPLY_ADD", rim, -0.30, g.m("MULTIPLY_ADD", hl, 0.35, 1.0)))
+    hl = g.m("MULTIPLY", g.gauss(g.v("LENGTH", hl, out="Value"), 0.0, 0.30), has)
+    frost = g.vmix(g.m("MULTIPLY", inside, 0.80), frost, g.sc(clear_col, 1.05))
+    frost = g.sc(frost, g.m("MULTIPLY_ADD", rim, -0.12, g.m("MULTIPLY_ADD", hl, 0.35, 1.0)))
     # ---- shot 4 growth: frost below a ragged front; bright crackle band at the front
     fn = N.new("ShaderNodeTexNoise"); fn.inputs["Scale"].default_value = 1.0; fn.inputs["Detail"].default_value = 4.0
     L(g.xyz(g.m("MULTIPLY", u, 1.5), 0.0, 0.0), fn.inputs["Vector"])
@@ -431,32 +438,38 @@ def mat_glass(name, K, C):
     fmask = g.mr(dz_f, 0.012, -0.012, smooth=True)                     # 1 below the front
     crk = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dz_f, -0.02, 0.02), crackle), 1.6)
     crk = g.m("MULTIPLY", crk, g.mr(fern, 0.0, 0.5, 0.6, 1.0))
-    frost = g.v("ADD", frost, g.sc((0.98, 0.95, 0.91), g.m("MULTIPLY", crk, g.m("MULTIPLY", gg, CAL))))
+    frost = g.v("ADD", frost, g.sc((0.98, 0.95, 0.91), g.m("MULTIPLY", crk, g.m("MULTIPLY", gg, cal))))
     # the crackle line is a thin transient glint: allow it local headroom above the field ceiling
     glass_clamp = g.m("MULTIPLY_ADD", g.m("MINIMUM", crk, 1.0), 0.22, GLASS_CLAMP)
     # ---- shot 5 wipe: clear inside WipeR (and inside the re-forming limit Rmax)
     rn = N.new("ShaderNodeTexNoise"); rn.inputs["Scale"].default_value = 1.4; rn.inputs["Detail"].default_value = 3.0
     L(uz, rn.inputs["Vector"])
-    dm = g.m("ADD", d, g.m("MULTIPLY", g.m("SUBTRACT", rn.outputs["Fac"], 0.5), 0.9))
+    dm = g.m("ADD", d, g.m("MULTIPLY", g.m("SUBTRACT", rn.outputs["Fac"], 0.5), 1.1))
+    rf = N.new("ShaderNodeTexNoise"); rf.inputs["Scale"].default_value = 7.0; rf.inputs["Detail"].default_value = 3.0
+    L(uz, rf.inputs["Vector"])
+    dm = g.m("ADD", dm, g.m("MULTIPLY", g.m("SUBTRACT", rf.outputs["Fac"], 0.5), 0.22))       # ragged re-forming front
     # the shed edge is not a perfect circle: +/-4 cm low-frequency wander (it is a physical front)
     rw = N.new("ShaderNodeTexNoise"); rw.inputs["Scale"].default_value = 2.5; rw.inputs["Detail"].default_value = 2.0
     L(uz, rw.inputs["Vector"])
     d = g.m("ADD", d, g.m("MULTIPLY", g.m("SUBTRACT", rw.outputs["Fac"], 0.5), 0.16))
     dr = g.m("SUBTRACT", d, wipe_r)
-    keep = g.mr(dm, g.m("SUBTRACT", rmax, 0.5), rmax, 1.0, 0.0, smooth=True)
+    keep = g.mr(dm, g.m("SUBTRACT", rmax, 0.08), rmax, 1.0, 0.0, smooth=True)
     cw = g.m("MULTIPLY", g.mr(d, g.m("SUBTRACT", wipe_r, 0.015), g.m("ADD", wipe_r, 0.01), 1.0, 0.0, smooth=True), keep)
     clear = g.m("MAXIMUM", g.m("SUBTRACT", 1.0, fmask), cw)
     out = g.vmix(clear, frost, clear_col)
+    # re-forming frost front (crane-up): a bright crystallising line just inside Rmax, like shot 4's crackle
+    ref = g.m("MULTIPLY", g.gauss(g.m("SUBTRACT", dm, rmax), -0.05, 0.035), g.val("ReformCrk", K["ReformCrk"]))
+    out = g.v("ADD", out, g.sc(PEARL_RGB, g.m("MULTIPLY", ref, g.m("MULTIPLY", gg, cal * 0.45))))
     # pushed-water ridge (lens: bright lower crescent, dark rim just outside) and refraction lip
     low = g.mr(g.m("DIVIDE", relz.outputs["Z"], g.m("MAXIMUM", d, 0.01)), 0.3, -0.8, 0.55, 1.0)
-    lens = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dr, -0.02, 0.025), g.m("MULTIPLY", low, 1.10)), keep)
-    ridge = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dr, 0.04, 0.02), -0.30), keep)
-    # bead line on the ridge: the pushed water breaks into a necklace of drops
-    nv = N.new("ShaderNodeTexVoronoi"); nv.voronoi_dimensions = "2D"; nv.inputs["Scale"].default_value = 26.0; L(uz, nv.inputs["Vector"])
-    neck = g.m("MULTIPLY", g.mr(nv.outputs["Distance"], 0.35, 0.18, smooth=True), g.gauss(dr, 0.0, 0.05))
-    ridge = g.m("ADD", ridge, g.m("MULTIPLY", g.m("MULTIPLY", neck, keep), 0.45))
+    lens = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dr, -0.03, 0.05), g.m("MULTIPLY", low, 1.6)), keep)
+    ridge = g.m("MULTIPLY", g.m("MULTIPLY", g.gauss(dr, 0.075, 0.04), -0.30), keep)
+    # bead line on the ridge: the pushed water breaks into a necklace of drops (3-4 px at 640 wide)
+    nv = N.new("ShaderNodeTexVoronoi"); nv.voronoi_dimensions = "2D"; nv.inputs["Scale"].default_value = 12.0; L(uz, nv.inputs["Vector"])
+    neck = g.m("MULTIPLY", g.mr(nv.outputs["Distance"], 0.32, 0.16, smooth=True), g.gauss(dr, 0.02, 0.06))
+    ridge = g.m("ADD", ridge, g.m("MULTIPLY", g.m("MULTIPLY", neck, keep), 0.55))
     out = g.sc(out, g.m("ADD", ridge, 1.0))
-    out = g.v("ADD", out, g.sc((1.0, 0.84, 0.68), g.m("MULTIPLY", g.m("MULTIPLY", lens, beyond_g), CAL * 0.75)))
+    out = g.v("ADD", out, g.sc((1.0, 0.84, 0.68), g.m("MULTIPLY", g.m("MULTIPLY", lens, g.m("MULTIPLY", beyond_g, dip)), cal * 0.75)))
     # shed flakes just outside the ring
     fv = N.new("ShaderNodeTexVoronoi"); fv.voronoi_dimensions = "2D"; fv.inputs["Scale"].default_value = 40.0; L(uz, fv.inputs["Vector"])
     band = g.m("MULTIPLY", g.mr(dr, 0.0, 0.03, smooth=True), g.mr(dr, 0.25, 0.12, smooth=True))
@@ -604,7 +617,8 @@ def _shot4(track):
         pd.append((f, math.radians(dval))); pa.append((f, max(0.0, aval)))
     K = dict(FrostH=fh, Crackle=crk, GlassGain=gg, ColGain=colg, PacketD=pd, PacketAmp=pa,
              BeyondGain=[(s, 1.0)], WipeR=[(s, -1.0)], Rmax=[(s, 99.0)], FlakeAmp=[(s, 0.0)],
-             FlashGain=[(s, 1.0)], CanZR=[(s, 3.0)], SpillGain=[(f, v) for f, v in gg], Pearl=[(s, 1.0)])
+             FlashGain=[(s, 1.0)], CanZR=[(s, 3.0)], SpillGain=[(f, v) for f, v in gg], Pearl=[(s, 1.0)],
+             CanDipW=[(s, CAN_DIP_W)], ReformCrk=[(s, 0.0)], BladeDip=[(s, 0.0)])
     return fins, K
 
 
@@ -640,7 +654,7 @@ def _shot5(track, C):
         rnd = math.sin((phi + 91.7) * 12.9898) * 43758.5453
         rnd = 2.0 * (rnd - math.floor(rnd)) - 1.0                # deterministic -1..1 per blade
         peak, settle = (56.0, 50.0) if near else (86.0 + 3.0 * rnd, 76.0 + 6.0 * rnd)
-        shut = 18.0 + 2.0 * rnd
+        shut = 45.0 + 3.0 * rnd                                 # crane-up end state (spec): half-open
         sgn = 1.0 if phi >= math.degrees(math.atan2(C.x, C.y)) else -1.0
         keys = []
         for f in _half(s, e):
@@ -651,14 +665,14 @@ def _shot5(track, C):
                 a = 3.0 + (sgn * peak - 3.0) * _ease_out(t / 3.0)
             else:
                 a = sgn * (peak + (settle - peak) * _ss((t - 3) / 8.0))
-            if f >= 450:                                       # crane-up: the barrier settles nearly shut
-                w = _ss((abs(phi - cb_at(f)) - 7.0) / 10.0) * _ss((f - 450) / 22.0)
+            if f >= 450:                                       # crane-up: blades > 24 deg from the can ease to 45
+                w = _ss((abs(phi - cb_at(f)) - 20.0) / 8.0) * _ss((f - 450) / 29.0)
                 a = a + (sgn * shut - a) * w
             keys.append((f, math.radians(a)))
         fins[phi] = keys
     hf = _half(s, e)
     wipe = [(f, -1.0 if t_of(f) < 0 else _pchip(WIPE_R, t_of(f))) for f in hf]
-    rmax = [(f, 99.0 if f < 449 else 3.3 + 95.7 * (1 - _ss((f - 449) / 30.0)) ** 4) for f in hf]
+    rmax = [(f, 99.0 if f < 449 else 4.0 + 95.0 * (1 - _ss((f - 449) / 30.0)) ** 4) for f in hf]
     bg = ([(s, 0.6), (BOOM, 0.6)] + [(BOOM + j, 0.6 + 0.2 * _ease_out(j / 7.0)) for j in range(1, 8)]
           + [(372, 0.80)] + [(372 + j, 0.80 + 0.2 * _ss(j / 10.0)) for j in range(1, 11)] + [(e, 1.0)])
     K = dict(FrostH=[(s, 99.0)], Crackle=[(s, 0.0)], PacketD=[(s, 1.0)], PacketAmp=[(s, 0.0)],
@@ -666,6 +680,10 @@ def _shot5(track, C):
              BeyondGain=bg, WipeR=wipe, Rmax=rmax,
              FlakeAmp=[(s, 0.0), (BOOM, 0.0), (BOOM + 1, 1.0), (BOOM + 7, 0.0)],
              FlashGain=[(s, 1.0), (BOOM - 0.3, 1.12), (BOOM + 0.3, 1.0)], CanZR=[(s, 0.65)],
+             # hero guard: a wider, deeper column behind the can while the blades blow open and the rings pass
+             CanDipW=[(s, math.radians(16.0)), (372, math.radians(16.0)), (380, CAN_DIP_W)],
+             BladeDip=[(s, 0.20), (BOOM, 0.32), (372, 0.32), (380, 0.20)],
+             ReformCrk=[(s, 0.0), (452, 0.0), (462, 1.0), (e, 1.0)],
              SpillGain=[(s, 0.20), (BOOM, 0.6), (BOOM + 5, 0.95), (e, 0.95)], Pearl=[(s, 0.0)])
     return fins, K
 
@@ -687,17 +705,21 @@ def apply(ctx, shot):
     K["CanZ"] = [(f, track[f][1]) for f in track]
     K["CanBearingF"] = [(f, math.radians(track[f][2])) for f in track]
     K["CanZF"] = [(f, track[f][4]) for f in track]
-    K["BladeDip"] = [(s, 0.0)] if shot == 4 else [(s, 0.20)]
     K["Relief"] = RELIEF_KEYS[shot]; K["Expo"] = EXPO[shot]
     K["WashE"] = WASH_KEYS
 
+    dbg = os.environ.get("MAC_RLS_DBG", "")                   # calibration only: clear / frost everywhere
+    if "clear" in dbg:
+        K["WipeR"] = [(s, 50.0)]; K["Rmax"] = [(s, 99.0)]; K["FrostH"] = [(s, -5.0)]
+    elif "frost" in dbg:
+        K["WipeR"] = [(s, -1.0)]; K["FrostH"] = [(s, 99.0)]
     glass = bpy.data.objects.new(PFX + "FrostGlass", _glass_mesh(PFX + "FrostGlass")); coll.objects.link(glass)
-    lib.link(glass, mat_glass("MAT_BG_ribbed_light_slots_FrostGlass", K, C))
+    lib.link(glass, mat_glass("MAT_BG_ribbed_light_slots_FrostGlass", K, C, CAL[shot]))
     _emitter_vis(glass)
     wc = bpy.data.objects.new("RLS_WipeC", None); coll.objects.link(wc); wc.location = C
 
     me = _fin_mesh(PFX + "FinMesh")
-    mb = mat_blade("MAT_BG_ribbed_light_slots_Travertine", K)
+    mb = mat_blade("MAT_BG_ribbed_light_slots_Travertine", K, CAL[shot])
     me.materials.append(mb)
     for i, phi in enumerate(FIN_PHIS):
         o = bpy.data.objects.new(PFX + f"Fin{i:02d}", me); coll.objects.link(o)
@@ -706,6 +728,8 @@ def apply(ctx, shot):
         _bake_obj(o, "delta_rotation_euler", 2, fins[phi])
         if PRELIT:
             _emitter_vis(o)
+        if "nofins" in dbg:
+            o.hide_render = True
     if not PRELIT:
         ld = bpy.data.lights.new(PFX + "Wash", "AREA"); ld.shape = "RECTANGLE"; ld.size = 2.4; ld.size_y = 0.8
         ld.color = WASH_RGB

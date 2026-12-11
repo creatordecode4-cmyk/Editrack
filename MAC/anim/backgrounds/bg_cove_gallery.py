@@ -93,7 +93,7 @@ PROF = {
 ICE = {
     #  shift: prism offset of the seen-through image (window units, + = image moves up); gain/desat: pearl
     12: dict(shift=-0.008, gain=1.04, desat=0.06, frost=(0.215, 0.160, 0.118), famt=0.10),
-    13: dict(shift=0.036, gain=1.03, desat=0.10, frost=(0.40, 0.31, 0.24), famt=0.14),
+    13: dict(shift=0.050, wob=0.012, gain=1.05, desat=0.08, frost=(0.40, 0.31, 0.24), famt=0.14),
 }
 PIPE_COL = (1.0, 0.80, 0.62)
 SPILL_COL = (1.0, 0.72, 0.52)
@@ -102,11 +102,17 @@ SPILL_COL = (1.0, 0.72, 0.52)
 SILL_Y = (2.28, 2.36)
 SILL_H = 0.118                     # camera eye at z 0.120: top face 2 mm below eye height
 SILL_PITCH, SILL_GAP = 0.60, 0.02
+SILL_JOINTS = (-1.50, -0.90, 0.70, 1.30)   # one long centre block behind can + letters; the only joint in
+                                   # frame is x 0.70 (screen ~0.94, right edge strip, clear of the C); the left
+                                   # strip is too narrow beside the M, so its joint sits just off frame
+KNOT_K = 0.7                       # the line brightens where it meets a block end (light leaves the end faces)
+TICK_K = 0.9                       # ... and the end faces glow down the joint: glass blocks, not tape
 SILL_BEVEL = 0.006
 PIPE_K = 4.9
 LINE_LVL = 0.55
 HEAD_SIG = 0.12
 HALO_K = 0.10
+BODY_K = 0.06
 GLINT_K = 0.60
 GLINT_SIG = 0.06
 GLINT_LINE = 0.35                   # the sweep also runs along the piped edge as a travelling bead
@@ -115,15 +121,17 @@ GLINT_LINE = 0.35                   # the sweep also runs along the piped edge a
 SLAB_X0 = -0.155                   # left edge -> screen x ~0.54 (CALM_13 soft edge ends at 0.56)
 SLAB_W, SLAB_D, SLAB_H = 0.755, 0.12, 0.95
 SLAB_Y = (2.20, 2.42)               # deep enough to hold the slice tilted 38 deg
-SLICE_C = (0.410, 2.31, 0.205)     # world centre -> screen ~(0.93, 0.29): the right frame edge crops it
+SLICE_C = (0.460, 2.31, 0.205)     # world centre -> screen ~(0.97, 0.29): the right frame edge crops it
 SLICE_R = 0.148
 SLICE_SEGS = 11
 SLICE_ROT = (math.radians(-8.0), 0.0, math.radians(38.0))
-SLICE_GLOW = 0.60
-DROP_X = 0.372                     # lane (world x) -> screen ~0.90, across the slice left of its centre
+SLICE_GLOW = 0.64
+DROP_X = 0.405                     # lane (world x) -> screen ~0.92, across the slice left of its centre
 DROP_R = 0.012
 TRAIL_W = 0.020                    # half-width of the cleared trail
-LANE_FROST = 1.6                   # the frost is denser around the lane (so the cleared line reads)
+FOOT_K = 0.55
+CAN_WX = 0.05                      # world x on the slab plane right behind the can (screen ~0.69)
+LANE_FROST = 2.0                   # the frost is denser around the lane (so the cleared line reads)
 
 
 # ------------------------------------------------------------------ small helpers (module-local)
@@ -295,6 +303,8 @@ def _front(b):
 LVL_KEYS = {
     "Front": _front(B88),
     "LineA": ((B88 - 0.5, 0.0), (B88 + 1.0, 1.0, "CONSTANT")),
+    "LineP": ((B89 - 0.5, 0.0), (B89 + 0.5, 0.28, "BEZIER"), (B89 + 10, 0.0, "LINEAR"),
+              (B90 - 0.5, 0.0), (B90 + 0.5, 0.22, "BEZIER"), (B90 + 10, 0.0, "CONSTANT")),
     "A0": _head(B88, 0.85),
     "E1F": _front(B89),
     "E1A": _head(B89, 0.35),
@@ -312,7 +322,7 @@ def _lvl(g, ax):
     """Returns (Lvl socket, {name: value socket}) for |x| = ax."""
     v = {k: g.value(0.0, "BG7_" + k) for k in LVL_KEYS}
     gate = g.ss(ax, 0.20, 0.25)                       # zero behind the can: the line breaks there
-    line = g.mul(v["LineA"], LINE_LVL, gate,
+    line = g.mul(g.add(v["LineA"], v["LineP"]), LINE_LVL, gate,
                  g.maprange(ax, g.math("SUBTRACT", v["Front"], 0.05), v["Front"], 1.0, 0.0, "SMOOTHSTEP"))
     heads = g.add(g.mul(v["A0"], _gauss(g, ax, v["Front"], HEAD_SIG)),
                   g.mul(v["E1A"], _gauss(g, ax, v["E1F"], HEAD_SIG)),
@@ -416,7 +426,13 @@ def mat_ice(shot, name, loc, height, t_frames):
 
     # ---- body: the warm cove seen THROUGH the block, displaced by the cast block's slight prism
     _, wy, _ = g.sep(tc.outputs["Window"])
-    seen = _ramp(g, g.math("SUBTRACT", wy, IC["shift"]), PROF[shot])
+    shift = IC["shift"]
+    if IC.get("wob"):
+        wb = nt.nodes.new("ShaderNodeTexNoise"); wb.inputs["Scale"].default_value = 1.0
+        wb.inputs["Detail"].default_value = 1.0
+        nt.links.new(g.comb(g.mul(wx, 7.0), g.mul(pz, 2.0), 0.0), wb.inputs["Vector"])
+        shift = g.add(shift, g.maprange(wb.outputs["Fac"], 0.3, 0.7, -IC["wob"], IC["wob"]))
+    seen = _ramp(g, g.math("SUBTRACT", wy, shift), PROF[shot])
     lum = g.vmath("DOT_PRODUCT", seen, (0.2126, 0.7152, 0.0722))
     body = g.scale(g.mixv(IC["desat"], seen, g.comb(lum, lum, lum)), IC["gain"])
     # interior, evaluated at the parallax point
@@ -464,9 +480,13 @@ def mat_ice(shot, name, loc, height, t_frames):
         # a soft vertical softbox reflection in the face (slides with the view), right of the slice
         ix_, _, _ = g.sep(geo.outputs["Incoming"])
         bx = g.math("ADD", wx, g.mul(ix_, 1.2))
-        col = g.scale(col, g.add(1.0, g.mul(_gauss(g, bx, 0.62, 0.05), 0.07)))
+        col = g.scale(col, g.add(1.0, g.mul(_gauss(g, bx, 0.62, 0.06), 0.12)))
         # warm foot: light from the floor piped into the base of the block
         col = g.vmath("ADD", col, g.scale((1.0, 0.70, 0.48), g.maprange(pz, 0.0, 0.05, 0.05, 0.0, "SMOOTHSTEP")))
+        # (gated out behind the can, as the s12 horizon is: nothing haloes the can's silhouette)
+        cg = g.math("ABSOLUTE", g.math("SUBTRACT", wx, CAN_WX))
+        col = g.vmath("ADD", col, g.scale(PIPE_COL, g.mul(g.maprange(pz, 0.004, 0.012, 1.0, 0.0, "SMOOTHSTEP"),
+                                                          g.ss(cg, 0.13, 0.20), FOOT_K)))
     em_body = nt.nodes.new("ShaderNodeEmission"); em_body.inputs["Strength"].default_value = 1.0
     nt.links.new(col, em_body.inputs["Color"])
     gl = nt.nodes.new("ShaderNodeBsdfGlossy"); gl.distribution = "GGX"
@@ -490,6 +510,15 @@ def mat_ice(shot, name, loc, height, t_frames):
         gx = g.mul(_gauss(g, wx, sw["Sweep"], GLINT_SIG), sw["GlintA"])
         ps = g.mul(pipe, g.add(lvl, g.mul(gx, GLINT_LINE)), PIPE_K, g.maprange(pv.outputs["Fac"], 0.3, 0.7, 0.88, 1.08))
         glint = g.mul(gx, front, GLINT_K)
+        # light piped into the block body: a faint warm glow under the edge, fading to the foot, broken
+        # up by the cast feathers (what makes it read as a lit ice bar rather than a tape line)
+        bodyg = g.mul(lvl, front, g.maprange(pz, 0.0, height - 0.004, 0.15, 1.0), BODY_K,
+                      g.math("MAXIMUM", g.add(1.0, g.mul(feather, 5.0)), 0.0))
+        ps = g.add(ps, bodyg)
+        dj = g.math("MINIMUM", g.math("ABSOLUTE", g.math("SUBTRACT", wx, SILL_JOINTS[2])),
+                    g.math("ABSOLUTE", g.math("SUBTRACT", wx, SILL_JOINTS[1])))
+        ps = g.add(ps, g.mul(pipe, lvl, _gauss(g, dj, 0.0, 0.030), KNOT_K * PIPE_K))
+        ps = g.add(ps, g.mul(lvl, g.maprange(pz, 0.0, height, 0.25, 1.0), _gauss(g, dj, 0.0, 0.016), TICK_K))
         em2 = nt.nodes.new("ShaderNodeEmission"); em2.inputs["Strength"].default_value = 1.0
         nt.links.new(g.vmath("ADD", g.scale(PIPE_COL, ps), g.scale((1.0, 0.92, 0.84), g.mul(glint, 0.30))),
                      em2.inputs["Color"])
@@ -548,24 +577,26 @@ def _slab_interior(g, nt, interior, Pobj, Dr, px, pz, socks):
     wn = _noise(g, nt, g.comb(g.mul(g.math("COSINE", angw), 2.4), g.mul(g.math("SINE", angw), 2.4), g.mul(r, 1.5)), 1.0, 1.0)
     wm = g.maprange(wn, 0.32, 0.68, 0.70, 1.30)
     # membranes are thin at the rim and taper into the hub
-    wm = g.mul(wm, g.maprange(r, 0.15, 0.85, 1.25, 0.85))
-    memb = g.maprange(dm, g.mul(wm, 0.0024), g.mul(wm, 0.0058), 1.0, 0.0, "SMOOTHSTEP")
+    wm = g.mul(wm, g.maprange(r, 0.10, 0.80, 0.30, 1.0))
+    memb = g.maprange(dm, g.mul(wm, 0.0028), g.mul(wm, 0.0070), 1.0, 0.0, "SMOOTHSTEP")
     # pith star at the hub: a small pale core with short arms out along the membranes
     arm = g.math("POWER", g.math("MAXIMUM", g.math("SUBTRACT", 1.0, g.mul(dseg, 2.0)), 0.0), 10.0)
-    hub_r = g.add(0.045, g.mul(arm, 0.10))
+    hub_r = g.add(0.025, g.mul(arm, 0.05))
     hub = g.maprange(g.math("SUBTRACT", r, hub_r), 0.0, 0.035, 1.0, 0.0, "SMOOTHSTEP")
     # vesicles: radial teardrop cells
     vv = nt.nodes.new("ShaderNodeTexVoronoi"); vv.inputs["Scale"].default_value = 1.0
-    nt.links.new(g.comb(g.mul(r, 22.0), g.mul(angw, 6.0 * SLICE_SEGS / (2 * math.pi)), 0.0), vv.inputs["Vector"])
-    ves = g.maprange(vv.outputs["Distance"], 0.0, 0.6, 1.07, 0.84)
-    flesh = g.scale((1.0, 0.58, 0.36), ves)
-    pearl = (0.96, 0.86, 0.74)
+    nt.links.new(g.comb(g.mul(r, 60.0), g.mul(angw, 14.0 * SLICE_SEGS / (2 * math.pi)), 0.0), vv.inputs["Vector"])
+    # fine juice cells (they average out in the defocus: solid wedges, a slightly lighter inner flesh)
+    ves = g.mul(g.maprange(vv.outputs["Distance"], 0.0, 0.6, 1.04, 0.94), g.maprange(r, 0.2, 0.8, 1.06, 0.96))
+    flesh = g.scale((1.0, 0.44, 0.17), ves)
+    pearl = (0.88, 0.70, 0.52)          # backlit membranes: paler, but no brighter than the flesh
+    pith = (0.92, 0.76, 0.58)
     rind = (0.92, 0.46, 0.24)
     sc = g.mixv(memb, flesh, pearl)
-    sc = g.mixv(g.ss(r, 0.85, 0.87), sc, pearl)                         # pith ring 0.86-0.93
+    sc = g.mixv(g.ss(r, 0.85, 0.87), sc, pith)                          # pith ring 0.86-0.93
     sc = g.mixv(g.ss(r, 0.92, 0.94), sc, rind)                          # rind 0.93-1.0
     sc = g.scale(sc, g.maprange(r, 0.94, 1.0, 1.0, 0.75))               # rind edge a touch deeper
-    disk = g.maprange(r, 0.985, 1.01, 0.90, 0.0, "SMOOTHSTEP")
+    disk = g.maprange(r, 0.985, 1.01, 0.96, 0.0, "SMOOTHSTEP")
     breath = g.value(0.0, "BG7_SliceBreath"); socks["SliceBreath"] = breath
     op = g.value(1.0, "BG7_Open"); socks["Open"] = op
     # ---- the drop and its trail (on the surface)
@@ -581,12 +612,14 @@ def _slab_interior(g, nt, interior, Pobj, Dr, px, pz, socks):
     sl = g.scale(sc, glow)
     # frozen INSIDE the block: the part of the slice deeper in the ice is hazier (ray length through the
     # ice to the slice plane), and trapped air leaves a faint whitish halo around the rind
-    haze = g.maprange(tt, 0.0, 0.20, 0.08, 0.42)
+    haze = g.maprange(tt, 0.0, 0.20, 0.05, 0.30)
     sl = g.mixv(haze, sl, interior)
     # the pith star: warm and pale, only lightly hazed
-    sl = g.mixv(g.mul(hub, 0.9), sl, g.scale((1.0, 0.88, 0.74), g.mul(glow, 0.92)))
+    sl = g.mixv(g.mul(hub, 0.6), sl, g.scale((1.0, 0.82, 0.64), g.mul(glow, 0.85)))
     interior = g.scale(interior, g.add(1.0, g.mul(_gauss(g, r, 1.07, 0.09), 0.08)))
-    interior = g.scale(interior, g.add(1.0, g.mul(trail, -0.14)))       # the clear line sees deeper ice
+    interior = g.scale(interior, g.add(1.0, g.mul(trail, -0.22)))       # the clear line sees deeper ice
+    ridge = g.mul(_gauss(g, lane_d, TRAIL_W, 0.004), above, ta)
+    interior = g.scale(interior, g.add(1.0, g.mul(ridge, 0.08)))      # water ridges along the trail
     interior = g.mixv(disk, interior, sl)
     # drop head: a small water lens. It refracts the scene upside down: a dark rim, a lighter lower
     # crescent (the caustic), a tight specular cap offset up-left.
@@ -598,7 +631,7 @@ def _slab_interior(g, nt, interior, Pobj, Dr, px, pz, socks):
     hl = g.mul(_gauss(g, g.math("SQRT", g.add(g.mul(g.math("ADD", hx, 0.004), g.math("ADD", hx, 0.004)),
                                              g.mul(g.math("SUBTRACT", hz_, 0.005), g.math("SUBTRACT", hz_, 0.005)))),
                       0.0, 0.0030), ha)
-    interior = g.scale(interior, g.add(1.0, g.mul(rim, -0.45), g.mul(cres, 0.25)))
+    interior = g.scale(interior, g.add(1.0, g.mul(rim, -0.35), g.mul(cres, 0.30)))
     extra = g.scale((1.0, 0.96, 0.92), g.mul(hl, 2.5))
     return interior, trail, extra, lane_d
 
@@ -662,7 +695,7 @@ def build_sill(coll):
     s, e, _ = lib.SHOT_TABLE[12]
     mat, socks = mat_ice(12, "MAT_BG_Cove_FrozenIce", loc, SILL_H, (s, e))
     boxes = []
-    edges = [-3.0] + [SILL_PITCH * (k + 0.5) for k in range(-5, 5)] + [3.0]   # joints at +-0.30, +-0.90 ...
+    edges = [-3.0] + list(SILL_JOINTS) + [3.0]
     for a, b in zip(edges[:-1], edges[1:]):
         a2 = a + (SILL_GAP / 2 if a > -3.0 else 0.0)
         b2 = b - (SILL_GAP / 2 if b < 3.0 else 0.0)

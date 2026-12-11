@@ -85,8 +85,8 @@ EXCLUDE = {3: ["LGT_S3_FloorWash"]}
 
 # ---- outer reed glass (back-lit): glow ramp peach foot -> pearl top, lensed crest line, beads
 REED_PEACH = (0.50, 0.36, 0.28)
-REED_PEARL = (0.44, 0.41, 0.38)
-REED_LO, REED_HI = 0.48, 0.40       # seam level, crest (lens line) gain
+REED_PEARL = (0.40, 0.375, 0.35)
+REED_LO, REED_HI = 0.48, 0.32       # seam level, crest (lens line) gain
 REED_ALBEDO = (0.10, 0.085, 0.075)
 
 # ---- window panes (shot 2 anchor)
@@ -99,11 +99,11 @@ PANE_X = (PIER_X + WIN_D * math.tan(math.radians((GAP[1] - GAP[0]) / 2))) / 2   
 FLUTE_P = 0.026                     # flute pitch (m): 31 px at f206, > the 24 px blur disc (12 mm would vanish)
 BEAD_SCALE, BEAD_RMIN, BEAD_RMAX = 22.0, 0.008, 0.016
 BEAD_CRESC, BEAD_CORE, BEAD_RIM = 0.70, 0.28, 0.30
-FINE_SCALE, FINE_RMIN, FINE_RMAX, FINE_AMP = 46.0, 0.0050, 0.0090, 0.70   # dense fine condensation octave
+FINE_SCALE, FINE_RMIN, FINE_RMAX, FINE_AMP = 46.0, 0.0050, 0.0090, 0.40   # dense fine condensation octave
 BEAD_WARM = (0.56, 0.41, 0.33)      # bead lift colour (~WIN_PEACH, lamp seen through the bead lens)
 LAMP = tuple(c * 0.84 for c in (0.95, 0.66, 0.50))   # bare lamp seen through a wiped trail (under WIN_MAX)
 TRAIL_MIX = 0.92
-HEAD_BASE, HEAD_CRESC, HEAD_RIM = 0.90, 0.22, 0.30
+HEAD_BASE, HEAD_CRESC, HEAD_RIM = 0.80, 0.40, 0.45
 BEAD_MARGIN = 0.015                 # bead-free margin beside each pier edge
 GRAIN = 0.04
 HEAD_R = 0.016
@@ -147,14 +147,14 @@ S3_SPILL = (0.05, 0.05)
 S3_RAKE = 0.4
 S3_REF_F = 248
 POP = 243
-S3_LANES = [(0.02, 2.0), (0.14, 1.0), (0.27, 0.0)]   # (frame x fraction, clear delay: nearest the can first)
-S3_LANE_W = 0.032                   # wider than the lane spacing (~0.03 m): under ~0.07 m blur one luminous zone
+S3_LANES = [(0.03, 2.0, 1.0), (0.13, 1.0, 0.55), (0.24, 0.0, 1.0)]   # (frame x, clear delay: nearest the can first, level)
+S3_LANE_W = 0.020                   # two lit lanes ~0.05 m apart (round-2 spacing) + a dim middle lane
 S3_LANE_K = 0.62                    # lane lamp level
 S3_SLOT_PEARL = (0.92, 0.86, 0.78)
 S3_SLOT_PEACH = (0.98, 0.70, 0.54)
-S3_FROST, S3_CLEAR = 0.82, 1.0
-S3_GAIN, S3_GAIN_END = 1.10, 1.03
-S3_FRONT0, S3_FRONT1, S3_TRAVEL, S3_EASE, S3_BAND = 0.15, -0.06, 10.0, 1.3, 0.05
+S3_FROST, S3_CLEAR = 0.70, 1.0
+S3_GAIN, S3_GAIN_END = 1.25, 1.05
+S3_FRONT0, S3_FRONT1, S3_TRAVEL, S3_EASE, S3_BAND = 0.15, -0.06, 8.0, 1.3, 0.025
 EXHALE_SIG, EXHALE_V = 0.06, 0.04
 EXHALE_AMP, EXHALE_CAP = 0.08, 0.04
 
@@ -220,7 +220,7 @@ def _flute(g, x, key_az, pitch):
     flute normal faces the key half-vector. key_az (deg, compass: 0 = +Y, 90 = +X) turns over the glide."""
     ph = g.mul(x, 2 * math.pi / pitch)
     crest = g.add(0.5, g.mul(0.5, g.math("COSINE", ph)))
-    fl = g.add(0.93, g.mul(0.07, g.mul(crest, crest)))
+    fl = g.add(0.84, g.mul(0.16, g.mul(crest, crest)))
     nx = g.mul(g.math("SINE", ph), -0.6)
     a = g.math("RADIANS", key_az)
     kx_w, ky_w = g.math("SINE", a), g.math("COSINE", a)
@@ -230,7 +230,7 @@ def _flute(g, x, key_az, pitch):
     h = g.vmath("NORMALIZE", g.comb(kx, 0.0, g.add(kz, 1.0)))
     n = g.vmath("NORMALIZE", g.comb(nx, 0.0, 1.0))
     s = g.math("POWER", g.math("MAXIMUM", g.vmath("DOT_PRODUCT", n, h), 0.0), 30.0)
-    return g.add(fl, g.mul(s, 0.08))
+    return g.add(fl, g.mul(s, 0.15))
 
 
 # ------------------------------------------------------------------ materials
@@ -438,7 +438,7 @@ def mat_s1_glow(c, name="MAT_BG_Alcove_S1Glow"):
     return m
 
 
-def mat_s3_lane(name, f0):
+def mat_s3_lane(name, f0, level=1.0):
     """Shot 3 frosted light lane: pearl top -> peach foot. Holds frosted (S3_FROST) until the pop, then a
     broad soft clearing front runs top-down from f0 (S3_TRAVEL frames, ease-out, 0.08 m soft band): above
     the front the lane is clear glass showing the lamp at S3_CLEAR * Gain (1.10 at f249 -> 1.03)."""
@@ -448,14 +448,14 @@ def mat_s3_lane(name, f0):
     tc = N.new("ShaderNodeTexCoord")
     x, y, _ = g.sep(tc.outputs["Object"])
     t = g.maprange(y, 0.02, 0.16, interp="SMOOTHSTEP")
-    col = g.scale(g.mix(S3_SLOT_PEACH, S3_SLOT_PEARL, t), S3_LANE_K)
+    col = g.scale(g.mix(S3_SLOT_PEACH, S3_SLOT_PEARL, t), S3_LANE_K * level)
     n = int(math.ceil(S3_TRAVEL))
     fk = [(0, S3_FRONT0), (f0, S3_FRONT0)]
     for k in range(1, n + 1):
         u = min(1.0, k / S3_TRAVEL)
         fk.append((f0 + k, S3_FRONT0 - (S3_FRONT0 - S3_FRONT1) * (1 - (1 - u) ** S3_EASE)))
     front = g.value("Front", fk)
-    gain = g.value("Gain", [(0, 1.0), (POP - 1, 1.0), (POP + 6, S3_GAIN), (POP + 23, S3_GAIN_END)],
+    gain = g.value("Gain", [(0, 1.0), (POP - 1, 1.0), (POP + 4, S3_GAIN), (POP + 23, S3_GAIN_END)],
                    interp="BEZIER")
     clear = g.maprange(y, g.sub(front, S3_BAND), front, interp="SMOOTHSTEP")
     lvl = g.lerp(S3_FROST, g.mul(S3_CLEAR, gain), clear)
@@ -669,13 +669,12 @@ def build_s3(ctx, coll):
                            albedo=S3_PLASTER, beads=False, z_top=0.16, exhale=exhale)
     o = _finish(coll, P + "S3Reeds", bm, glass)
     o.visible_shadow = False
-    for xf, delay in S3_LANES:
+    for li, (xf, delay, lvl_k) in enumerate(S3_LANES):
         org, d = _frame_ray(M, frame, xf, 0.2)
         p = _ray_circle(org, d, S3_R - S3_DEPTH - 0.004)
         inward = (-p).normalized()
         right = Vector((inward.y, -inward.x, 0.0))
-        li = S3_LANES.index((xf, delay))
-        lm = mat_s3_lane(f"MAT_BG_Alcove_S3Lane{li}", POP + delay)
+        lm = mat_s3_lane(f"MAT_BG_Alcove_S3Lane{li}", POP + delay, lvl_k)
         s = _plane(coll, f"{P}S3Lane{li}", lm, S3_LANE_W, S3_H - 0.02, _facing_matrix(p, right, inward), y0=0.01)
         emitter_vis(s)
     fwd = -(M.to_3x3() @ Vector((0, 0, 1)))
