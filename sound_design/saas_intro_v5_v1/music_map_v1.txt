@@ -1,0 +1,45 @@
+MUSIC MAP v1 - SaaS Intro v5 (96.6 s)  |  Brief: UI SFX, no music, original voice-over kept
+=====================================================================================
+Music tracks: none.
+Voice-over: the video's own VO, kept and treated as the lead.
+  - VO levelled to -17 LUFS, gentle compression (2.5:1), it stays the loudest element.
+  - SFX bus sits about 12 LU under the VO.
+  - SFX are ducked while words are spoken: UI/typing -4 dB, tones -3 dB, whooshes/hits -2 dB
+    (20 ms in, 300 ms out), so transitions still push but words stay clear.
+
+No ambience bed: the VO runs almost wall to wall (only 34 pauses of 0.15-0.3 s),
+so a bed would only add mud under the voice.
+
+Sound families (one family per UI element, a different take every time, no file used twice)
+  WHOOSH  real camera moves and blur/whip/spin transitions (15) + 4 carousel slides + 4 small moves
+  CARD    windows and cards appearing (paper slides, soft interface opens)
+  CHIP    small pills/tags (pops)
+  CLICK   real cursor/send presses only
+  RESULT  chips that confirm a prompt worked (4 different high-tech bleeps)
+  CHECK   terminal steps
+  STEP    the 5 style panels (paper/page sounds)
+  SEG     progress segments (single key presses)
+  STAMP   stickers that slap on (stapler, slap)
+  TONE    good/bad answers (correct, confirm, negative, error)
+  HIT     5 big reveals only: answer reveal, FREE, Claude Pro, Let's get started, 0 editor fees (stamp)
+
+Not sounded on purpose
+  - kinetic caption words (they follow the VO; a pop per word would fight the voice)
+  - small typed sub-captions at 10-12.6 s (VO already says them)
+  - edit cuts without camera motion
+
+Story beats
+  0-9.5     "Two videos." cards, chips, 8 -> 10 min flip
+  12.6-13   click on B, correct-answer tone + reveal hit, push into the video
+  15.5-23.3 prompting demo: 4 typed prompts, 4 sends, 4 result chips, glow / wipe / title
+  23.4-31   different styles carousel (4 slides)
+  32-36.6   star matte + iris, "Not really" negative tone, strike
+  37-41     Editors + Claude, Better / Faster cards, 9 hrs struck -> 10 min tone
+  41-47     creator card, bio typing, Follow, 0 editor fees stamp
+  48-63     The full process: LIVE, step 01 segments, pan, 5 style panels
+  63-69     Claude Code terminal typing, 2 checks, "Not available" error tone
+  69.5-74   FREE stamp + low impact
+  74.8-81   two options, best-option chip, play click
+  81-87     second star matte, giveaway, Claude Pro hit + bell, FREE bell, confetti
+  87.6-93   spin to How to win, hint chip, Let's get started hit
+  93-96.6   Download window, button, final click

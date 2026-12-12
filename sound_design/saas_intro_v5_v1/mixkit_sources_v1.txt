@@ -1,0 +1,113 @@
+Mixkit sources - SaaS Intro v5 sound design v1
+Licence: Mixkit Free Sound Effects Licence (free for commercial use, no attribution needed).
+Raw Mixkit files are NOT included in this pack; download them from the links below.
+
+id	title	category	used_at_s	page	file
+168	Fast air sweep transition	swoosh	73.97	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/168/168.wav
+221	Positive interface beep	click	95.40	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/221/221.wav
+275	Fast double click on mouse	click	22.75	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/275/275.wav
+772	Quick zoom impact	impact	72.44	https://mixkit.co/free-sound-effects/impact/	https://assets.mixkit.co/active_storage/sfx/772/772.wav
+810	Tape measure extend	tap	13.40	https://mixkit.co/free-sound-effects/tap/	https://assets.mixkit.co/active_storage/sfx/810/810.wav
+911	Interface hint notification	notification	90.55	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/911/911.wav
+913	Interface sci fi expand or zoom	zoom	41.62	https://mixkit.co/free-sound-effects/zoom/	https://assets.mixkit.co/active_storage/sfx/913/913.wav
+931	Service bell	bell	85.70	https://mixkit.co/free-sound-effects/bell/	https://assets.mixkit.co/active_storage/sfx/931/931.wav
+933	Bell notification	bell	83.87	https://mixkit.co/free-sound-effects/bell/	https://assets.mixkit.co/active_storage/sfx/933/933.wav
+1101	Single book paging	paper	55.73	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/1101/1101.wav
+1104	Page turn single	paper	59.82	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/1104/1104.wav
+1105	Big paper page turn	paper	38.90	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/1105/1105.wav
+1106	Page turn chime	interface	57.25	https://mixkit.co/free-sound-effects/interface/	https://assets.mixkit.co/active_storage/sfx/1106/1106.wav
+1108	Page back chime	interface	74.90	https://mixkit.co/free-sound-effects/interface/	https://assets.mixkit.co/active_storage/sfx/1108/1108.wav
+1109	Select click	click	70.05	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/1109/1109.wav
+1110	Click error	click	68.75	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/1110/1110.wav
+1111	Mouse hard clicking	click	12.60	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/1111/1111.wav
+1113	Mouse click close	click	16.88	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/1113/1113.wav
+1117	Classic click	click	20.68	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/1117/1117.wav
+1119	Hard typewriter click	click	67.60	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/1119/1119.wav
+1120	Modern click box check	click	67.15	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/1120/1120.wav
+1124	Plastic bubble click	click	19.40	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/1124/1124.wav
+1137	Old camera shutter click	click	67.45	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/1137/1137.wav
+1317	Water bubble	glass	32.90	https://mixkit.co/free-sound-effects/glass/	https://assets.mixkit.co/active_storage/sfx/1317/1317.wav
+1365	Mechanical typewriter hit	typewriter	20.85	https://mixkit.co/free-sound-effects/typewriter/	https://assets.mixkit.co/active_storage/sfx/1365/1365.wav
+1380	Single hit on typewriter	typewriter	8.00	https://mixkit.co/free-sound-effects/typewriter/	https://assets.mixkit.co/active_storage/sfx/1380/1380.wav
+1381	Typewriter classic return	typewriter	60.25	https://mixkit.co/free-sound-effects/typewriter/	https://assets.mixkit.co/active_storage/sfx/1381/1381.wav
+1386	Keyboard typing	keyboard	15.90, 16.02, 16.15 ...(typing takes)	https://mixkit.co/free-sound-effects/keyboard/	https://assets.mixkit.co/active_storage/sfx/1386/1386.wav
+1387	Fast keyboard typing	keyboard	43.30, 43.42, 43.54 ...(typing takes)	https://mixkit.co/free-sound-effects/keyboard/	https://assets.mixkit.co/active_storage/sfx/1387/1387.wav
+1389	Typing on plastic keyboard	keyboard	19.95, 20.06, 20.17 ...(typing takes)	https://mixkit.co/free-sound-effects/keyboard/	https://assets.mixkit.co/active_storage/sfx/1389/1389.wav
+1461	Short wind swoosh	swoosh	69.03	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/1461/1461.wav
+1465	Vacuum swoosh transition	swoosh	32.07	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/1465/1465.wav
+1468	Cinematic transition wind swoosh	swoosh	15.47	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/1468/1468.wav
+1469	Flying fast swoosh	swoosh	23.40	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/1469/1469.wav
+1471	Cinematic wind swoosh	swoosh	36.57	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/1471/1471.wav
+1489	Air woosh	whoosh	41.20	https://mixkit.co/free-sound-effects/whoosh/	https://assets.mixkit.co/active_storage/sfx/1489/1489.wav
+1490	Fast whoosh transition	transition	93.17	https://mixkit.co/free-sound-effects/transition/	https://assets.mixkit.co/active_storage/sfx/1490/1490.wav
+1493	Swirling whoosh	whoosh	87.63	https://mixkit.co/free-sound-effects/whoosh/	https://assets.mixkit.co/active_storage/sfx/1493/1493.wav
+1527	Glass plate slide	slide	19.55	https://mixkit.co/free-sound-effects/slide/	https://assets.mixkit.co/active_storage/sfx/1527/1527.wav
+1530	Paper slide	paper	1.90	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/1530/1530.wav
+1531	Warping slide	slide	76.85	https://mixkit.co/free-sound-effects/slide/	https://assets.mixkit.co/active_storage/sfx/1531/1531.wav
+1533	Futuristic slide	slide	27.23	https://mixkit.co/free-sound-effects/slide/	https://assets.mixkit.co/active_storage/sfx/1533/1533.wav
+1939	Coins handling	coin	84.05	https://mixkit.co/free-sound-effects/coin/	https://assets.mixkit.co/active_storage/sfx/1939/1939.wav
+1993	Clinking coins	coin	76.45	https://mixkit.co/free-sound-effects/coin/	https://assets.mixkit.co/active_storage/sfx/1993/1993.wav
+2151	Soft quick punch	hit	92.20	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/2151/2151.wav
+2167	Short slap or clap	hit	72.42	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/2167/2167.wav
+2299	Short bass hit	hit	12.80	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/2299/2299.wav
+2303	Futuristic bass hit	hit	83.85	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/2303/2303.wav
+2356	Dry pop up notification alert	notification	2.45	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2356/2356.wav
+2357	Bubble pop up alert notification	notification	3.78	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2357/2357.wav
+2358	Long pop	notification	6.30	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2358/2358.wav
+2364	Hard pop click	pop	7.32	https://mixkit.co/free-sound-effects/pop/	https://assets.mixkit.co/active_storage/sfx/2364/2364.wav
+2365	Electric pop	pop	9.70	https://mixkit.co/free-sound-effects/pop/	https://assets.mixkit.co/active_storage/sfx/2365/2365.wav
+2368	Signing on a paper	paper	41.95	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/2368/2368.wav
+2369	Writing scribble on paper	paper	39.55	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/2369/2369.wav
+2380	Paper quick movement	paper	5.12	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/2380/2380.wav
+2383	Paper scroll in an office	paper	24.45	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/2383/2383.wav
+2384	Paper quick slice	paper	36.32	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/2384/2384.wav
+2386	Pages of paper moving	paper	58.50	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/2386/2386.wav
+2389	Crumpled paper	paper	81.95	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/2389/2389.wav
+2519	High tech notification bleep	technology	17.12	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2519/2519.wav
+2520	High tech bleep confirmation	technology	20.99	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2520/2520.wav
+2521	High tech bleep	technology	19.75	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2521/2521.wav
+2532	Slow typing on a keyboard	keyboard	65.55, 65.70, 65.85	https://mixkit.co/free-sound-effects/keyboard/	https://assets.mixkit.co/active_storage/sfx/2532/2532.wav
+2533	Single key type	keyboard	52.55	https://mixkit.co/free-sound-effects/keyboard/	https://assets.mixkit.co/active_storage/sfx/2533/2533.wav
+2534	Keyboard  key presses	keyboard	52.75	https://mixkit.co/free-sound-effects/keyboard/	https://assets.mixkit.co/active_storage/sfx/2534/2534.wav
+2537	Laptop keyboard typing sequence	keyboard	21.55, 21.67, 21.79 ...(typing takes)	https://mixkit.co/free-sound-effects/keyboard/	https://assets.mixkit.co/active_storage/sfx/2537/2537.wav
+2540	Chatting with a laptop	keyboard	17.70, 17.82, 17.93 ...(typing takes)	https://mixkit.co/free-sound-effects/keyboard/	https://assets.mixkit.co/active_storage/sfx/2540/2540.wav
+2541	Single key press in a laptop	keyboard	53.15	https://mixkit.co/free-sound-effects/keyboard/	https://assets.mixkit.co/active_storage/sfx/2541/2541.wav
+2569	Negative tone interface tap	click	36.27	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/2569/2569.wav
+2573	Interface option select	interface	93.35	https://mixkit.co/free-sound-effects/interface/	https://assets.mixkit.co/active_storage/sfx/2573/2573.wav
+2574	Software interface start	interface	15.62	https://mixkit.co/free-sound-effects/interface/	https://assets.mixkit.co/active_storage/sfx/2574/2574.wav
+2575	Software interface back	interface	50.05	https://mixkit.co/free-sound-effects/interface/	https://assets.mixkit.co/active_storage/sfx/2575/2575.wav
+2576	Software interface remove	interface	22.98	https://mixkit.co/free-sound-effects/interface/	https://assets.mixkit.co/active_storage/sfx/2576/2576.wav
+2577	Interface device click	click	77.73	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/2577/2577.wav
+2578	Opening software interface	click	39.35	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/2578/2578.wav
+2579	Light switch sound	mouse	44.83	https://mixkit.co/free-sound-effects/mouse/	https://assets.mixkit.co/active_storage/sfx/2579/2579.wav
+2580	Light button	mouse	37.80	https://mixkit.co/free-sound-effects/mouse/	https://assets.mixkit.co/active_storage/sfx/2580/2580.wav
+2585	On or off light switch tap	click	42.95	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/2585/2585.wav
+2605	Quick air woosh	wind	30.73	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/2605/2605.wav
+2608	Air zoom vacuum	transition	32.50	https://mixkit.co/free-sound-effects/transition/	https://assets.mixkit.co/active_storage/sfx/2608/2608.wav
+2616	Interface classic zoom	zoom	47.13	https://mixkit.co/free-sound-effects/zoom/	https://assets.mixkit.co/active_storage/sfx/2616/2616.wav
+2617	UI zoom in	zoom	64.20	https://mixkit.co/free-sound-effects/zoom/	https://assets.mixkit.co/active_storage/sfx/2617/2617.wav
+2618	User interface zoom in	technology	81.63	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2618/2618.wav
+2619	UI zoom out	technology	0.95	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2619/2619.wav
+2620	User interface zoom out	zoom	91.67	https://mixkit.co/free-sound-effects/zoom/	https://assets.mixkit.co/active_storage/sfx/2620/2620.wav
+2621	Ui zoom in, long sound	technology	39.10	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2621/2621.wav
+2622	In and out zoom sound	technology	26.40	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2622/2622.wav
+2625	Fast air zoom	wind	0.27	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/2625/2625.wav
+2627	Fast swipe zoom	zoom	13.03	https://mixkit.co/free-sound-effects/zoom/	https://assets.mixkit.co/active_storage/sfx/2627/2627.wav
+2632	Whoosh wind sweep	wind	53.73	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/2632/2632.wav
+2843	Pressing a security code	keyboard	96.30	https://mixkit.co/free-sound-effects/keyboard/	https://assets.mixkit.co/active_storage/sfx/2843/2843.wav
+2858	Gear metallic lock sound	click	79.57	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/2858/2858.wav
+2866	Digital quick tone	notification	23.12	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2866/2866.wav
+2867	Confirmation tone	notification	39.80	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2867/2867.wav
+2870	Correct answer tone	notification	12.78	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2870/2870.wav
+2925	Soap bubble sound	pop	16.43	https://mixkit.co/free-sound-effects/pop/	https://assets.mixkit.co/active_storage/sfx/2925/2925.wav
+2995	Stapling paper	click	46.20	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/2995/2995.wav
+2996	Quick paper crumple sound	paper	85.80	https://mixkit.co/free-sound-effects/paper/	https://assets.mixkit.co/active_storage/sfx/2996/2996.wav
+2997	Clear mouse clicks	click	18.85	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/2997/2997.wav
+3005	Explainer video pops whoosh light pop	pop	37.05	https://mixkit.co/free-sound-effects/pop/	https://assets.mixkit.co/active_storage/sfx/3005/3005.wav
+3108	Crystal chime	sci-fi	16.60	https://mixkit.co/free-sound-effects/sci-fi/	https://assets.mixkit.co/active_storage/sfx/3108/3108.wav
+3115	Fast transitions swoosh	swoosh	62.97	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/3115/3115.wav
+3118	Alien technology button	sci-fi	87.85	https://mixkit.co/free-sound-effects/sci-fi/	https://assets.mixkit.co/active_storage/sfx/3118/3118.wav
+3120	Technology transition slide	slide	28.60	https://mixkit.co/free-sound-effects/slide/	https://assets.mixkit.co/active_storage/sfx/3120/3120.wav
+3123	Technology notification	technology	48.95	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/3123/3123.wav
+3124	Modern technology select	click	52.95	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/3124/3124.wav
+3161	Transition flying swoosh	swoosh	81.20	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/3161/3161.wav
