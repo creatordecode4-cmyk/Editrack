@@ -110,7 +110,9 @@ EZ = TOP + 0.045
 best = None
 for extra in range(0, 41, 3):
     head_m, chin_w = pose_torso(14 + extra * 0.6, 12 + extra * 0.4)
-    S = W('upper_arm.L'); Wr = chin_w + Vector((0.0, 0.0, -0.10))   # heel of the palm under the jaw
+    S = W('upper_arm.L')
+    side = (head_m.to_3x3() @ head_rest.to_3x3().inverted() @ Vector((1.0, 0.0, 0.0))).normalized()   # his left, out of the cheek
+    Wr = chin_w + Vector((0.0, 0.0, -0.10)) + side * 0.016   # heel of the palm under the jaw, resting on (not in) the cheek
     if abs(S.z - EZ) >= LU or abs(Wr.z - EZ) >= LF: continue
     ru = math.sqrt(LU ** 2 - (S.z - EZ) ** 2); rf = math.sqrt(LF ** 2 - (Wr.z - EZ) ** 2)
     sols = circle_x(S.xy, ru, Wr.xy, rf)
@@ -124,7 +126,8 @@ LEAN_SP, LEAN_CH = 14 + extra * 0.6, 12 + extra * 0.4
 head_m, chin_w = pose_torso(LEAN_SP, LEAN_CH)
 print('lean extra', extra, 'elbow.L', tuple(round(v, 3) for v in EL), 'wrist.L', tuple(round(v, 3) for v in WL))
 aim('upper_arm.L', 'AIM_Elbow.L', EL); aim('forearm.L', 'AIM_Wrist.L', WL)
-aim('hand.L', 'AIM_Fingers.L', head_m @ (head_rest.inverted() @ temple_rest_local))    # fingers up along the cheek, face stays visible
+side = (head_m.to_3x3() @ head_rest.to_3x3().inverted() @ Vector((1.0, 0.0, 0.0))).normalized()
+aim('hand.L', 'AIM_Fingers.L', head_m @ (head_rest.inverted() @ temple_rest_local) + side * 0.02)    # fingers up along the cheek, face stays visible
 
 # --- right arm: forearm lying flat on the desk, hand relaxed near the notebook, well apart from the left hand
 S = W('upper_arm.R'); LU, LF = blen('upper_arm.R'), blen('forearm.R')
@@ -185,6 +188,10 @@ for lay, scale, travel, mid in (('Sway', 0.22, (0.9, 0.5, 0.3), 0.30), ('Flutter
         md.strength = -(0.014 + 0.032 * wind(f)) if lay == 'Sway' else -(0.0025 + 0.005 * wind(f))
         md.keyframe_insert('strength', frame=f)
 
+# --- fine hair strands over the hair mesh (ride the armature + sway, flutter in the wind)
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import hair_strands
+hair_strands.build(body, rig, H)
 # --- eye glint: tiny warm light, linked to the boy only, from the window side
 eg = bpy.data.lights.new('LGT_EyeGlint', 'AREA'); eg.size = 0.08; eg.energy = 1.2; eg.color = (1.0, 0.86, 0.68)
 ego = bpy.data.objects.new('LGT_EyeGlint', eg); bpy.data.collections['LIGHTS'].objects.link(ego)

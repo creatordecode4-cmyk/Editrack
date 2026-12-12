@@ -32,6 +32,49 @@ bpy.ops.armature.calculate_roll(type='GLOBAL_NEG_Y')
 bpy.ops.object.mode_set(mode='OBJECT')
 print('rig fixed')
 
+# ---------- 1b) hair: pull the thorn-like spikes of the scanned hair back into the hair shell
+import numpy as np
+from mathutils.kdtree import KDTree
+me = body.data
+gi = body.vertex_groups['MASK_Hair'].index
+co = np.array([v.co[:] for v in me.vertices]); hw = np.zeros(len(co))
+for v in me.vertices:
+    for g in v.groups:
+        if g.group == gi: hw[v.index] = g.weight
+idx = np.where(hw > 0.05)[0]
+ctr = np.array([0.0, 0.006 * H, 0.905 * H])
+kd = KDTree(len(idx))
+for k, i in enumerate(idx): kd.insert(co[i], k)
+kd.balance()
+new = co.copy(); moved = 0
+for _ in range(2):                                    # two passes: tip first, then what is left of the spike body
+    r = np.linalg.norm(new - ctr, axis=1)
+    for i in idx:
+        nb = idx[[n for (_, n, _) in kd.find_range(co[i], 0.035)]]
+        env = np.percentile(r[nb], 60)
+        sc = r[i] - env
+        if sc > 0.004:
+            d = (new[i] - ctr) / r[i]
+            new[i] = ctr + d * (env + 0.004 + 0.3 * (sc - 0.004)); moved += 1
+# relax the touched area so no creases remain (Laplacian on hair verts that moved, plus neighbours)
+delta = np.linalg.norm(new - co, axis=1)
+touched = set(np.where(delta > 1e-5)[0])
+adj = {}
+for e in me.edges:
+    a_, b_ = e.vertices
+    if a_ in touched or b_ in touched:
+        adj.setdefault(a_, []).append(b_); adj.setdefault(b_, []).append(a_)
+for _ in range(4):
+    cur = new.copy()
+    for i, nbs in adj.items():
+        if hw[i] > 0.05: new[i] = 0.5 * cur[i] + 0.5 * cur[nbs].mean(0)
+shift = new - co
+if me.shape_keys:
+    for kb in me.shape_keys.key_blocks:
+        kc = np.zeros(len(co) * 3); kb.data.foreach_get('co', kc); kb.data.foreach_set('co', (kc.reshape(-1, 3) + shift).ravel())
+me.vertices.foreach_set('co', new.ravel()); me.update()
+print('hair spikes flattened: vertex moves', moved, 'max shift mm', round(float(np.linalg.norm(shift, axis=1).max()) * 1000, 1))
+
 # ---------- hair mask as a colour attribute (shader needs it)
 me = body.data
 gi = body.vertex_groups['MASK_Hair'].index
