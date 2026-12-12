@@ -290,6 +290,11 @@ def curtain_mat():
     return m
 M['curtain'] = curtain_mat()
 
+def wind(f):
+    """Shared wind-gust curve 0..1 (also used for the boy's hair in assemble.py): the window breathes in gusts."""
+    t = f / 24.0
+    return max(0.0, min(1.0, 0.45 + 0.35 * math.sin(2 * math.pi * t / 4.3) + 0.2 * math.sin(2 * math.pi * t / 1.9 + 1.3)))
+
 def curtain(name, yc, width, phase):
     bpy.ops.mesh.primitive_grid_add(x_subdivisions=90, y_subdivisions=60, size=1)
     ob = bpy.context.active_object; ob.name = name
@@ -305,16 +310,18 @@ def curtain(name, yc, width, phase):
     # breeze: wave modifier along Y travelling + bend toward room driven by keyed empty
     wv = ob.modifiers.new('Breeze', 'WAVE')
     wv.use_normal = False; wv.use_x = True; wv.use_y = False
-    wv.height = 0.035; wv.width = 0.6; wv.narrowness = 0.6; wv.speed = 0.012
+    wv.height = 0.05; wv.width = 0.45; wv.narrowness = 0.6; wv.speed = 0.025
     wv.start_position_x = 0; wv.time_offset = phase * 10
-    # displace by noise texture mapped to a moving empty -> gusts
+    # displace by noise texture mapped to a moving empty -> gusts; strength follows the shared wind curve
     emp = bpy.data.objects.new(name + '_Gust', None); link(emp, 'SET_Windows')
     emp.location = (0, yc, 1.5)
     emp.keyframe_insert('location', frame=1)
-    emp.location = (0.0, yc + 0.6, 2.3); emp.keyframe_insert('location', frame=NF)
+    emp.location = (0.0, yc + 1.6, 3.9); emp.keyframe_insert('location', frame=NF)
     tex = bpy.data.textures.new(name + '_GustTex', 'CLOUDS'); tex.noise_scale = 0.6
     dp = ob.modifiers.new('Gust', 'DISPLACE'); dp.texture = tex; dp.texture_coords = 'OBJECT'
-    dp.texture_coords_object = emp; dp.direction = 'X'; dp.strength = 0.18; dp.mid_level = 0.35
+    dp.texture_coords_object = emp; dp.direction = 'X'; dp.mid_level = 0.3
+    for f in range(1, NF + 1, 4):
+        dp.strength = 0.12 + 0.24 * wind(f - 0.12 * phase * 24); dp.keyframe_insert('strength', frame=f)
     # pin the top: vertex group weight by height
     vg = ob.vertex_groups.new(name='pin')
     zmax = max(v.co.z for v in me.vertices); zmin = min(v.co.z for v in me.vertices)

@@ -158,14 +158,33 @@ for start in (70, 159):
     for df, v in ((0, 0.0), (2, 0.85), (3, 1.0), (4, 1.0), (6, 0.45), (8, 0.0)):
         kb.value = v; kb.keyframe_insert('value', frame=start + df)
 
-# --- hair breeze: displacement masked to the hair, driven by a drifting empty
-gust = empty('FX_HairGust', (0, 0, 0))
-gust.keyframe_insert('location', frame=1); gust.location = (0.35, 0.2, 0.15); gust.keyframe_insert('location', frame=NF)
-ht = bpy.data.textures.new('TEX_HairGust', 'CLOUDS'); ht.noise_scale = 0.45; ht.noise_depth = 1
-hd = body.modifiers.new('HairBreeze', 'DISPLACE'); hd.texture = ht; hd.texture_coords = 'OBJECT'
-hd.texture_coords_object = gust; hd.vertex_group = 'MASK_Hair'; hd.strength = 0.004; hd.mid_level = 0.5; hd.direction = 'X'
+# --- hair breeze: outer hair layer sways (roots fixed), pushed into the room by the same wind gusts as the curtain
+def wind(f):
+    t = f / 24.0
+    return max(0.0, min(1.0, 0.45 + 0.35 * math.sin(2 * math.pi * t / 4.3) + 0.2 * math.sin(2 * math.pi * t / 1.9 + 1.3)))
+gi = body.vertex_groups['MASK_Hair'].index
+sway = body.vertex_groups.new(name='HAIR_Sway')
+hc_ = Vector((0.0, 0.006 * H, 0.905 * H))          # skull centre, rest space (model faces -Y)
+for v in body.data.vertices:
+    m = 0.0
+    for g in v.groups:
+        if g.group == gi: m = g.weight
+    if m <= 0: continue
+    r = (v.co - hc_).length
+    tip = min(max((r - 0.085) / 0.05, 0.0), 1.0)                     # 0 at the scalp, 1 on the outer layer / tips
+    fringe = 1.0 + 0.6 * min(max((-(v.co.y - hc_.y) - 0.02) / 0.06, 0.0), 1.0) * min(max((hc_.z + 0.03 - v.co.z) / 0.06, 0.0), 1.0)
+    w = min(1.0, m * tip * fringe)
+    if w > 0.01: sway.add([v.index], w, 'REPLACE')
+for lay, scale, travel, mid in (('Sway', 0.22, (0.9, 0.5, 0.3), 0.30), ('Flutter', 0.05, (1.6, -0.9, 0.6), 0.5)):
+    g_ = empty(f'FX_Hair{lay}', (0, 0, 0)); g_.keyframe_insert('location', frame=1)
+    g_.location = travel; g_.keyframe_insert('location', frame=NF)
+    tx = bpy.data.textures.new(f'TEX_Hair{lay}', 'CLOUDS'); tx.noise_scale = scale; tx.noise_depth = 1
+    md = body.modifiers.new(f'Hair{lay}', 'DISPLACE'); md.texture = tx; md.texture_coords = 'OBJECT'
+    md.texture_coords_object = g_; md.vertex_group = 'HAIR_Sway'; md.mid_level = mid; md.direction = 'X'
+    for f in range(1, NF + 1, 3):     # body local X is world -X (rig turned ~180): negative = into the room, away from the window
+        md.strength = -(0.014 + 0.032 * wind(f)) if lay == 'Sway' else -(0.0025 + 0.005 * wind(f))
+        md.keyframe_insert('strength', frame=f)
 
-head_rest = rig.data.bones['head'].matrix_local
 # --- eye glint: tiny warm light, linked to the boy only, from the window side
 eg = bpy.data.lights.new('LGT_EyeGlint', 'AREA'); eg.size = 0.08; eg.energy = 1.2; eg.color = (1.0, 0.86, 0.68)
 ego = bpy.data.objects.new('LGT_EyeGlint', eg); bpy.data.collections['LIGHTS'].objects.link(ego)
