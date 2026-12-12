@@ -161,6 +161,47 @@ for start in (70, 159):
     for df, v in ((0, 0.0), (2, 0.85), (3, 1.0), (4, 1.0), (6, 0.45), (8, 0.0)):
         kb.value = v; kb.keyframe_insert('value', frame=start + df)
 
+# --- contact pass: the left palm must REST on the cheek, never sink into it.
+# measure hand vertices that are inside the face surface (over several frames, breathing included) and push the
+# wrist/finger targets out along the face normal until the deepest one is < 1 mm.
+from mathutils.bvhtree import BVHTree
+import numpy as np
+gidx = {g.name: g.index for g in body.vertex_groups}
+dom = np.full(len(body.data.vertices), -1)
+for v in body.data.vertices:
+    best_w = 0.0
+    for g in v.groups:
+        if g.group in (gidx['head'], gidx['neck'], gidx['hand.L'], gidx['forearm.L']) and g.weight > best_w:
+            best_w = g.weight; dom[v.index] = g.group
+    if best_w < 0.5: dom[v.index] = -1
+head_v = set(np.where((dom == gidx['head']) | (dom == gidx['neck']))[0].tolist())
+hand_v = np.where((dom == gidx['hand.L']) | (dom == gidx['forearm.L']))[0]
+head_f = [p.index for p in body.data.polygons if all(i in head_v for i in p.vertices)]
+def penetration(frames=(55, 100, 150, 200)):
+    worst, push = 0.0, Vector()
+    for fr in frames:
+        scene.frame_set(fr)
+        me = body.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        co = [me.vertices[i].co.copy() for i in range(len(me.vertices))]
+        tree = BVHTree.FromPolygons(co, [tuple(me.polygons[i].vertices) for i in head_f])
+        for i in hand_v:
+            hit = tree.find_nearest(co[i], 0.04)
+            if hit[0] is None: continue
+            d = (co[i] - hit[0]).dot(hit[1])
+            if d < 0:
+                if -d > worst: worst = -d
+                push += hit[1] * (-d)
+        body.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear()
+    mw = body.matrix_world.to_3x3()
+    return worst, (mw @ push).normalized() if push.length > 0 else Vector()
+tgt = [bpy.data.objects['AIM_Wrist.L'], bpy.data.objects['AIM_Fingers.L']]
+for it in range(10):
+    pen, nd = penetration()
+    print('hand-in-face depth mm', round(pen * 1000, 1))
+    if pen < 0.001: break
+    for e in tgt: e.location += nd * (pen + 0.002)
+scene.frame_set(1)
+
 # --- hair breeze: outer hair layer sways (roots fixed), pushed into the room by the same wind gusts as the curtain
 def wind(f):
     t = f / 24.0
