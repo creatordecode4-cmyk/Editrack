@@ -32,8 +32,9 @@ bpy.ops.armature.calculate_roll(type='GLOBAL_NEG_Y')
 bpy.ops.object.mode_set(mode='OBJECT')
 print('rig fixed')
 
-# ---------- 1b) hair: pull the thorn-like spikes of the scanned hair back into the hair shell
+# ---------- 1b) hair: pull the thorn-like spikes of the scanned hair back into the hair shell (once per mesh)
 import numpy as np
+DO_SPIKES = not body.data.get('spikes_done')
 from mathutils.kdtree import KDTree
 me = body.data
 gi = body.vertex_groups['MASK_Hair'].index
@@ -41,7 +42,7 @@ co = np.array([v.co[:] for v in me.vertices]); hw = np.zeros(len(co))
 for v in me.vertices:
     for g in v.groups:
         if g.group == gi: hw[v.index] = g.weight
-idx = np.where(hw > 0.05)[0]
+idx = np.where(hw > 0.05)[0] if DO_SPIKES else np.zeros(0, int)
 ctr = np.array([0.0, 0.006 * H, 0.905 * H])
 kd = KDTree(len(idx))
 for k, i in enumerate(idx): kd.insert(co[i], k)
@@ -72,7 +73,7 @@ shift = new - co
 if me.shape_keys:
     for kb in me.shape_keys.key_blocks:
         kc = np.zeros(len(co) * 3); kb.data.foreach_get('co', kc); kb.data.foreach_set('co', (kc.reshape(-1, 3) + shift).ravel())
-me.vertices.foreach_set('co', new.ravel()); me.update()
+me.vertices.foreach_set('co', new.ravel()); me.update(); me['spikes_done'] = 1
 print('hair spikes flattened: vertex moves', moved, 'max shift mm', round(float(np.linalg.norm(shift, axis=1).max()) * 1000, 1))
 
 # ---------- hair mask as a colour attribute (shader needs it)
@@ -90,7 +91,16 @@ ha.data.foreach_set('color', vals)
 
 # ---------- 2) material rebuilt from the GLB textures
 mat = body.data.materials[0]; nt = mat.node_tree
-imgs = {k: [n.image for n in nt.nodes if n.type == 'TEX_IMAGE' and k in n.image.name][0] for k in ('basecolor', '_rm', 'normal')}
+imgs = {k: [n.image for n in nt.nodes if n.type == 'TEX_IMAGE' and k in n.image.name and 'clean' not in n.image.name][0] for k in ('basecolor', '_rm', 'normal')}
+# cleaned + 2x upscaled base colour (skin de-blotched, baked dirt evened out): see tex_clean.py
+import os, subprocess, tempfile
+if 'boy_basecolor_clean' not in bpy.data.images:
+    tmp = tempfile.mkdtemp(); raw = os.path.join(tmp, 'base.png'); cln = os.path.join(tmp, 'base_clean.png')
+    ob_img = imgs['basecolor']; keep = ob_img.filepath_raw, ob_img.file_format
+    ob_img.filepath_raw = raw; ob_img.file_format = 'PNG'; ob_img.save(); ob_img.filepath_raw, ob_img.file_format = keep
+    subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tex_clean.py'), raw, cln], check=True)
+    ci = bpy.data.images.load(cln); ci.name = 'boy_basecolor_clean'; ci.pack()
+imgs['basecolor'] = bpy.data.images['boy_basecolor_clean']
 nt.nodes.clear()
 N = nt.nodes.new; L = nt.links.new
 out = N('ShaderNodeOutputMaterial'); P = N('ShaderNodeBsdfPrincipled'); L(P.outputs[0], out.inputs['Surface'])

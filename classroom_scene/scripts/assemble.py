@@ -208,6 +208,13 @@ fko.location = eye_w + Vector((-0.75, 0.55, 0.25))
 fko.rotation_euler = (eye_w - fko.location).to_track_quat('-Z', 'Y').to_euler()
 fko.light_linking.receiver_collection = hc
 
+# rim light from behind/above (motivated by sun bounce off the back wall): separates hair + shoulders from the grey wall
+rl = bpy.data.lights.new('LGT_Boy_Rim', 'AREA'); rl.shape = 'DISK'; rl.size = 0.7; rl.energy = 11; rl.color = (1.0, 0.84, 0.66)
+rlo = bpy.data.objects.new(rl.name, rl); bpy.data.collections['LIGHTS'].objects.link(rlo)
+rlo.location = eye_w + Vector((0.45, -0.95, 0.55))
+rlo.rotation_euler = (eye_w + Vector((0, 0, -0.08)) - rlo.location).to_track_quat('-Z', 'Y').to_euler()
+rlo.light_linking.receiver_collection = hc
+
 # --- empty classroom for shot A (frames 1-48): boy appears on the cut at 49
 for o in (body, rig):
     for f, hid in ((1, True), (49, False)):

@@ -163,7 +163,7 @@ def build(body, rig, H=1.778, per_root=2):
     c2m = N('GeometryNodeCurveToMesh'); L(cg, c2m.inputs['Curve']); L(prof.outputs[0], c2m.inputs['Profile Curve'])
     L(named('radius', 'FLOAT'), c2m.inputs['Scale'])
     ss = N('GeometryNodeSetShadeSmooth'); L(c2m.outputs[0], ss.inputs[0])
-    base_img = [i for i in bpy.data.images if 'basecolor' in i.name][0]
+    base_img = bpy.data.images.get('boy_basecolor_clean') or [i for i in bpy.data.images if 'basecolor' in i.name][0]
     sm = N('GeometryNodeSetMaterial'); L(ss.outputs[0], sm.inputs['Geometry'])
     sm.inputs['Material'].default_value = strand_material(base_img)
     out = N('GeometryNodeJoinGeometry'); L(gi.outputs[0], out.inputs[0]); L(sm.outputs[0], out.inputs[0])
