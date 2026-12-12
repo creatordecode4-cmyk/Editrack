@@ -1,0 +1,32 @@
+MUSIC MAP v1 - Aster Ad (30 s)  |  Brief: NO MUSIC, UI-type SFX, no sound repeated
+====================================================================================
+Music tracks: none.
+
+Bed (the sunset flower field)
+  0.0-30.0  Mixkit 1237 "Wind in the forest" (leaves, lp 7 kHz) ~-47 dB RMS
+            + Mixkit 2658 "Wind blowing ambience" (120-1500 Hz) ~-49 dB RMS
+            fade in 0.4 s, fade out last 1.0 s, dips to 15% at 26.88-27.04
+
+Silence valleys / breathing room (measured on the final mix)
+  11.5-12.8   only bed after the answer appears, -34.7 dBFS RMS  -> the star wipe feels big
+  26.92-27.04 breath before the logo, -37.6 dBFS RMS (logo hit right after: -12.7)
+
+Sound identity (3 families)
+  UI       real clicks/taps/pops (mouse, switches, typewriter, keypad, paper)
+  Motion   wind/air whooshes - the field's own air; 25 whooshes, 25 different files
+  Accent   warm glass/bell/sparkle on success moments and the logo
+
+Story beats
+  0-1.7    Hook: planet glow, a different pop per word           (light)
+  1.7-5.3  Typing the problem: real laptop keys, 33 distinct takes (rising)
+  5.3      SEND click -> bubble flies up                          (action)
+  6.1-9.0  Thinking: 3 rows, 3 different checks, glass panel      (suspense)
+  9.4-11.1 Chart: bars, -30% bad-news tone, 3 fixes               (problem)
+  13.6     Star wipe + soft sub -> "One partner."                (peak 1)
+  15-24    Write/Code/Analyze/Research/Create: each card its own
+           whoosh + its own 'object' sound (paper, pencil, coins,
+           book pages, bell)                                       (steady rhythm)
+  24.5-26  Think (drum) / Build (wood hit) / Create (glitch decode) (punch x3)
+  26.7-27  Sky whip, then breath                                   (valley)
+  27.08    LOGO: warm bell hit + thump, ripple ring               (peak 2)
+  27.8-30  Wordmark, light streak R->L, button, shine            (resolve)

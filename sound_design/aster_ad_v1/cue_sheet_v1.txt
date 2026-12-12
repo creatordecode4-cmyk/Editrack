@@ -1,0 +1,150 @@
+time_s	stem	source	mixkit_title	peak_dBFS	align	pan	what_on_screen
+  0.00	bed	mixkit-1237+2658	Wind in the forest + Wind blowing ambience	-47.0	rms		sunset field air, dips before the logo
+  0.02	sparkle	mixkit-870	Sparkling fairy glow	-28.0	on		planet floats in the sunset sky
+  0.58	ui	mixkit-1124	Plastic bubble click	-22.0	on		word: What
+  0.75	ui	mixkit-2580	Light button	-23.0	on		word: should
+  0.91	ui	mixkit-2073	Game ball tap	-23.0	on		word: we
+  1.06	sparkle	mixkit-3083	Magic sparkle touch	-22.0	on		word: solve (orange italic accent)
+  1.08	ui	mixkit-1527	Glass plate slide	-19.0	pk		glass window settles
+  1.12	whoosh	mixkit-2620	User interface zoom out	-22.0	pk		camera pulls back to app window
+  1.20	ui	mixkit-2356	Dry pop up notification alert	-21.0	on		word: today?
+  1.67	whoosh	mixkit-2627	Fast swipe zoom	-17.0	pk		CUT: push into prompt bar
+  1.92	ui	mixkit-1117	Classic click	-20.0	on		click into "Ask Aster anything"
+  2.00	keys	mixkit-1386#take51	Keyboard typing (single key take)	-22.5	on	-0.45	prompt: "M"
+  2.09	keys	mixkit-1386#take155	Keyboard typing (single key take)	-24.0	on	-0.425	prompt: "y"
+  2.18	keys	mixkit-1386#take161	Keyboard typing (single key take)	-24.0	on	-0.4	prompt: "c"
+  2.27	keys	mixkit-1386#take20	Keyboard typing (single key take)	-24.0	on	-0.375	prompt: "f"
+  2.37	keys	mixkit-1386#take63	Keyboard typing (single key take)	-22.5	on	-0.35	prompt: "'"
+  2.46	keys	mixkit-1386#take10	Keyboard typing (space bar take)	-24.0	on	-0.325	prompt: " "
+  2.55	keys	mixkit-1386#take125	Keyboard typing (single key take)	-24.0	on	-0.3	prompt: "a"
+  2.64	keys	mixkit-1386#take90	Keyboard typing (single key take)	-24.0	on	-0.275	prompt: "e"
+  2.73	keys	mixkit-1386#take106	Keyboard typing (space bar take)	-22.5	on	-0.25	prompt: " "
+  2.82	keys	mixkit-1386#take84	Keyboard typing (single key take)	-24.0	on	-0.225	prompt: "r"
+  2.92	keys	mixkit-1386#take181	Keyboard typing (single key take)	-24.0	on	-0.2	prompt: "p"
+  3.00	whoosh	mixkit-2605	Quick air woosh	-21.0	pk		CUT: wider angle while typing
+  3.01	keys	mixkit-1386#take117	Keyboard typing (single key take)	-24.0	on	-0.175	prompt: "e"
+  3.10	keys	mixkit-1386#take134	Keyboard typing (space bar take)	-22.5	on	-0.14999999999999997	prompt: " "
+  3.19	keys	mixkit-1386#take96	Keyboard typing (single key take)	-24.0	on	-0.125	prompt: "0"
+  3.28	keys	mixkit-1386#take198	Keyboard typing (space bar take)	-24.0	on	-0.09999999999999998	prompt: " "
+  3.37	keys	mixkit-1386#take124	Keyboard typing (single key take)	-24.0	on	-0.07500000000000001	prompt: "h"
+  3.46	keys	mixkit-1386#take182	Keyboard typing (single key take)	-22.5	on	-0.04999999999999999	prompt: "s"
+  3.56	keys	mixkit-1386#take194	Keyboard typing (space bar take)	-24.0	on	-0.024999999999999967	prompt: " "
+  3.65	keys	mixkit-1386#take130	Keyboard typing (single key take)	-24.0	on	0.0	prompt: "o"
+  3.74	keys	mixkit-1386#take179	Keyboard typing (single key take)	-24.0	on	0.025000000000000022	prompt: "t"
+  3.83	keys	mixkit-1386#take229	Keyboard typing (single key take)	-22.5	on	0.04999999999999999	prompt: "."
+  3.92	keys	mixkit-1386#take58	Keyboard typing (single key take)	-24.0	on	0.07500000000000001	prompt: "W"
+  4.01	keys	mixkit-1386#take41	Keyboard typing (single key take)	-24.0	on	0.10000000000000003	prompt: "a"
+  4.11	keys	mixkit-1386#take209	Keyboard typing (space bar take)	-24.0	on	0.12500000000000006	prompt: " "
+  4.20	keys	mixkit-1386#take153	Keyboard typing (single key take)	-22.5	on	0.15000000000000008	prompt: "h"
+  4.27	whoosh	mixkit-2632	Whoosh wind sweep	-21.0	pk		CUT: flower angle while typing
+  4.29	keys	mixkit-1386#take92	Keyboard typing (single key take)	-24.0	on	0.175	prompt: "u"
+  4.38	keys	mixkit-1386#take200	Keyboard typing (single key take)	-24.0	on	0.2	prompt: "d"
+  4.47	keys	mixkit-1386#take131	Keyboard typing (single key take)	-24.0	on	0.22500000000000003	prompt: "I"
+  4.56	keys	mixkit-1386#take26	Keyboard typing (single key take)	-22.5	on	0.25000000000000006	prompt: "f"
+  4.66	keys	mixkit-1386#take43	Keyboard typing (single key take)	-24.0	on	0.2750000000000001	prompt: "x"
+  4.75	keys	mixkit-1386#take68	Keyboard typing (single key take)	-24.0	on	0.3	prompt: "f"
+  4.84	keys	mixkit-1386#take140	Keyboard typing (single key take)	-24.0	on	0.325	prompt: "r"
+  4.93	keys	mixkit-1386#take207	Keyboard typing (single key take)	-22.5	on	0.35000000000000003	prompt: "t"
+  5.33	ui	mixkit-1111	Mouse hard clicking	-15.0	on	0.45	SEND click (mouse)
+  5.36	ui	mixkit-2364	Hard pop click	-19.0	on	0.45	send button presses in
+  5.58	whoosh	mixkit-166	Fast small sweep transition	-19.0	pk	+0.0>+0.5	message bubble flies up
+  5.77	ui	mixkit-2357	Bubble pop up alert notification	-21.0	on	0.5	bubble lands top-right
+  6.13	whoosh	mixkit-2616	Interface classic zoom	-22.0	pk		zoom out to chat window
+  6.25	sparkle	mixkit-3117	Mechanical technology movements	-29.0	on		Thinking... processing texture
+  6.67	whoosh	mixkit-1461	Short wind swoosh	-18.0	pk		CUT: close-up of Thinking list
+  6.85	ui	mixkit-1120	Modern click box check	-18.0	on	-0.2	check 1: Reading your sales numbers
+  7.17	ui	mixkit-1366	Typewriter soft hit	-27.0	on	-0.2	row 2 appears
+  7.33	ui	mixkit-2585	On or off light switch tap	-19.0	on	-0.2	check 2: Comparing week by week
+  7.83	ui	mixkit-2579	Light switch sound	-27.0	on	-0.2	row 3 appears
+  7.93	whoosh	mixkit-1468	Cinematic transition wind swoosh	-18.0	pk		CUT: wide chat view
+  8.12	ui	mixkit-2577	Interface device click	-19.0	on	-0.3	check 3: Ranking the best fixes
+  8.60	whoosh	mixkit-2622	In and out zoom sound	-22.0	pk		list folds into a glass panel
+  8.95	sparkle	mixkit-2586	Magical light sweep	-26.0	pk		light rays through the glass panel
+  9.35	ui	mixkit-558	Tribal dry drum	-22.0	on	-0.35	bar W1 grows
+  9.40	whoosh	mixkit-2625	Fast air zoom	-17.0	pk		CUT: close-up Weekly sales chart
+  9.52	ui	mixkit-2072	Small hit in a game	-23.0	on	-0.35	bar W2 grows
+  9.58	ui	mixkit-2358	Long pop	-22.0	on	0.5	title: Fix these first
+  9.68	ui	mixkit-3124	Modern technology select	-23.0	on	-0.35	bar W3 grows
+  9.86	ui	mixkit-2151	Soft quick punch	-19.0	on	-0.2	bar W4 (the orange drop) lands
+ 10.05	ui	mixkit-2568	Cool interface click tone	-24.0	on	0.5	fix 1: Mornings
+ 10.18	ui	mixkit-2569	Negative tone interface tap	-18.0	on	0.2	-30% badge (bad news tone)
+ 10.60	whoosh	mixkit-2604	Deep air woosh	-19.0	pk		CUT: zoom out to full answer
+ 10.75	ui	mixkit-2365	Electric pop	-25.0	on	0.4	fix 2: Repeat visits dropped
+ 11.10	ui	mixkit-3005	Explainer video pops whoosh light pop	-24.0	on	0.4	fix 3: Delivery rating 3.6
+ 13.62	whoosh	mixkit-1516	Magic whip swell	-20.0	pk		riser into the star wipe
+ 13.62	sparkle	mixkit-869	Fairy sparkle whoosh	-20.0	pk		glass star wipe with glowing edge
+ 13.64	hits	mixkit-2299	Short bass hit	-18.0	on		HIT: scene change (soft sub)
+ 13.70	ui	mixkit-2925	Soap bubble sound	-21.0	on		word: One
+ 13.80	ui	mixkit-2573	Interface option select	-22.0	on		word: partner.
+ 13.88	sparkle	mixkit-873	Light spell	-25.0	on	-0.6>+0.6	orange light streak L->R
+ 14.00	ui	mixkit-1125	Typewriter soft click	-25.0	on		word: Every (italic)
+ 14.13	ui	mixkit-2542	Hard single key press in a laptop	-26.0	on		word: kind
+ 14.30	ui	mixkit-2541	Single key press in a laptop	-26.0	on		word: of
+ 15.20	whoosh	mixkit-2626	Futuristic zoom move	-22.0	pk		text blurs, push to cards
+ 15.55	ui	mixkit-1530	Paper slide	-19.0	pk		WRITE card slides in (paper)
+ 15.66	ui	mixkit-2848	Gaming lock	-25.0	on	0.4	Tone: Friendly chip
+ 15.72	keys	mixkit-2540#take64	Chatting with a laptop (single key take)	-24.5	on	-0.2	write email: "H"
+ 15.81	keys	mixkit-2540#take123	Chatting with a laptop (single key take)	-26.0	on	-0.16666666666666669	write email: "y"
+ 15.91	keys	mixkit-2540#take12	Chatting with a laptop (single key take)	-26.0	on	-0.13333333333333336	write email: "r"
+ 16.00	keys	mixkit-2540#take98	Chatting with a laptop (single key take)	-26.0	on	-0.09999999999999999	write email: "a"
+ 16.10	keys	mixkit-2540#take89	Chatting with a laptop (single key take)	-24.5	on	-0.06666666666666668	write email: "y"
+ 16.19	keys	mixkit-2540#take93	Chatting with a laptop (single key take)	-26.0	on	-0.033333333333333354	write email: "r"
+ 16.27	whoosh	mixkit-175	Short transition sweep	-19.0	pk		CUT: close-up of the email
+ 16.29	keys	mixkit-2540#take117	Chatting with a laptop (single key take)	-26.0	on	2.7755575615628914e-17	write email: "a"
+ 16.38	keys	mixkit-2540#take127	Chatting with a laptop (single key take)	-26.0	on	0.033333333333333354	write email: "l"
+ 16.47	keys	mixkit-2540#take116	Chatting with a laptop (single key take)	-24.5	on	0.06666666666666665	write email: "a"
+ 16.57	keys	mixkit-2540#take92	Chatting with a laptop (single key take)	-26.0	on	0.09999999999999998	write email: "e"
+ 16.66	keys	mixkit-2540#take188	Chatting with a laptop (space bar take)	-26.0	on	0.1333333333333333	write email: " "
+ 16.76	keys	mixkit-2540#take119	Chatting with a laptop (space bar take)	-26.0	on	0.16666666666666669	write email: " "
+ 16.85	keys	mixkit-2540#take175	Chatting with a laptop (single key take)	-24.5	on	0.20000000000000007	write email: "a"
+ 17.10	whoosh	mixkit-1469	Flying fast swoosh	-16.0	pk		WHIP to Code
+ 17.35	ui	mixkit-3141	Small wood plank pile drop	-22.0	on		CODE card lands
+ 17.40	keys	mixkit-1389#take4	Typing on plastic keyboard (single key take)	-26.5	on	0.0	code streams: "l"
+ 17.50	keys	mixkit-1389#take83	Typing on plastic keyboard (single key take)	-28.0	on	0.0	code streams: "t"
+ 17.60	keys	mixkit-1389#take132	Typing on plastic keyboard (single key take)	-28.0	on	0.0	code streams: "t"
+ 17.70	keys	mixkit-1389#take117	Typing on plastic keyboard (single key take)	-28.0	on	0.0	code streams: "n"
+ 17.80	keys	mixkit-1389#take67	Typing on plastic keyboard (space bar take)	-26.5	on	0.0	code streams: " "
+ 18.17	ui	mixkit-2870	Correct answer tone	-22.0	on	0.35	12/12 tests passed
+ 18.95	whoosh	mixkit-3115	Fast transitions swoosh	-16.0	pk		WHIP to Analyze
+ 19.20	ui	mixkit-2383	Paper scroll in an office	-21.0	on		ANALYZE card + sales_2026.csv chip
+ 19.30	ui	mixkit-3194	Writing pencil	-23.0	on		trend line draws (pencil)
+ 19.35	ui	mixkit-2533	Single key type	-27.0	on		bars rise
+ 19.55	ui	mixkit-1362	Typewriter hit	-27.0	on		last bar (orange) rises
+ 19.87	whoosh	mixkit-1489	Air woosh	-18.0	pk		CUT: close-up revenue chart
+ 20.02	ui	mixkit-3187	Bag of coins touch	-22.0	on	0.35	Revenue +18% chip (coins)
+ 20.06	ui	mixkit-2867	Confirmation tone	-27.0	on	0.35	positive confirm under +18%
+ 20.67	whoosh	mixkit-1471	Cinematic wind swoosh	-16.0	pk		WHIP to Research
+ 21.00	ui	mixkit-1113	Mouse click close	-21.0	on		RESEARCH card: click search box
+ 21.05	keys	mixkit-2537#take39	Laptop keyboard typing sequence (single key take)	-25.5	on	0.0	search query: "B"
+ 21.15	keys	mixkit-2537#take5	Laptop keyboard typing sequence (single key take)	-27.0	on	0.0	search query: "i"
+ 21.25	keys	mixkit-2537#take25	Laptop keyboard typing sequence (single key take)	-27.0	on	0.0	search query: "o"
+ 21.35	keys	mixkit-2537#take42	Laptop keyboard typing sequence (space bar take)	-27.0	on	0.0	search query: " "
+ 21.62	ui	mixkit-2997	Clear mouse clicks	-26.0	on		result 1
+ 21.78	ui	mixkit-1119	Hard typewriter click	-26.0	on		result 2
+ 21.95	ui	mixkit-2995	Stapling paper	-26.0	on		result 3
+ 22.02	ui	mixkit-1101	Single book paging	-23.0	on	0.4	Read 24 sources (book paging)
+ 22.62	whoosh	mixkit-2607	Fast air woosh	-16.0	pk		WHIP to Create
+ 22.78	ui	mixkit-1105	Big paper page turn	-22.0	on		CREATE: website canvas appears
+ 22.88	ui	mixkit-2567	Game interface sound	-24.0	on		Bean There Cafe headline
+ 23.02	ui	mixkit-2574	Software interface start	-23.0	on		hero image block
+ 23.47	whoosh	mixkit-1492	Cinematic whoosh fast transition	-16.0	pk		CUT: close-up of the website
+ 23.68	sparkle	mixkit-3109	Relaxing bell chime	-19.0	on	0.5	Published badge (bell chime)
+ 24.25	whoosh	mixkit-1474	Transition windy swoosh	-16.0	pk		WHIP out of the cards
+ 24.50	whoosh	mixkit-168	Fast air sweep transition	-20.0	pk	+0.6>+0.0	Think. slides in from the right
+ 24.62	hits	mixkit-562	Hand tribal drum	-16.0	on		Think. lands (warm drum)
+ 25.00	sparkle	mixkit-867	Fairy glitter	-28.0	on		with Aster fades in
+ 25.13	whoosh	mixkit-1493	Swirling whoosh	-19.0	pk		Think -> Build morph
+ 25.33	hits	mixkit-2182	Wood hard hit	-15.0	on		Build. lands (wood hit = build)
+ 25.80	ui	mixkit-2951	Digital glitch break	-20.0	on		Create. scrambles (CDQ%HU)
+ 25.98	sparkle	mixkit-2950	Intro text glitch	-26.0	pk		scramble decoding
+ 26.17	sparkle	mixkit-3082	Magic sparkle poof hit	-19.0	on		Create. resolves
+ 26.72	whoosh	mixkit-1168	Woosh wind	-17.0	pk		camera whips up to the sky
+ 27.08	hits	mixkit-939	Christmas magic bell hit	-16.0	on		LOGO: app icon zooms in (warm bell hit)
+ 27.08	hits	mixkit-2153	Body punch quick hit	-18.0	on		LOGO: low thump under the bell
+ 27.16	sparkle	mixkit-2344	Magic notification ring	-18.0	on		ripple rings around the icon
+ 27.80	whoosh	mixkit-2619	UI zoom out	-22.0	pk		icon shrinks and moves left
+ 27.98	sparkle	mixkit-2633	Sweeping sparkle presentation intro	-21.0	on		Aster wordmark slides out
+ 28.45	sparkle	mixkit-2629	Magic astral sweep effect	-22.0	pk	+0.6>-0.6	orange light streak R->L
+ 28.68	sparkle	mixkit-3062	Magic wand sparkle	-27.0	on		tagline: Your thinking partner for everything
+ 29.25	ui	mixkit-951	Positive notification	-21.0	on		Try Aster free button pops in
+ 29.60	sparkle	mixkit-2350	Magic sparkle whoosh	-26.0	pk	-0.3>+0.3	shine glides across the button

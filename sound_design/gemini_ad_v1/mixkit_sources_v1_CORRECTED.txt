@@ -1,0 +1,39 @@
+Gemini v1 - corrected Mixkit titles. The first list matched each sound to the title of the
+card before it (off by one). IDs and links were always right; only the names were wrong.
+
+  168  Fast air sweep transition                 https://assets.mixkit.co/active_storage/sfx/168/168.wav
+  174  Fast sweep transition                     https://assets.mixkit.co/active_storage/sfx/174/174.wav
+  871  Fairy magic sparkle                       https://assets.mixkit.co/active_storage/sfx/871/871.wav
+  902  Water sci fi bleep                        https://assets.mixkit.co/active_storage/sfx/902/902.wav
+ 1104  Page turn single                          https://assets.mixkit.co/active_storage/sfx/1104/1104.wav
+ 1117  Classic click                             https://assets.mixkit.co/active_storage/sfx/1117/1117.wav
+ 1119  Hard typewriter click                     https://assets.mixkit.co/active_storage/sfx/1119/1119.wav
+ 1125  Typewriter soft click                     https://assets.mixkit.co/active_storage/sfx/1125/1125.wav
+ 1387  Fast keyboard typing                      https://assets.mixkit.co/active_storage/sfx/1387/1387.wav
+ 1468  Cinematic transition wind swoosh          https://assets.mixkit.co/active_storage/sfx/1468/1468.wav
+ 1469  Flying fast swoosh                        https://assets.mixkit.co/active_storage/sfx/1469/1469.wav
+ 1474  Transition windy swoosh                   https://assets.mixkit.co/active_storage/sfx/1474/1474.wav
+ 1492  Cinematic whoosh fast transition          https://assets.mixkit.co/active_storage/sfx/1492/1492.wav
+ 2149  Cartoon punch                             https://assets.mixkit.co/active_storage/sfx/2149/2149.wav
+ 2153  Body punch quick hit                      https://assets.mixkit.co/active_storage/sfx/2153/2153.wav
+ 2297  Bass rumble hum                           https://assets.mixkit.co/active_storage/sfx/2297/2297.wav
+ 2353  Magic glitter shot                        https://assets.mixkit.co/active_storage/sfx/2353/2353.wav
+ 2357  Bubble pop up alert notification          https://assets.mixkit.co/active_storage/sfx/2357/2357.wav
+ 2364  Hard pop click                            https://assets.mixkit.co/active_storage/sfx/2364/2364.wav
+ 2408  Storm coming whoosh                       https://assets.mixkit.co/active_storage/sfx/2408/2408.wav
+ 2521  High tech bleep                           https://assets.mixkit.co/active_storage/sfx/2521/2521.wav
+ 2575  Software interface back                   https://assets.mixkit.co/active_storage/sfx/2575/2575.wav
+ 2583  Magical light transition                  https://assets.mixkit.co/active_storage/sfx/2583/2583.wav
+ 2624  Funny magic zoom                          https://assets.mixkit.co/active_storage/sfx/2624/2624.wav
+ 2635  Futuristic cinematic sweep                https://assets.mixkit.co/active_storage/sfx/2635/2635.wav
+ 2672  Angelic swell presentation                https://assets.mixkit.co/active_storage/sfx/2672/2672.wav
+ 2675  Cinematic swell stark transition          https://assets.mixkit.co/active_storage/sfx/2675/2675.wav
+ 2909  Cool impact movie trailer                 https://assets.mixkit.co/active_storage/sfx/2909/2909.wav
+ 2925  Soap bubble sound                         https://assets.mixkit.co/active_storage/sfx/2925/2925.wav
+ 2995  Stapling paper                            https://assets.mixkit.co/active_storage/sfx/2995/2995.wav
+ 2997  Clear mouse clicks                        https://assets.mixkit.co/active_storage/sfx/2997/2997.wav
+ 3082  Magic sparkle poof hit                    https://assets.mixkit.co/active_storage/sfx/3082/3082.wav
+ 3083  Magic sparkle touch                       https://assets.mixkit.co/active_storage/sfx/3083/3083.wav
+ 3115  Fast transitions swoosh                   https://assets.mixkit.co/active_storage/sfx/3115/3115.wav
+ 3116  Cybernetic technology affirmation         https://assets.mixkit.co/active_storage/sfx/3116/3116.wav
+ 3201  Electric charge hum                       https://assets.mixkit.co/active_storage/sfx/3201/3201.wav
