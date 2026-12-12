@@ -7,6 +7,7 @@
 | `classroom_set.blend` | Generated scene: room, windows, curtains (breeze), desks, fans (rotating), outside foliage (Geometry Nodes leaf cards), sky, lights, haze volume, dust, camera moves |
 | `scripts/build_room.py` | Builds the whole set from scratch: `python build_room.py out.blend` |
 | `scripts/render_still.py` | `python render_still.py -- scene.blend CYCLES|BLENDER_EEVEE frame percent out.png samples` |
+| `scripts/render_seq.py` | Final render: one Blender process, resumable (skips frames already on disk), grades each frame with post.py. `python render_seq.py -- scene_full.blend out_dir 32 180,72,216,1-240` |
 | `scripts/post.py` | Finishing: blue-teal grade, bloom, light flare streak, chromatic aberration, vignette, film grain |
 | `scripts/clay_wire.py` + `scripts/wipe.py` | 9-10 s viewport wipe: clay + wireframe of the same frames, left-to-right scan line |
 | `scripts/char_prep.py` | Character: imports the GLB, merges UV-seam splits, scales to 1.778 m, decimates to ~300k faces, builds the 20-bone rig, skin weights (bone heat on a voxel proxy + clean-up), blink shape key, eye/hair masks. `python char_prep.py -- char.glb char_boy.blend` |

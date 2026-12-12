@@ -232,7 +232,7 @@ for lay, scale, travel, mid in (('Sway', 0.22, (0.9, 0.5, 0.3), 0.30), ('Flutter
 # --- fine hair strands over the hair mesh (ride the armature + sway, flutter in the wind)
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import hair_strands
-hair_strands.build(body, rig, H)
+hair_strands.build(body, rig, H, per_root=1)   # 1 strand per hair vertex (~12k): render-time budget on CPU
 # --- eye glint: tiny warm light, linked to the boy only, from the window side
 eg = bpy.data.lights.new('LGT_EyeGlint', 'AREA'); eg.size = 0.08; eg.energy = 1.2; eg.color = (1.0, 0.86, 0.68)
 ego = bpy.data.objects.new('LGT_EyeGlint', eg); bpy.data.collections['LIGHTS'].objects.link(ego)

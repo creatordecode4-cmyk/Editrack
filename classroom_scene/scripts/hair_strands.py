@@ -155,7 +155,7 @@ def build(body, rig, H=1.778, per_root=2):
     off = vmath('ADD', off, vmath('SCALE', (-1.0, 0.0, 0.25), None, push))
     sp2 = N('GeometryNodeSetPosition'); L(cur, sp2.inputs['Geometry']); L(off, sp2.inputs['Offset'])
     rad = N('GeometryNodeSetCurveRadius'); L(sp2.outputs[0], rad.inputs['Curve'])
-    L(fmath('MULTIPLY', fmath('MULTIPLY_ADD', f, -0.65, 1.0), 0.00019), rad.inputs['Radius'])
+    L(fmath('MULTIPLY', fmath('MULTIPLY_ADD', f, -0.65, 1.0), 0.00023), rad.inputs['Radius'])
     # this headless build does not render curve hair, so strands become thin 3-sided tubes (render everywhere)
     cg = store(rad.outputs[0], 'tfac', 'FLOAT', N('GeometryNodeSplineParameter').outputs['Factor'])
     prof = N('GeometryNodeCurvePrimitiveCircle'); prof.mode = 'RADIUS'; prof.inputs['Resolution'].default_value = 3
