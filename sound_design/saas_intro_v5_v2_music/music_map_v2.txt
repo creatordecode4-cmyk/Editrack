@@ -1,0 +1,34 @@
+MUSIC MAP v2 - SaaS Intro v5 (96.6 s)  |  UI SFX + original voice-over + background music
+=========================================================================================
+Track: Mixkit 732 "Pop Track 06" by Lily J - 123.03 BPM (measured), A minor, bar = 1.951 s.
+Why this one (measured on 15 Mixkit candidates):
+  - only 1.9% of its energy sits in 1-4 kHz (the voice band) -> leaves room for the VO
+  - steady groove, no vocals, clear sections (intro -> hats build -> drop -> outro -> real ending)
+  - Gummies (18.5% in the voice band) and other brighter tracks were rejected
+
+Track structure (grid anchored on the drop kick at 32.970 s)
+  bar 0-7    1.8-17.4   intro (keys, no drums)
+  bar 8-15  17.4-33.0   hi-hats build
+  bar 16    33.0        DROP (kick + bass, +11 dB low end)
+  bar 52   103.2        outro (thinner)
+  bar 56   111.0        ending, rings out by ~112.5
+
+Edit to picture (every cut on a bar line, 30 ms equal-power crossfade ending on the bar)
+  video  0.00-28.60   track 4.37-32.97   intro; hats come in at 12.99 s = camera push into video B (reveal)
+  video 28.60         SPLICE 1 under carousel slide 3: bars 14-15 play twice (10-bar build)
+  video 32.50         DROP lands on the star-matte iris cut (measured kick attack 32.509 s)
+  video 32.50-87.12   full section, continuous
+  video 87.12         SPLICE 2 under the spin transition: jump 8 bars (44 -> 52) to the outro
+  video 87.12-~95.0   outro, natural ending; Download CTA (95.4-96.6) plays on the tail + VO + SFX
+  0-0.3 s fade-in, last 0.25 s fade-out
+
+Mix
+  VO        -17 LUFS (lead)
+  SFX bus   ~12 LU under VO, ducked 2-4 dB while words are spoken
+  Music     ~15 LU under VO before ducking; -3 dB bell at 2.5 kHz (voice pocket);
+            ducked 3 dB under speech (80 ms in, 400 ms out);
+            -3 dB dip for the "Now I'll be honest" beat (33.2-36.35), back up on the whip to Better/Faster
+  Voice band check: while speaking, VO is a median 20 dB over the music in 1-4 kHz
+  Final: -16.0 LUFS, -2.1 dBTP, LRA 1.5 LU
+
+SFX changes vs v1: 6 tonal SFX tuned 1 semitone into A minor, everything else as v1.

@@ -1,0 +1,161 @@
+time_s	stem	source	mixkit_title	peak_dBFS_pre_bus	align	pan	what_on_screen
+  0.27	whoosh	mixkit-2625	Fast air zoom	-20.0	pk		WHOOSH: title pulls out of blur
+  0.95	whoosh	mixkit-2619	UI zoom out	-24.0	pk		title floats up to the top
+  1.90	ui	mixkit-1530	Paper slide	-21.0	pk		CARD: editor video card lands
+  2.45	ui	mixkit-2356	Dry pop up notification alert	-24.0	on	-0.35	CHIP: Pro video editor
+  3.78	ui	mixkit-2357	Bubble pop up alert notification	-23.0	on	-0.3	CHIP: 9 hours
+  5.12	ui	mixkit-2380	Paper quick movement	-21.0	pk	0.35	CARD: Claude video card slides in
+  6.30	ui	mixkit-2358	Long pop	-24.0	on	0.3	CHIP: Claude
+  7.32	ui	mixkit-2364	Hard pop click	-23.0	on	0.35	CHIP: 8 minutes
+  8.00	ui	mixkit-1380	Single hit on typewriter	-24.0	on	0.35	8 -> 10 minutes (number flip)
+  9.70	ui	mixkit-2365	Electric pop	-25.0	on		labels A and B pop
+ 12.60	ui	mixkit-1111	Mouse hard clicking	-19.0	on	0.35	CLICK: cursor picks video B
+ 12.78	accent	mixkit-2870	Correct answer tone	-21.0	on	0.3	TONE: Edited by Claude = correct answer
+ 12.80	hits	mixkit-2299	Short bass hit	-22.0	on		HIT 1: answer reveal (short bass)
+ 13.03	whoosh	mixkit-2627	Fast swipe zoom	-18.0	pk		WHOOSH: camera pushes into video B
+ 13.40	ui	mixkit-810	Tape measure extend	-22.0	on		scrubber bar extends (tape measure)
+ 15.47	whoosh	mixkit-1468	Cinematic transition wind swoosh	-19.0	pk		WHOOSH: blur into the prompt demo
+ 15.62	ui	mixkit-2574	Software interface start	-24.0	on		CARD: editor + prompt bar appear
+ 15.90	keys	mixkit-1386#take51	Keyboard typing	-29.5	on	-0.15	prompt 1: "A"
+ 16.02	keys	mixkit-1386#take198	Keyboard typing (space take)	-31.0	on	-0.09999999999999999	prompt 1: " "
+ 16.15	keys	mixkit-1386#take26	Keyboard typing	-31.0	on	-0.04999999999999999	prompt 1: "g"
+ 16.27	keys	mixkit-1386#take106	Keyboard typing (space take)	-31.0	on	2.7755575615628914e-17	prompt 1: " "
+ 16.40	keys	mixkit-1386#take180	Keyboard typing	-29.5	on	0.05000000000000002	prompt 1: "f"
+ 16.43	ui	mixkit-2925	Soap bubble sound	-24.0	on		character pops into the frame
+ 16.60	accent	mixkit-3108	Crystal chime	-30.0	on		glow switches on (crystal chime)
+ 16.88	ui	mixkit-1113	Mouse click close	-20.0	on	0.2	CLICK: send prompt 1
+ 17.12	ui	mixkit-2519	High tech notification bleep	-25.0	on	0.45	RESULT: Glow effect chip
+ 17.70	keys	mixkit-2540#take133	Chatting with a laptop	-29.5	on	-0.15	prompt 2: "C"
+ 17.82	keys	mixkit-2540#take12	Chatting with a laptop	-31.0	on	-0.11666666666666667	prompt 2: "n"
+ 17.93	keys	mixkit-2540#take56	Chatting with a laptop (space take)	-31.0	on	-0.08333333333333333	prompt 2: " "
+ 18.05	keys	mixkit-2540#take98	Chatting with a laptop	-31.0	on	-0.049999999999999975	prompt 2: "e"
+ 18.17	keys	mixkit-2540#take68	Chatting with a laptop	-29.5	on	-0.016666666666666663	prompt 2: "a"
+ 18.28	keys	mixkit-2540#take4	Chatting with a laptop	-31.0	on	0.016666666666666663	prompt 2: "g"
+ 18.40	keys	mixkit-2540#take108	Chatting with a laptop	-31.0	on	0.050000000000000044	prompt 2: "u"
+ 18.85	ui	mixkit-2997	Clear mouse clicks	-21.0	on	0.2	CLICK: send prompt 2
+ 19.40	ui	mixkit-1124	Plastic bubble click	-25.0	on	0.3	dark shape grows behind character
+ 19.55	ui	mixkit-1527	Glass plate slide	-22.0	pk	0.2	background wipes across (glass slide)
+ 19.75	ui	mixkit-2521	High tech bleep	-26.0	on	0.45	RESULT: New background chip
+ 19.95	keys	mixkit-1389#take111	Typing on plastic keyboard	-29.5	on	-0.15	prompt 3: "A"
+ 20.06	keys	mixkit-1389#take100	Typing on plastic keyboard	-31.0	on	-0.09999999999999999	prompt 3: "d"
+ 20.17	keys	mixkit-1389#take24	Typing on plastic keyboard	-31.0	on	-0.04999999999999999	prompt 3: "a"
+ 20.29	keys	mixkit-1389#take91	Typing on plastic keyboard	-31.0	on	2.7755575615628914e-17	prompt 3: "t"
+ 20.40	keys	mixkit-1389#take154	Typing on plastic keyboard	-29.5	on	0.05000000000000002	prompt 3: "t"
+ 20.68	ui	mixkit-1117	Classic click	-21.0	on	0.2	CLICK: send prompt 3
+ 20.85	ui	mixkit-1365	Mechanical typewriter hit	-22.0	on		TITLE stamps onto the frame
+ 20.99	ui	mixkit-2520	High tech bleep confirmation	-26.0	on	0.45	RESULT: Title added chip
+ 21.55	keys	mixkit-2537#take38	Laptop keyboard typing sequence	-29.5	on	-0.15	prompt 4: "S"
+ 21.67	keys	mixkit-2537#take39	Laptop keyboard typing sequence	-31.0	on	-0.12142857142857141	prompt 4: "d"
+ 21.79	keys	mixkit-2537#take14	Laptop keyboard typing sequence	-31.0	on	-0.09285714285714285	prompt 4: "h"
+ 21.91	keys	mixkit-2537#take53	Laptop keyboard typing sequence	-31.0	on	-0.06428571428571427	prompt 4: "t"
+ 22.04	keys	mixkit-2537#take12	Laptop keyboard typing sequence	-29.5	on	-0.0357142857142857	prompt 4: "l"
+ 22.16	keys	mixkit-2537#take5	Laptop keyboard typing sequence	-31.0	on	-0.007142857142857145	prompt 4: "b"
+ 22.28	keys	mixkit-2537#take34	Laptop keyboard typing sequence	-31.0	on	0.021428571428571463	prompt 4: "i"
+ 22.40	keys	mixkit-2537#take42	Laptop keyboard typing sequence (space take)	-31.0	on	0.05000000000000002	prompt 4: " "
+ 22.75	ui	mixkit-275	Fast double click on mouse	-21.0	on	0.2	CLICK: send prompt 4
+ 22.98	ui	mixkit-2576	Software interface remove	-24.0	on		title slides behind the character
+ 23.12	ui	mixkit-2866	Digital quick tone	-26.0	on	0.45	RESULT: Title behind you chip
+ 23.40	whoosh	mixkit-1469	Flying fast swoosh	-18.0	pk		WHOOSH: whip out of the demo
+ 24.45	ui	mixkit-2383	Paper scroll in an office	-20.0	on	0.4	CARD: style cards slide in from right
+ 26.40	whoosh	mixkit-2622	In and out zoom sound	-24.0	pk		SLIDE 1: Retro Gradient zooms to front
+ 27.23	whoosh	mixkit-1533	Futuristic slide	-24.0	pk	+0.3>-0.2	SLIDE 2: carousel -> 8-Bit Pixel
+ 28.60	whoosh	mixkit-3120	Technology transition slide	-26.0	pk	+0.3>-0.2	SLIDE 3: carousel -> Hand-drawn
+ 30.73	whoosh	mixkit-2605	Quick air woosh	-24.0	pk	+0.3>-0.2	SLIDE 4: carousel -> SaaS Explainer
+ 32.07	whoosh	mixkit-1465	Vacuum swoosh transition	-19.0	pk		WHOOSH: star matte opens
+ 32.50	whoosh	mixkit-2608	Air zoom vacuum	-21.0	pk		iris cut to the honest scene
+ 32.90	ui	mixkit-1317	Water bubble	-25.0	on		character pops in (water drop)
+ 36.27	accent	mixkit-2569	Negative tone interface tap	-22.0	on	-0.1	TONE: Not really chip (no!)
+ 36.32	ui	mixkit-2384	Paper quick slice	-25.0	on		"replace" gets struck through
+ 36.57	whoosh	mixkit-1471	Cinematic wind swoosh	-18.0	pk		WHOOSH: tilt-whip to Better/Faster
+ 37.05	ui	mixkit-3005	Explainer video pops whoosh light pop	-24.0	on	-0.15	CHIP: Editors
+ 37.80	ui	mixkit-2580	Light button	-23.0	on	0.15	CHIP: + Claude
+ 38.90	ui	mixkit-1105	Big paper page turn	-23.0	pk	-0.3	CARD: Better card rises
+ 39.10	ui	mixkit-2621	Ui zoom in, long sound	-26.0	on	-0.3	quality bar fills
+ 39.35	ui	mixkit-2578	Opening software interface	-24.0	on	0.3	CARD: Faster card rises
+ 39.55	ui	mixkit-2369	Writing scribble on paper	-26.0	on	0.3	9 hrs gets struck out (pencil)
+ 39.80	accent	mixkit-2867	Confirmation tone	-23.0	on	0.3	TONE: -> 10 min
+ 41.20	whoosh	mixkit-1489	Air woosh	-19.0	pk		WHOOSH: blur to creator card
+ 41.62	ui	mixkit-913	Interface sci fi expand or zoom	-24.0	on		CARD: creator profile opens
+ 41.95	ui	mixkit-2368	Signing on a paper	-27.0	on		growth line draws (pen)
+ 42.95	ui	mixkit-2585	On or off light switch tap	-26.0	on	-0.1	CHIPS: Creator / Solo editor
+ 43.30	keys	mixkit-1387#take20	Fast keyboard typing	-30.5	on	-0.2	bio: "E"
+ 43.42	keys	mixkit-1387#take151	Fast keyboard typing	-32.0	on	-0.17	bio: "i"
+ 43.54	keys	mixkit-1387#take216	Fast keyboard typing (space take)	-32.0	on	-0.14	bio: " "
+ 43.66	keys	mixkit-1387#take74	Fast keyboard typing (space take)	-32.0	on	-0.11	bio: " "
+ 43.78	keys	mixkit-1387#take139	Fast keyboard typing	-30.5	on	-0.07999999999999999	bio: "n"
+ 43.90	keys	mixkit-1387#take75	Fast keyboard typing	-32.0	on	-0.04999999999999999	bio: "i"
+ 44.02	keys	mixkit-1387#take173	Fast keyboard typing	-32.0	on	-0.01999999999999999	bio: "e"
+ 44.14	keys	mixkit-1387#take47	Fast keyboard typing (space take)	-32.0	on	0.010000000000000037	bio: " "
+ 44.26	keys	mixkit-1387#take190	Fast keyboard typing	-30.5	on	0.040000000000000036	bio: "t"
+ 44.38	keys	mixkit-1387#take46	Fast keyboard typing	-32.0	on	0.07	bio: "C"
+ 44.50	keys	mixkit-1387#take69	Fast keyboard typing	-32.0	on	0.10000000000000003	bio: "u"
+ 44.83	ui	mixkit-2579	Light switch sound	-23.0	on		Follow button rises
+ 46.20	hits	mixkit-2995	Stapling paper	-20.0	on	0.35	STAMP: 0 editor fees sticker
+ 47.13	whoosh	mixkit-2616	Interface classic zoom	-18.0	pk		WHOOSH: zoom through to The full process
+ 48.95	ui	mixkit-3123	Technology notification	-26.0	on	0.25	LIVE pill switches on
+ 50.05	ui	mixkit-2575	Software interface back	-24.0	on		CARD: step 01 card appears
+ 52.55	ui	mixkit-2533	Single key type	-26.0	on		SEG 1 fills
+ 52.75	ui	mixkit-2534	Keyboard  key presses	-27.0	on		SEG 2 fills
+ 52.95	ui	mixkit-3124	Modern technology select	-27.0	on		SEG 3 fills
+ 53.15	ui	mixkit-2541	Single key press in a laptop	-26.0	on		SEG 4 fills
+ 53.73	whoosh	mixkit-2632	Whoosh wind sweep	-22.0	pk		WHOOSH (soft): camera pans along path to 02
+ 55.73	ui	mixkit-1101	Single book paging	-20.0	on	0.35	STEP 1: Documentary panel
+ 57.25	ui	mixkit-1106	Page turn chime	-22.0	on	0.35	STEP 2: Whiteboard explainer
+ 58.50	ui	mixkit-2386	Pages of paper moving	-22.0	pk	0.35	STEP 3: Paper animation
+ 59.82	ui	mixkit-1104	Page turn single	-23.0	on	0.35	STEP 4: Pop art
+ 60.25	ui	mixkit-1381	Typewriter classic return	-24.0	on	0.35	STEP 5: Tech breakdown (last step, return)
+ 62.97	whoosh	mixkit-3115	Fast transitions swoosh	-18.0	pk		WHOOSH: whip to By the way
+ 64.20	ui	mixkit-2617	UI zoom in	-24.0	on		CARD: terminal window rises
+ 65.55	keys	mixkit-2532#take93	Slow typing on a keyboard	-29.5	on	0.0	terminal cmd: "$"
+ 65.70	keys	mixkit-2532#take145	Slow typing on a keyboard	-31.0	on	0.0	terminal cmd: "c"
+ 65.85	keys	mixkit-2532#take100	Slow typing on a keyboard	-31.0	on	0.0	terminal cmd: "u"
+ 66.00	keys	mixkit-1386#take140	Keyboard typing	-30.5	on	-0.1	terminal prompt: ">"
+ 66.12	keys	mixkit-1386#take172	Keyboard typing	-32.0	on	-0.07500000000000001	terminal prompt: "i"
+ 66.24	keys	mixkit-1386#take155	Keyboard typing	-32.0	on	-0.05	terminal prompt: "y"
+ 66.36	keys	mixkit-1386#take117	Keyboard typing	-32.0	on	-0.024999999999999994	terminal prompt: "d"
+ 66.47	keys	mixkit-1386#take80	Keyboard typing	-30.5	on	0.0	terminal prompt: "i"
+ 66.59	keys	mixkit-1386#take200	Keyboard typing	-32.0	on	0.024999999999999994	terminal prompt: "a"
+ 66.71	keys	mixkit-1386#take210	Keyboard typing	-32.0	on	0.05000000000000002	terminal prompt: "m"
+ 66.83	keys	mixkit-1386#take12	Keyboard typing	-32.0	on	0.07500000000000001	terminal prompt: "o"
+ 66.95	keys	mixkit-1386#take235	Keyboard typing	-30.5	on	0.1	terminal prompt: "t"
+ 67.15	ui	mixkit-1120	Modern click box check	-25.0	on	-0.1	CHECK: Reading the voiceover
+ 67.45	ui	mixkit-1137	Old camera shutter click	-27.0	on		CHIP: Free plan (shutter tick)
+ 67.60	ui	mixkit-1119	Hard typewriter click	-25.0	on	-0.1	CHECK: Building scenes
+ 68.75	accent	mixkit-1110	Click error	-23.0	on	0.2	TONE: Not available (error)
+ 69.03	whoosh	mixkit-1461	Short wind swoosh	-19.0	pk		WHOOSH: blur to I recently
+ 70.05	ui	mixkit-1109	Select click	-24.0	on		CARD: old video card rises
+ 71.20	keys	mixkit-2540#take180	Chatting with a laptop	-30.5	on	-0.2	video caption: "U"
+ 71.31	keys	mixkit-2540#take188	Chatting with a laptop (space take)	-32.0	on	-0.16666666666666669	video caption: " "
+ 71.42	keys	mixkit-2540#take178	Chatting with a laptop	-32.0	on	-0.13333333333333333	video caption: "a"
+ 71.53	keys	mixkit-2540#take185	Chatting with a laptop	-32.0	on	-0.09999999999999999	video caption: "e"
+ 71.64	keys	mixkit-2540#take116	Chatting with a laptop	-30.5	on	-0.06666666666666665	video caption: "o"
+ 71.76	keys	mixkit-2540#take119	Chatting with a laptop (space take)	-32.0	on	-0.033333333333333326	video caption: " "
+ 71.87	keys	mixkit-2540#take181	Chatting with a laptop	-32.0	on	2.7755575615628914e-17	video caption: "m"
+ 71.98	keys	mixkit-2540#take23	Chatting with a laptop	-32.0	on	0.03333333333333338	video caption: "e"
+ 72.09	keys	mixkit-2540#take59	Chatting with a laptop	-30.5	on	0.06666666666666671	video caption: "l"
+ 72.20	keys	mixkit-2540#take55	Chatting with a laptop	-32.0	on	0.10000000000000003	video caption: "f"
+ 72.42	hits	mixkit-2167	Short slap or clap	-19.0	on	0.35	STAMP: FREE sticker slaps on
+ 72.44	hits	mixkit-772	Quick zoom impact	-25.0	pk		HIT 2: FREE impact under the slap
+ 73.97	whoosh	mixkit-168	Fast air sweep transition	-18.0	pk		WHOOSH: whip to Choose
+ 74.90	ui	mixkit-1108	Page back chime	-25.0	on	-0.3	CARD: Option 1 card fades in
+ 76.45	ui	mixkit-1993	Clinking coins	-24.0	on	-0.3	CHIP: The best option (coins)
+ 76.85	ui	mixkit-1531	Warping slide	-26.0	on	0.3	CARD: Option 2 card appears
+ 77.73	ui	mixkit-2577	Interface device click	-24.0	on	0.35	video thumbnail pops into card 2
+ 79.57	ui	mixkit-2858	Gear metallic lock sound	-21.0	on	0.35	CLICK: cursor presses play
+ 81.20	whoosh	mixkit-3161	Transition flying swoosh	-20.0	pk		WHOOSH: second star matte
+ 81.63	whoosh	mixkit-2618	User interface zoom in	-22.0	pk		iris cut to the giveaway
+ 81.95	ui	mixkit-2389	Crumpled paper	-26.0	pk		gift box + GIVEAWAY card land (wrapping paper)
+ 83.85	hits	mixkit-2303	Futuristic bass hit	-20.0	on		HIT 3: Claude Pro reveal
+ 83.87	accent	mixkit-933	Bell notification	-25.0	on		Claude Pro bell (warm)
+ 84.05	ui	mixkit-1939	Coins handling	-29.0	on		CHIP: 1 month
+ 85.70	accent	mixkit-931	Service bell	-24.0	on	0.3	CHIP: FREE (service bell ding)
+ 85.80	ui	mixkit-2996	Quick paper crumple sound	-27.0	on		confetti bursts (paper)
+ 87.63	whoosh	mixkit-1493	Swirling whoosh	-18.0	pk		WHOOSH: spin transition to How to win
+ 87.85	ui	mixkit-3118	Alien technology button	-24.0	on		character pops in, waving
+ 90.55	ui	mixkit-911	Interface hint notification	-26.0	on	0.3	CHIP: Revealed later in this video (hint)
+ 91.67	whoosh	mixkit-2620	User interface zoom out	-23.0	pk		character shrinks to the corner
+ 92.20	hits	mixkit-2151	Soft quick punch	-21.0	on		HIT 4: Let's get started.
+ 93.17	whoosh	mixkit-1490	Fast whoosh transition	-19.0	pk		WHOOSH: blur to Download
+ 93.35	ui	mixkit-2573	Interface option select	-24.0	on		CARD: app window appears
+ 95.40	ui	mixkit-221	Positive interface beep	-24.0	on		Download button pops in
+ 96.30	ui	mixkit-2843	Pressing a security code	-21.0	on		CLICK: Download pressed
