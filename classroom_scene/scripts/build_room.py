@@ -295,7 +295,7 @@ def wind(f):
     t = f / 24.0
     return max(0.0, min(1.0, 0.45 + 0.35 * math.sin(2 * math.pi * t / 4.3) + 0.2 * math.sin(2 * math.pi * t / 1.9 + 1.3)))
 
-def curtain(name, yc, width, phase):
+def curtain(name, yc, width, phase, gust_cap=1.0):
     bpy.ops.mesh.primitive_grid_add(x_subdivisions=90, y_subdivisions=60, size=1)
     ob = bpy.context.active_object; ob.name = name
     ob.scale = (width, HEAD - 0.25, 1); bpy.ops.object.transform_apply(scale=True)
@@ -310,25 +310,34 @@ def curtain(name, yc, width, phase):
     # breeze: wave modifier along Y travelling + bend toward room driven by keyed empty
     wv = ob.modifiers.new('Breeze', 'WAVE')
     wv.use_normal = False; wv.use_x = True; wv.use_y = False
-    wv.height = 0.05; wv.width = 0.45; wv.narrowness = 0.6; wv.speed = 0.025
+    wv.height = 0.09; wv.width = 0.40; wv.narrowness = 0.6; wv.speed = 0.05    # ripples clearly travel across
     wv.start_position_x = 0; wv.time_offset = phase * 10
     # displace by noise texture mapped to a moving empty -> gusts; strength follows the shared wind curve
     emp = bpy.data.objects.new(name + '_Gust', None); link(emp, 'SET_Windows')
     emp.location = (0, yc, 1.5)
     emp.keyframe_insert('location', frame=1)
-    emp.location = (0.0, yc + 1.6, 3.9); emp.keyframe_insert('location', frame=NF)
+    emp.location = (0.0, yc + 4.0, 7.5); emp.keyframe_insert('location', frame=NF)   # gust pattern evolves ~2x faster
     tex = bpy.data.textures.new(name + '_GustTex', 'CLOUDS'); tex.noise_scale = 0.6
     dp = ob.modifiers.new('Gust', 'DISPLACE'); dp.texture = tex; dp.texture_coords = 'OBJECT'
     dp.texture_coords_object = emp; dp.direction = 'X'; dp.mid_level = 0.3
     for f in range(1, NF + 1, 4):
-        dp.strength = 0.12 + 0.24 * wind(f - 0.12 * phase * 24); dp.keyframe_insert('strength', frame=f)
+        dp.strength = gust_cap * (0.20 + 0.42 * wind(f - 0.12 * phase * 24)); dp.keyframe_insert('strength', frame=f)
+    # sideways swing of the hem (curtains in a breeze swing along the window as well as billow inwards)
+    emp2 = bpy.data.objects.new(name + '_Swing', None); link(emp2, 'SET_Windows')
+    emp2.location = (0.3, yc, 0.8); emp2.keyframe_insert('location', frame=1)
+    emp2.location = (2.8, yc - 2.2, 4.4); emp2.keyframe_insert('location', frame=NF)
+    tex2 = bpy.data.textures.new(name + '_SwingTex', 'CLOUDS'); tex2.noise_scale = 0.9
+    sw = ob.modifiers.new('Swing', 'DISPLACE'); sw.texture = tex2; sw.texture_coords = 'OBJECT'
+    sw.texture_coords_object = emp2; sw.direction = 'Y'; sw.mid_level = 0.5
+    for f in range(1, NF + 1, 4):
+        sw.strength = 0.10 + 0.20 * wind(f - 0.12 * phase * 24 - 6); sw.keyframe_insert('strength', frame=f)
     # pin the top: vertex group weight by height
     vg = ob.vertex_groups.new(name='pin')
     zmax = max(v.co.z for v in me.vertices); zmin = min(v.co.z for v in me.vertices)
     for v in me.vertices:
         w = ((zmax - v.co.z) / (zmax - zmin)) ** 1.3
         vg.add([v.index], w, 'REPLACE')
-    wv.vertex_group = 'pin'; dp.vertex_group = 'pin'
+    wv.vertex_group = 'pin'; dp.vertex_group = 'pin'; sw.vertex_group = 'pin'
     ob.modifiers.new('Solid', 'SOLIDIFY').thickness = 0.002
     ob.data.materials.append(M['curtain'])
     bpy.ops.object.shade_smooth()

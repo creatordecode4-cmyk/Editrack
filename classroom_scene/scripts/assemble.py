@@ -15,6 +15,36 @@ for o in dst.objects: hc.objects.link(o)
 rig, body = bpy.data.objects['RIG_Boy'], bpy.data.objects['CHR_Boy']
 H = 1.778
 
+# --- finger bones for the LEFT hand (the Tripo rig has none): two segments for the four fingers, thumb excluded.
+# Measured in the hand bone's rest frame (Y along the hand, +X = palm side, Z = across the palm): knuckles at
+# y~0.06, middle joints at y~0.10, fingertips at y~0.145; the thumb sits on the palm side (x > 0.004) below y 0.08.
+def smooth(a_, b_, x):
+    t = min(max((x - a_) / (b_ - a_), 0.0), 1.0); return t * t * (3 - 2 * t)
+bpy.context.view_layer.objects.active = rig; rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+ebs = rig.data.edit_bones; hb = ebs['hand.L']; Mh = hb.matrix.copy(); zax = hb.z_axis.copy()
+for n, h_, t_ in (('fingers1.L', (-0.025, 0.060, 0.0), (-0.017, 0.100, 0.0)), ('fingers2.L', (-0.017, 0.100, 0.0), (0.0, 0.138, 0.0))):
+    e_ = ebs.new(n); e_.head = Mh @ Vector(h_); e_.tail = Mh @ Vector(t_); e_.align_roll(zax)
+    e_.parent = hb if n == 'fingers1.L' else ebs['fingers1.L']; e_.use_deform = True
+bpy.ops.object.mode_set(mode='OBJECT')
+to_hand = (rig.matrix_world @ rig.data.bones['hand.L'].matrix_local).inverted() @ body.matrix_world
+g_h = body.vertex_groups['hand.L']; g1 = body.vertex_groups.new(name='fingers1.L'); g2 = body.vertex_groups.new(name='fingers2.L')
+nf = 0
+for v in body.data.vertices:
+    wh = 0.0
+    for g in v.groups:
+        if g.group == g_h.index: wh = g.weight
+    if wh <= 0: continue
+    q = to_hand @ v.co
+    if q.x > 0.004 and q.y < 0.08: continue          # thumb stays with the hand
+    r1 = smooth(0.052, 0.072, q.y); r2 = smooth(0.094, 0.108, q.y)
+    if r1 <= 0: continue
+    g_h.add([v.index], wh * (1 - r1), 'REPLACE')
+    if r1 - r2 > 0: g1.add([v.index], wh * (r1 - r2), 'REPLACE')
+    if r2 > 0: g2.add([v.index], wh * r2, 'REPLACE')
+    nf += 1
+print('finger verts', nf)
+
 # --- make room for long teen legs: hero desk + its props 12 cm forward
 for n in ('DSK_Hero', 'PRP_Hero_Notebook', 'PRP_Hero_Pencil', 'PRP_Hero_Bag'):
     bpy.data.objects[n].location.y += 0.12
@@ -112,7 +142,7 @@ for extra in range(0, 41, 3):
     head_m, chin_w = pose_torso(14 + extra * 0.6, 12 + extra * 0.4)
     S = W('upper_arm.L')
     side = (head_m.to_3x3() @ head_rest.to_3x3().inverted() @ Vector((1.0, 0.0, 0.0))).normalized()   # his left, out of the cheek
-    Wr = chin_w + Vector((0.0, 0.0, -0.10)) + side * 0.016   # heel of the palm under the jaw, resting on (not in) the cheek
+    Wr = chin_w + Vector((0.0, 0.0, -0.092)) + side * 0.012   # loose fist under the jaw: knuckles carry the cheek
     if abs(S.z - EZ) >= LU or abs(Wr.z - EZ) >= LF: continue
     ru = math.sqrt(LU ** 2 - (S.z - EZ) ** 2); rf = math.sqrt(LF ** 2 - (Wr.z - EZ) ** 2)
     sols = circle_x(S.xy, ru, Wr.xy, rf)
@@ -127,7 +157,22 @@ head_m, chin_w = pose_torso(LEAN_SP, LEAN_CH)
 print('lean extra', extra, 'elbow.L', tuple(round(v, 3) for v in EL), 'wrist.L', tuple(round(v, 3) for v in WL))
 aim('upper_arm.L', 'AIM_Elbow.L', EL); aim('forearm.L', 'AIM_Wrist.L', WL)
 side = (head_m.to_3x3() @ head_rest.to_3x3().inverted() @ Vector((1.0, 0.0, 0.0))).normalized()
-aim('hand.L', 'AIM_Fingers.L', head_m @ (head_rest.inverted() @ temple_rest_local) + side * 0.02)    # fingers up along the cheek, face stays visible
+aim('hand.L', 'AIM_Fingers.L', chin_w + side * 0.006 + Vector((0.0, 0.0, 0.05)))   # hand axis up into the jaw
+# palm turned towards his throat, so the curled fingers tuck in and the backs of the knuckles carry the jaw
+throat = head_m @ (head_rest.inverted() @ Vector((0.0, -0.030 * H, 0.835 * H)))
+lt = pb['hand.L'].constraints.new('LOCKED_TRACK'); lt.target = empty('AIM_Palm.L', throat)
+lt.lock_axis = 'LOCK_Y'; lt.track_axis = 'TRACK_X'
+bpy.context.view_layer.update()
+def curl_sign(bn):      # + rotation about local Z must move the tip to the palm side (+X of the hand)
+    hm_ = (rig.matrix_world @ pb['hand.L'].matrix).inverted()
+    x0 = (hm_ @ (rig.matrix_world @ pb[bn].tail)).x
+    pb[bn].rotation_euler = (0, 0, R(10)); bpy.context.view_layer.update()
+    x1 = ((rig.matrix_world @ pb['hand.L'].matrix).inverted() @ (rig.matrix_world @ pb[bn].tail)).x
+    pb[bn].rotation_euler = (0, 0, 0); bpy.context.view_layer.update()
+    return 1 if x1 > x0 else -1
+CS = curl_sign('fingers1.L')
+pb['fingers1.L'].rotation_euler = (0, 0, CS * R(52)); pb['fingers2.L'].rotation_euler = (0, 0, CS * R(48))
+print('finger curl sign', CS)
 
 # --- right arm: forearm lying flat on the desk, hand relaxed near the notebook, well apart from the left hand
 S = W('upper_arm.R'); LU, LF = blen('upper_arm.R'), blen('forearm.R')
@@ -171,13 +216,15 @@ dom = np.full(len(body.data.vertices), -1)
 for v in body.data.vertices:
     best_w = 0.0
     for g in v.groups:
-        if g.group in (gidx['head'], gidx['neck'], gidx['hand.L'], gidx['forearm.L']) and g.weight > best_w:
+        if g.group in (gidx['head'], gidx['neck'], gidx['hand.L'], gidx['forearm.L'], gidx['fingers1.L'], gidx['fingers2.L']) and g.weight > best_w:
             best_w = g.weight; dom[v.index] = g.group
     if best_w < 0.5: dom[v.index] = -1
 head_v = set(np.where((dom == gidx['head']) | (dom == gidx['neck']))[0].tolist())
-hand_v = np.where((dom == gidx['hand.L']) | (dom == gidx['forearm.L']))[0]
+hand_v = np.where((dom == gidx['hand.L']) | (dom == gidx['forearm.L']) | (dom == gidx['fingers1.L']) | (dom == gidx['fingers2.L']))[0]
 head_f = [p.index for p in body.data.polygons if all(i in head_v for i in p.vertices)]
 def penetration(frames=(55, 100, 150, 200)):
+    global GAP, GAPN
+    GAP, GAPN = 1.0, Vector()
     worst, push = 0.0, Vector()
     for fr in frames:
         scene.frame_set(fr)
@@ -188,6 +235,7 @@ def penetration(frames=(55, 100, 150, 200)):
             hit = tree.find_nearest(co[i], 0.04)
             if hit[0] is None: continue
             d = (co[i] - hit[0]).dot(hit[1])
+            if 0 <= d < GAP: GAP, GAPN = d, hit[1].copy()
             if d < 0:
                 if -d > worst: worst = -d
                 push += hit[1] * (-d)
@@ -198,8 +246,14 @@ tgt = [bpy.data.objects['AIM_Wrist.L'], bpy.data.objects['AIM_Fingers.L']]
 for it in range(10):
     pen, nd = penetration()
     print('hand-in-face depth mm', round(pen * 1000, 1))
-    if pen < 0.001: break
-    for e in tgt: e.location += nd * (pen + 0.002)
+    if pen >= 0.001:
+        for e in tgt: e.location += nd * (pen + 0.002)
+        continue
+    print('hand-face gap mm', round(GAP * 1000, 1))
+    if GAP <= 0.003: break
+    if GAP > 0.03: print('WARNING hand is more than 3 cm from the face, not moved'); break
+    gn = (body.matrix_world.to_3x3() @ GAPN).normalized()
+    for e in tgt: e.location -= gn * (GAP - 0.0015)        # close the gap: the cheek really rests on the hand
 scene.frame_set(1)
 
 # --- hair breeze: outer hair layer sways (roots fixed), pushed into the room by the same wind gusts as the curtain
@@ -219,14 +273,14 @@ for v in body.data.vertices:
     fringe = 1.0 + 0.6 * min(max((-(v.co.y - hc_.y) - 0.02) / 0.06, 0.0), 1.0) * min(max((hc_.z + 0.03 - v.co.z) / 0.06, 0.0), 1.0)
     w = min(1.0, m * tip * fringe)
     if w > 0.01: sway.add([v.index], w, 'REPLACE')
-for lay, scale, travel, mid in (('Sway', 0.22, (0.9, 0.5, 0.3), 0.30), ('Flutter', 0.05, (1.6, -0.9, 0.6), 0.5)):
+for lay, scale, travel, mid in (('Sway', 0.22, (0.9, 0.5, 0.3), 0.30), ('Flutter', 0.05, (2.6, -1.5, 1.0), 0.5)):
     g_ = empty(f'FX_Hair{lay}', (0, 0, 0)); g_.keyframe_insert('location', frame=1)
     g_.location = travel; g_.keyframe_insert('location', frame=NF)
     tx = bpy.data.textures.new(f'TEX_Hair{lay}', 'CLOUDS'); tx.noise_scale = scale; tx.noise_depth = 1
     md = body.modifiers.new(f'Hair{lay}', 'DISPLACE'); md.texture = tx; md.texture_coords = 'OBJECT'
     md.texture_coords_object = g_; md.vertex_group = 'HAIR_Sway'; md.mid_level = mid; md.direction = 'X'
     for f in range(1, NF + 1, 3):     # body local X is world -X (rig turned ~180): negative = into the room, away from the window
-        md.strength = -(0.014 + 0.032 * wind(f)) if lay == 'Sway' else -(0.0025 + 0.005 * wind(f))
+        md.strength = -(0.022 + 0.050 * wind(f)) if lay == 'Sway' else -(0.004 + 0.009 * wind(f))
         md.keyframe_insert('strength', frame=f)
 
 # --- fine hair strands over the hair mesh (ride the armature + sway, flutter in the wind)

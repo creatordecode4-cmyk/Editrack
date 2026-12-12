@@ -146,12 +146,12 @@ def build(body, rig, H=1.778, per_root=2):
     nz = N('ShaderNodeTexNoise'); nz.noise_dimensions = '4D'; nz.inputs['Scale'].default_value = 9.0
     nz.inputs['Detail'].default_value = 1.0
     L(vmath('ADD', pos, (0, 0, 0)), nz.inputs['Vector'])
-    L(fmath('ADD', fmath('MULTIPLY', secs, 1.6), named('seedw', 'FLOAT')), nz.inputs['W'])
+    L(fmath('ADD', fmath('MULTIPLY', secs, 2.4), named('seedw', 'FLOAT')), nz.inputs['W'])
     flut = vmath('SUBTRACT', nz.outputs['Color'], (0.5, 0.5, 0.5))
     f15 = fmath('POWER', f, 1.5)
-    amp = fmath('MULTIPLY', f15, fmath('MULTIPLY_ADD', wind, 0.007, 0.002))
+    amp = fmath('MULTIPLY', f15, fmath('MULTIPLY_ADD', wind, 0.013, 0.004))
     off = vmath('ADD', off, vmath('SCALE', flut, None, amp))
-    push = fmath('MULTIPLY', f15, fmath('MULTIPLY', wind, 0.005))           # gust pushes tips into the room (local -X)
+    push = fmath('MULTIPLY', f15, fmath('MULTIPLY', wind, 0.009))           # gust pushes tips into the room (local -X)
     off = vmath('ADD', off, vmath('SCALE', (-1.0, 0.0, 0.25), None, push))
     sp2 = N('GeometryNodeSetPosition'); L(cur, sp2.inputs['Geometry']); L(off, sp2.inputs['Offset'])
     rad = N('GeometryNodeSetCurveRadius'); L(sp2.outputs[0], rad.inputs['Curve'])
