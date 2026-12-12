@@ -1,0 +1,194 @@
+"""Put the rigged boy into the classroom: seated pose (IK), chin on hand, looking out of the window,
+breathing, blinks, hair breeze, eye glint light. Usage: python assemble.py -- set.blend char.blend out.blend
+"""
+import bpy, sys, math
+from mathutils import Vector, Matrix, Euler
+a = sys.argv[sys.argv.index('--') + 1:]
+SET, CHAR, OUT = a
+R = math.radians
+bpy.ops.wm.open_mainfile(filepath=SET)
+scene = bpy.context.scene
+with bpy.data.libraries.load(CHAR, link=False) as (src, dst):
+    dst.objects = [n for n in src.objects if n in ('RIG_Boy', 'CHR_Boy')]
+hc = bpy.data.collections.get('HERO')
+for o in dst.objects: hc.objects.link(o)
+rig, body = bpy.data.objects['RIG_Boy'], bpy.data.objects['CHR_Boy']
+H = 1.778
+
+# --- make room for long teen legs: hero desk + its props 12 cm forward
+for n in ('DSK_Hero', 'PRP_Hero_Notebook', 'PRP_Hero_Pencil', 'PRP_Hero_Bag'):
+    bpy.data.objects[n].location.y += 0.12
+chair = bpy.data.objects['CHR_Hero']
+SEAT = Vector((chair.location.x, chair.location.y, 0.449))
+
+# --- place rig: faces +Y (rotate 180), pelvis 10 cm above seat, slightly back on the seat
+rig.rotation_euler = (0, 0, R(180 - 4))
+hips_rest = rig.data.bones['hips'].head_local.copy()
+rig.location = (0, 0, 0)
+bpy.context.view_layer.update()
+hips_w = rig.matrix_world @ hips_rest
+target_hips = SEAT + Vector((0.0, 0.07, 0.095))   # sitting forward, slouched onto the desk
+rig.location = target_hips - hips_w
+bpy.context.view_layer.update()
+
+pb = rig.pose.bones
+for b in pb: b.rotation_mode = 'XYZ'
+
+def empty(name, loc):
+    e = bpy.data.objects.new(name, None); hc.objects.link(e); e.location = loc; e.empty_display_size = 0.05
+    return e
+
+def ik(bone, target, pole, chain=2, pole_angle=-90):
+    c = pb[bone].constraints.new('IK'); c.target = target; c.pole_target = pole
+    c.chain_count = chain; c.pole_angle = R(pole_angle); c.use_tail = True
+    return c
+
+desk = bpy.data.objects['DSK_Hero']
+bpy.context.view_layer.update()
+dbb = [desk.matrix_world @ Vector(c) for c in desk.bound_box]
+TOP = max(v.z for v in dbb); DY0 = min(v.y for v in dbb)
+def W(bn, tail=False):
+    return rig.matrix_world @ (pb[bn].tail if tail else pb[bn].head)
+def blen(bn): return (W(bn, True) - W(bn)).length
+def aim(bone, name, loc):            # bone Y axis points at a world point (exact, no IK guessing)
+    e = empty(name, loc); c = pb[bone].constraints.new('DAMPED_TRACK'); c.target = e; c.track_axis = 'TRACK_Y'
+    return e
+def nrm(*v): return Vector(v).normalized()
+
+# --- legs: relaxed and asymmetric. left foot a little forward, right foot tucked back, knees apart
+for sd, knee_dir, shin_dir, toe_dir in (
+        ('L', nrm(-0.10, 1.0, -0.14), nrm(-0.03, 0.20, -1.0), nrm(-0.12, 1.0, -0.30)),
+        ('R', nrm(0.07, 1.0, -0.12), nrm(0.04, -0.24, -1.0), nrm(0.18, 0.85, -0.62))):
+    hip = W(f'thigh.{sd}'); knee = hip + knee_dir * blen(f'thigh.{sd}')
+    ankle = knee + shin_dir * blen(f'shin.{sd}')
+    aim(f'thigh.{sd}', f'AIM_Knee.{sd}', knee); aim(f'shin.{sd}', f'AIM_Ankle.{sd}', ankle)
+    aim(f'foot.{sd}', f'AIM_Toe.{sd}', ankle + toe_dir * 0.3)
+    print('leg', sd, 'knee', tuple(round(v, 3) for v in knee), 'ankle', tuple(round(v, 3) for v in ankle))
+
+# measure bone-axis signs in world space (no guessing)
+def fwd_of(bn):     # where the face/chest points in world (+Y = towards the chalkboard)
+    m = rig.matrix_world @ pb[bn].matrix
+    rest = rig.data.bones[bn].matrix_local
+    return (m.to_3x3() @ rest.to_3x3().inverted() @ Vector((0, -1, 0))).normalized()
+def sign_for(bn, axis, want):   # want(vec_before, vec_after) > 0 means correct direction
+    e = [0, 0, 0]; e[axis] = R(10); pb[bn].rotation_euler = e; bpy.context.view_layer.update()
+    after_p = rig.matrix_world @ pb[bn].tail
+    after_f = fwd_of(bn)
+    pb[bn].rotation_euler = (0, 0, 0); bpy.context.view_layer.update()
+    before_p = rig.matrix_world @ pb[bn].tail
+    return 1 if want(before_p, after_p, after_f) > 0 else -1
+LEAN = sign_for('spine', 0, lambda b, a_, f: a_.y - b.y)         # forward = +Y in the room
+YAW = sign_for('head', 1, lambda b, a_, f: -f.x)                  # turn (bone Y axis) towards window = -X
+ROLL = sign_for('head', 2, lambda b, a_, f: -(a_.x - b.x))     # tilt head top towards his left hand
+TWIST = sign_for('chest', 1, lambda b, a_, f: -f.x)
+TILT = sign_for('head', 0, lambda b, a_, f: -f.z)                 # nod down = face points down
+print('signs lean', LEAN, 'yaw', YAW, 'tilt', TILT, 'roll', ROLL, 'twist', TWIST)
+
+head_rest = rig.data.bones['head'].matrix_local
+chin_rest_local = Vector((0.0, -0.062 * H, 0.858 * H))          # chin point in armature rest space
+jaw_rest_local = Vector((0.030 * H, -0.047 * H, 0.861 * H))      # LEFT jaw (model +X = his left): cheek rests on the palm
+temple_rest_local = Vector((0.041 * H, -0.036 * H, 0.905 * H))
+def pose_torso(sp, ch):
+    pb['spine'].rotation_euler = (LEAN * R(sp), TWIST * R(4), 0)
+    pb['chest'].rotation_euler = (LEAN * R(ch), TWIST * R(6), 0)
+    pb['neck'].rotation_euler = (TILT * R(-0.75 * (sp + ch - 22)), YAW * R(20), 0)   # counter the slouch: eyes stay on the window
+    pb['head'].rotation_euler = (TILT * R(-12), YAW * R(28), ROLL * R(9))   # to the window, leaning into the hand
+    bpy.context.view_layer.update()
+    hm = rig.matrix_world @ pb['head'].matrix
+    return hm, hm @ (head_rest.inverted() @ jaw_rest_local)
+
+def circle_x(c1, r1, c2, r2):        # 2D circle intersections
+    d = (c2 - c1).length
+    if d > r1 + r2 or d < abs(r1 - r2) or d < 1e-6: return []
+    a_ = (r1 * r1 - r2 * r2 + d * d) / (2 * d); h = math.sqrt(max(r1 * r1 - a_ * a_, 0))
+    m = c1 + (c2 - c1) * (a_ / d); p = Vector((-(c2 - c1).y, (c2 - c1).x)) / d
+    return [m + p * h, m - p * h]
+
+# --- left arm: elbow resting ON the desk, wrist under the chin (solved exactly from bone lengths)
+LU, LF = blen('upper_arm.L'), blen('forearm.L')
+EZ = TOP + 0.045
+best = None
+for extra in range(0, 41, 3):
+    head_m, chin_w = pose_torso(14 + extra * 0.6, 12 + extra * 0.4)
+    S = W('upper_arm.L'); Wr = chin_w + Vector((0.0, 0.0, -0.10))   # heel of the palm under the jaw
+    if abs(S.z - EZ) >= LU or abs(Wr.z - EZ) >= LF: continue
+    ru = math.sqrt(LU ** 2 - (S.z - EZ) ** 2); rf = math.sqrt(LF ** 2 - (Wr.z - EZ) ** 2)
+    sols = circle_x(S.xy, ru, Wr.xy, rf)
+    print('try', extra, 'S', tuple(round(v,3) for v in S), 'Wr', tuple(round(v,3) for v in Wr), 'ru', round(ru,3), 'rf', round(rf,3), 'd', round((S.xy-Wr.xy).length,3), 'sols', [tuple(round(v,3) for v in p) for p in sols], 'LU', round(LU,3), 'LF', round(LF,3), 'DY0', round(DY0,3))
+    sols = [Vector((p.x, p.y, EZ)) for p in sols if p.y > DY0 + 0.01 and p.x < S.x + 0.02]
+    if sols:
+        best = (extra, max(sols, key=lambda p: p.y), Wr); break
+assert best, 'left elbow cannot reach the desk'
+extra, EL, WL = best
+LEAN_SP, LEAN_CH = 14 + extra * 0.6, 12 + extra * 0.4
+head_m, chin_w = pose_torso(LEAN_SP, LEAN_CH)
+print('lean extra', extra, 'elbow.L', tuple(round(v, 3) for v in EL), 'wrist.L', tuple(round(v, 3) for v in WL))
+aim('upper_arm.L', 'AIM_Elbow.L', EL); aim('forearm.L', 'AIM_Wrist.L', WL)
+aim('hand.L', 'AIM_Fingers.L', head_m @ (head_rest.inverted() @ temple_rest_local))    # fingers up along the cheek, face stays visible
+
+# --- right arm: forearm lying flat on the desk, hand relaxed near the notebook, well apart from the left hand
+S = W('upper_arm.R'); LU, LF = blen('upper_arm.R'), blen('forearm.R')
+ru = math.sqrt(max(LU ** 2 - (S.z - EZ) ** 2, 0.0))
+ER = Vector((S.x, S.y, EZ)) + nrm(0.30, 0.95, 0) * ru
+WR = ER + nrm(-0.55, 0.83, -0.04) * LF
+aim('upper_arm.R', 'AIM_Elbow.R', ER); aim('forearm.R', 'AIM_Wrist.R', WR)
+aim('hand.R', 'AIM_Fingers.R', WR + nrm(-0.45, 0.85, -0.12) * 0.3)
+print('elbow.R', tuple(round(v, 3) for v in ER), 'wrist.R', tuple(round(v, 3) for v in WR), 'gap hands', round((WR - WL).length, 3))
+bpy.context.view_layer.update()
+
+# --- breathing (≈ 14 breaths/min), tiny head drift, keyed on the bones
+NF = scene.frame_end
+for f in range(1, NF + 1, 3):
+    t = (f - 1) / scene.render.fps
+    br = math.sin(2 * math.pi * t / 4.2)
+    pb['chest'].rotation_euler = (LEAN * R(LEAN_CH + 0.9 * br), TWIST * R(6), 0)
+    pb['chest'].keyframe_insert('rotation_euler', frame=f)
+    pb['spine'].rotation_euler = (LEAN * R(LEAN_SP + 0.35 * br), TWIST * R(4), 0)
+    pb['spine'].keyframe_insert('rotation_euler', frame=f)
+    for sd in 'LR':
+        pb[f'shoulder.{sd}'].rotation_euler = (0, 0, R(0.6 * br * (1 if sd == 'L' else -1)))
+        pb[f'shoulder.{sd}'].keyframe_insert('rotation_euler', frame=f)
+    pb['head'].rotation_euler = (TILT * R(-12 + 0.4 * math.sin(t * 0.9)), YAW * R(28 + 0.8 * math.sin(t * 0.37)), ROLL * R(9))
+    pb['head'].keyframe_insert('rotation_euler', frame=f)
+# chin target follows the head drift (approx) is not needed: hand IK holds, head moves < 1.5°
+
+# --- blinks: 2.9 s (during shot B) and 6.6 s (during the orbit)
+kb = body.data.shape_keys.key_blocks['Blink']
+for start in (70, 159):
+    for df, v in ((0, 0.0), (2, 0.85), (3, 1.0), (4, 1.0), (6, 0.45), (8, 0.0)):
+        kb.value = v; kb.keyframe_insert('value', frame=start + df)
+
+# --- hair breeze: displacement masked to the hair, driven by a drifting empty
+gust = empty('FX_HairGust', (0, 0, 0))
+gust.keyframe_insert('location', frame=1); gust.location = (0.35, 0.2, 0.15); gust.keyframe_insert('location', frame=NF)
+ht = bpy.data.textures.new('TEX_HairGust', 'CLOUDS'); ht.noise_scale = 0.45; ht.noise_depth = 1
+hd = body.modifiers.new('HairBreeze', 'DISPLACE'); hd.texture = ht; hd.texture_coords = 'OBJECT'
+hd.texture_coords_object = gust; hd.vertex_group = 'MASK_Hair'; hd.strength = 0.004; hd.mid_level = 0.5; hd.direction = 'X'
+
+head_rest = rig.data.bones['head'].matrix_local
+# --- eye glint: tiny warm light, linked to the boy only, from the window side
+eg = bpy.data.lights.new('LGT_EyeGlint', 'AREA'); eg.size = 0.08; eg.energy = 1.2; eg.color = (1.0, 0.86, 0.68)
+ego = bpy.data.objects.new('LGT_EyeGlint', eg); bpy.data.collections['LIGHTS'].objects.link(ego)
+eye_w = head_m @ (head_rest.inverted() @ Vector((0.0, -0.06 * H, 0.898 * H)))
+ego.location = eye_w + Vector((-0.55, 0.55, 0.12))
+ego.rotation_euler = (eye_w - ego.location).to_track_quat('-Z', 'Y').to_euler()
+ego.light_linking.receiver_collection = hc
+eg.use_shadow = False
+# soft window-side key on the boy only, so his face reads against the bright window (cinematic, not flat)
+fk = bpy.data.lights.new('LGT_Boy_WindowKey', 'AREA'); fk.shape = 'RECTANGLE'; fk.size = 0.9; fk.size_y = 1.2
+fk.energy = 14; fk.color = (0.80, 0.88, 1.0)
+fko = bpy.data.objects.new(fk.name, fk); bpy.data.collections['LIGHTS'].objects.link(fko)
+fko.location = eye_w + Vector((-0.75, 0.55, 0.25))
+fko.rotation_euler = (eye_w - fko.location).to_track_quat('-Z', 'Y').to_euler()
+fko.light_linking.receiver_collection = hc
+
+# --- empty classroom for shot A (frames 1-48): boy appears on the cut at 49
+for o in (body, rig):
+    for f, hid in ((1, True), (49, False)):
+        o.hide_render = hid; o.keyframe_insert('hide_render', frame=f)
+        o.hide_viewport = hid; o.keyframe_insert('hide_viewport', frame=f)
+# --- camera: re-aim at the real head (eye point)
+ht_obj = bpy.data.objects['HERO_HeadTarget']
+print('head target was', tuple(ht_obj.location), 'eye now', tuple(round(v, 3) for v in eye_w))
+bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)
+print('SAVED', OUT, 'EYE', tuple(round(v, 3) for v in eye_w))

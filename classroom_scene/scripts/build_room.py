@@ -820,7 +820,7 @@ for i in range(300):
 HERO = bpy.data.objects.new('HERO_Anchor', None); link(HERO, 'HERO')
 HERO.location = (-3.15, -3.80, 0.44)   # seat centre of hero chair
 HEAD_T = bpy.data.objects.new('HERO_HeadTarget', None); link(HEAD_T, 'HERO')
-HEAD_T.location = (-3.22, -3.62, 1.24)   # seated eye height for a 1.78 m teen
+HEAD_T.location = (-3.158, -3.318, 1.104)   # measured eye point of the seated, rigged boy (assemble.py prints EYE)
 
 # ------------------------------------------------------------------ camera rig
 cam_d = bpy.data.cameras.new('CAM_Main'); cam_d.lens = 35; cam_d.sensor_width = 36
@@ -858,11 +858,11 @@ HEADV = (hx, hy, hz)
 def shot(f, ang, r, z, fx=1/3, fy=0.36, subj=HEADV):
     cp = orbit(ang, r, z); key(cam, f, cp); key(tgt, f, thirds_target(cp, subj, fx, fy)); key(foc, f, subj)
 # Shot B (49-96): boy seated, near-profile from the room side, gentle drift
-shot(49, 26, 2.6, 1.30); shot(96, 33, 2.45, 1.28)
+shot(49, 40, 2.85, 1.22, fx=0.40); shot(96, 50, 2.7, 1.20, fx=0.40)
 # Shot C (97-192): slow orbit to a three-quarter, closer
-shot(144, 47, 2.0, 1.28); shot(192, 60, 1.55, 1.27, fy=0.38)
+shot(144, 74, 2.0, 1.19); shot(192, 98, 1.5, 1.17, fy=0.38)
 # Shot D (193-216): pull back wide, boy small by the window; hold through wipe (217-240)
-shot(216, 58, 4.7, 1.45, fx=0.30, fy=0.45); shot(240, 58, 4.85, 1.45, fx=0.30, fy=0.45)
+shot(216, 84, 4.6, 1.40, fx=0.30, fy=0.45); shot(240, 84, 4.75, 1.40, fx=0.30, fy=0.45)
 
 # hard cut A->B: constant interpolation on the cut keys
 for ob in (cam, tgt, foc):

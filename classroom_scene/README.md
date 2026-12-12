@@ -9,11 +9,15 @@
 | `scripts/render_still.py` | `python render_still.py -- scene.blend CYCLES|BLENDER_EEVEE frame percent out.png samples` |
 | `scripts/post.py` | Finishing: blue-teal grade, bloom, light flare streak, chromatic aberration, vignette, film grain |
 | `scripts/clay_wire.py` + `scripts/wipe.py` | 9-10 s viewport wipe: clay + wireframe of the same frames, left-to-right scan line |
+| `scripts/char_prep.py` | Character: imports the GLB, merges UV-seam splits, scales to 1.778 m, decimates to ~300k faces, builds the 20-bone rig, skin weights (bone heat on a voxel proxy + clean-up), blink shape key, eye/hair masks. `python char_prep.py -- char.glb char_boy.blend` |
+| `scripts/boy_fix.py` | Run after char_prep (in place): wrist/hand bones moved into the mesh hand, and a non-plastic material (varied roughness, low cloth specular + light sheen, short-radius skin SSS, wet eyes, weave/pore micro-bump). `python boy_fix.py -- char_boy.blend` |
+| `scripts/assemble.py` | Puts the boy in the room: legs relaxed and staggered, slouched lean, left elbow solved exactly onto the desk with the cheek on the palm, right forearm flat on the desk, breathing, 2 blinks, hair breeze, eye glint + window key light. Prints `EYE`, which must match `HERO_HeadTarget` in build_room.py. `python assemble.py -- classroom_set.blend char_boy.blend scene_full.blend` |
+| `scripts/diag.py`, `scripts/quick_tex.py` | Fast Workbench checks: 4 views of the boy + desk, and textured frames through the shot camera |
 | `scripts/inspect_glb.py` | Step 1 report for the character GLB (scale, rig, shape keys, materials, normals) |
 | `scripts/look_out.py` | Test camera looking out of the window |
 
 Shots: 1-48 empty-room push-in from back-left (hard cut) / 49-96 boy seated, near profile / 97-192 slow orbit to three-quarter / 193-216 pull back wide / 217-240 viewport wipe.
 
-Character: **not imported yet**. The GLB on Drive is 60 MB and the Drive connector stops at 10 MB. `HERO_Anchor` (seat centre) and `HERO_HeadTarget` (eye height 1.24 m) mark where he goes.
+Character: the GLB (Tripo AI, 60 MB) is not in the repo. Download it from the Drive folder, then run char_prep -> boy_fix -> assemble. Inspection results are in `glb_inspection_report.txt`.
 
 Python deps: `pip install bpy==5.3.1 numpy pillow` (Python 3.13).

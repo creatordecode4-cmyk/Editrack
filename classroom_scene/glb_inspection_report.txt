@@ -1,0 +1,25 @@
+== SCALE ==
+bbox min (-0.289, -0.11, 0.0) max (0.289, 0.11, 1.0)
+dimensions (m) X 0.578  Y 0.219  Z 1.000
+target height 1.778 m (5'10") -> scale factor 1.7780 (if Z is up and model is standing)
+up-axis guess: Z
+
+== OBJECTS ==
+MESH      tripo_node_12976bc3-63ec-4e38-ad35-757e74811c94  loc (0.0, 0.0, 0.0) rot (0.0, 0.0, 0.0) scale (1.0, 1.0, 1.0) parent -
+
+== MESHES ==
+tripo_node_12976bc3-63ec-4e38-ad35-757e74811c94: verts 1113228 faces 1998774 uv 1 mats ['tripo_mat_12976bc3-63ec-4e38-ad35-757e74811c94']
+   non-manifold edges 294828, loose verts 0, zero-area faces 0, vertex groups 0, skin-mod False
+   shape keys (0): []
+TOTAL faces 1998774
+
+== ARMATURE ==
+NO ARMATURE -> needs auto-rig (Rigify/manual) before sit/breathe/blink
+
+== MATERIALS / TEXTURES ==
+tripo_mat_12976bc3-63ec-4e38-ad35-757e74811c94: metal 0.00 rough 0.50 alpha 1.00 linked: Base Color,Metallic,Roughness,Normal render_method DITHERED
+   tex ('c4098e64-7d6c-4f61-8979-661d0887ea6d_basecolor', (1024, 1024), 'sRGB')
+   tex ('c4098e64-7d6c-4f61-8979-661d0887ea6d_rm', (1024, 1024), 'Non-Color')
+   tex ('c4098e64-7d6c-4f61-8979-661d0887ea6d_normal', (1024, 1024), 'Non-Color')
+
+== ANIMATIONS ==
