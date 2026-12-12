@@ -90,9 +90,18 @@ cloth = math('MULTIPLY', math('SUBTRACT', 1.0, skin, clamp=True), math('SUBTRACT
 # base colour: very dark bake -> gentle lift, a little more on skin so the face reads (identity kept)
 gam = N('ShaderNodeGamma'); gam.inputs['Gamma'].default_value = 0.86; L(bc.outputs['Color'], gam.inputs['Color'])
 sk_lift = N('ShaderNodeGamma'); sk_lift.inputs['Gamma'].default_value = 0.78; L(bc.outputs['Color'], sk_lift.inputs['Color'])
+# compress only the baked glossy streaks (bright parts), blacks stay black
+lum = N('ShaderNodeRGBToBW'); L(gam.outputs[0], lum.inputs['Color'])
+k = maprange(lum.outputs['Val'], 0.08, 0.40, 1.0, 0.64)
+cl_soft = N('ShaderNodeMix'); cl_soft.data_type = 'RGBA'; cl_soft.blend_type = 'MULTIPLY'; cl_soft.inputs['Factor'].default_value = 1.0
+L(gam.outputs[0], cl_soft.inputs[6]); kc = N('ShaderNodeCombineColor'); L(k, kc.inputs[0]); L(k, kc.inputs[1]); L(k, kc.inputs[2])
+L(kc.outputs[0], cl_soft.inputs[7])
+cl_hsv = N('ShaderNodeHueSaturation'); cl_hsv.inputs['Saturation'].default_value = 0.92; L(cl_soft.outputs[2], cl_hsv.inputs['Color'])
 mixc = N('ShaderNodeMix'); mixc.data_type = 'RGBA'; L(skin, mixc.inputs['Factor'])
-L(gam.outputs[0], mixc.inputs[6]); L(sk_lift.outputs[0], mixc.inputs[7])
-L(mixc.outputs[2], P.inputs['Base Color'])
+L(cl_hsv.outputs[0], mixc.inputs[6]); L(sk_lift.outputs[0], mixc.inputs[7])
+mixh = N('ShaderNodeMix'); mixh.data_type = 'RGBA'; L(hair, mixh.inputs['Factor'])
+L(mixc.outputs[2], mixh.inputs[6]); L(gam.outputs[0], mixh.inputs[7])
+L(mixh.outputs[2], P.inputs['Base Color'])
 
 # roughness: baked map remapped up, broken up with two noises, then per zone
 tc = N('ShaderNodeTexCoord')
@@ -100,7 +109,7 @@ def noise(scale, detail=3, rough=0.6):
     n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail
     n.inputs['Roughness'].default_value = rough; L(tc.outputs['Object'], n.inputs['Vector']); return n.outputs['Fac']
 sep = N('ShaderNodeSeparateColor'); L(rm.outputs['Color'], sep.inputs['Color'])
-r_cloth = maprange(sep.outputs['Green'], 0.45, 0.80, 0.60, 0.90)
+r_cloth = maprange(sep.outputs['Green'], 0.45, 0.80, 0.70, 0.90)
 r_cloth = math('ADD', r_cloth, maprange(noise(28), 0.3, 0.7, -0.07, 0.07))
 r_cloth = math('ADD', r_cloth, maprange(noise(160, 2), 0.3, 0.7, -0.04, 0.04), clamp=True)
 r_skin = math('ADD', 0.50, maprange(noise(90), 0.3, 0.7, -0.06, 0.06))
@@ -109,10 +118,10 @@ rough = lerp(hair, lerp(skin, r_cloth, r_skin), r_hair)
 L(rough, P.inputs['Roughness'])
 P.inputs['Metallic'].default_value = 0.0
 # specular level: cloth low, skin/hair natural
-L(lerp(hair, lerp(skin, 0.24, 0.42), 0.40), P.inputs['Specular IOR Level'])
+L(lerp(hair, lerp(skin, 0.18, 0.40), 0.36), P.inputs['Specular IOR Level'])
 # cloth sheen (kept low so it does not wash out)
-L(math('MULTIPLY', cloth, 0.14), P.inputs['Sheen Weight'])
-P.inputs['Sheen Roughness'].default_value = 0.45; P.inputs['Sheen Tint'].default_value = (0.82, 0.88, 0.96, 1)
+L(math('MULTIPLY', math('POWER', cloth, 3.0), 0.5), P.inputs['Sheen Weight'])
+P.inputs['Sheen Roughness'].default_value = 0.55; P.inputs['Sheen Tint'].default_value = (0.16, 0.17, 0.19, 1)   # dark fuzz: soft rim, no grey wash
 # skin SSS, short radius so it is not waxy
 L(math('MULTIPLY', skin, 0.22), P.inputs['Subsurface Weight'])
 P.inputs['Subsurface Radius'].default_value = (1.0, 0.38, 0.22); P.inputs['Subsurface Scale'].default_value = 0.006
@@ -125,7 +134,7 @@ weave.inputs['Distortion'].default_value = 3; L(tc.outputs['Object'], weave.inpu
 h_cloth = math('ADD', math('MULTIPLY', weave.outputs['Fac'], 0.5), math('MULTIPLY', noise(260, 4), 0.5))
 h = lerp(skin, h_cloth, noise(1300, 3))
 bump = N('ShaderNodeBump'); bump.inputs['Distance'].default_value = 0.0004
-L(lerp(skin, 0.06, 0.035), bump.inputs['Strength'])
+L(lerp(skin, 0.11, 0.035), bump.inputs['Strength'])
 L(h, bump.inputs['Height']); L(nmap.outputs['Normal'], bump.inputs['Normal']); L(bump.outputs['Normal'], P.inputs['Normal'])
 mat.surface_render_method = 'DITHERED'
 print('material rebuilt')
