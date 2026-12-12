@@ -1,0 +1,71 @@
+Mixkit sound effects used in Aster v2 (free Mixkit licence, no attribution needed).
+Raw files are not included: download them from these links.
+
+ 1101  Single book paging                        https://assets.mixkit.co/active_storage/sfx/1101/1101.wav
+ 1107  Page forward single chime                 https://assets.mixkit.co/active_storage/sfx/1107/1107.wav
+ 1111  Mouse hard clicking                       https://assets.mixkit.co/active_storage/sfx/1111/1111.wav
+ 1113  Mouse click close                         https://assets.mixkit.co/active_storage/sfx/1113/1113.wav
+ 1117  Classic click                             https://assets.mixkit.co/active_storage/sfx/1117/1117.wav
+ 1119  Hard typewriter click                     https://assets.mixkit.co/active_storage/sfx/1119/1119.wav
+ 1120  Modern click box check                    https://assets.mixkit.co/active_storage/sfx/1120/1120.wav
+ 1125  Typewriter soft click                     https://assets.mixkit.co/active_storage/sfx/1125/1125.wav
+ 1168  Woosh wind                                https://assets.mixkit.co/active_storage/sfx/1168/1168.wav
+ 1362  Typewriter hit                            https://assets.mixkit.co/active_storage/sfx/1362/1362.wav
+ 1366  Typewriter soft hit                       https://assets.mixkit.co/active_storage/sfx/1366/1366.wav
+ 1369  Vintage typewriter hit                    https://assets.mixkit.co/active_storage/sfx/1369/1369.wav
+ 1380  Single hit on typewriter                  https://assets.mixkit.co/active_storage/sfx/1380/1380.wav
+ 1382  Mechanical typewriter single hit          https://assets.mixkit.co/active_storage/sfx/1382/1382.wav
+ 1386  Keyboard typing                           https://assets.mixkit.co/active_storage/sfx/1386/1386.wav
+ 1389  Typing on plastic keyboard                https://assets.mixkit.co/active_storage/sfx/1389/1389.wav
+ 1465  Vacuum swoosh transition                  https://assets.mixkit.co/active_storage/sfx/1465/1465.wav
+ 1469  Flying fast swoosh                        https://assets.mixkit.co/active_storage/sfx/1469/1469.wav
+ 1471  Cinematic wind swoosh                     https://assets.mixkit.co/active_storage/sfx/1471/1471.wav
+ 1474  Transition windy swoosh                   https://assets.mixkit.co/active_storage/sfx/1474/1474.wav
+ 1530  Paper slide                               https://assets.mixkit.co/active_storage/sfx/1530/1530.wav
+ 2151  Soft quick punch                          https://assets.mixkit.co/active_storage/sfx/2151/2151.wav
+ 2153  Body punch quick hit                      https://assets.mixkit.co/active_storage/sfx/2153/2153.wav
+ 2182  Wood hard hit                             https://assets.mixkit.co/active_storage/sfx/2182/2182.wav
+ 2299  Short bass hit                            https://assets.mixkit.co/active_storage/sfx/2299/2299.wav
+ 2356  Dry pop up notification alert             https://assets.mixkit.co/active_storage/sfx/2356/2356.wav
+ 2357  Bubble pop up alert notification          https://assets.mixkit.co/active_storage/sfx/2357/2357.wav
+ 2358  Long pop                                  https://assets.mixkit.co/active_storage/sfx/2358/2358.wav
+ 2364  Hard pop click                            https://assets.mixkit.co/active_storage/sfx/2364/2364.wav
+ 2365  Electric pop                              https://assets.mixkit.co/active_storage/sfx/2365/2365.wav
+ 2383  Paper scroll in an office                 https://assets.mixkit.co/active_storage/sfx/2383/2383.wav
+ 2519  High tech notification bleep              https://assets.mixkit.co/active_storage/sfx/2519/2519.wav
+ 2520  High tech bleep confirmation              https://assets.mixkit.co/active_storage/sfx/2520/2520.wav
+ 2533  Single key type                           https://assets.mixkit.co/active_storage/sfx/2533/2533.wav
+ 2534  Keyboard  key presses                     https://assets.mixkit.co/active_storage/sfx/2534/2534.wav
+ 2537  Laptop keyboard typing sequence           https://assets.mixkit.co/active_storage/sfx/2537/2537.wav
+ 2540  Chatting with a laptop                    https://assets.mixkit.co/active_storage/sfx/2540/2540.wav
+ 2568  Cool interface click tone                 https://assets.mixkit.co/active_storage/sfx/2568/2568.wav
+ 2569  Negative tone interface tap               https://assets.mixkit.co/active_storage/sfx/2569/2569.wav
+ 2573  Interface option select                   https://assets.mixkit.co/active_storage/sfx/2573/2573.wav
+ 2574  Software interface start                  https://assets.mixkit.co/active_storage/sfx/2574/2574.wav
+ 2575  Software interface back                   https://assets.mixkit.co/active_storage/sfx/2575/2575.wav
+ 2576  Software interface remove                 https://assets.mixkit.co/active_storage/sfx/2576/2576.wav
+ 2577  Interface device click                    https://assets.mixkit.co/active_storage/sfx/2577/2577.wav
+ 2579  Light switch sound                        https://assets.mixkit.co/active_storage/sfx/2579/2579.wav
+ 2604  Deep air woosh                            https://assets.mixkit.co/active_storage/sfx/2604/2604.wav
+ 2607  Fast air woosh                            https://assets.mixkit.co/active_storage/sfx/2607/2607.wav
+ 2616  Interface classic zoom                    https://assets.mixkit.co/active_storage/sfx/2616/2616.wav
+ 2622  In and out zoom sound                     https://assets.mixkit.co/active_storage/sfx/2622/2622.wav
+ 2626  Futuristic zoom move                      https://assets.mixkit.co/active_storage/sfx/2626/2626.wav
+ 2627  Fast swipe zoom                           https://assets.mixkit.co/active_storage/sfx/2627/2627.wav
+ 2843  Pressing a security code                  https://assets.mixkit.co/active_storage/sfx/2843/2843.wav
+ 2844  Security code                             https://assets.mixkit.co/active_storage/sfx/2844/2844.wav
+ 2845  Pressing a secret code                    https://assets.mixkit.co/active_storage/sfx/2845/2845.wav
+ 2860  Retro confirmation tone                   https://assets.mixkit.co/active_storage/sfx/2860/2860.wav
+ 2861  Clear announce tones                      https://assets.mixkit.co/active_storage/sfx/2861/2861.wav
+ 2867  Confirmation tone                         https://assets.mixkit.co/active_storage/sfx/2867/2867.wav
+ 2870  Correct answer tone                       https://assets.mixkit.co/active_storage/sfx/2870/2870.wav
+ 2951  Digital glitch break                      https://assets.mixkit.co/active_storage/sfx/2951/2951.wav
+ 2997  Clear mouse clicks                        https://assets.mixkit.co/active_storage/sfx/2997/2997.wav
+ 3005  Explainer video pops whoosh light pop     https://assets.mixkit.co/active_storage/sfx/3005/3005.wav
+ 3109  Relaxing bell chime                       https://assets.mixkit.co/active_storage/sfx/3109/3109.wav
+ 3116  Cybernetic technology affirmation         https://assets.mixkit.co/active_storage/sfx/3116/3116.wav
+ 3117  Mechanical technology movements           https://assets.mixkit.co/active_storage/sfx/3117/3117.wav
+ 3124  Modern technology select                  https://assets.mixkit.co/active_storage/sfx/3124/3124.wav
+ 3141  Small wood plank pile drop                https://assets.mixkit.co/active_storage/sfx/3141/3141.wav
+ 3187  Bag of coins touch                        https://assets.mixkit.co/active_storage/sfx/3187/3187.wav
+ 3194  Writing pencil                            https://assets.mixkit.co/active_storage/sfx/3194/3194.wav

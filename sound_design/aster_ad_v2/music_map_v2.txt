@@ -1,0 +1,37 @@
+MUSIC MAP v2 - Aster Ad (30 s)  |  Brief: NO MUSIC, UI-type SFX
+=================================================================
+Music tracks: none.
+
+Bed (sunset flower field)
+  0.0-30.0  Mixkit 1237 "Wind in the forest" (lp 7 kHz) + Mixkit 2658 "Wind blowing ambience" (120-1500 Hz)
+            fade in 0.4 s, fade out last 1.0 s, dips to 15% at 26.88-27.04
+
+Silence valleys (measured on the final mix)
+  11.5-12.8    only bed while the answer is read (-31.8 dBFS RMS)
+  26.92-27.02  breath before the logo (-39.9 dBFS RMS); logo hit right after (-13.7 dBFS)
+
+Sound families (one family per UI element, different take each time)
+  POP    word pops in the hook and "One partner. Every kind of work."
+  CLICK  send, ask box, send press
+  CHECK  Thinking checks (3 different click takes)
+  ROW    list rows appearing
+  BAR    chart bars growing, orange bar lands
+  CARD   one object sound per feature card (paper, wood, pencil, book pages, website)
+  TONE   good news (tests passed, published, +18%), bad news (-30%)
+  HIT    scene change, Think., Build., logo
+  BELL   logo only
+
+Whooshes: 12 (was 25), only on real camera moves. Edit cuts get no whoosh.
+
+Story beats
+  0-1.7    hook words, one pop each
+  1.7-5.3  typing the problem (real keys, 33 distinct takes)
+  5.3      send click, bubble flies up
+  6.1-9.0  thinking: 3 checks, list folds
+  9.3-11.2 chart bars, -30% tone, 3 fixes
+  13.6     star wipe + short bass -> "One partner."
+  15-24    Write / Code / Analyze / Research / Create, each with its own object sound
+  24.2-26.8 Think. / Build. / Create. (hit, wood, glitch decode)
+  26.7-27  sky whip, then breath
+  27.08    LOGO: warm bell + low thump
+  27.9-30  wordmark, tagline, Try Aster free button
