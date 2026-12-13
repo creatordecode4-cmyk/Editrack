@@ -2,3 +2,6 @@ ad/cache/
 *.blend
 *.blend1
 __pycache__/
+ad/out/anim/
+ad/out/test/
+ad/out/timing/
