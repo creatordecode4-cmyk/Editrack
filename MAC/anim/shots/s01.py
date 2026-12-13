@@ -532,6 +532,12 @@ def _crown_mesh(r, n=64, rows=7, spikes=13, seed=3):
 
 
 def build(ctx):
+    """Phase 3 (fix item 11): real 202-end tab (lib._tab_geometry), real can end finish (fx/lid_macro), a
+    real cold water drop (lens material + caustic/shadow on the lid), a crown splash with cusps, tip beads
+    and satellites pinched off them (fx/splash_crown), sessile end state with a ~70 deg contact angle, and
+    shot 2's macro water / rime look for continuity (fx/print_lens). Camera, timing and impact unchanged;
+    focus holds on the tab while the drop falls in, then pulls to the impact point before the tink."""
+    from fx import lid_macro, print_lens, splash_crown
     s, e, _ = lib.SHOT_TABLE[1]
     sc = ctx.sc
     # soft, dim warm-taupe mood (still the approved light look, just lower key)
@@ -541,6 +547,16 @@ def build(ctx):
     scale_light("LGT_Rim_Orange_L", 0.45); scale_light("LGT_Rim_Orange_R", 0.45)
     world_glow(center=(0.5, 0.85), spread=1.35)                  # warm taupe behind the far rim, no dark band
     world_transmission_taupe()
+    lid_macro.lid_finish()                                         # seam tooling lines, score hairline, scratches
+    # rivet (shot-local): satin lid aluminium. Through MAT_Alu_Lid it had no UVs/regions and read as a
+    # mirror-glass bead; a staked rivet is cold-worked sheet: satin, isotropic, its dimple + lip shading
+    rv = bpy.data.objects.get("CAN_Rivet")
+    if rv is not None:
+        rm = bpy.data.materials.new("MAT_S1_Rivet"); rm.use_nodes = True
+        rb = rm.node_tree.nodes["Principled BSDF"]
+        rb.inputs["Base Color"].default_value = (0.80, 0.81, 0.82, 1); rb.inputs["Metallic"].default_value = 1.0
+        rb.inputs["Roughness"].default_value = 0.25
+        rv.material_slots[0].material = rm
 
     ix, iy = IMPACT_LOCAL
     P_l = Vector((ix, iy, LID_Z))
@@ -551,106 +567,185 @@ def build(ctx):
             return True
         return abs(x) < 0.0095 and -0.0075 < y < 0.0195           # tab + rivet footprint
 
-    add_condensation(ctx, seed=11, lid_exclude=lid_ex)
-    add_frost_shell(ctx, clear_keys=[(s, 0.0)], haze=0.12)
-
-    # ---- camera: 100 mm macro, locked, ~22 deg above the lid, looking at the impact point
-    cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=7.1)
+    # ---- camera: 100 mm macro, locked, ~31 deg above the lid, looking at the impact point
+    cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=8.0)
     az = math.radians(-20.0)                                       # from world -Y toward -X (logo side)
     el = math.radians(CAM_EL); dist = CAM_DIST
     dvec = Vector((math.sin(az), -math.cos(az), 0)) * math.cos(el) + Vector((0, 0, math.sin(el)))
     cam.location = P_w + dvec * dist
     aim.location = P_w + Vector((0.0, 0.0, AIM_DZ))                # impact sits in the lower third
     foc = bpy.data.objects.new("CAM_S1_Focus", None); sc.collection.objects.link(foc)
-    foc.location = P_w + Vector((0, 0, 0.0015))
     cam.data.dof.focus_object = foc
     cam.data.clip_start = 0.01
+    # focus: on the tab (rivet / hinge) while the drop is still high, rack to the impact before the tink
+    f_tab = to_world(ctx, (0.0, 0.0035, LID_Z + 0.0004))
+    f_imp = P_w + Vector((0, 0, 0.0015))
+    for f, p in ((s, f_tab), (24, f_tab), (44, f_imp), (e - 1, f_imp)):
+        foc.location = p; foc.keyframe_insert("location", frame=f)
     add_glint_light(ctx, "LGT_S1_Glint", P_w + Vector((-0.13, -0.06, 0.17)), P_w, energy=1.2, size=0.03)
 
-    water = mat_water_drop("MAT_S1_Drop")
+    # ---- macro water look shared with shot 2: lens beads with the softbox 'window' over the lens
+    face = Vector((dvec.x, dvec.y, 0.0)).normalized()
+    side = Vector((-face.y, face.x, 0.0))
+    win = dict(direction=face * 0.17 - side * 0.05 + Vector((0, 0, 0.20)), half=(0.30, 0.21), radiance=220.0)
+    # (lid beads face the card squarely from this top-down angle: at s02's strength every 0.1-0.3 mm bead
+    # read as a white grain of salt -> 60 % / 50 % of the shot-2 radiance)
+    bead = print_lens.mat_water_bead("MAT_S1_WaterBead", rim_amt=0.7, shade_top=0.95, caustic_bot=1.35,
+                                     skin_rough=0.06, window=dict(win, radiance=130.0))
+    # sub-0.35 mm beads: at 8 spp + OIDN a 1-2 px window highlight still read as a salt grain -> radiance 25
+    # and a stronger dark contact edge: clear dots with a pinpoint highlight
+    bead_s = print_lens.mat_water_bead("MAT_S1_WaterBeadSmall", rim_amt=0.85, shade_top=0.95, caustic_bot=1.35,
+                                       skin_rough=0.06, window=dict(win, radiance=25.0))
+    # same clear-lens transmission as the hero drop: through a bead the lid is seen at a steeper angle and
+    # mirrors the bright upper set -> without this every bead read lighter than the lid (salt grain)
+    splash_crown.lens_tint(bead_s, core=0.74, edge=0.30)
+    splash_crown.bead_flagged(bead_s)
+    for o in add_condensation(ctx, seed=11, lid_exclude=lid_ex):
+        lib.link(o, bead_s if o.name.endswith("_Small") else bead)
+    frost = add_frost_shell(ctx, clear_keys=[(s, 0.0)], haze=0.12)
+    print_lens.clear_frost_under_water(frost)
+    print_lens.frost_rime_fine(frost)
 
-    # ---- the hero droplet (CAN_Root space so it lands exactly on the lid)
+    # ---- the hero droplet: a clear IOR-1.333 lens (delta refraction + Fresnel skin + window highlight).
+    # Round 2: the window is the overhead KEY softbox (lands on the upper dome, key side, not at the contact
+    # line), soft-edged, ~150; window only on the outer skin (no notched 'P'); the refracted image is
+    # held near the lid's own value with a darker refracted edge band (splash_crown.lens_tint).
+    # No contact rim while it falls (a free drop has none); the rim / footprint shading fade in on landing.
+    key_dir = Vector((0, 0, 1)) - face * 0.30          # overhead box, a touch past the drop: upper dome
+    win_key = dict(direction=key_dir, half=(0.21, 0.16), soft=0.6, radiance=150.0)
+    water = print_lens.mat_water_bead("MAT_S1_Drop", rim_amt=0.0, shade_top=1.0, caustic_bot=1.0,
+                                      skin_rough=0.0, window=win_key)
+    splash_crown.window_front_only(water)
+    splash_crown.lens_tint(water, core=0.70, edge=0.30)
+    ripA, ripPh, ripDish = splash_crown.add_ripple(water)
+    # the flat pancake's only surfaces facing the box bisector are its tight front edge: there the box shows
+    # as a thin dim sliver, not a full-strength rectangle 'sticker' -> radiance down while it is flat
+    wr = water.node_tree.nodes["WindowRadiance"].inputs[1]
+    for f, v in ((IMPACT_F, 150.0), (57, 90.0), (58, 45.0), (64, 45.0), (67, 70.0), (71, 150.0)):
+        key_socket(wr, f, v)
+    ed = [n for n in water.node_tree.nodes if n.bl_idname == "ShaderNodeMapRange"
+          and n.inputs["Value"].is_linked and n.inputs["Value"].links[0].from_node.bl_idname == "ShaderNodeLayerWeight"
+          and abs(n.inputs["To Min"].default_value) < 1e-6][0]
+    key_socket(ed.inputs["To Max"], IMPACT_F + 6, 0.0); key_socket(ed.inputs["To Max"], IMPACT_F + 14, 0.45)
+    # crown sheet / jets: same clear lens; the card mirrored in the thin curved sheet is a soft streak
+    spray = print_lens.mat_water_bead("MAT_S1_Spray", rim_amt=0.0, shade_top=1.0, caustic_bot=1.0,
+                                      skin_rough=0.0, window=dict(win_key, radiance=80.0, soft=0.85))
+    splash_crown.window_front_only(spray)
+    splash_crown.lens_tint(spray, core=0.78, edge=0.35)
+    # satellites: the hero drop's lens, smaller pinpoint highlight (white specks before)
+    satm = print_lens.mat_water_bead("MAT_S1_Sat", rim_amt=0.0, shade_top=1.0, caustic_bot=1.0,
+                                     skin_rough=0.0, window=dict(win_key, radiance=35.0))
+    splash_crown.window_front_only(satm)
+    splash_crown.lens_tint(satm, core=0.70, edge=0.28)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1.0)
     drop = bpy.context.active_object; drop.name = "FX_S1_Drop"
     drop.data.shade_smooth(); lib.link(drop, water); parent_to_can(ctx, drop)
     r = DROP_R
     z_top = LID_Z + r + 0.022
     v0 = 0.022 / (IMPACT_F * 1.2); acc = 0.4 * v0 / IMPACT_F
-    for f in range(s, IMPACT_F + 1):
+    hts = {}
+    for f in range(s, IMPACT_F):
         t = f - s
         z = z_top - v0 * t - 0.5 * acc * t * t
-        z = max(z, LID_Z + r)
-        w = math.sin(2 * math.pi * t / 13.0) * (0.6 + 0.4 * t / IMPACT_F)
+        z = max(z, LID_Z + r * 1.02)
+        w = math.sin(2 * math.pi * t / 13.0) * (0.6 + 0.4 * t / IMPACT_F)     # free-fall shape oscillation
         drop.location = (ix, iy, z)
         drop.scale = (r * (1 + 0.035 * w), r * (1 + 0.035 * w), r * (0.96 - 0.06 * w))
         drop.keyframe_insert("location", frame=f); drop.keyframe_insert("scale", frame=f)
-    # impact -> pancake -> recoil -> sessile bead
-    seq = [(57, 1.35, 0.62), (58, 1.95, 0.34), (60, 2.55, 0.19), (63, 2.75, 0.16), (67, 2.25, 0.30),
-           (71, 1.80, 0.56), (75, 2.10, 0.38), (80, 1.92, 0.48), (85, 2.0, 0.43), (e - 1, 1.98, 0.44)]
-    for f, sxy, sz in seq:
-        drop.location = (ix, iy, LID_Z + r * sz * 0.82)
-        drop.scale = (r * sxy, r * sxy, r * sz)
+        hts[f] = z - r - LID_Z
+    # contact -> pancake (lamella spreading) -> recoil -> sessile. (f, radius, half-height, sink fraction):
+    # the ellipsoid is cut by the lid at k*c below its centre -> contact angle ~70 deg at rest, no 'puck'
+    seq = [(IMPACT_F, 1.03, 0.93, 0.0), (57, 1.38, 0.66, 0.10), (58, 1.92, 0.40, 0.20), (60, 2.40, 0.27, 0.30),
+           (63, 2.55, 0.24, 0.32), (67, 2.15, 0.52, 0.30), (71, 1.55, 1.32, 0.18), (75, 1.82, 0.98, 0.25),
+           (80, 1.69, 1.14, 0.25), (85, 1.73, 1.09, 0.25), (e - 1, 1.72, 1.10, 0.25)]
+    # rest state: 3.6 mm footprint radius, 1.7 mm tall, ~68 deg contact angle (40 uL of water on lacquer)
+    for f, sxy, sz, k in seq:
+        c = r * sz
+        zc = LID_Z + c * (1.0 - 0.0) if f == IMPACT_F else LID_Z - k * c
+        drop.location = (ix, iy, zc)
+        drop.scale = (r * sxy, r * sxy, c)
         drop.keyframe_insert("location", frame=f); drop.keyframe_insert("scale", frame=f)
     lib.set_interp(drop, "LINEAR")
     for fc in lib._fcurves(drop.animation_data.action):
         for kp in fc.keyframe_points:
             if kp.co[0] > IMPACT_F:
                 kp.interpolation = "BEZIER"
+    # lamella floor: capillary ripples running out + a shallow crater while the crown stands, settling out
+    for f, a_, ph_, d_ in [(IMPACT_F, 0.0, 0.0, 0.0), (57, 0.20, 1.5, 0.5), (59, 0.36, 4.5, 0.8), (62, 0.32, 9.0, 0.6),
+                           (65, 0.22, 13.5, 0.3), (68, 0.12, 18.0, 0.1), (72, 0.04, 24.0, 0.0), (76, 0.0, 30.0, 0.0)]:
+        key_socket(ripA, f, a_); key_socket(ripPh, f, ph_); key_socket(ripDish, f, d_)
 
-    # ---- crown sheet (f57-68)
-    crown = new_obj(ctx, "FX_S1_Crown", _crown_mesh(r))
-    lib.link(crown, water); parent_to_can(ctx, crown)
-    sol = crown.modifiers.new("thick", "SOLIDIFY"); sol.thickness = 0.12; sol.offset = 0
-    # (solidify thickness is in local units of the r-sized mesh -> scale with r)
-    sol.thickness = 0.00011 / 1.0
-    crown.location = (ix, iy, LID_Z - 0.00005)
-    for f, sxy, sz in [(56, 0.9, 0.05), (57, 1.35, 0.35), (59, 2.3, 0.95), (61, 2.95, 1.2),
-                       (63, 3.35, 0.95), (65, 3.6, 0.45), (67, 3.7, 0.08)]:
-        crown.scale = (sxy, sxy, sz); crown.keyframe_insert("scale", frame=f)
-    lib.show_between(crown, 56, 68)
+    # ---- caustic + shadow under the drop (round 2): a pure multiplier of the lid (splash_crown.mat_caustic_mul),
+    # no emission -> no white dot / haze. Top softbox 0.45 m at 0.62 m (~40 deg): while the drop is high its
+    # shadow is a wide, faint penumbra; the ball lens focuses ~1 R past its far side, so the core is
+    # strongest when the drop is about one radius up and sits inside the shadow, offset away from the key.
+    # Shadow <= 0.5, core <= 1.5x the lid. Flat pancake: focuses nothing (core off); sessile cap: a modest
+    # focused core inside a darker contact ring. Keyed per frame, linear -> no step at contact.
+    dec_me = bpy.data.meshes.new("FX_S1_Caustic")
+    bm_ = bmesh.new(); bmesh.ops.create_circle(bm_, cap_ends=True, segments=48, radius=1.0); bm_.to_mesh(dec_me); bm_.free()
+    dec = new_obj(ctx, "FX_S1_Caustic", dec_me); parent_to_can(ctx, dec)
+    dmat = splash_crown.mat_caustic_mul("MAT_S1_Caustic", max_gain=0.5)
+    lib.link(dec, dmat)
+    dec.visible_shadow = False; dec.visible_glossy = False; dec.visible_transmission = True
+    dec.visible_diffuse = False
+    NN = dmat.node_tree.nodes
+    Ncore, Ngain, Nsh = NN["Core"].outputs[0], NN["Gain"].outputs[0], NN["Shade"].outputs[0]
+    Ncy = NN["CoreY"].outputs[0]
+    lw = Vector((0.04, -0.12, 1.0)).normalized()                  # toward the top softbox (CAN space, ~)
+    for f in range(s, IMPACT_F):
+        h = hts[f]
+        R_ = r * 1.1 + h * 0.7                                      # penumbra of the 40 deg box
+        off = h * 0.12
+        dec.location = (ix - lw.x * off, iy - lw.y * off, LID_Z + 0.00002)
+        dec.scale = (R_, R_, 1.0)
+        dec.keyframe_insert("location", frame=f); dec.keyframe_insert("scale", frame=f)
+        shade = 0.5 * (r * 1.1 / R_) ** 2
+        gain = 0.42 / (1.0 + ((h - r) / (1.2 * r)) ** 2) * min(1.0, r * 2.2 / R_)
+        key_socket(Ncore, f, 0.38); key_socket(Ngain, f, gain); key_socket(Nsh, f, shade)
+        key_socket(Ncy, f, 0.10)
+    for f, sxy, sz, k in seq:
+        dec.location = (ix, iy, LID_Z + 0.00002)
+        R_ = r * sxy * 1.08
+        dec.scale = (R_, R_, 1.0)
+        dec.keyframe_insert("location", frame=f); dec.keyframe_insert("scale", frame=f)
+        cap = max(0.0, min(1.0, (sz - 0.45) / 0.5))                # the flat pancake focuses nothing
+        gain = 0.30 * cap if f > IMPACT_F else 0.30
+        shade = 0.5 if f == IMPACT_F else 0.22 + 0.20 * cap
+        key_socket(Ncore, f, 0.40); key_socket(Ngain, f, gain); key_socket(Nsh, f, shade)
+        key_socket(Ncy, f, 0.10 + 0.08 * cap)
+    for fc in lib._fcurves(dmat.node_tree.animation_data.action):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
 
-    # ---- satellite beads flung from the crown tips
-    rnd = random.Random(5)
-    grav = 0.000055
-    for k in range(11):
-        a = 2 * math.pi * k / 11 + rnd.uniform(-0.2, 0.2)
-        sr = rnd.uniform(0.0003, 0.0006)
-        f0 = 61 + rnd.randint(0, 2)
-        x0 = ix + 3.0 * r * math.cos(a); y0 = iy + 3.0 * r * math.sin(a); z0 = LID_Z + 1.5 * r
-        vz = rnd.uniform(0.00028, 0.0005)
-        t_land = (vz + math.sqrt(vz * vz + 2 * grav * (z0 - LID_Z - sr * 0.5))) / grav
-        # keep landings on the flat panel and off the tab
-        vr = rnd.uniform(0.00012, 0.00030)
-        for _ in range(20):
-            xl = x0 + vr * t_land * math.cos(a); yl = y0 + vr * t_land * math.sin(a)
-            if math.hypot(xl, yl) < LID_PANEL_R - 0.001 and not (abs(xl) < 0.0095 and -0.0075 < yl < 0.0195):
-                break
-            vr *= 0.8
-        sat = bpy.data.objects.new(f"FX_S1_Sat{k:02d}", drop.data); sc.collection.objects.link(sat)
-        parent_to_can(ctx, sat)
-        f_land = f0 + t_land
-        for f in range(f0, e):
-            t = f - f0
-            if f < f_land:
-                sat.location = (x0 + vr * t * math.cos(a), y0 + vr * t * math.sin(a),
-                                z0 + vz * t - 0.5 * grav * t * t)
-                st = 1.0 + 0.5 * max(0.0, 1 - t / 6.0)
-                sat.scale = (sr / math.sqrt(st), sr / math.sqrt(st), sr * st)
-            else:
-                xl = x0 + vr * t_land * math.cos(a); yl = y0 + vr * t_land * math.sin(a)
-                sat.location = (xl, yl, LID_Z + sr * 0.45)
-                sat.scale = (sr * 1.35, sr * 1.35, sr * 0.55)
-            sat.keyframe_insert("location", frame=f); sat.keyframe_insert("scale", frame=f)
-        lib.set_interp(sat, "LINEAR")
-        lib.show_between(sat, f0, e + 1)
+    # ---- corona splash: lamella -> crown wall -> rim -> cusps -> tip beads -> satellites (f56-68)
+    # the draining crown ends as a low, broad film swell that goes optically flat: its lens fades out
+    # (t = 8..11) instead of leaving a crisp glass ring outline
+    crown_m, crown_fade = splash_crown.fade_copy(spray, "MAT_S1_CrownFilm")
+    crown, cusps, detach, tip = splash_crown.add_crown(ctx, "FX_S1_Crown", (ix, iy, LID_Z), r, crown_m,
+                                                      IMPACT_F, IMPACT_F + 12, parent=ctx.can)
+    for f, v in ((IMPACT_F + 7, 0.0), (IMPACT_F + 9, 0.45), (IMPACT_F + 11, 1.0)):
+        key_socket(crown_fade, f, v)
+    lib.show_between(crown, IMPACT_F, IMPACT_F + 13)
 
-    # ---- ripple ring on the wet lid
-    bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.035, major_segments=96, minor_segments=10)
+    def keep(x, y):
+        return (math.hypot(x, y) < LID_PANEL_R - 0.001 and not (abs(x) < 0.0095 and -0.0075 < y < 0.0195)
+                and math.hypot(x - ix, y - iy) > 2.3 * r)
+    sat_me = bpy.data.meshes.new("FX_S1_SatMesh")
+    bm_ = bmesh.new(); bmesh.ops.create_uvsphere(bm_, u_segments=24, v_segments=12, radius=1.0); bm_.to_mesh(sat_me); bm_.free()
+    sat_me.shade_smooth(); sat_me.materials.append(satm)
+    sats = splash_crown.add_satellites(ctx, "FX_S1_Sat", sat_me, spray, (ix, iy, LID_Z), r, cusps, detach, tip,
+                                       IMPACT_F, e, LID_Z, keep, parent=ctx.can)
+
+    # ---- capillary ring in the wet film around the splash (low, fades fast)
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.03, major_segments=96, minor_segments=10)
     rip = bpy.context.active_object; rip.name = "FX_S1_Ripple"; rip.data.shade_smooth()
-    lib.link(rip, water); parent_to_can(ctx, rip)
-    rip.location = (ix, iy, LID_Z)
-    for f, R_, hz in [(59, 2.6 * r, 0.5), (66, 4.6 * r, 0.35), (74, 6.2 * r, 0.18), (82, 7.0 * r, 0.02)]:
-        rip.scale = (R_, R_, R_ * hz * 0.6); rip.keyframe_insert("scale", frame=f)
-    lib.show_between(rip, 59, 83)
-    for o in [drop, crown, rip] + [o for o in bpy.data.objects if o.name.startswith("FX_S1_Sat")]:
+    rip_m, rip_fade = splash_crown.fade_copy(spray, "MAT_S1_RippleFilm")
+    lib.link(rip, rip_m); parent_to_can(ctx, rip)
+    for f, v in ((62, 0.35), (70, 0.55), (82, 1.0)):
+        key_socket(rip_fade, f, v)
+    rip.location = (ix, iy, LID_Z - 0.00002)
+    for f, R_, hz in [(62, 2.9 * r, 0.30), (68, 4.4 * r, 0.22), (75, 5.8 * r, 0.10), (82, 6.6 * r, 0.01)]:
+        rip.scale = (R_, R_, R_ * hz * 0.45); rip.keyframe_insert("scale", frame=f)
+    lib.show_between(rip, 62, 83)
+    for o in [drop, crown, rip] + sats:
         o.visible_shadow = False

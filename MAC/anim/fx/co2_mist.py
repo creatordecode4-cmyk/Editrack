@@ -1,0 +1,460 @@
+"""Volumetric CO2 'pssht' mist for shot 3 (phase 3, fix item 13).
+
+The can-pop fog is condensed water carried by cold CO2: a fast jet out of the vent, a cap that stalls a few
+cm up, then a heavier-than-air plume that settles into the lid well, spills over the double seam and slides
+down the cold body. Cards cannot self-shadow or roll over the rim, so this is a REAL volume:
+
+1. simulate(): a small incompressible smoke solver in numpy (semi-Lagrangian advection, RK2 back-trace,
+   Jacobi pressure projection, vorticity confinement) in CAN_Root space, 1.25 mm cells. The can (body,
+   neck taper, seam, lid well) is a solid obstacle; the vent / tear-drop opening is the inflow. Cold gas is
+   negatively buoyant (coldness field T, warming as it mixes), so the plume falls back and rolls over the rim
+   instead of floating away. Besides fog density d it advects material coordinates c (where each parcel was
+   born) so the sub-cell detail below moves and stretches WITH the flow (wisps), instead of boiling in place.
+   Result cached as .npz next to the repo (cache/s03_co2_<key>.npz, ~40 s to rebuild if missing).
+2. add_volume(): per-frame fields as attributes on a hidden point mesh -> Geometry Nodes rebuilds a real
+   OpenVDB grid every (sub)frame: coarse grids (Volume Cube, exact cell lookup, linear blend between frames)
+   -> 2x finer grid = trilinear density x wisp noise in the advected coordinates (fine edges, torn veils).
+   Shaded as Principled Volume (forward-scattering, self-shadowing; Cycles volume bounce = 1 from lib).
+No Mantaflow: its python bindings are broken in this bpy build (LevelsetGrid.setConst missing -> abort).
+"""
+import hashlib
+import json
+import math
+import os
+
+import numpy as np
+
+# ------------------------------------------------------------------ simulation
+DEFAULTS = dict(
+    dx=0.00125, x0=-0.034, nx=54, y0=-0.054, ny=67, nz=76, below=34,   # below: cells under the lid plane
+    f_start=243, f_end=300, substeps=3, jacobi=40,
+    lid_z=0.12915, rim_z=0.1339, well_r=0.0233,
+    # pssht: 4-frame vent jet out of the narrow end of the score (nearest the rivet), wobbling and leaning
+    # off the tab toward the near rim; then the whole opening keeps venting heavy fog for ~1.5 s
+    jet_v=2.5, jet_tau=2.2, jet_frames=3.0, jet_wobble=0.4, jet_lean=0.42,
+    vent_v=0.25, vent_tau=10.0, vent_end=50.0, vent_lean=0.8, src_d=1.0, src_d_tail=1.0, src_tail_tau=20.0,
+    # cold CO2-laden air: negatively buoyant (g' up to 10 m/s2 x coldness), warming over ~6 s
+    gravity=10.0, heavy_k=5.0, warm_tau=6.0, vel_tau=1.5, d_tau=3.0, mix_tau=1.0, vort=1.5, drift=(-0.01, -0.017, 0.0), seed=7, lean_dir=(-0.5, -0.87),
+)
+
+
+def _key(p):
+    import inspect
+    src = inspect.getsource(simulate) + inspect.getsource(_sample) + inspect.getsource(_teardrop_mask)
+    return hashlib.sha1((json.dumps(p, sort_keys=True) + src).encode()).hexdigest()[:10]
+
+
+def _profile(z):
+    """Outer radius of the can at height z (from CAN_Body: straight wall, neck taper, double seam)."""
+    zs = np.array([0.0, 0.1150, 0.1180, 0.1195, 0.1210, 0.1225, 0.1240, 0.1255, 0.1270, 0.1280, 0.1339])
+    rs = np.array([0.02653, 0.0265, 0.02642, 0.02627, 0.02599, 0.0256, 0.02517, 0.02474, 0.02445, 0.0250, 0.02512])
+    return np.interp(z, zs, rs)
+
+
+def _teardrop_mask(X, Y, narrow_only=False):
+    """Tear-drop opening (same outline as shots.s03._teardrop), narrow end toward the rivet."""
+    y_n, y_w, w = -0.0026, -0.0186, 0.0062
+    u = np.clip((y_n - Y) / (y_n - y_w), 0.0, 1.0)
+    half = w * np.sin(np.arccos(np.clip(1 - 2 * u, -1, 1))) * (0.35 + 0.65 * u ** 0.6)
+    m = (Y <= y_n) & (Y >= y_w) & (np.abs(X) <= half * 0.95)
+    if narrow_only:
+        m &= Y > -0.0095
+    return m
+
+
+def _sample(f, K, J, I):
+    """Trilinear sample of f (nz, ny, nx) at fractional cell-index coords (clamped)."""
+    nz, ny, nx = f.shape
+    K = np.clip(K, 0, nz - 1.001); J = np.clip(J, 0, ny - 1.001); I = np.clip(I, 0, nx - 1.001)
+    k0 = K.astype(np.int32); j0 = J.astype(np.int32); i0 = I.astype(np.int32)
+    tk = K - k0; tj = J - j0; ti = I - i0
+    ff = f.ravel()
+    sy, sz = nx, nx * ny
+    b = k0 * sz + j0 * sy + i0
+    c000 = ff[b]; c001 = ff[b + 1]; c010 = ff[b + sy]; c011 = ff[b + sy + 1]
+    c100 = ff[b + sz]; c101 = ff[b + sz + 1]; c110 = ff[b + sz + sy]; c111 = ff[b + sz + sy + 1]
+    c00 = c000 + (c001 - c000) * ti; c01 = c010 + (c011 - c010) * ti
+    c10 = c100 + (c101 - c100) * ti; c11 = c110 + (c111 - c110) * ti
+    c0 = c00 + (c01 - c00) * tj; c1 = c10 + (c11 - c10) * tj
+    return c0 + (c1 - c0) * tk
+
+
+def _grad(f, dx):
+    """Central differences, one-sided at the domain faces: returns (d/dz, d/dy, d/dx)."""
+    return np.gradient(f, dx)
+
+
+def simulate(p=None, cache_dir=None, verbose=True):
+    """Run (or load) the mist sim. Returns dict(frames, d[F,nz,ny,nx] f16, c[F,nz,ny,nx,3] f16, grid params)."""
+    p = dict(DEFAULTS, **(p or {}))
+    key = _key(p)
+    path = None
+    if cache_dir:
+        os.makedirs(cache_dir, exist_ok=True)
+        path = os.path.join(cache_dir, f"s03_co2_{key}.npz")
+        if os.path.exists(path):
+            z = np.load(path)
+            return dict(p=p, frames=list(range(p["f_start"], p["f_end"] + 1)), d=z["d"], c=z["c"])
+    import time
+    t0 = time.time()
+    dx, nx, ny, nz = p["dx"], p["nx"], p["ny"], p["nz"]
+    z0 = p["lid_z"] - p["below"] * dx
+    xs = p["x0"] + (np.arange(nx) + 0.5) * dx
+    ys = p["y0"] + (np.arange(ny) + 0.5) * dx
+    zs = z0 + (np.arange(nz) + 0.5) * dx
+    Z, Y, X = np.meshgrid(zs, ys, xs, indexing="ij")
+    R = np.hypot(X, Y)
+    solid = (R < _profile(Z)) & (Z < p["rim_z"]) & ~((R < p["well_r"]) & (Z > p["lid_z"]))
+    fluid = ~solid
+    lid_cell = (Z > p["lid_z"]) & (Z < p["lid_z"] + 1.6 * dx)
+    src_jet = _teardrop_mask(X, Y, narrow_only=True) & lid_cell
+    src_all = _teardrop_mask(X, Y) & lid_cell
+    # pressure neighbour rules: solid neighbour -> Neumann (use centre), outside domain -> 0 (open)
+    sol_pad = np.pad(solid, 1, constant_values=False)
+    nb_solid = [sol_pad[2:, 1:-1, 1:-1], sol_pad[:-2, 1:-1, 1:-1], sol_pad[1:-1, 2:, 1:-1],
+                sol_pad[1:-1, :-2, 1:-1], sol_pad[1:-1, 1:-1, 2:], sol_pad[1:-1, 1:-1, :-2]]
+
+    u = np.zeros((3, nz, ny, nx), np.float32)          # (w, v, u) = (z, y, x) velocity, m/s
+    d = np.zeros((nz, ny, nx), np.float32)
+    T = np.zeros_like(d)                                # coldness (negative buoyancy), warms by mixing
+    C = np.stack([Z, Y, X]).astype(np.float32)          # advected birth coordinates (z, y, x)
+    C0 = C.copy()
+    pr = np.zeros_like(d)
+    rng = np.random.default_rng(p["seed"])
+    kk, jj, ii = np.meshgrid(np.arange(nz), np.arange(ny), np.arange(nx), indexing="ij")
+    kk = kk.astype(np.float32); jj = jj.astype(np.float32); ii = ii.astype(np.float32)
+    out_d, out_c = [], []
+    ld = np.array(p["lean_dir"], float); ld /= np.linalg.norm(ld)
+    n_sub = p["substeps"]; dt = 1.0 / 30.0 / n_sub
+    # a little inflow turbulence so the jet does not stay a perfect laminar column
+    jitter = rng.normal(size=(64, 3)).astype(np.float32)
+
+    def project():
+        nonlocal pr
+        for a in range(3):
+            u[a][solid] = 0.0
+        up = [np.pad(u[a], 1, mode="edge") for a in range(3)]
+        div = ((up[0][2:, 1:-1, 1:-1] - up[0][:-2, 1:-1, 1:-1]) + (up[1][1:-1, 2:, 1:-1] - up[1][1:-1, :-2, 1:-1])
+               + (up[2][1:-1, 1:-1, 2:] - up[2][1:-1, 1:-1, :-2])) / (2 * dx)
+        div[solid] = 0.0
+        rhs = div * dx * dx
+        for _ in range(p["jacobi"]):
+            pp = np.pad(pr, 1)
+            nbs = [pp[2:, 1:-1, 1:-1], pp[:-2, 1:-1, 1:-1], pp[1:-1, 2:, 1:-1],
+                   pp[1:-1, :-2, 1:-1], pp[1:-1, 1:-1, 2:], pp[1:-1, 1:-1, :-2]]
+            s = np.zeros_like(pr)
+            for nb, ms in zip(nbs, nb_solid):
+                s += np.where(ms, pr, nb)
+            pr = (s - rhs) / 6.0
+            pr[solid] = 0.0
+        pp = np.pad(pr, 1)
+        nbs = [pp[2:, 1:-1, 1:-1], pp[:-2, 1:-1, 1:-1], pp[1:-1, 2:, 1:-1],
+               pp[1:-1, :-2, 1:-1], pp[1:-1, 1:-1, 2:], pp[1:-1, 1:-1, :-2]]
+        nbs = [np.where(ms, pr, nb) for nb, ms in zip(nbs, nb_solid)]
+        u[0] -= (nbs[0] - nbs[1]) / (2 * dx)
+        u[1] -= (nbs[2] - nbs[3]) / (2 * dx)
+        u[2] -= (nbs[4] - nbs[5]) / (2 * dx)
+        for a in range(3):
+            u[a][solid] = 0.0
+        # no flow INTO a wall (the collocated projection only enforces it weakly -> fog leaked into the lid)
+        np.maximum(u[0], 0.0, out=u[0], where=nb_solid[1]); np.minimum(u[0], 0.0, out=u[0], where=nb_solid[0])
+        np.maximum(u[1], 0.0, out=u[1], where=nb_solid[3]); np.minimum(u[1], 0.0, out=u[1], where=nb_solid[2])
+        np.maximum(u[2], 0.0, out=u[2], where=nb_solid[5]); np.minimum(u[2], 0.0, out=u[2], where=nb_solid[4])
+
+    wall = solid & np.logical_or.reduce([~m for m in nb_solid])   # solid cells touching fluid
+
+    def ghost(f):
+        """Fill wall cells with the mean of their fluid neighbours (trilinear samples near a wall no longer
+        blend in zeros: the 1.25 mm fog layer pooling on the lid would otherwise evaporate numerically)."""
+        g = f.copy(); g[solid] = 0.0
+        fp = np.pad(g, 1); fl = np.pad(fluid, 1).astype(np.float32)
+        acc = np.zeros_like(f); cnt = np.zeros_like(f)
+        for sl in ((slice(2, None), slice(1, -1), slice(1, -1)), (slice(None, -2), slice(1, -1), slice(1, -1)),
+                   (slice(1, -1), slice(2, None), slice(1, -1)), (slice(1, -1), slice(None, -2), slice(1, -1)),
+                   (slice(1, -1), slice(1, -1), slice(2, None)), (slice(1, -1), slice(1, -1), slice(None, -2))):
+            acc += fp[sl]; cnt += fl[sl]
+        g[wall] = acc[wall] / np.maximum(cnt[wall], 1.0)
+        return g
+
+    def advect_all(fields):
+        # RK2 back-trace in cell units
+        k1 = [u[a] * (dt / dx) for a in range(3)]
+        Km = kk - 0.5 * k1[0]; Jm = jj - 0.5 * k1[1]; Im = ii - 0.5 * k1[2]
+        um = [_sample(u[a], Km, Jm, Im) * (dt / dx) for a in range(3)]
+        Kb = kk - um[0]; Jb = jj - um[1]; Ib = ii - um[2]
+        return [_sample(f, Kb, Jb, Ib) for f in fields]
+
+    for f in range(p["f_start"], p["f_end"] + 1):
+        for s in range(n_sub):
+            t = (f - p["f_start"]) + s / n_sub                       # frames since the pop
+            # ---- sources
+            if t < p["vent_end"]:
+                jet = p["jet_v"] * math.exp(-t / p["jet_tau"]) if t < p["jet_frames"] + 3 else 0.0
+                vent = p["vent_v"] * math.exp(-t / p["vent_tau"])
+                dens = p["src_d"] if t < p["jet_frames"] else p["src_d_tail"] * math.exp(-(t - p["jet_frames"]) / p["src_tail_tau"])
+                src = src_jet if t < p["jet_frames"] else src_all
+                jt = jitter[int(t * 3) % 64]
+                if jet > 0.02:
+                    # pulsing, wobbling vent (the score tears open unevenly): no laminar column / clean ring
+                    # leans off the tab toward the near front rim (lean_dir: CAN_Root xy, toward camera-right)
+                    u[0][src_jet] = jet * (1.0 + p["jet_wobble"] * jt[0])
+                    u[1][src_jet] = jet * (p["jet_lean"] * ld[1] + 0.5 * p["jet_wobble"] * jt[1])
+                    u[2][src_jet] = jet * (p["jet_lean"] * ld[0] + 0.5 * p["jet_wobble"] * jt[2])
+                u[0][src_all & ~src_jet] = np.maximum(u[0][src_all & ~src_jet], vent)
+                u[0][src_jet] = np.maximum(u[0][src_jet], vent)
+                if t >= p["jet_frames"]:
+                    # the panel is pushed down hinged at the rivet end: the venting gas is deflected out over
+                    # the wide end of the opening, toward the near rim
+                    u[1][src_all] = vent * p["vent_lean"] * ld[1]
+                    u[2][src_all] = vent * p["vent_lean"] * ld[0]
+                d[src] = np.maximum(d[src], dens)
+                T[src] = np.maximum(T[src], 1.0)
+                for a in range(3):
+                    C[a][src] = C0[a][src]
+            # ---- forces: cold heavy gas sinks; a faint room drift; vorticity confinement keeps the curls
+            u[0] -= dt * p["gravity"] * T * np.minimum(d * p["heavy_k"], 1.0)
+            dvx = p["drift"]
+            for a, dv in zip((2, 1, 0), dvx):
+                if dv:
+                    u[a] += (dv - u[a]) * (1 - math.exp(-dt / 0.5)) * (d > 0.01)
+            if p["vort"] > 0:
+                gw = _grad(u[0], dx); gv = _grad(u[1], dx); gu = _grad(u[2], dx)
+                wx = gw[1] - gv[0]; wy = gu[0] - gw[2]; wz = gv[2] - gu[1]      # curl (x, y, z)
+                mag = np.sqrt(wx * wx + wy * wy + wz * wz)
+                gm = _grad(mag, dx)
+                gl = np.sqrt(gm[0] ** 2 + gm[1] ** 2 + gm[2] ** 2) + 1e-6
+                Nz, Ny, Nx = gm[0] / gl, gm[1] / gl, gm[2] / gl
+                e = p["vort"] * dx * dt * np.minimum(d * 4.0, 1.0)
+                u[2] += e * (Ny * wz - Nz * wy)
+                u[1] += e * (Nz * wx - Nx * wz)
+                u[0] += e * (Nx * wy - Ny * wx)
+            # turbulent mixing / drag: the jet loses momentum within a few cm
+            u *= math.exp(-dt / p["vel_tau"])
+            project()
+            nu = advect_all([u[0], u[1], u[2]])
+            u[0], u[1], u[2] = nu
+            project()
+            d, T, C[0], C[1], C[2] = advect_all([ghost(d), ghost(T), ghost(C[0]), ghost(C[1]), ghost(C[2])])
+            # condensate evaporates as the parcel mixes with warm room air: cold cores persist, warmed edges
+            # fade fast (wispy margins, no fog bath building up on the lid)
+            d *= np.exp(-dt * (1.0 / p["d_tau"] + np.clip(1.0 - T, 0.0, 1.0) / p["mix_tau"]))
+            T *= math.exp(-dt / p["warm_tau"])
+            d[solid] = 0.0; T[solid] = 0.0
+        out_d.append(d.astype(np.float16))
+        out_c.append(np.stack([C[2], C[1], C[0]], -1).astype(np.float16))     # (x, y, z) birth coords
+        if verbose:
+            print(f"CO2 f{f} max d {float(d.max()):.3f} sum {float(d.sum()):.1f} "
+                  f"top z {float(Z[d > 0.05].max()) if (d > 0.05).any() else 0:.4f} ({time.time() - t0:.0f}s)")
+    D = np.stack(out_d); Cc = np.stack(out_c)
+    if path:
+        np.savez_compressed(path, d=D, c=Cc)
+    return dict(p=p, frames=list(range(p["f_start"], p["f_end"] + 1)), d=D, c=Cc)
+
+
+# ------------------------------------------------------------------ Blender side
+def _gn_math(N, L, op, a=None, b=None, c=None):
+    n = N.new("ShaderNodeMath"); n.operation = op
+    for i, v in enumerate((a, b, c)):
+        if v is None:
+            continue
+        if isinstance(v, (int, float)):
+            n.inputs[i].default_value = v
+        else:
+            L(v, n.inputs[i])
+    return n.outputs[0]
+
+
+def add_volume(ctx, sim, name="FX_S3_CO2", density=110.0, color=(0.95, 0.94, 0.93), anisotropy=0.35,
+               wisp_scale=240.0, fine=2, show_from=None, gamma=0.55):
+    """Hidden data mesh (per-frame d / c attributes) + a GN-built volume object parented to CAN_Root."""
+    import bpy
+    p = sim["p"]; frames = sim["frames"]
+    nx, ny, nz, dx = p["nx"], p["ny"], p["nz"], p["dx"]
+    z0 = p["lid_z"] - p["below"] * dx
+    c0 = (p["x0"] + 0.5 * dx, p["y0"] + 0.5 * dx, z0 + 0.5 * dx)                # centre of cell (0, 0, 0)
+    c1 = (c0[0] + (nx - 1) * dx, c0[1] + (ny - 1) * dx, c0[2] + (nz - 1) * dx)
+    n = nx * ny * nz
+    me = bpy.data.meshes.new(name + "_Data")
+    me.vertices.add(n)
+    for i, f in enumerate(frames):
+        a = me.attributes.new(f"d{f}", "FLOAT", "POINT")
+        a.data.foreach_set("value", sim["d"][i].astype(np.float32).ravel())
+        a = me.attributes.new(f"c{f}", "FLOAT_VECTOR", "POINT")
+        a.data.foreach_set("vector", sim["c"][i].astype(np.float32).reshape(-1))
+    data = bpy.data.objects.new(name + "_Data", me); ctx.sc.collection.objects.link(data)
+    data.hide_render = True
+
+    ng = bpy.data.node_groups.new(name + "_GN", "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    N = ng.nodes; L = ng.links.new
+    M = lambda *a: _gn_math(N, L, *a)
+    out = N.new("NodeGroupOutput")
+    oi = N.new("GeometryNodeObjectInfo"); oi.inputs["Object"].default_value = data
+    st = N.new("GeometryNodeInputSceneTime")
+    F = st.outputs["Frame"]
+    f0 = M("MINIMUM", M("MAXIMUM", M("FLOOR", F), frames[0]), frames[-1] - 1)
+    tt = M("MINIMUM", M("MAXIMUM", M("SUBTRACT", F, f0), 0.0), 1.0)
+    f1 = M("ADD", f0, 1.0)
+
+    def name_of2(prefix, fv):
+        vs = N.new("FunctionNodeValueToString"); L(fv, vs.inputs["Value"])
+        sp = N.new("FunctionNodeInputString"); sp.string = prefix
+        js = N.new("GeometryNodeStringJoin")          # multi-input: the LAST linked string comes first
+        L(vs.outputs["String"], js.inputs["Strings"]); L(sp.outputs[0], js.inputs["Strings"])
+        return js
+    # cell index of a coarse voxel (Volume Cube samples exactly at cell centres)
+    pos = N.new("GeometryNodeInputPosition")
+    sep = N.new("ShaderNodeSeparateXYZ"); L(pos.outputs[0], sep.inputs[0])
+    ix = M("ROUND", M("DIVIDE", M("SUBTRACT", sep.outputs[0], c0[0]), dx))
+    iy = M("ROUND", M("DIVIDE", M("SUBTRACT", sep.outputs[1], c0[1]), dx))
+    iz = M("ROUND", M("DIVIDE", M("SUBTRACT", sep.outputs[2], c0[2]), dx))
+    idx_f = M("ADD", ix, M("MULTIPLY", nx, M("ADD", iy, M("MULTIPLY", ny, iz))))
+    fi = N.new("FunctionNodeFloatToInt"); fi.rounding_mode = "ROUND"; L(idx_f, fi.inputs[0])
+    joins = {}
+
+    def sampled(prefix, dtype):
+        vals = []
+        for fv in (f0, f1):
+            js = name_of2(prefix, fv)
+            na = N.new("GeometryNodeInputNamedAttribute"); na.data_type = dtype
+            L(js.outputs[0], na.inputs["Name"])
+            si = N.new("GeometryNodeSampleIndex"); si.data_type = dtype; si.domain = "POINT"
+            L(oi.outputs["Geometry"], si.inputs["Geometry"]); L(na.outputs["Attribute"], si.inputs["Value"])
+            L(fi.outputs[0], si.inputs["Index"])
+            vals.append(si.outputs[0])
+            joins.setdefault(prefix, []).append(js)
+        mx = N.new("ShaderNodeMix"); mx.data_type = "FLOAT" if dtype == "FLOAT" else "VECTOR"
+        L(tt, mx.inputs["Factor"])
+        if dtype == "FLOAT":
+            L(vals[0], mx.inputs[2]); L(vals[1], mx.inputs[3]); return mx.outputs[0]
+        L(vals[0], mx.inputs[4]); L(vals[1], mx.inputs[5]); return mx.outputs[1]
+
+    def cube(field, res, name_):
+        vc = N.new("GeometryNodeVolumeCube"); vc.label = name_
+        vc.inputs["Min"].default_value = c0; vc.inputs["Max"].default_value = c1
+        vc.inputs["Resolution X"].default_value = res[0]; vc.inputs["Resolution Y"].default_value = res[1]
+        vc.inputs["Resolution Z"].default_value = res[2]
+        L(field, vc.inputs["Density"])
+        g = N.new("GeometryNodeGetNamedGrid"); g.data_type = "FLOAT"; g.inputs["Name"].default_value = "density"
+        L(vc.outputs[0], g.inputs["Volume"])
+        return vc, g.outputs["Grid"]
+
+    d_field = sampled("d", "FLOAT")
+    c_field = sampled("c", "FLOAT_VECTOR")
+    cs = N.new("ShaderNodeSeparateXYZ"); L(c_field, cs.inputs[0])
+    res0 = (nx, ny, nz)
+    _, gd = cube(d_field, res0, "coarse d")
+    _, gx = cube(cs.outputs[0], res0, "coarse cx")
+    _, gy = cube(cs.outputs[1], res0, "coarse cy")
+    _, gz = cube(cs.outputs[2], res0, "coarse cz")
+    # fine grid: trilinear density x wisp noise in the advected birth coordinates
+    pos2 = N.new("GeometryNodeInputPosition")
+
+    def samp(g):
+        sg = N.new("GeometryNodeSampleGrid"); sg.data_type = "FLOAT"
+        L(g, sg.inputs["Grid"]); L(pos2.outputs[0], sg.inputs["Position"])
+        return sg.outputs[0]
+    # visual density: d ** gamma. The sim dilutes the cap ~4x within 5 frames (expansion + 1.25 mm advection
+    # diffusion); real condensate veils stay visible while they thin, so the thin end is lifted
+    dd = M("POWER", M("MAXIMUM", samp(gd), 0.0), gamma)
+    cc = N.new("ShaderNodeCombineXYZ")
+    L(samp(gx), cc.inputs[0]); L(samp(gy), cc.inputs[1]); L(samp(gz), cc.inputs[2])
+    nz_ = N.new("ShaderNodeTexNoise"); nz_.noise_dimensions = "4D"
+    nz_.inputs["Scale"].default_value = wisp_scale; nz_.inputs["Detail"].default_value = 1.5
+    nz_.inputs["Roughness"].default_value = 0.55; nz_.inputs["Distortion"].default_value = 0.25
+    L(cc.outputs[0], nz_.inputs["Vector"])
+    L(M("MULTIPLY", F, 0.012), nz_.inputs["W"])              # slow evolution where the gas stalls
+    nz_.name = "Wisp"
+    # dense core keeps body, thin fog tears into veils: threshold rises as the density drops
+    thr = M("SUBTRACT", 0.56, M("MULTIPLY", 0.5, M("MINIMUM", M("MULTIPLY", dd, 3.0), 1.0)))
+    mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"
+    L(nz_.outputs["Fac"], mr.inputs["Value"])
+    L(M("SUBTRACT", thr, 0.12), mr.inputs["From Min"]); L(M("ADD", thr, 0.12), mr.inputs["From Max"])
+    dfine = M("MULTIPLY", M("MULTIPLY", dd, mr.outputs["Result"]), 1.35)
+    resf = tuple(fine * (r - 1) + 1 for r in res0)
+    vcf, _ = cube(dfine, resf, "fine density")
+    sm = N.new("GeometryNodeSetMaterial")
+    L(vcf.outputs[0], sm.inputs["Geometry"]); L(sm.outputs[0], out.inputs[0])
+
+    holder = bpy.data.meshes.new(name)
+    obj = bpy.data.objects.new(name, holder); ctx.sc.collection.objects.link(obj)
+    obj.parent = ctx.can; obj.matrix_parent_inverse.identity()
+    md = obj.modifiers.new("Mist", "NODES"); md.node_group = ng
+    # material
+    m = bpy.data.materials.new(name + "_MAT"); m.use_nodes = True
+    nt = m.node_tree; NN = nt.nodes; LL = nt.links.new
+    NN.remove(NN["Principled BSDF"])
+    pv = NN.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Color"].default_value = (*color, 1); pv.inputs["Anisotropy"].default_value = anisotropy
+    pv.inputs["Absorption Color"].default_value = (1, 1, 1, 1)
+    at = NN.new("ShaderNodeAttribute"); at.attribute_name = "density"
+    mul = NN.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = density
+    mul.name = "DensityScale"
+    LL(at.outputs["Fac"], mul.inputs[0]); LL(mul.outputs[0], pv.inputs["Density"])
+    LL(pv.outputs[0], NN["Material Output"].inputs["Volume"])
+    holder.materials.append(m)
+    sm.inputs["Material"].default_value = m
+    if show_from is not None:
+        for f_, v in ((0, True), (show_from, False)):
+            obj.hide_render = v; obj.keyframe_insert("hide_render", frame=f_)
+    return obj, data
+
+
+def bake_volume(vol, directory, frames, stamp):
+    """Bake the GN volume to OpenVDB (Bake node, disk) once and read it back on every later build.
+
+    Without it Cycles' motion-blur steps re-run the whole field -> grid build 3x per frame (+~10 s/frame).
+    The bake is keyed by `stamp` (sim params + code); a stale or partial bake is rebuilt (~1-2 s / frame)."""
+    import shutil
+    import bpy
+    md = vol.modifiers["Mist"]; ng = md.node_group
+    out = [n for n in ng.nodes if n.bl_idname == "NodeGroupOutput"][0]
+    lk = out.inputs[0].links[0]; src = lk.from_socket
+    bk = ng.nodes.new("GeometryNodeBake"); bk.bake_items.new("GEOMETRY", "Geometry")
+    ng.links.remove(lk); ng.links.new(src, bk.inputs[0]); ng.links.new(bk.outputs[0], out.inputs[0])
+    b = md.bakes[0]
+    b.use_custom_path = True; b.directory = directory
+    b.use_custom_simulation_frame_range = True; b.frame_start = frames[0]; b.frame_end = frames[-1]
+    b.bake_mode = "ANIMATION"; b.bake_target = "DISK"
+    sfile = os.path.join(directory, "STAMP")
+    ok = os.path.exists(sfile) and open(sfile).read().strip() == stamp and all(
+        os.path.exists(os.path.join(directory, "meta", f"{f:05d}_00000.json")) for f in frames)
+    if not ok:
+        if os.path.isdir(directory):
+            shutil.rmtree(directory)
+        os.makedirs(directory, exist_ok=True)
+        sc = bpy.context.scene; keep = sc.frame_current
+        with bpy.context.temp_override(object=vol, active_object=vol, selected_objects=[vol]):
+            bpy.ops.object.geometry_node_bake_single(session_uid=vol.session_uid, modifier_name=md.name,
+                                                     bake_id=b.bake_id)
+        sc.frame_set(keep)
+        with open(sfile, "w") as fh:
+            fh.write(stamp + "\n")
+    return ok
+
+
+def add_mist(ctx, sim_params=None, cache_root=None, **vol_kw):
+    """simulate (cached) -> GN volume -> disk bake (cached). Returns the volume object."""
+    import inspect
+    import bpy
+    root = cache_root or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "cache")
+    os.makedirs(root, exist_ok=True)
+    gi = os.path.join(root, ".gitignore")
+    if not os.path.exists(gi):
+        with open(gi, "w") as fh:
+            fh.write("# simulation / GN bakes, rebuilt automatically by the shot build\n*\n")
+    sim = simulate(sim_params, cache_dir=root, verbose=False)
+    vol, data = add_volume(ctx, sim, **vol_kw)
+    stamp = hashlib.sha1((_key(sim["p"]) + json.dumps({k: v for k, v in vol_kw.items() if k in ("wisp_scale", "fine", "gamma")}, sort_keys=True)
+                          + inspect.getsource(add_volume)).encode()).hexdigest()[:12]
+    keep = {f"s03_co2_{_key(sim['p'])}.npz", f"s03_co2_vdb_{stamp}"}
+    import shutil
+    for fn in os.listdir(root):                       # drop stale sims / bakes of earlier parameter sets
+        if fn.startswith("s03_co2_") and fn not in keep:
+            pth = os.path.join(root, fn)
+            shutil.rmtree(pth) if os.path.isdir(pth) else os.remove(pth)
+    bake_volume(vol, os.path.join(root, f"s03_co2_vdb_{stamp}"), sim["frames"], stamp)
+    # the data mesh is only needed to (re)bake: drop the ~250 MB of per-frame attributes from the scene
+    me = data.data
+    bpy.data.objects.remove(data); bpy.data.meshes.remove(me)
+    return vol

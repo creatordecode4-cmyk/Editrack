@@ -12,6 +12,13 @@ with the camera so the can keeps its approved lighting.  Clean upper-left space 
 Ends with an ice cube drifting toward the can's flank -> shot 7 (shatter).
 
 Builders for citrus slices / ice cubes / droplets live here; shot 7 imports them.
+
+Phase 3 fix item 15 (shot 6 only; s07 still uses build_helix / make_citrus unchanged):
+  - build_helix_sheet(): the helix is a viscous drink SHEET (fx.helix_sheet) with bulbous varicose rims,
+    rim ligaments + pinching tip drops, spray breaking off the rims, entrained bubbles / rim micro-foam,
+    absorption-coloured translucent orange, analytic rig-relative softbox highlights.
+  - citrus: fx.citrus_real slices (oil-gland pores, pith, membranes, juice vesicles, SSS, natural colours)
+    + a hero orange wedge floating beside the can near the focal plane + juice spray off slices / wedge.
 """
 import math
 import random
@@ -21,6 +28,7 @@ import bpy
 from mathutils import Euler, Matrix, Vector
 
 import lib
+from fx import citrus_real as CR
 from shots import s01, s04
 
 SHOT = dict(id=6)
@@ -562,6 +570,108 @@ def build_helix(ctx, s, e, can_root):
     return hroot, main, sec
 
 
+def build_helix_sheet(ctx, s, e, can_root):
+    """Fix item 15 variant of build_helix (shot 6 only; s07 keeps build_helix): the same two pours on the
+    same helix paths and growth timing, but as viscous liquid SHEETS with bulbous varicose rims, rim
+    ligaments with pinching tip drops, spray breaking off the rims, entrained bubbles / rim micro-foam,
+    translucent absorption-coloured drink (fx.helix_sheet)."""
+    from fx import helix_sheet as HS
+    from fx import liquid_surf as LS
+    hroot = new_empty("FX_S6_HelixRoot"); child(hroot, can_root)
+    for f, deg in ((s, 0.0), (s + 60, -35.0), (e, -95.0)):
+        hroot.rotation_euler = (0, 0, math.radians(deg)); hroot.keyframe_insert("rotation_euler", frame=f)
+    lib.set_interp(hroot, "LINEAR")
+    liq = HS.mat_sheet_drink("MAT_S6_Sheet", frames=(s, e))
+    rnd = random.Random(4)
+    ph = [rnd.uniform(0, 6.28) for _ in range(12)]
+    TAU = 2 * math.pi
+
+    # ---- main pour: round stream at the opening fans out into a ~17 mm sheet with rims
+    c1 = helix_points(2400, 2.1, 0.0110, 0.051, 0.1325, -0.012, phase_deg=0.0, seed=2)
+
+    def spread(u):
+        return smooth(0.0, 0.13, u)
+
+    def w1(u, sm):
+        W = 0.0034 + (0.0086 - 0.0034) * spread(u)
+        W *= 1.0 + spread(u) * (0.20 * math.sin(TAU * sm / 0.115 + ph[0]) + 0.09 * math.sin(TAU * sm / 0.047 + ph[1]))
+        return W * (1.0 - 0.30 * smooth(0.86, 1.0, u))
+
+    def t1(u, sm):
+        return (0.0030 * (1 - spread(u)) + 0.0015 * spread(u)) * (1.0 + 0.25 * math.sin(TAU * sm / 0.075 + ph[2]))
+
+    def r1(u, sm):
+        base = 0.0017
+        vl = 0.00150 * (1 + 0.24 * math.sin(TAU * sm / 0.0105 + ph[3]) + 0.12 * math.sin(TAU * sm / 0.031 + ph[4]))
+        vr = 0.00140 * (1 + 0.24 * math.sin(TAU * sm / 0.0118 + ph[5]) + 0.12 * math.sin(TAU * sm / 0.027 + ph[6]))
+        k = spread(u)
+        return base + (vl - base) * k, base + (vr - base) * k
+
+    def tw1(u, sm):
+        return spread(u) * (0.55 * math.sin(TAU * sm / 0.23 + ph[7]) + 0.22 * math.sin(TAU * sm / 0.081 + ph[8]))
+
+    fr_rnd = random.Random(9)
+    fingers = []
+    for side in (-1, 1):
+        u = fr_rnd.uniform(0.10, 0.16)
+        while u < 0.985:
+            fingers.append((u, side, fr_rnd.uniform(0.0025, 0.0068), fr_rnd.uniform(-0.45, 0.45)))
+            u += fr_rnd.uniform(0.045, 0.10) * (0.6 if u > 0.8 else 1.0)
+    main, info1 = HS.sheet_mesh("FX_S6_Helix", c1, 1000, w1, t1, r1, tw1, fingers=fingers, seed=3)
+    lib.link(main, liq); child(main, hroot)
+    md, sid, eid = HS.sheet_gn(main, info1["L"], tail=0.012, head=0.014, blob=0.28)
+    fc1 = HS.key_window(main, md, sid, eid, [(s, 0.0), (s + 90, 0.0), (e, 0.12)],
+                        [(s, 0.21), (s + 22, 0.52), (s + 70, 0.86), (e, 1.0)])
+
+    # ---- thin second strand: a narrow sheet that necks into beads (Rayleigh-Plateau) toward its tail
+    c2 = helix_points(2400, 1.6, 0.0105, 0.062, 0.1330, 0.010, phase_deg=40.0, rise=0.036, wav=0.006, seed=5)
+
+    def w2(u, sm):
+        return (0.0016 + 0.0016 * smooth(0.0, 0.2, u)) * (1.0 + 0.15 * math.sin(TAU * sm / 0.06 + ph[9]))
+
+    def t2(u, sm):
+        return 0.0010 + 0.0010 * (1 - smooth(0.0, 0.2, u))
+
+    def r2(u, sm):
+        bead = 1.0 + 0.38 * math.sin(TAU * sm / 0.0075 + ph[10]) * smooth(0.25, 0.9, u)
+        return 0.00105 * bead, 0.00100 * (1.0 + 0.38 * math.sin(TAU * sm / 0.0082 + ph[11]) * smooth(0.25, 0.9, u))
+
+    def tw2(u, sm):
+        return 0.9 * math.sin(TAU * sm / 0.15 + ph[3])
+
+    fingers2 = [(fr_rnd.uniform(0.3, 0.97), fr_rnd.choice((-1, 1)), fr_rnd.uniform(0.002, 0.004),
+                 fr_rnd.uniform(-0.4, 0.4)) for _ in range(9)]
+    sec, info2 = HS.sheet_mesh("FX_S6_Helix2", c2, 800, w2, t2, r2, tw2, fingers=fingers2, seed=6, n_top=16)
+    lib.link(sec, liq); child(sec, hroot)
+    md2, sid2, eid2 = HS.sheet_gn(sec, info2["L"], tail=0.008, head=0.006, blob=0.35, wob_w=0.12, wob_t=0.25)
+    fc2 = HS.key_window(sec, md2, sid2, eid2, [(s, 0.0), (s + 80, 0.0), (e, 0.25)],
+                        [(s, 0.0), (s + 14, 0.0), (s + 50, 0.55), (s + 110, 0.92), (e, 1.0)])
+
+    # ---- breakup: drops / short ligaments pinch off the rim fingers once the head has passed, plus a few
+    # bigger globs shed by the sheet (drift slowly outward)
+    drop_mat = LS.mat_drop("MAT_S6_SheetDrops", tint=(1.0, 0.90, 0.72), absorb=(1.0, 0.62, 0.06), density=800.0,
+                           emit=(1.0, 0.45, 0.07), emit_strength=0.15)
+    grnd = random.Random(12)
+    globs = []
+    pts = info1["pts"]
+    for k in range(12):
+        u = grnd.uniform(0.15, 0.95)
+        fh = HS.head_frame(fc1["end"], u, s, e)
+        if fh is None:
+            continue
+        p = pts[int(u * (len(pts) - 1))]
+        rad = Vector((p.x, p.y, 0)).normalized()
+        d = (rad + Vector((0, 0, grnd.uniform(-0.4, 0.4)))).normalized()
+        globs.append(dict(p=p + d * 0.004, v=d * grnd.uniform(0.00008, 0.00022), t0=fh + grnd.uniform(4, 30),
+                          r=grnd.uniform(0.0012, 0.0024), fl=grnd.uniform(0.8, 1.0), roll=grnd.uniform(0, 6.28)))
+    sp1, _ = HS.spray("FX_S6_SheetSpray", info1["tips"], fc1["end"], s, e, drop_mat, grnd, extra=globs)
+    sp2, _ = HS.spray("FX_S6_SheetSpray2", info2["tips"], fc2["end"], s, e, drop_mat, grnd, per_tip=(1, 2),
+                      size=(0.0004, 0.0010))
+    for o in (sp1, sp2):
+        child(o, hroot)
+    return hroot, main, sec
+
+
 # =============================================================== shot 6
 def can_center_path(f, s):
     """World position of the can's base (origin). Rises in from below, decelerates into float."""
@@ -641,8 +751,8 @@ def build(ctx):
     foc = new_empty("CAM_S6_Focus"); child(foc, can); foc.location = (0, 0, lib.CAN_H * 0.55)
     cam.data.dof.focus_object = foc
 
-    # ---- liquid helix
-    build_helix(ctx, s, e, can)
+    # ---- liquid helix (fix item 15: viscous sheet with rims, ligaments, spray, bubbles)
+    build_helix_sheet(ctx, s, e, can)
 
     # ---- floating ice, citrus, droplets (world space around the hang point, slow drift + turn)
     C0 = Vector((0, 0, Z0 + lib.CAN_H / 2))
@@ -663,13 +773,14 @@ def build(ctx):
             sz = (0.026 * scl, 0.024 * scl, 0.022 * scl)
             o = make_ice_cube(f"FX_S6_Ice{k:02d}", sz, seed=k)
         else:
-            o = make_citrus(f"FX_S6_{kind.title()}{k:02d}", kind, seed=k)
+            o = CR.make_citrus_real(f"FX_S6_{kind.title()}{k:02d}", kind, seed=k)
             o.scale = (scl, scl, scl)
         floaters.append((o, p0, kind))
     # the shot-7 cube: drifts in toward the can's flank at the end
     o = make_ice_cube("FX_S6_IceHero", (0.027, 0.025, 0.023), seed=77)
     floaters.append((o, None, "hero"))
 
+    spray_src = []
     for o, p0, kind in floaters:
         ax = random_axis(rnd)
         w = math.radians(rnd.uniform(0.35, 0.9)) * (1 if rnd.random() < 0.5 else -1)
@@ -683,7 +794,8 @@ def build(ctx):
             drift += (p0 - C0).normalized() * 0.00010            # still expanding from the boom
         prev = None
         sc_ = o.scale.copy()
-        for f in range(s, e + 1, 3):
+
+        def M_of(f, kind=kind, p0=p0, drift=drift, w=w, ax=ax, e0=e0, sc_=sc_):
             t = f - s
             if kind == "hero":
                 tt = (f - s) / (e - s)
@@ -695,9 +807,36 @@ def build(ctx):
             else:
                 p = p0 + drift * t
             R = Matrix.Rotation(w * t, 4, ax) @ e0.to_matrix().to_4x4()
-            M = Matrix.Translation(p) @ R @ Matrix.Diagonal((*sc_, 1.0))
-            prev = key_matrix(o, f, M, prev)
+            return Matrix.Translation(p) @ R @ Matrix.Diagonal((*sc_, 1.0))
+        for f in range(s, e + 1, 3):
+            prev = key_matrix(o, f, M_of(f), prev)
         lib.set_interp(o, "LINEAR")
+        if kind in ("orange", "lemon"):
+            spray_src.append((M_of, (0.031 if kind == "orange" else 0.025) * sc_.x))
+    # hero orange wedge (fix item 15): floats beside the can near the focal plane (camera-relative path, like
+    # the hero cube), so the real citrus build (peel pores, pith, vesicles, subsurface) reads sharp; own RNG
+    WR, WA = 0.027, 58.0
+    wedge = CR.make_wedge_real("FX_S6_WedgeHero", "orange", seed=5, R=WR, alpha_deg=WA)
+    # lying like a smile (fruit axis horizontal, straight edge up), first cut face toward the lens, then it
+    # tumbles forward about the camera's horizontal axis and shows its pored peel
+    w_base = Matrix.Rotation(math.radians(14.0), 4, "Z") @ Matrix.Rotation(math.radians(90.0), 4, "Y")
+
+    def M_wedge(f):
+        tt = (f - s) / (e - s)
+        az = az_of(min(f, e - 1))
+        rgt = Vector((math.cos(az), math.sin(az), 0.0))
+        tow = Vector((math.sin(az), -math.cos(az), 0.0))
+        p = centers[f] - rgt * (0.118 + 0.016 * tt) + Vector((0, 0, -0.070 + 0.018 * tt)) + tow * 0.012
+        R = (Matrix.Rotation(az, 4, "Z") @ Matrix.Rotation(math.radians(-10.0 - 70.0 * tt), 4, "X")
+             @ Matrix.Rotation(math.radians(8.0 * math.sin(3.0 * tt)), 4, "Z") @ w_base)
+        return Matrix.Translation(p) @ R
+    prev = None
+    for f in range(s, e + 1, 2):
+        prev = key_matrix(wedge, f, M_wedge(f), prev)
+    lib.set_interp(wedge, "LINEAR")
+    spray_src.append((M_wedge, WR, CR.wedge_emitter(WR, WA), 22))
+    # juice spray flung off the slices / wedge (fix item 15)
+    CR.juice_spray("FX_S6_JuiceSpray", spray_src, s, e, random.Random(31))
 
     # fine floating droplets (sparkle + scale cues)
     wmat = s01.mat_water_drop("MAT_S6_Drops")

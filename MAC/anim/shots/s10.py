@@ -14,9 +14,10 @@ import random
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import lib
+from fx import wet_stone
 from shots import s04
 from shots.s01 import add_condensation, add_glint_light, mat_water_drop, world_glow, world_transmission_taupe
 
@@ -27,6 +28,13 @@ POD_R = 0.085            # podium radius
 FILM_R = 0.0815          # wet film radius on the podium top
 FILM_T = 0.0006          # wet film thickness
 IMPACT_F = 1233          # landing frame (beat 62 after the drop at f361)
+POD_BEVEL = 0.0035       # rounded top edge of the podium
+FILM_SKY = (0.50, 0.14, 9.0, (1.0, 0.92, 0.84))   # high soft panel only ripple-crest faces reflect (wet_stone)
+# reflection-only softbox strips in the polished stone (analytic, noise-free; fx/wet_stone._strip_reflection):
+# direction = podium -> softbox (world); width = Gaussian half-width in tangent units (no plateau, no hard edge);
+# the boxes have a feathered lower edge, so each strip is brightest at the top of the column and fades down.
+STONE_BOXES = [dict(kind="strip", direction=(-0.80, -0.50, 0.10), width=0.26, radiance=9.0, color=(1.0, 0.95, 0.90)),
+               dict(kind="strip", direction=(0.88, -0.30, 0.10), width=0.18, radiance=6.0, color=(1.0, 0.90, 0.82))]
 
 
 # ---------------------------------------------------------------- shared set helpers (shots 10-13)
@@ -83,26 +91,37 @@ def polar_disc(name, radius, rings=110, segs=160):
 
 
 def build_podium(ctx, film=True, lift_lights=True, name="SET_Podium"):
-    """Pearl podium at the origin (can stands on top at z=POD_H), optional wet water film.
-    Lifts the studio light rig by POD_H so the can keeps the approved hero lighting."""
-    bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=POD_R, depth=POD_H, location=(0, 0, POD_H / 2))
+    """Polished pale-stone podium at the origin (can stands on top at z=POD_H), optional wet top
+    (fix item 19, fx/wet_stone.py): pearl marble under a mirror clear coat, an irregular puddle with a
+    rounded meniscus edge, spill points running down the side (wet runs + hanging drops), beads on the
+    lip, and a contact meniscus round the can base. Film / beads are parented to the podium so they turn
+    with it in shot 11. Lifts the studio light rig by POD_H so the can keeps the approved hero lighting."""
+    bpy.ops.mesh.primitive_cylinder_add(vertices=192, radius=POD_R, depth=POD_H, location=(0, 0, POD_H / 2))
     pod = bpy.context.active_object; pod.name = name
-    bv = pod.modifiers.new("bevel", "BEVEL"); bv.width = 0.0035; bv.segments = 4; bv.limit_method = "ANGLE"
+    bv = pod.modifiers.new("bevel", "BEVEL"); bv.width = POD_BEVEL; bv.segments = 6; bv.limit_method = "ANGLE"
     pod.data.shade_smooth()
     try:
         pod.modifiers.new("wn", "WEIGHTED_NORMAL").keep_sharp = True
     except Exception:
         pass
-    lib.link(pod, mat_pearl())
-    out = dict(podium=pod, film=None)
+    lay = wet_stone.wet_layout(POD_R, POD_H, FILM_R, POD_BEVEL)
+    top_img, side_img = wet_stone.bake_masks(lay, name)
+    lib.link(pod, wet_stone.mat_polished_stone("MAT_Podium_Stone", lay, top_img, side_img, boxes=STONE_BOXES))
+    out = dict(podium=pod, film=None, layout=lay)
     if film:
-        fo = bpy.data.objects.new(name + "_WetFilm", polar_disc(name + "_WetFilm", FILM_R))
+        fo = bpy.data.objects.new(name + "_WetFilm", polar_disc(name + "_WetFilm", FILM_R, rings=150))
         ctx.sc.collection.objects.link(fo)
         fo.location = (0, 0, POD_H + FILM_T + 0.00005)
-        wm = mat_water_drop("MAT_Podium_Film")
+        wet_stone.shape_film(fo, lay, FILM_T)
+        wm = wet_stone.mat_wet_film("MAT_Podium_Film", sky=FILM_SKY)
         lib.link(fo, wm)
         fo.visible_shadow = False
+        fo.parent = pod; fo.matrix_parent_inverse = Matrix.Translation((0, 0, -POD_H / 2))
         out["film"] = fo
+        out["beads"] = wet_stone.add_beads(ctx, pod, lay, name + "_Beads")
+        # the contact fillet itself stays a clean bright water line (no contact darkening on it)
+        men_m = wet_stone.mat_wet_film("MAT_Podium_Meniscus", contact=None, near=None)
+        out["meniscus"] = wet_stone.add_meniscus(ctx, POD_H + 0.0005, 0.0216, men_m, name=name + "_Meniscus")
     if lift_lights:
         for o in ctx.lights + [bpy.data.objects["SET_Card_Overhead"]]:
             o.location.z += POD_H
@@ -115,13 +134,20 @@ def add_film_solidify(film):
     return s
 
 
-def add_ripple(film, frame, height, speed, narrow=320.0, width=0.014, falloff=0.16, name="ripple"):
-    """One expanding ring crest (Wave modifier) on the polar film, born at `frame` under the can."""
+def add_ripple(film, frame, height, speed, narrow=320.0, width=0.014, falloff=0.16, name="ripple", r_start=0.0,
+               ramp=2):
+    """One expanding ring crest (Wave modifier) on the polar film, born at `frame`. r_start > 0: the crest is
+    born AT that radius (the can's rim) instead of the centre: the wave clock is shifted back by r_start/speed
+    and its height keyed 0 -> full over `ramp` frames from `frame`, so nothing moves before the impact."""
     w = film.modifiers.new(name, "WAVE")
-    w.time_offset = frame; w.speed = speed; w.height = height
+    w.time_offset = frame - (r_start / speed if r_start else 0.0); w.speed = speed; w.height = height
     w.narrowness = narrow; w.width = width; w.falloff_radius = falloff
     w.use_cyclic = False; w.use_normal = False
     w.start_position_x = 0.0; w.start_position_y = 0.0
+    if r_start:
+        dp = f'modifiers["{name}"].height'
+        for f, v in ((frame - 1, 0.0), (frame, 0.0), (frame + ramp, height)):
+            w.height = v; film.keyframe_insert(dp, frame=f)
     return w
 
 
@@ -152,6 +178,26 @@ def add_ripple_ring(ctx, f0, speed, r0, r1, b0=0.0011, kz=0.45, z=None, mat=None
     lib.set_interp(o, "LINEAR"); lib.set_interp(cu, "LINEAR")
     lib.show_between(o, f0, f0 + T + 1)
     return o
+
+
+def _ripple_weights(film, th_low, seed=12):
+    """Vertex group scaling the Wave crests along theta: a real impact ripple is not an even ring. Stronger on
+    the side of the stand ring that touched down first (th_low), with a slow irregular variation (0.45-1)."""
+    me = film.data
+    co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    th = np.arctan2(co[:, 1], co[:, 0])
+    rnd = random.Random(seed)
+    v = sum(rnd.uniform(0.4, 1.0) / k * np.sin(k * th + rnd.uniform(0, 6.283)) for k in (2, 3, 5, 7))
+    v = (v - v.min()) / max(1e-6, v.max() - v.min())
+    w = np.clip(0.45 + 0.35 * v + 0.20 * (0.5 + 0.5 * np.cos(th - th_low)), 0.0, 1.0)
+    vg = film.vertex_groups.new(name="ripple_w")
+    for i, wi in enumerate(w.tolist()):
+        vg.add([i], wi, "REPLACE")
+    for md in film.modifiers:
+        if md.type == "WAVE":
+            md.vertex_group = "ripple_w"
+    return vg
 
 
 def cam_shake_rig(ctx, cam, aim):
@@ -205,27 +251,24 @@ def build(ctx):
     set_ = build_podium(ctx)
     film = set_["film"]
 
-    # ripple rings: crest born under the can at impact, races to the podium edge (~1 s)
-    add_ripple(film, IMPACT_F, height=0.0016, speed=0.0030, narrow=210.0, name="ripple_A")
-    add_ripple(film, IMPACT_F + 6, height=0.0010, speed=0.0026, narrow=260.0, name="ripple_B")
-    add_ripple(film, IMPACT_F + 13, height=0.0006, speed=0.0022, narrow=320.0, name="ripple_C")
+    # ripple: the impact shows as moving distortion of the mirror (broad crests that bend the reflected set and
+    # can base), not as drawn lines. Crest height / narrowness give a ~8 mm wide swell; thin transmissive water
+    # tori ride the first two crests (no kicker on them, so they refract instead of glowing white).
+    r_rim = lib.CAN_R + 0.001                  # crests are born at the can's rim on the impact frame
+    add_ripple(film, IMPACT_F, height=0.0030, speed=0.0030, narrow=120.0, width=0.022, name="ripple_A", r_start=r_rim)
+    add_ripple(film, IMPACT_F + 5, height=0.0018, speed=0.0026, narrow=150.0, width=0.018, name="ripple_B",
+               r_start=r_rim)                  # rebound landing
+    add_ripple(film, IMPACT_F + 13, height=0.0008, speed=0.0022, narrow=200.0, width=0.014, name="ripple_C",
+               r_start=r_rim)
+    _ripple_weights(film, math.atan2(-0.6, -0.8))
     add_film_solidify(film)
     ring_mat = mat_water_drop("MAT_S10_Ring")
     rings = [None, None]
-    rings[0] = add_ripple_ring(ctx, IMPACT_F, 0.0030, lib.CAN_R + 0.001, FILM_R - 0.002, b0=0.0013, mat=ring_mat, name="FX_S10_RingA")
-    rings[1] = add_ripple_ring(ctx, IMPACT_F + 6, 0.0026, lib.CAN_R + 0.001, FILM_R - 0.002, b0=0.0009, mat=ring_mat, name="FX_S10_RingB")
+    rings[0] = add_ripple_ring(ctx, IMPACT_F, 0.0030, lib.CAN_R + 0.001, FILM_R - 0.002, b0=0.0006, mat=ring_mat, name="FX_S10_RingA")
+    rings[1] = add_ripple_ring(ctx, IMPACT_F + 5, 0.0026, lib.CAN_R + 0.001, FILM_R - 0.002, b0=0.0004, mat=ring_mat, name="FX_S10_RingB")
 
-    # back kicker that only the water sees: crests of the ripple rings catch a bright line
-    ld = bpy.data.lights.new("LGT_S10_RippleKick", "AREA"); ld.shape = "RECTANGLE"
-    ld.size = 0.40; ld.size_y = 0.06; ld.energy = 9.0; ld.color = (1.0, 0.88, 0.78)
-    kick = bpy.data.objects.new("LGT_S10_RippleKick", ld); sc.collection.objects.link(kick)
-    kick.location = (0.0, 0.30, POD_H + 0.10)
-    kick.rotation_euler = (Vector((0, 0, POD_H)) - kick.location).to_track_quat("-Z", "Y").to_euler()
-    kick.visible_camera = False
-    col = bpy.data.collections.new("LGT_S10_RippleKick_Receivers")
-    for o in rings + [film]:
-        col.objects.link(o)
-    kick.light_linking.receiver_collection = col
+    # (no physical kicker light any more: the crests catch the analytic overhead panel of the film shader,
+    #  wet_stone.mat_wet_film(sky=FILM_SKY), which is soft and noise-free at 8 spp)
 
     # the can is wet (it just surfed out of the wave in shot 9)
     can_condensation(ctx, seed=23, density=0.55, trails=10, name="FX_S10_Wet")
@@ -243,31 +286,73 @@ def build(ctx):
     v0, vB = 0.0026, 0.0042                    # slow-mo speed eases 2.6 -> 4.2 mm/frame (gravity, slowed)
     zB = zA - (fB - s) * (v0 + 0.5 * (vB - v0))
     v1 = 2 * (zB - POD_H) / RAMP - vB          # impact speed (constant accel over the ramp)
-    for f in range(s, IMPACT_F + 1):
+    g = (v1 - vB) / RAMP                       # the shot's (slow-mo) gravity, m/frame^2: the bounce obeys it too
+    TILT0 = math.radians(1.6)                  # residual lean at touchdown: one side of the stand ring lands first
+    RING = 0.0207                              # stand-ring radius (contact pivot), from the can base profile
+
+    def lean(f):
+        """Lean angle (rad) about the fall's tilt axis: residual tilt eases to TILT0 at touchdown, then a
+        damped rock on the stand ring (the full can's slosh kills it in ~1 s)."""
+        if f <= IMPACT_F:
+            u = (f - s) / (IMPACT_F - s)
+            return TILT0 + (math.radians(5.0) - TILT0) * (1 - u) ** 1.6
+        t = f - IMPACT_F
+        return TILT0 * math.cos(2 * math.pi * t / 8.0) * math.exp(-t / 5.5)
+
+    # restitution hops after the slam (e = 0.25 then 0.25): hop 1 ~5 mm / ~4.6 frames, hop 2 sub-mm
+    E_REST = 0.25
+    hops = []; tc = float(IMPACT_F); vv = v1
+    for _ in range(2):
+        vv *= E_REST; T = 2 * vv / g
+        hops.append((tc, vv, T)); tc += T
+    SETTLE_F = tc                              # final touchdown (fractional frame)
+
+    def height(f):
+        """Base height above the podium top (m) at (fractional) frame f."""
         if f <= fB:
             u = (f - s) / (fB - s)
-            d = (fB - s) * (v0 * u + 0.5 * (vB - v0) * u * u)
-            z = zA - d
-        else:
+            return zA - (fB - s) * (v0 * u + 0.5 * (vB - v0) * u * u) - POD_H
+        if f <= IMPACT_F:
             t = f - fB
-            z = zB - (vB * t + 0.5 * (v1 - vB) / RAMP * t * t)
-        u = (f - s) / (IMPACT_F - s)
-        tilt = math.radians(5.0) * (1 - u) ** 1.6
+            return zB - (vB * t + 0.5 * g * t * t) - POD_H
+        for t0, vv_, T in hops:
+            if t0 <= f < t0 + T:
+                t = f - t0
+                return vv_ * t - 0.5 * g * t * t
+        return 0.0
+
+    for f in range(s, IMPACT_F + 30):
+        L_ = lean(f)
+        u = min(1.0, (f - s) / (IMPACT_F - s))
         spin = rz0 - math.radians(70.0) * (1 - u) ** 2
-        can.location = (0.0, 0.0, max(POD_H, z) + R * math.sin(tilt))
-        can.rotation_euler = (tilt * 0.6, -tilt * 0.8, spin)
+        can.location = (0.0, 0.0, POD_H + max(0.0, height(f)) + RING * math.sin(abs(L_)))
+        can.rotation_euler = (L_ * 0.6, -L_ * 0.8, spin)
         can.keyframe_insert("location", frame=f); can.keyframe_insert("rotation_euler", frame=f)
-    # ---- thud: rigid micro-bounce + damped rock on the rim (no squash), contact-corrected
-    for f in range(IMPACT_F + 1, IMPACT_F + 34):
-        t = f - IMPACT_F
-        bounce = 0.0016 * abs(math.sin(math.pi * t / 5.0)) * math.exp(-t / 3.0) if t < 10 else 0.0
-        rock = math.radians(0.9) * math.sin(2 * math.pi * t / 7.5) * math.exp(-t / 6.0)
-        can.location = (0.0, 0.0, POD_H + bounce + R * abs(math.sin(rock)))
-        can.rotation_euler = (rock, rock * 0.35, rz0)
-        can.keyframe_insert("location", frame=f); can.keyframe_insert("rotation_euler", frame=f)
+    # sub-frame peaks of the hops (motion blur / no clipped arc)
+    for t0, vv_, T in hops[:1]:
+        fp = t0 + T / 2
+        L_ = lean(fp)
+        can.location = (0.0, 0.0, POD_H + height(fp) + RING * math.sin(abs(L_)))
+        can.keyframe_insert("location", frame=fp)
     can.location = (0, 0, POD_H); can.rotation_euler = (0, 0, rz0)
     can.keyframe_insert("location", frame=e - 1); can.keyframe_insert("rotation_euler", frame=e - 1)
     lib.set_interp(can, "LINEAR")
+    print(f"S10 bounce: v1={v1*1000:.1f} mm/f g={g*1000:.2f} mm/f2 hop1 h={hops[0][1]**2/(2*g)*1000:.1f} mm "
+          f"T={hops[0][2]:.1f} f, settle f{SETTLE_F:.1f}")
+
+    # contact meniscus: only while the can stands in the puddle (forms on the final touchdown)
+    men = set_["meniscus"]
+    for f, sc_, hide in ((s, 0.6, True), (math.ceil(SETTLE_F), 0.7, False), (math.ceil(SETTLE_F) + 3, 1.0, False)):
+        men.hide_render = hide; men.keyframe_insert("hide_render", frame=f)
+        men.scale = (1.0, 1.0, 0.75 * sc_); men.keyframe_insert("scale", frame=f)
+    lib.set_interp(men, "CONSTANT", "hide_render")
+    # contact occlusion in the stone follows the can height (none while it hangs above the podium)
+    # (stone base colour + the contact line in the water mirror, wet_stone.mat_wet_film)
+    for mat in (set_["podium"].active_material, film.active_material):
+        cao = mat.node_tree.nodes["ContactAO"].outputs[0]
+        for f in range(s, IMPACT_F + 12):
+            cao.default_value = math.exp(-max(0.0, height(f)) / 0.003)
+            cao.keyframe_insert("default_value", frame=f)
 
     # ---- crown of droplets kicked off the wet film at the base
     water = mat_water_drop("MAT_S10_Drop")
@@ -310,6 +395,7 @@ def build(ctx):
 
     # ---- peach light sweep wrapping around the landed can
     # (podium not a receiver: at 16 W it flooded the podium front peach around f1270)
+    # (wet film not a receiver either: its mirror drew the strip as flat white bars beside the can, f1251-1280)
     add_light_sweep(ctx, IMPACT_F + 18, e - 25, -125, 125, energy=12.0,
-                    receivers=[ctx.body, film])
+                    receivers=[ctx.body])
     add_glint_light(ctx, "LGT_S10_Glint", (-0.16, -0.22, POD_H + 0.20), (0, 0, POD_H + 0.06), energy=1.0, size=0.03)

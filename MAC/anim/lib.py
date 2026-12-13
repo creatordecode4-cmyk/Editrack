@@ -68,6 +68,7 @@ def open_base():
     if bd:
         bd.hide_render = True; bd.hide_viewport = True
     _world_light_look(sc)
+    _tab_geometry()                                        # real 202-end stay-on tab (shape/size/rivet)
     _tab_metal()                                           # ring-pull = brushed anodised aluminium
     fl = bpy.data.objects["SET_Floor"]
     fl.scale = (12, 12, 1)                                 # 48 m glossy table, horizon falls into world
@@ -103,6 +104,163 @@ def _world_light_look(sc):
 # read as pink plastic under PBR Neutral. Real tabs are stamped aluminium sheet: fully metallic, linear
 # grain along the tab's long axis, a thin clear anodic layer that tints the reflection a soft peach.
 TAB_TINT = (0.70, 0.40, 0.27)      # linear F0 ~ sRGB (218,170,143): #F2A27F hue, sat ~0.35, a touch darker so it reads metal
+
+
+def _tab_geometry():
+    """Rebuild the ring-pull as a real 202-end stay-on tab (phase 3, shot 1 fix item 11).
+
+    Only the curve/mesh DATA changes: CAN_Tab / CAN_Tab_Hem / CAN_Rivet keep their names, pivots, locations,
+    rotations, parents and material slots (the tab still levers about its origin; shots 3-13 animate it
+    unchanged). Tab-local metres, rivet centre (0, 0.001), nose toward -Y (over the score), finger end +Y.
+      * 20.2 mm long x 12.0 mm wide (rivet 5.4 mm from the nose), nose 8.2 mm wide: 202-end SOT proportion
+      * 0.30 mm sheet (was 0.44) with a 0.44 mm round curl rolled under the outer edge and the finger hole
+      * wide D-shaped finger hole 8.8 x 7.2 mm (was an 8.8 mm circle), flat web toward the rivet
+      * U-shaped hinge lance around the rivet island, open toward the finger hole (what lets a real tab lever)
+      * low embossed stiffening bead around the nose half
+      * rivet = staked button 3.0 mm with a rolled lip and a coined dimple (was a squashed sphere)."""
+    import numpy as np
+    tab = bpy.data.objects.get("CAN_Tab")
+    hem = bpy.data.objects.get("CAN_Tab_Hem")
+    if tab is None or tab.type != "CURVE":
+        return
+
+    def smooth(t):
+        return t * t * (3 - 2 * t)
+
+    def outline(n_arc=56, n_side=24):
+        pts = []
+        cy0, a0 = -0.0003, 0.0041                        # nose arc (tip y -0.0044)
+        cy1, a1 = 0.0098, 0.0060                         # finger-end arc (end y +0.0158)
+        for i in range(n_arc):                           # nose: left -> tip -> right
+            ph = math.pi + math.pi * i / n_arc
+            pts.append((a0 * math.cos(ph), cy0 + a0 * math.sin(ph)))
+        for i in range(n_side):                          # right flank, flaring
+            t = i / n_side
+            pts.append((a0 + (a1 - a0) * smooth(t), cy0 + (cy1 - cy0) * t))
+        for i in range(n_arc):                           # finger end: right -> top -> left
+            ph = math.pi * i / n_arc
+            pts.append((a1 * math.cos(ph), cy1 + a1 * math.sin(ph)))
+        for i in range(n_side):                          # left flank
+            t = i / n_side
+            pts.append((-(a1 + (a0 - a1) * smooth(t)), cy1 + (cy0 - cy1) * t))
+        return pts
+
+    def finger_hole(n=96, cx=0.0, cy=0.0098, ax=0.0044, ay=0.0038, y_web=0.0063, k=0.00035):
+        pts = []
+        for i in range(n):
+            th = 2 * math.pi * i / n
+            c, s = math.cos(th), math.sin(th)
+            re = 1.0 / math.sqrt((c / ax) ** 2 + (s / ay) ** 2)
+            d = (cy - y_web) / -s if s < -1e-6 else 1.0
+            r = -k * math.log(math.exp(-re / k) + math.exp(-d / k))     # soft-min: rounded D corners
+            pts.append((cx + r * c, cy + r * s))
+        return pts
+
+    def circle(cx, cy, r, n):
+        return [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+    def offset(pts, d):
+        """Offset a closed CCW polyline by d (+ = outward)."""
+        P = np.array(pts); n = len(P)
+        T = np.roll(P, -1, 0) - np.roll(P, 1, 0)
+        T /= np.linalg.norm(T, axis=1)[:, None]
+        Nn = np.stack([T[:, 1], -T[:, 0]], 1)
+        return [tuple(p) for p in P + Nn * d]
+
+    def slit(cx=0.0, cy=0.001, R=0.0023, w=0.00022, a0=160.0, a1=380.0, leg=0.0008, n=44):
+        """Closed thin loop around a U-shaped centre line (round caps)."""
+        cl = [(cx + R * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+               cy + R * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+        e0, e1 = cl[0], cl[-1]
+        cl = [(e0[0], e0[1] + leg * (1 - j / 4)) for j in range(4)] + cl + [(e1[0], e1[1] + leg * j / 4) for j in range(1, 5)]
+        P = np.array(cl)
+        T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
+        Nn = np.stack([T[:, 1], -T[:, 0]], 1)
+        h = w / 2
+        right = P + Nn * h; left = P - Nn * h
+        loop = [tuple(p) for p in right]
+        t_end = T[-1]; n_end = Nn[-1]
+        for j in range(1, 8):                                    # cap at the end
+            a = math.pi * j / 8
+            v = n_end * math.cos(a) + t_end * math.sin(a)
+            loop.append(tuple(P[-1] + v * h))
+        loop += [tuple(p) for p in left[::-1]]
+        t0 = -T[0]; n0 = -Nn[0]
+        for j in range(1, 8):
+            a = math.pi * j / 8
+            v = n0 * math.cos(a) + t0 * math.sin(a)
+            loop.append(tuple(P[0] + v * h))
+        return loop
+
+    def set_splines(cu, loops, z=0.0, radii=None, cyclic=None):
+        cu.splines.clear()
+        for k, lp in enumerate(loops):
+            sp = cu.splines.new("POLY")
+            sp.points.add(len(lp) - 1)
+            for i, p in enumerate(lp):
+                sp.points[i].co = (p[0], p[1], p[2] if len(p) > 2 else z, 1.0)
+                if radii and radii[k] is not None:
+                    sp.points[i].radius = radii[k][i]
+            sp.use_cyclic_u = True if cyclic is None else cyclic[k]
+
+    out = outline()
+    fh = finger_hole()
+    cu = tab.data
+    set_splines(cu, [out, fh, circle(0.0, 0.001, 0.0012, 40), slit()])
+    cu.extrude = 0.00011                  # 0.22 mm + bevel -> 0.30 mm sheet
+    cu.bevel_depth = 0.00004; cu.bevel_resolution = 2
+    if hem is not None and hem.type == "CURVE":
+        hem.scale = (1.0, 1.0, 1.0)                      # round curl (was squashed to 0.65)
+        hc = hem.data
+        hc.bevel_depth = 0.00022; hc.bevel_resolution = 3
+        hc.use_fill_caps = True
+        # emboss bead: around the nose only, ~1 mm inside the edge, tapering into the sheet at its ends
+        rib = []
+        n = 40
+        for i in range(n + 1):
+            ph = math.radians(205 + 130 * i / n)         # 205 -> 335 deg about the nose arc centre (nose half)
+            rib.append((0.0031 * math.cos(ph), -0.0003 + 0.0031 * math.sin(ph) * 1.02, 0.0001))
+        rr = [0.75 * min(1.0, 4 * min(i, n - i) / n) for i in range(n + 1)]
+        # the curl is rolled UNDER the sheet edge: its top flush with the sheet top (r 0.22 mm, centre 0.07 mm
+        # below mid-plane, 0.17 mm inside the edge) -> the flat top rolls over into one rounded edge with one
+        # highlight; the sheet's own bevelled edge is swallowed (no stacked contour lines)
+        set_splines(hc, [offset(out, -0.00017), offset(fh, 0.00017), rib], z=-0.00007,
+                    radii=[None, None, rr], cyclic=[True, True, False])
+    # staked rivet button (object keeps loc/rot/scale; mesh z divided by its 0.38 z-scale)
+    rv = bpy.data.objects.get("CAN_Rivet")
+    if rv is not None and rv.type == "MESH":
+        import bmesh
+        sz = rv.scale.z or 1.0
+        prof = [(0.0, 0.00047), (0.00025, 0.000485), (0.00045, 0.00052), (0.0008, 0.00053), (0.00112, 0.00051),
+                (0.00132, 0.00046), (0.00144, 0.00038), (0.0015, 0.0003), (0.00147, 0.00024), (0.00135, 0.00021),
+                (0.00115, 0.0002), (0.00112, -0.00035), (0.0, -0.00035)]
+        bm = bmesh.new()
+        seg = 48
+        rings = []
+        for (r, z) in prof:
+            ring = []
+            for i in range(seg):
+                a = 2 * math.pi * i / seg
+                ring.append(bm.verts.new((r * math.cos(a), r * math.sin(a), z / sz)) if r > 0 else None)
+            rings.append(ring)
+        top = bm.verts.new((0, 0, prof[0][1] / sz)); bot = bm.verts.new((0, 0, prof[-1][1] / sz))
+        rings[0] = [top] * seg; rings[-1] = [bot] * seg
+        for j in range(len(rings) - 1):
+            for i in range(seg):
+                a, b = rings[j][i], rings[j][(i + 1) % seg]
+                c, d = rings[j + 1][(i + 1) % seg], rings[j + 1][i]
+                vs = [a, d, c, b]
+                uniq = []
+                for v in vs:
+                    if v not in uniq:
+                        uniq.append(v)
+                if len(uniq) >= 3:
+                    bm.faces.new(uniq)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        me = rv.data
+        bm.to_mesh(me); bm.free()
+        me.shade_smooth()
+        me.update()
 
 
 def _tab_metal(ctx=None):
