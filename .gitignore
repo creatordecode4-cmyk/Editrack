@@ -5,3 +5,4 @@ __pycache__/
 ad/out/anim/
 ad/out/test/
 ad/out/timing/
+ad/out/audio/pulse_mix_raw.wav

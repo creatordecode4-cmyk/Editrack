@@ -162,6 +162,20 @@ SHOTS = [
     dict(layer='red', a=630, b=780, cmd='/cam-tilt-orbit', cut=False, blend=16, fn=_orbit),
     dict(layer='red', a=780, b=900, cmd='/cam-glow-morph', cut=False, blend=12, fn=lambda f: cm.cam_glow_morph(f, 780, 900, base=_orbit(780), push=0.05)),
 ]
+PLAN = [   # the transition report: (start, end, command)
+    (0, 90, '/cam-pullback-open'),
+    (90, 135, '/cam-multi-angle A: macro touchpad  (+/cam-punch-cut at the cut)'),
+    (135, 180, '/cam-multi-angle B: front 1.6x  (+/cam-punch-cut)'),
+    (180, 240, '/cam-multi-angle C: wide, other side, R2 press  (+/cam-punch-cut)'),
+    (240, 300, '/cam-star-reveal  black -> white'),
+    (300, 390, '/cam-arc-dolly'),
+    (390, 450, '/cam-cutaway  (+/cam-punch-cut)'),
+    (450, 510, '/cam-whip-spin + /cam-light-leak  white -> cosmic red'),
+    (510, 570, '/cam-arc-dolly  low-angle hero'),
+    (570, 630, '/cam-fly-through'),
+    (630, 780, '/cam-tilt-orbit'),
+    (780, 900, '/cam-glow-morph  -> end card'),
+]
 CUTS = [90, 135, 180, 390]                              # hard cuts that get the /cam-punch-cut post-FX
 STAR = (240, 300); WHIP = (450, 510); MORPH = (780, 900)
 
