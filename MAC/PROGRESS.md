@@ -116,3 +116,4 @@ Creative pass (3 creative directors, 2 judges, build + independent critic + fix)
   - Shot 13 (7/7.5): wet reflective floor, crisp can and podium reflection, can on the right third with clean left half for the CTA. Can is smaller in frame than before.
   - Shared code check: s01 tab change re-rendered in s03, s05, s10; s10 podium in s11-s13; smoke renders of s04, s05, s09 build and render after all step-2 changes.
 
+- Client chose option A for shot 3 (keep the new tab, bring back the big old mist in off-white/grey instead of peach). Running: fix, critic, one refix, final critic score. Phase 4 waits for the client's OK after this.
