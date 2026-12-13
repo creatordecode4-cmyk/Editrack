@@ -1,0 +1,179 @@
+time_s	stem	source	mixkit_title	peak_dBFS_pre_bus	align	pan	what_on_screen
+  0.66	ui	mixkit-2356	Dry pop up notification alert	-23.9	hit		CHIP: BREAKING - NEW LAUNCH pill pops
+  1.80	hits	mixkit-2151	Soft quick punch	-21.0	hit		HIT 1: Nod logo lands (soft low thump)
+  1.81	accent	mixkit-172#take6	Sweeping glass debris (single take)	-25.7	hit	0.0	GLASS: Nod glass logo tink
+  2.27	whoosh	mixkit-1468	Cinematic transition wind swoosh	-20.5	pk		WHOOSH: big flash into the lavender ring
+  2.45	accent	mixkit-3109	Relaxing bell chime	-28.0	hit		ring glows (soft bell chime)
+  4.87	ui	mixkit-2357	Bubble pop up alert notification	-24.9	hit	-0.3	CHIP: Book a dinner table
+  5.48	ui	mixkit-2925	Soap bubble sound	-24.7	hit	0.3	CHIP: Reply to client emails
+  6.30	ui	mixkit-1317	Water bubble	-25.0	hit	-0.1	CHIP: Order groceries
+  8.30	whoosh	mixkit-1489	Air woosh	-24.5	pk		WHOOSH: blur to the agent cards
+  8.62	ui	mixkit-1530	Paper slide	-24.5	pk	-0.35	CARD: ChatGPT Dots slides in
+  9.77	ui	mixkit-1525	Bathroom door slide	-24.3	pk	-0.1	CARD: Claude Duet
+ 10.88	ui	mixkit-1524	Cabinet door slide	-25.0	pk	0.15	CARD: Meta Muse
+ 12.40	whoosh	mixkit-2605	Quick air woosh	-27.5	pk	+0.3>-0.3	cards pan left
+ 12.65	ui	mixkit-2386	Pages of paper moving	-24.9	pk	0.4	CARD: Grok Bot
+ 13.30	whoosh	mixkit-1471	Cinematic wind swoosh	-22.5	pk		WHOOSH: fold transition
+ 14.10	ui	mixkit-2161	Air in a hit	-25.7	pk		CARD: Model Auto dropdown flies in (air puff)
+ 16.37	ui	mixkit-1111	Mouse hard clicking	-19.0	hit		CLICK: cursor opens the dropdown
+ 16.52	ui	mixkit-1386#take82	Keyboard typing (single take)	-27.5	hit	0.0	TICK: list rows stagger in
+ 16.63	ui	mixkit-2540#take112	Chatting with a laptop (single take)	-28.7	hit	0.0	TICK: list rows stagger in
+ 16.77	ui	mixkit-1389#take150	Typing on plastic keyboard (single take)	-28.4	hit	0.0	TICK: list rows stagger in
+ 17.68	ui	mixkit-1109	Select click	-21.0	hit		CLICK: select Llama local
+ 18.43	whoosh	mixkit-1490	Fast whoosh transition	-21.5	pk		WHOOSH: back to dark space
+ 18.68	ui	mixkit-1526	Shower door slide	-22.2	pk		CARD: terminal card slides up (glass)
+ 19.40	keys	mixkit-2537#take25	Laptop keyboard typing sequence	-29.5	on	-0.1	terminal: "$"
+ 19.51	keys	mixkit-2537#take38	Laptop keyboard typing sequence	-32.1	on	-0.08181818181818182	terminal: "n"
+ 19.63	keys	mixkit-2537#take0	Laptop keyboard typing sequence	-33.4	on	-0.06363636363636363	terminal: "d"
+ 19.71	keys	mixkit-2537#take29	Laptop keyboard typing sequence	-32.5	on	-0.04545454545454545	terminal: "u"
+ 19.78	keys	mixkit-2537#take20	Laptop keyboard typing sequence (space take)	-33.4	on	-0.027272727272727268	terminal: " "
+ 19.94	keys	mixkit-2537#take14	Laptop keyboard typing sequence	-29.5	on	-0.009090909090909094	terminal: "m"
+ 20.03	keys	mixkit-2537#take34	Laptop keyboard typing sequence	-31.7	on	0.009090909090909108	terminal: "d"
+ 20.16	keys	mixkit-2537#take54	Laptop keyboard typing sequence	-32.9	on	0.027272727272727282	terminal: "l"
+ 20.22	keys	mixkit-2537#take39	Laptop keyboard typing sequence	-32.6	on	0.04545454545454547	terminal: "l"
+ 20.29	keys	mixkit-2537#take12	Laptop keyboard typing sequence	-32.8	on	0.06363636363636363	terminal: "m"
+ 20.35	keys	mixkit-2537#take64	Laptop keyboard typing sequence	-30.6	on	0.08181818181818182	terminal: "l"
+ 20.40	keys	mixkit-2537#take61	Laptop keyboard typing sequence	-32.6	on	0.1	terminal: "c"
+ 20.58	keys	mixkit-1387#take57	Fast keyboard typing (space take)	-26.0	on	0.0	Enter key
+ 20.76	ui	mixkit-2532#take56	Slow typing on a keyboard (single take)	-28.5	hit	0.0	TICK: output line 1
+ 21.00	ui	mixkit-2531#take35	Typing on a laptop keyboard (single take)	-28.6	hit	0.0	TICK: output line 2
+ 21.20	ui	mixkit-2579	Light switch sound	-20.3	hit		Local model toggle switches ON
+ 21.42	ui	mixkit-2580	Light button	-25.8	hit		CHIP: running on your device
+ 21.64	ui	mixkit-172#take5	Sweeping glass debris (single take)	-25.1	hit	0.0	GLASS: personal agent ready
+ 22.73	whoosh	mixkit-2604	Deep air woosh	-22.5	pk		WHOOSH: ripple transition
+ 23.68	ui	mixkit-2936	Wine glass clink	-25.3	hit		GLASS: orb touches Scheduled tasks
+ 25.53	ui	mixkit-154	A couple of glasses clink	-26.4	hit		GLASS: orb touches Info about you
+ 26.97	ui	mixkit-2183	Glass hitting a metal	-24.3	hit		GLASS: orb touches Credit cards
+ 27.73	ui	mixkit-172#take4	Sweeping glass debris (single take)	-26.5	hit	0.0	GLASS: orb touches Passwords
+ 28.77	whoosh	mixkit-1491	Arrow whoosh	-24.5	pk		WHOOSH: push in
+ 28.90	ui	mixkit-2358	Long pop	-25.3	hit		CHIP: Logging in & doing things...
+ 29.98	accent	mixkit-931	Service bell	-23.1	hit		Done on your behalf (service bell)
+ 30.40	whoosh	mixkit-2607	Fast air woosh	-21.5	pk		WHOOSH: to dark
+ 32.85	hits	mixkit-2153	Body punch quick hit	-22.0	hit		HIT 2: Nod blue box punches in (soft thump)
+ 32.86	ui	mixkit-2857	Gear fast lock tap	-25.8	hit		box locks in (gear tap)
+ 35.75	ui	mixkit-810	Tape measure extend	-27.0	hit		progress bar extends (tape measure)
+ 36.27	whoosh	mixkit-1481	Cinematic swoosh	-21.5	pk		WHOOSH: into the keyboard-cube scene
+ 36.50	ui	mixkit-1522	Sliding wooden light door	-25.6	pk		CARD: laptop card rises
+ 39.88	ui	mixkit-2384	Paper quick slice	-25.9	pk		CARD: card expands - needs to be turned on
+ 40.83	ui	mixkit-2182	Wood hard hit	-23.7	hit		laptop lid shuts (muffled wood knock)
+ 42.90	whoosh	mixkit-1482	Ending wind swoosh	-23.5	pk		WHOOSH: pull back
+ 43.10	ui	mixkit-2585	On or off light switch tap	-23.7	hit		server card powers on (switch)
+ 44.57	ui	mixkit-2364	Hard pop click	-26.9	hit		CHIP: 24/7 online
+ 48.05	ui	mixkit-3005	Explainer video pops whoosh light pop	-25.3	hit		CHIP: second chip
+ 48.70	whoosh	mixkit-1461	Short wind swoosh	-24.5	pk		WHOOSH: blur into the bubbles scene
+ 51.08	ui	mixkit-1099#take66	Browsing book by pages (single take)	-24.8	hit	0.0	ROW: 01 How to set it up
+ 52.58	ui	mixkit-1099#take48	Browsing book by pages (single take)	-23.2	hit	0.0	ROW: 02 Tasks you can give Nod
+ 55.97	ui	mixkit-1103#take21	Stiff paper book paging (single take)	-24.9	hit	0.0	ROW: 03 Is it actually worth it?
+ 56.80	whoosh	mixkit-1464	Quick swoosh accent	-24.5	pk		WHOOSH: blur
+ 57.15	ui	mixkit-1124	Plastic bubble click	-23.3	hit		orb drops into place (bubble)
+ 57.42	ui	mixkit-172#take2	Sweeping glass debris (single take)	-26.9	hit	-0.3	CHIP: Dots (line connects)
+ 57.80	ui	mixkit-2834#take4	Dropping ice into a glass (single take)	-25.6	hit	0.3	CHIP: Duet
+ 58.22	ui	mixkit-172#take12	Sweeping glass debris (single take)	-27.5	hit	-0.2	CHIP: Bot
+ 60.95	ui	mixkit-172#take24	Sweeping glass debris (single take)	-27.5	hit	0.2	CHIP: Muse
+ 61.20	whoosh	mixkit-1469	Flying fast swoosh	-21.5	pk		WHOOSH: to dark
+ 63.20	whoosh	mixkit-1474	Transition windy swoosh	-24.5	pk		WHOOSH: blur to the browser mockup
+ 63.45	ui	mixkit-1527	Glass plate slide	-25.9	pk		CARD: browser window slides up (glass)
+ 66.60	whoosh	mixkit-2625	Fast air zoom	-24.5	pk		zoom in
+ 66.92	ui	mixkit-2365	Electric pop	-26.0	hit		CHIP: Link in the description
+ 68.40	whoosh	mixkit-2637	Fast air transition sweep	-26.5	pk		zoom back out
+ 69.45	ui	mixkit-1908	Cupboard soft sliding door	-23.7	pk		layout rearranges (soft slide)
+ 70.25	whoosh	mixkit-3115	Fast transitions swoosh	-23.5	pk		WHOOSH: into the cubes scene
+ 70.45	ui	mixkit-2380	Paper quick movement	-24.6	hit	-0.35	CARD: KVM 1 drops
+ 70.80	ui	mixkit-2383	Paper scroll in an office	-24.3	hit		CARD: KVM 2 drops
+ 71.10	ui	mixkit-1105	Big paper page turn	-24.5	hit	0.35	CARD: KVM 4 drops
+ 72.95	whoosh	mixkit-1492	Cinematic whoosh fast transition	-23.5	pk		WHOOSH: push in
+ 83.12	ui	mixkit-1117	Classic click	-21.2	hit		CLICK: KVM 2 chosen
+ 83.95	ui	mixkit-333	Doorbell single press	-25.6	hit		CHIP: Best for agents badge (soft button)
+ 85.43	ui	mixkit-2536#take28	Writing on a laptop keyboard (single take)	-25.8	hit	0.0	TICK: RAM 2 -> 4
+ 85.55	ui	mixkit-2536#take27	Writing on a laptop keyboard (single take)	-24.9	hit	0.0	TICK: RAM 4 -> 6
+ 85.69	ui	mixkit-2536#take4	Writing on a laptop keyboard (single take)	-23.4	hit	0.0	TICK: RAM 6 -> 8 GB
+ 86.84	ui	mixkit-2538#take15	Hard laptop keyboard typing (single take)	-27.7	hit	0.0	TICK: disk counter rolls (1/10)
+ 86.90	ui	mixkit-2538#take16	Hard laptop keyboard typing (single take)	-28.1	hit	0.0	TICK: disk counter rolls (2/10)
+ 86.95	ui	mixkit-2538#take73	Hard laptop keyboard typing (single take)	-27.7	hit	0.0	TICK: disk counter rolls (3/10)
+ 87.00	ui	mixkit-2538#take99	Hard laptop keyboard typing (single take)	-27.8	hit	0.0	TICK: disk counter rolls (4/10)
+ 87.05	ui	mixkit-2538#take65	Hard laptop keyboard typing (single take)	-26.4	hit	0.0	TICK: disk counter rolls (5/10)
+ 87.11	ui	mixkit-2538#take39	Hard laptop keyboard typing (single take)	-25.9	hit	0.0	TICK: disk counter rolls (6/10)
+ 87.18	ui	mixkit-2538#take17	Hard laptop keyboard typing (single take)	-26.1	hit	0.0	TICK: disk counter rolls (7/10)
+ 87.27	ui	mixkit-2538#take31	Hard laptop keyboard typing (single take)	-25.3	hit	0.0	TICK: disk counter rolls (8/10)
+ 87.38	ui	mixkit-2538#take57	Hard laptop keyboard typing (single take)	-25.0	hit	0.0	TICK: disk counter rolls (9/10)
+ 87.52	ui	mixkit-2538#take43	Hard laptop keyboard typing (single take)	-26.1	hit	0.0	TICK: disk counter rolls (10/10)
+ 87.65	ui	mixkit-172#take1	Sweeping glass debris (single take)	-25.3	hit	0.0	GLASS: 100 GB lands
+ 88.20	whoosh	mixkit-2632	Whoosh wind sweep	-25.5	pk		camera move
+ 90.33	ui	mixkit-2997	Clear mouse clicks	-21.0	hit		CLICK: Choose plan
+ 91.40	whoosh	mixkit-168	Fast air sweep transition	-24.5	pk		pull back
+ 91.97	whoosh	mixkit-1167	Swoosh wind passing	-24.5	pk		WHOOSH: long wind pass to dark
+ 93.75	ui	mixkit-1137	Old camera shutter click	-25.1	hit		YOUR CODE box snaps in (shutter)
+ 96.27	hits	mixkit-2655	Fast impact blow	-22.0	hit		HIT 3: deal box pops
+ 96.30	ui	mixkit-1939	Coins handling	-26.2	hit		coins (best deal)
+ 97.80	ui	mixkit-172#take22	Sweeping glass debris (single take)	-25.9	hit	-0.2	CHIP: 12 month
+ 98.40	ui	mixkit-172#take15	Sweeping glass debris (single take)	-26.7	hit	0.2	CHIP: 24 month
+ 99.40	whoosh	mixkit-167	Long sweeping air swoosh	-22.5	pk		WHOOSH: to the billing window
+100.35	ui	mixkit-2577	Interface device click	-21.0	hit		CLICK: 12 months
+102.00	keys	mixkit-1386#take155	Keyboard typing	-29.5	on	0.0	coupon: "Y"
+102.08	keys	mixkit-1386#take202	Keyboard typing	-32.9	on	0.02142857142857143	coupon: "O"
+102.17	keys	mixkit-1386#take7	Keyboard typing	-32.6	on	0.04285714285714286	coupon: "U"
+102.28	keys	mixkit-1386#take12	Keyboard typing	-32.2	on	0.06428571428571428	coupon: "R"
+102.34	keys	mixkit-1386#take63	Keyboard typing	-30.6	on	0.08571428571428572	coupon: "C"
+102.46	keys	mixkit-1386#take41	Keyboard typing	-32.0	on	0.10714285714285714	coupon: "O"
+102.54	keys	mixkit-1386#take231	Keyboard typing	-32.8	on	0.12857142857142856	coupon: "D"
+102.60	keys	mixkit-1386#take26	Keyboard typing	-33.4	on	0.15	coupon: "E"
+102.92	ui	mixkit-2836#take2	Glasses clinking (single take)	-24.3	hit	0.0	GLASS: coupon Applied
+103.42	keys	mixkit-2540#take119	Chatting with a laptop (space take)	-27.0	on	0.0	dropdown opens (soft thock)
+106.55	ui	mixkit-1113	Mouse click close	-20.2	hit		CLICK: India
+107.70	whoosh	mixkit-2627	Fast swipe zoom	-21.5	pk		WHOOSH: to dark
+110.03	hits	mixkit-2112	Hitting soccer ball	-23.0	hit		HIT 4: install? box pops (soft thump)
+110.90	whoosh	mixkit-1493	Swirling whoosh	-22.5	pk		WHOOSH: ripple to the cloud server
+113.43	ui	mixkit-172#take11	Sweeping glass debris (single take)	-23.8	hit	0.0	CHIP: 24/7
+114.75	whoosh	mixkit-2608	Air zoom vacuum	-24.5	pk		blur
+115.00	ui	mixkit-1101	Single book paging	-26.0	pk		CARD: app window rises
+115.40	keys	mixkit-1389#take114	Typing on plastic keyboard	-29.5	on	0.0	search: "N"
+115.51	keys	mixkit-1389#take91	Typing on plastic keyboard	-30.8	on	0.05	search: "o"
+115.58	keys	mixkit-1389#take11	Typing on plastic keyboard	-31.5	on	0.1	search: "d"
+115.66	ui	mixkit-1103#take14	Stiff paper book paging (single take)	-28.4	hit	0.0	TICK: result row appears
+116.55	ui	mixkit-275	Fast double click on mouse	-20.5	hit		CLICK: Nod result row
+118.60	ui	mixkit-1120	Modern click box check	-21.1	hit		CLICK: Confirm
+119.15	whoosh	mixkit-3161	Transition flying swoosh	-22.5	pk		WHOOSH: to the summary card
+119.40	ui	mixkit-1104	Page turn single	-25.8	pk		CARD: KVM 2 - Nod - India summary
+122.40	ui	mixkit-1125	Typewriter soft click	-21.8	hit		CLICK: Continue
+122.67	whoosh	mixkit-1473	Long hit swoosh	-23.5	pk		WHOOSH: blur to Log in
+123.75	ui	mixkit-2834#take6	Dropping ice into a glass (single take)	-25.3	hit	0.0	GLASS: Logged into account
+124.40	whoosh	mixkit-1484	Speeding swoosh	-25.5	pk		payment card pans in
+124.88	ui	mixkit-182	Lightweight sliding door close	-25.8	pk		credit card slides in
+127.00	ui	mixkit-1119	Hard typewriter click	-21.2	hit		CLICK: Pay now
+127.43	whoosh	mixkit-175	Short transition sweep	-24.5	pk		push in
+127.55	accent	mixkit-601	Happy bell alert	-24.1	hit		Payment successful (bell)
+127.58	ui	mixkit-2003	Coins sound	-27.8	hit		coins
+129.60	whoosh	mixkit-174	Fast sweep transition	-26.5	pk		zoom out
+131.25	whoosh	mixkit-1168	Woosh wind	-22.5	pk		WHOOSH: blur into the setup wizard
+134.12	ui	mixkit-1387#take162	Fast keyboard typing (single take)	-27.1	hit	0.0	TICK: location option 1 appears
+134.22	ui	mixkit-1387#take4	Fast keyboard typing (single take)	-28.0	hit	0.0	TICK: location option 2 appears
+134.33	ui	mixkit-1387#take55	Fast keyboard typing (single take)	-28.2	hit	0.0	TICK: location option 3 appears
+135.65	ui	mixkit-1366	Typewriter soft hit	-24.1	hit		CLICK: Mumbai, India
+137.40	whoosh	mixkit-166	Fast small sweep transition	-24.5	pk		step -> Operating system
+137.85	ui	mixkit-1103#take9	Stiff paper book paging (single take)	-26.9	hit	0.0	CARD: OS tile 1 appears
+137.97	ui	mixkit-1099#take11	Browsing book by pages (single take)	-26.1	hit	0.0	CARD: OS tile 2 appears
+138.10	ui	mixkit-1102#take78	Fast browsing book paging (single take)	-25.7	hit	0.0	CARD: OS tile 3 appears
+139.15	ui	mixkit-2995	Stapling paper	-24.8	hit		CLICK: first OS tile (firm press)
+139.37	ui	mixkit-2836#take1	Glasses clinking (single take)	-26.3	hit	0.0	GLASS: OS selected
+142.80	whoosh	mixkit-164	Fast sweeping transition	-24.5	pk		step -> Application
+143.42	ui	mixkit-2834#take13	Dropping ice into a glass (single take)	-25.4	hit	0.0	GLASS: Nod ring appears
+145.30	hits	mixkit-562	Hand tribal drum	-25.0	hit		Nod card lights up (soft hand-drum thump)
+145.32	accent	mixkit-3108	Crystal chime	-27.2	hit		Nod card glow (crystal chime)
+149.65	ui	mixkit-172#take21	Sweeping glass debris (single take)	-26.9	hit	0.0	CHIP: Self-hosted AI agent
+151.10	whoosh	mixkit-1465	Vacuum swoosh transition	-23.5	pk		WHOOSH: step -> Create a password
+157.20	keys	mixkit-2532#take89	Slow typing on a keyboard	-30.5	on	0.0	password: "*"
+157.27	keys	mixkit-2532#take18	Slow typing on a keyboard	-34.3	on	0.011111111111111112	password: "*"
+157.39	keys	mixkit-2532#take143	Slow typing on a keyboard	-33.4	on	0.022222222222222223	password: "*"
+157.44	keys	mixkit-2532#take146	Slow typing on a keyboard	-33.9	on	0.03333333333333334	password: "*"
+157.52	keys	mixkit-2532#take16	Slow typing on a keyboard	-32.0	on	0.044444444444444446	password: "*"
+157.71	keys	mixkit-2532#take93	Slow typing on a keyboard	-34.5	on	0.05555555555555555	password: "*"
+157.76	keys	mixkit-2532#take25	Slow typing on a keyboard	-33.2	on	0.06666666666666668	password: "*"
+157.81	keys	mixkit-2532#take63	Slow typing on a keyboard	-34.3	on	0.07777777777777778	password: "*"
+157.88	keys	mixkit-2532#take8	Slow typing on a keyboard	-32.3	on	0.08888888888888889	password: "*"
+157.95	keys	mixkit-2532#take113	Slow typing on a keyboard	-33.6	on	0.1	password: "*"
+158.05	ui	mixkit-172#take25	Sweeping glass debris (single take)	-27.0	hit	0.0	GLASS: Strong
+159.50	ui	mixkit-1131	Mechanical tool click	-22.3	hit		CLICK: copy password
+159.68	ui	mixkit-1099#take37	Browsing book by pages (single take)	-28.4	hit	0.0	CHIP: Copied
+161.95	ui	mixkit-1133	Camera shutter click	-24.8	hit		CLICK: Set up (shutter)
+162.30	whoosh	mixkit-1486	Cinematic tunnel reverb woosh	-22.5	pk		WHOOSH: into the server scene
+162.60	hits	mixkit-558	Tribal dry drum	-24.0	hit		HIT 5: server icon lands (soft drum thump)

@@ -1,0 +1,36 @@
+MUSIC MAP v2 - Nod SaaS Motion Edit v6 (165.4 s)  |  Brief: v1 sounded "AI-like" in places -> make it sound real
+=============================================================================================================
+Music tracks: none (asked for later).
+
+What made v1 sound synthetic, and the v2 fix (all measured, not listened to):
+  1. LATE SYNC. v1 placed each sound by the first 10 % of its envelope. Many files start with a quiet
+     lead-in, so the real hit landed after the frame: 21 cues more than 50 ms late, worst 0.66 s.
+     v2 places every non-whoosh sound by its real attack (first point at 50 % of peak, 1 ms envelope).
+     Late cues now: 0.
+  2. SYNTHETIC SOURCES. v1 used sci-fi bleeps, ATM beeps, pure-sine bass hits, "futuristic" sweeps and
+     tech hums. 11 of its sources were strongly tonal/synthetic; v2 has 2, both real recordings that happen to ring (a select click and a soft sliding door).
+     Replaced by real objects: glass, paper, mouse clicks, switches, air, soft low-passed drum/punch thumps.
+  3. MACHINE TYPING. v1 typing gaps were almost perfectly even (variation 0.05). v2: uneven human gaps,
+     longer pause after a word, accents on first letters (variation 0.36).
+  4. EVERY SOUND IN ITS OWN DRY BOX. v2 adds one shared soft room (0.5 s decay, 15 ms pre-delay,
+     12 LU under the dry SFX), so the sounds share one space instead of being pasted on top.
+  5. TOO MUCH, TOO LOUD. Whooshes 43 -> 35 (small pans/lifts are now silent), SFX bus 12 -> 14 LU
+     under the voice, softer ducking (35 ms in, 350 ms out) so nothing pumps around the words.
+  6. IDENTICAL REPEATS. Small ticks (rows, counters, chips, confirms) are single real hits sliced from
+     glass, paper and keyboard recordings; each take used once, with a small random level/pitch drift.
+
+Voice-over: the video's own VO, kept as the lead: -17 LUFS, 2.5:1 compression, a -4 dBFS peak limiter
+for its plosives. Master: -16.0 LUFS, -2.0 dBTP, LRA 2.7 LU, AAC 320k. 0 master-limiter spots over 1 dB.
+
+Families
+  WHOOSH  35 real camera moves / transitions, air and wind recordings only
+  GLASS   orb touching data nodes, Nod logo/ring, success confirms (glass tinks, wine glass, glass on metal)
+  CARD    windows and cards: glass/door slides, paper slides, paper flips, air puffs
+  CHIP    pills and badges: bubble pops + glass tinks
+  CLICK   real cursor presses (mouse clicks, switches, shutter, stapler press)
+  TICK    list rows, terminal lines, RAM counter, disk odometer: single keyboard-key takes
+  HIT     6 reveals, soft and low: Nod logo, Nod box, deal, install?, Nod card, server icon
+  BELL    only 3 real bells in the whole video: ring glow, "Done on your behalf" (service bell), payment
+
+Not sounded on purpose: kinetic caption words, plain text labels, cursor hover (73-83 s),
+slow window tilts, small pans and card lifts.
