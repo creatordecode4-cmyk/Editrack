@@ -1,0 +1,181 @@
+time_s	stem	source	mixkit_title	peak_dBFS_pre_bus	align	pan	what_on_screen
+  0.10	accent	mixkit-2133	Technological futuristic hum	-31.0	on		dark space opener: low tech hum under the stars
+  0.66	ui	mixkit-2356	Dry pop up notification alert	-23.0	on		CHIP: BREAKING - NEW LAUNCH pill pops
+  1.80	hits	mixkit-2303	Futuristic bass hit	-21.0	on		HIT 1: Nod logo lands
+  1.83	accent	mixkit-2836	Glasses clinking	-28.0	pk		GLASS: Nod glass logo clinks
+  2.27	whoosh	mixkit-2634	Futuristic transition sweep	-18.0	pk		WHOOSH: big flash into the lavender ring
+  2.40	accent	mixkit-3108	Crystal chime	-30.0	on		ring glows (crystal chime)
+  4.87	ui	mixkit-2357	Bubble pop up alert notification	-24.0	on	-0.3	CHIP: Book a dinner table
+  5.48	ui	mixkit-2925	Soap bubble sound	-25.0	on	0.3	CHIP: Reply to client emails
+  6.30	ui	mixkit-1317	Water bubble	-25.0	on	-0.1	CHIP: Order groceries
+  8.30	whoosh	mixkit-1489	Air woosh	-22.0	pk		WHOOSH: blur to the agent cards
+  8.62	ui	mixkit-2578	Opening software interface	-23.0	on	-0.35	CARD: ChatGPT Dots
+  9.77	ui	mixkit-2574	Software interface start	-24.0	on	-0.1	CARD: Claude Duet
+ 10.88	ui	mixkit-913	Interface sci fi expand or zoom	-24.0	on	0.15	CARD: Meta Muse
+ 12.40	whoosh	mixkit-1533	Futuristic slide	-24.0	pk	+0.3>-0.3	SLIDE: cards pan left
+ 12.65	ui	mixkit-2618	User interface zoom in	-25.0	on	0.4	CARD: Grok Bot slides in
+ 13.30	whoosh	mixkit-2636	Futuristic metal transition sweep	-20.0	pk		WHOOSH: fold transition
+ 14.05	ui	mixkit-2621	Ui zoom in, long sound	-24.0	on		CARD: Model Auto dropdown flies in
+ 16.37	ui	mixkit-1111	Mouse hard clicking	-19.0	on		CLICK: cursor opens the dropdown
+ 16.45	ui	mixkit-2616	Interface classic zoom	-25.0	on		dropdown expands
+ 16.57	ui	mixkit-2533	Single key type	-30.0	on		TICK: list rows stagger in (1)
+ 16.69	ui	mixkit-2541	Single key press in a laptop	-31.0	on		TICK: list rows stagger in (2)
+ 16.81	ui	mixkit-2534	Keyboard  key presses	-31.0	on		TICK: list rows stagger in (3)
+ 17.68	ui	mixkit-1109	Select click	-20.0	on		CLICK: select Llama local
+ 17.84	ui	mixkit-2520	High tech bleep confirmation	-26.0	on		TONE: Llama local selected
+ 18.43	whoosh	mixkit-1490	Fast whoosh transition	-19.0	pk		WHOOSH: back to dark space
+ 18.68	ui	mixkit-890	Sci Fi interface zoom	-24.0	on		CARD: terminal card appears
+ 19.40	keys	mixkit-1386#take51	Keyboard typing	-29.5	on	-0.1	terminal: "$"
+ 19.50	keys	mixkit-1386#take155	Keyboard typing	-31.0	on	-0.08181818181818182	terminal: "n"
+ 19.59	keys	mixkit-1386#take161	Keyboard typing	-31.0	on	-0.06363636363636363	terminal: "d"
+ 19.69	keys	mixkit-1386#take20	Keyboard typing	-31.0	on	-0.04545454545454545	terminal: "u"
+ 19.78	keys	mixkit-1386#take178	Keyboard typing (space take)	-29.5	on	-0.027272727272727268	terminal: " "
+ 19.88	keys	mixkit-1386#take176	Keyboard typing	-31.0	on	-0.009090909090909094	terminal: "m"
+ 19.97	keys	mixkit-1386#take125	Keyboard typing	-31.0	on	0.009090909090909108	terminal: "d"
+ 20.07	keys	mixkit-1386#take62	Keyboard typing	-31.0	on	0.027272727272727282	terminal: "l"
+ 20.16	keys	mixkit-1386#take84	Keyboard typing	-29.5	on	0.04545454545454547	terminal: "l"
+ 20.26	keys	mixkit-1386#take200	Keyboard typing	-31.0	on	0.06363636363636363	terminal: "m"
+ 20.35	keys	mixkit-1386#take68	Keyboard typing	-31.0	on	0.08181818181818182	terminal: "l"
+ 20.45	keys	mixkit-1386#take184	Keyboard typing	-31.0	on	0.1	terminal: "c"
+ 20.58	keys	mixkit-1384	Typewriter single mechanical hit	-27.0	on		Enter key (single mechanical hit)
+ 20.75	ui	mixkit-903	Fast sci fi bleep	-26.0	on		TICK: output line 1
+ 21.00	ui	mixkit-902	Water sci fi bleep	-28.0	on		TICK: output line 2
+ 21.20	ui	mixkit-2579	Light switch sound	-21.0	on		Local model toggle switches ON
+ 21.30	whoosh	mixkit-2605	Quick air woosh	-28.0	pk		card lifts
+ 21.42	ui	mixkit-2580	Light button	-25.0	on		CHIP: running on your device
+ 21.64	ui	mixkit-2866	Digital quick tone	-25.0	on		TONE: personal agent ready
+ 22.73	whoosh	mixkit-2626	Futuristic zoom move	-20.0	pk		WHOOSH: ripple transition
+ 23.33	whoosh	mixkit-2608	Air zoom vacuum	-22.0	pk		ripple second wave
+ 23.68	ui	mixkit-2936	Wine glass clink	-26.0	on		GLASS: orb touches Scheduled tasks
+ 25.53	ui	mixkit-154	A couple of glasses clink	-27.0	on		GLASS: orb touches Info about you
+ 26.97	ui	mixkit-2183	Glass hitting a metal	-27.0	on		GLASS: orb touches Credit cards
+ 27.73	ui	mixkit-2834	Dropping ice into a glass	-27.0	on		GLASS: orb touches Passwords
+ 28.77	whoosh	mixkit-1491	Arrow whoosh	-22.0	pk		WHOOSH: push in
+ 28.88	ui	mixkit-2365	Electric pop	-25.0	on		CHIP: Logging in & doing things...
+ 29.98	accent	mixkit-2870	Correct answer tone	-22.0	on		TONE: Done on your behalf (check)
+ 30.40	whoosh	mixkit-3114	Fast sci fi transition sweep	-19.0	pk		WHOOSH: to dark
+ 32.85	hits	mixkit-2952	Break tech impact	-22.0	on		HIT 2: Nod blue box punches in (tech impact)
+ 32.87	ui	mixkit-1133	Camera shutter click	-25.0	on		box snaps shut (shutter)
+ 35.75	ui	mixkit-810	Tape measure extend	-26.0	on		progress bar extends
+ 36.27	whoosh	mixkit-1481	Cinematic swoosh	-19.0	pk		WHOOSH: into the keyboard-cube scene
+ 36.50	ui	mixkit-1526	Shower door slide	-24.0	pk		CARD: laptop card rises (glass slide)
+ 39.88	ui	mixkit-2617	UI zoom in	-24.0	on		CARD: card expands - needs to be turned on
+ 40.83	ui	mixkit-2575	Software interface back	-23.0	on		laptop goes to sleep (power down)
+ 41.05	accent	mixkit-2569	Negative tone interface tap	-24.0	on		TONE: laptop sleeps -> Nod stops
+ 42.90	whoosh	mixkit-1482	Ending wind swoosh	-21.0	pk		WHOOSH: pull back
+ 43.10	ui	mixkit-3180	Machine activation short	-25.0	on		CARD: server card powers on
+ 44.57	ui	mixkit-2364	Hard pop click	-25.0	on		CHIP: 24/7 online
+ 45.87	whoosh	mixkit-2632	Whoosh wind sweep	-23.0	pk		pan to Virtual Private Server
+ 48.05	ui	mixkit-3005	Explainer video pops whoosh light pop	-25.0	on		CHIP: second chip
+ 48.70	whoosh	mixkit-1461	Short wind swoosh	-22.0	pk		WHOOSH: blur into the bubbles scene
+ 51.08	ui	mixkit-1107	Page forward single chime	-25.0	on		ROW: 01 How to set it up
+ 52.58	ui	mixkit-1106	Page turn chime	-23.0	on		ROW: 02 Tasks you can give Nod
+ 55.97	ui	mixkit-1108	Page back chime	-25.0	on		ROW: 03 Is it actually worth it?
+ 56.80	whoosh	mixkit-1464	Quick swoosh accent	-22.0	pk		WHOOSH: blur
+ 57.05	whoosh	mixkit-2604	Deep air woosh	-26.0	pk		orb drops
+ 57.22	accent	mixkit-3109	Relaxing bell chime	-27.0	on		orb becomes the Nod node (bell chime)
+ 57.42	ui	mixkit-2358	Long pop	-25.0	on	-0.3	CHIP: Dots
+ 57.80	ui	mixkit-2585	On or off light switch tap	-25.0	on	0.3	CHIP: Duet
+ 58.22	ui	mixkit-1124	Plastic bubble click	-25.0	on	-0.2	CHIP: Bot
+ 60.95	ui	mixkit-900	Sci fi click	-26.0	on	0.2	CHIP: Muse
+ 61.20	whoosh	mixkit-1469	Flying fast swoosh	-19.0	pk		WHOOSH: to dark
+ 63.20	whoosh	mixkit-1474	Transition windy swoosh	-22.0	pk		WHOOSH: blur to the browser mockup
+ 63.45	ui	mixkit-1527	Glass plate slide	-24.0	pk		CARD: browser window slides up (glass)
+ 66.60	whoosh	mixkit-2622	In and out zoom sound	-22.0	pk		zoom in
+ 66.92	ui	mixkit-221	Positive interface beep	-25.0	on		CHIP: Link in the description
+ 68.40	whoosh	mixkit-2619	UI zoom out	-23.0	pk		zoom back out
+ 69.45	ui	mixkit-182	Lightweight sliding door close	-26.0	pk		layout rearranges (soft slide)
+ 70.25	whoosh	mixkit-2607	Fast air woosh	-21.0	pk		WHOOSH: into the cubes scene
+ 70.45	ui	mixkit-2380	Paper quick movement	-24.0	on	-0.35	CARD: KVM 1 drops
+ 70.80	ui	mixkit-2383	Paper scroll in an office	-24.0	on		CARD: KVM 2 drops
+ 71.10	ui	mixkit-1105	Big paper page turn	-24.0	on	0.35	CARD: KVM 4 drops
+ 72.95	whoosh	mixkit-3115	Fast transitions swoosh	-21.0	pk		WHOOSH: push in
+ 83.12	ui	mixkit-1117	Classic click	-21.0	on		CLICK: KVM 2 chosen
+ 83.95	ui	mixkit-911	Interface hint notification	-25.0	on		CHIP: Best for agents badge
+ 85.45	ui	mixkit-2841	Atm cash machine key press	-27.0	on		TICK: RAM 2 -> 4
+ 85.58	ui	mixkit-2843	Pressing a security code	-27.0	on		TICK: RAM 4 -> 6
+ 85.71	ui	mixkit-2844	Security code	-26.0	on		TICK: RAM 6 -> 8 GB
+ 86.85	ui	mixkit-1371	Vintage dot printing	-26.0	on		TICK: disk counter rolls 2 -> 100 GB
+ 87.65	ui	mixkit-2867	Confirmation tone	-26.0	on		TONE: 100 GB lands
+ 88.20	whoosh	mixkit-1492	Cinematic whoosh fast transition	-22.0	pk		camera move
+ 90.33	ui	mixkit-2997	Clear mouse clicks	-20.0	on		CLICK: Choose plan
+ 91.40	whoosh	mixkit-2635	Futuristic cinematic sweep	-21.0	pk		pull back
+ 91.97	whoosh	mixkit-1486	Cinematic tunnel reverb woosh	-22.0	pk		WHOOSH: long tunnel transition to dark
+ 93.75	ui	mixkit-2857	Gear fast lock tap	-24.0	on		YOUR CODE box locks in
+ 96.27	hits	mixkit-2655	Fast impact blow	-22.0	on		HIT 3: deal box pops
+ 96.30	ui	mixkit-1939	Coins handling	-27.0	on		coins (best deal)
+ 97.80	ui	mixkit-3118	Alien technology button	-25.0	on		CHIP: 12 month
+ 98.40	ui	mixkit-2860	Retro confirmation tone	-26.0	on		CHIP: 24 month
+ 99.40	whoosh	mixkit-169	Futuristic sweep pass by	-20.0	pk		WHOOSH: to the billing window
+100.35	ui	mixkit-2577	Interface device click	-21.0	on		CLICK: 12 months
+101.75	whoosh	mixkit-2637	Fast air transition sweep	-24.0	pk		pan to the coupon field
+102.00	keys	mixkit-2540#take123	Chatting with a laptop	-29.5	on	0.0	coupon: "Y"
+102.09	keys	mixkit-2540#take59	Chatting with a laptop	-31.0	on	0.02142857142857143	coupon: "O"
+102.17	keys	mixkit-2540#take89	Chatting with a laptop	-31.0	on	0.04285714285714286	coupon: "U"
+102.26	keys	mixkit-2540#take127	Chatting with a laptop	-31.0	on	0.06428571428571428	coupon: "R"
+102.34	keys	mixkit-2540#take185	Chatting with a laptop	-29.5	on	0.08571428571428572	coupon: "C"
+102.43	keys	mixkit-2540#take180	Chatting with a laptop	-31.0	on	0.10714285714285714	coupon: "O"
+102.51	keys	mixkit-2540#take117	Chatting with a laptop	-31.0	on	0.12857142857142856	coupon: "D"
+102.60	keys	mixkit-2540#take26	Chatting with a laptop	-31.0	on	0.15	coupon: "E"
+102.92	ui	mixkit-951	Positive notification	-26.0	on		TONE: coupon Applied
+103.42	ui	mixkit-3120	Technology transition slide	-25.0	on		dropdown opens (server location)
+106.55	ui	mixkit-1113	Mouse click close	-20.0	on		CLICK: India
+106.72	ui	mixkit-2521	High tech bleep	-27.0	on		TONE: field shows India
+107.70	whoosh	mixkit-2639	Quick metal transition sweep	-19.0	pk		WHOOSH: to dark
+110.03	hits	mixkit-772	Quick zoom impact	-22.0	on		HIT 4: install? box pops
+110.90	whoosh	mixkit-1493	Swirling whoosh	-20.0	pk		WHOOSH: ripple to the cloud server
+113.43	ui	mixkit-2863	Elevator tone	-26.0	on		CHIP: 24/7
+114.75	whoosh	mixkit-2625	Fast air zoom	-22.0	pk		blur
+115.00	ui	mixkit-1908	Cupboard soft sliding door	-25.0	pk		CARD: app window rises
+115.40	keys	mixkit-1389#take6	Typing on plastic keyboard	-29.5	on	0.0	search: "N"
+115.49	keys	mixkit-1389#take93	Typing on plastic keyboard	-31.0	on	0.05	search: "o"
+115.58	keys	mixkit-1389#take28	Typing on plastic keyboard	-31.0	on	0.1	search: "d"
+115.64	ui	mixkit-2542	Hard single key press in a laptop	-26.0	on		TICK: result row appears
+116.55	ui	mixkit-275	Fast double click on mouse	-21.0	on		CLICK: Nod result row
+117.55	whoosh	mixkit-1531	Warping slide	-25.0	pk		pan
+118.60	ui	mixkit-1120	Modern click box check	-21.0	on		CLICK: Confirm
+119.15	whoosh	mixkit-3161	Transition flying swoosh	-20.0	pk		WHOOSH: to the summary card
+119.40	ui	mixkit-1525	Bathroom door slide	-25.0	pk		CARD: KVM 2 - Nod - India summary
+121.55	whoosh	mixkit-174	Fast sweep transition	-26.0	pk		card lifts
+122.40	ui	mixkit-1125	Typewriter soft click	-21.0	on		CLICK: Continue
+122.67	whoosh	mixkit-1473	Long hit swoosh	-21.0	pk		WHOOSH: blur to Log in
+123.75	ui	mixkit-2519	High tech notification bleep	-26.0	on		TONE: Logged into account
+124.40	whoosh	mixkit-1484	Speeding swoosh	-23.0	pk		payment card pans in
+124.88	ui	mixkit-1524	Cabinet door slide	-24.0	pk		credit card slides in
+127.00	ui	mixkit-1119	Hard typewriter click	-21.0	on		CLICK: Pay now
+127.43	whoosh	mixkit-175	Short transition sweep	-22.0	pk		push in
+127.55	accent	mixkit-601	Happy bell alert	-23.0	on		TONE: Payment successful (bell)
+127.58	ui	mixkit-2003	Coins sound	-28.0	on		coins
+129.60	whoosh	mixkit-2620	User interface zoom out	-23.0	pk		zoom out
+131.25	whoosh	mixkit-1465	Vacuum swoosh transition	-20.0	pk		WHOOSH: blur into the setup wizard
+134.13	ui	mixkit-3124	Modern technology select	-26.0	on		TICK: location options appear
+135.65	ui	mixkit-2573	Interface option select	-21.0	on		CLICK: Mumbai, India
+137.40	whoosh	mixkit-166	Fast small sweep transition	-22.0	pk		step -> Operating system
+137.90	ui	mixkit-1104	Page turn single	-25.0	on		CARD: OS tiles appear
+139.15	ui	mixkit-901	Sci fi interface robot click	-21.0	on		CLICK: first OS tile
+139.35	ui	mixkit-3116	Cybernetic technology affirmation	-27.0	on		TONE: OS selected (check)
+142.80	whoosh	mixkit-168	Fast air sweep transition	-22.0	pk		step -> Application
+143.40	accent	mixkit-2529	Sci fi loading operative system	-28.0	on		Nod ring loads and spins
+145.30	accent	mixkit-938	Uplifting bells notification	-24.0	on		Nod card lights up (uplifting bells)
+145.32	hits	mixkit-2151	Soft quick punch	-25.0	on		soft punch under the Nod card
+149.65	ui	mixkit-2568	Cool interface click tone	-25.0	on		CHIP: Self-hosted AI agent
+151.10	whoosh	mixkit-3113	Sci fi warp slide	-21.0	pk		WHOOSH: step -> Create a password
+157.20	keys	mixkit-2537#take61	Laptop keyboard typing sequence	-30.5	on	0.0	password: "*"
+157.28	keys	mixkit-2537#take35	Laptop keyboard typing sequence	-32.0	on	0.011111111111111112	password: "*"
+157.37	keys	mixkit-2537#take38	Laptop keyboard typing sequence	-32.0	on	0.022222222222222223	password: "*"
+157.42	accent	mixkit-2669	Short sci-fi swell	-30.0	on		strength bar fills
+157.45	keys	mixkit-2537#take54	Laptop keyboard typing sequence	-32.0	on	0.03333333333333334	password: "*"
+157.53	keys	mixkit-2537#take0	Laptop keyboard typing sequence	-30.5	on	0.044444444444444446	password: "*"
+157.62	keys	mixkit-2537#take12	Laptop keyboard typing sequence	-32.0	on	0.05555555555555555	password: "*"
+157.70	keys	mixkit-2537#take29	Laptop keyboard typing sequence	-32.0	on	0.06666666666666668	password: "*"
+157.78	keys	mixkit-2537#take25	Laptop keyboard typing sequence	-32.0	on	0.07777777777777778	password: "*"
+157.87	keys	mixkit-2537#take34	Laptop keyboard typing sequence	-30.5	on	0.08888888888888889	password: "*"
+157.95	keys	mixkit-2537#take64	Laptop keyboard typing sequence	-32.0	on	0.1	password: "*"
+158.02	ui	mixkit-952	Correct answer reward	-25.0	on		TONE: Strong
+159.50	ui	mixkit-2846	Entering pin in a cash machine	-23.0	on		CLICK: copy password
+159.66	ui	mixkit-3123	Technology notification	-27.0	on		CHIP: Copied
+160.85	whoosh	mixkit-2631	Digital sweep effect	-24.0	pk		camera move to Set up
+161.95	ui	mixkit-1131	Mechanical tool click	-20.0	on		CLICK: Set up
+162.30	whoosh	mixkit-1468	Cinematic transition wind swoosh	-19.0	pk		WHOOSH: into the server scene
+162.60	hits	mixkit-2299	Short bass hit	-24.0	on		HIT 5: server icon lands
+162.85	accent	mixkit-3122	Technology computer calculations	-31.0	on		server setup progress (computing)

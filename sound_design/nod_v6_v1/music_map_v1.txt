@@ -1,0 +1,37 @@
+MUSIC MAP v1 - Nod SaaS Motion Edit v6 (165.4 s)  |  Brief: high-quality UI SFX, NO music yet, original voice-over kept
+=====================================================================================================================
+Music tracks: none (asked for later).
+Voice-over: the video's own VO, kept and treated as the lead.
+  - VO levelled to -17 LUFS, gentle compression (2.5:1). This VO has hard plosive peaks (it hit 0 dBFS
+    after levelling), so a fast peak limiter (-4 dBFS) catches them on the voice itself; the master
+    limiter then never works harder than 1 dB.
+  - SFX bus sits 12 LU under the VO.
+  - SFX are ducked while words are spoken: UI/typing -4 dB, tones -3 dB, whooshes/hits -2 dB
+    (20 ms in, 300 ms out), so transitions still push but words stay clear.
+  - Master: -16.0 LUFS integrated, -2.0 dBTP, LRA 2.7 LU, AAC 320k.
+
+No ambience bed: the VO runs almost wall to wall (44 pauses of 0.3 s or more, most under 0.5 s).
+
+Brand palette: Nod = glass ring, lavender glass orbs, airy space. So the palette is
+GLASS (clinks, crystal/bell chimes) + AIR (air sweeps, soft whooshes) + soft tech (bleeps, interface zooms).
+Nothing named magic / fairy / game / cartoon / sparkle / glitter.
+
+Sound families (one family per UI element, a different take every time, no file used twice)
+  WHOOSH  43 real camera moves and transitions (flash, blur, fold, ripple, push, pull, pan, zoom)
+  GLASS   the orb touching each data node + the Nod glass logo (5 different glass sounds)
+  CARD    windows, cards and panels appearing (soft interface zooms, glass/door slides)
+  CHIP    small pills, tags and badges (bubble/pop family)
+  CLICK   14 real cursor presses, 14 different clicks
+  TICK    list rows, terminal output lines, RAM/disk counters (single keys, ATM key presses)
+  ROW     the 3 chapter rows (page-turn chimes)
+  TONE    success / confirm / bad news (bleeps, confirmation tones, negative tone)
+  TYPING  only in real input fields: terminal command, coupon code, search box, password
+  HIT     5 big reveals only: Nod logo, Nod box, "deal" box, "install?" box, server icon
+
+Not sounded on purpose
+  - kinetic caption words ("just launched", "your very own personal agent", "Let's find that out",
+    "Best deal on Hostinger", "What do you want to install?", "Setting up your virtual private server...")
+    -> the voice already says them; only the boxed key word gets a hit
+  - plain text labels inside windows ("Your laptop", "Virtual Private Server", the wizard questions)
+  - 73-83 s cursor hover over the pricing cards (no click, nothing changes)
+  - slow window tilts (131-133 s)
