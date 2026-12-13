@@ -581,7 +581,9 @@ def build_helix_sheet(ctx, s, e, can_root):
     for f, deg in ((s, 0.0), (s + 60, -35.0), (e, -95.0)):
         hroot.rotation_euler = (0, 0, math.radians(deg)); hroot.keyframe_insert("rotation_euler", frame=f)
     lib.set_interp(hroot, "LINEAR")
-    liq = HS.mat_sheet_drink("MAT_S6_Sheet", frames=(s, e))
+    # s09 drink hue: lighter green absorption so the thick overlaps stay rich orange juice, not iced-tea brown
+    liq = HS.mat_sheet_drink("MAT_S6_Sheet", absorb=(1.0, 0.55, 0.12), density=480.0, frames=(s, e),
+                             glow_strength=0.22)
     rnd = random.Random(4)
     ph = [rnd.uniform(0, 6.28) for _ in range(12)]
     TAU = 2 * math.pi
@@ -600,10 +602,14 @@ def build_helix_sheet(ctx, s, e, can_root):
     def t1(u, sm):
         return (0.0030 * (1 - spread(u)) + 0.0015 * spread(u)) * (1.0 + 0.25 * math.sin(TAU * sm / 0.075 + ph[2]))
 
+    # irregular beading (spacing +-50 %, size +-40 %, some beads merged into ligament runs): no necklace
+    bL = HS.bead_train(21, 1.6, 0.0112, amp=0.42, base=0.78)
+    bR = HS.bead_train(22, 1.6, 0.0120, amp=0.42, base=0.78)
+
     def r1(u, sm):
         base = 0.0017
-        vl = 0.00150 * (1 + 0.24 * math.sin(TAU * sm / 0.0105 + ph[3]) + 0.12 * math.sin(TAU * sm / 0.031 + ph[4]))
-        vr = 0.00140 * (1 + 0.24 * math.sin(TAU * sm / 0.0118 + ph[5]) + 0.12 * math.sin(TAU * sm / 0.027 + ph[6]))
+        vl = 0.00150 * (bL(sm) + 0.10 * math.sin(TAU * sm / 0.031 + ph[4]))
+        vr = 0.00140 * (bR(sm) + 0.10 * math.sin(TAU * sm / 0.027 + ph[6]))
         k = spread(u)
         return base + (vl - base) * k, base + (vr - base) * k
 
@@ -632,9 +638,12 @@ def build_helix_sheet(ctx, s, e, can_root):
     def t2(u, sm):
         return 0.0010 + 0.0010 * (1 - smooth(0.0, 0.2, u))
 
+    b2L = HS.bead_train(23, 1.6, 0.0078, amp=0.62, base=0.72)
+    b2R = HS.bead_train(24, 1.6, 0.0084, amp=0.62, base=0.72)
+
     def r2(u, sm):
-        bead = 1.0 + 0.38 * math.sin(TAU * sm / 0.0075 + ph[10]) * smooth(0.25, 0.9, u)
-        return 0.00105 * bead, 0.00100 * (1.0 + 0.38 * math.sin(TAU * sm / 0.0082 + ph[11]) * smooth(0.25, 0.9, u))
+        k = smooth(0.25, 0.9, u)
+        return 0.00105 * (1.0 + (b2L(sm) - 1.0) * k), 0.00100 * (1.0 + (b2R(sm) - 1.0) * k)
 
     def tw2(u, sm):
         return 0.9 * math.sin(TAU * sm / 0.15 + ph[3])
@@ -649,8 +658,15 @@ def build_helix_sheet(ctx, s, e, can_root):
 
     # ---- breakup: drops / short ligaments pinch off the rim fingers once the head has passed, plus a few
     # bigger globs shed by the sheet (drift slowly outward)
-    drop_mat = LS.mat_drop("MAT_S6_SheetDrops", tint=(1.0, 0.90, 0.72), absorb=(1.0, 0.62, 0.06), density=800.0,
-                           emit=(1.0, 0.45, 0.07), emit_strength=0.15)
+    # translucent orange drops (density 800 -> 150 read as brown flakes) with an analytic glint + Fresnel rim
+    drop_mat = HS.mat_spray_drop("MAT_S6_SheetDrops", tint=(1.0, 0.92, 0.78), absorb=(1.0, 0.70, 0.20),
+                                 density=160.0, emit=(1.0, 0.48, 0.09), emit_strength=0.22)
+    krnd = random.Random(77)
+
+    def keep(dd, far=0.045):
+        """thin the drops that end up > ~0.12 frame widths from the sheet by ~60 % (floating-debris cue)"""
+        travel = dd["v"].length * max(0.0, e - dd["t0"])
+        return travel < far or krnd.random() < 0.4
     grnd = random.Random(12)
     globs = []
     pts = info1["pts"]
@@ -663,10 +679,11 @@ def build_helix_sheet(ctx, s, e, can_root):
         rad = Vector((p.x, p.y, 0)).normalized()
         d = (rad + Vector((0, 0, grnd.uniform(-0.4, 0.4)))).normalized()
         globs.append(dict(p=p + d * 0.004, v=d * grnd.uniform(0.00008, 0.00022), t0=fh + grnd.uniform(4, 30),
-                          r=grnd.uniform(0.0012, 0.0024), fl=grnd.uniform(0.8, 1.0), roll=grnd.uniform(0, 6.28)))
-    sp1, _ = HS.spray("FX_S6_SheetSpray", info1["tips"], fc1["end"], s, e, drop_mat, grnd, extra=globs)
+                          r=grnd.uniform(0.0012, 0.0024), fl=grnd.uniform(0.95, 1.0), roll=grnd.uniform(0, 6.28)))
+    rnd_kw = dict(fl=(0.95, 1.0), stretch=1.0, max_stretch=1.3, keep=keep)   # round beads, not flat shards
+    sp1, _ = HS.spray("FX_S6_SheetSpray", info1["tips"], fc1["end"], s, e, drop_mat, grnd, extra=globs, **rnd_kw)
     sp2, _ = HS.spray("FX_S6_SheetSpray2", info2["tips"], fc2["end"], s, e, drop_mat, grnd, per_tip=(1, 2),
-                      size=(0.0004, 0.0010))
+                      size=(0.0004, 0.0010), **rnd_kw)
     for o in (sp1, sp2):
         child(o, hroot)
     return hroot, main, sec
@@ -816,7 +833,12 @@ def build(ctx):
     # hero orange wedge (fix item 15): floats beside the can near the focal plane (camera-relative path, like
     # the hero cube), so the real citrus build (peel pores, pith, vesicles, subsurface) reads sharp; own RNG
     WR, WA = 0.027, 58.0
-    wedge = CR.make_wedge_real("FX_S6_WedgeHero", "orange", seed=5, R=WR, alpha_deg=WA)
+    from fx import helix_sheet as HS
+    # pale fresh-juice beads / spray: translucent, round, each with an analytic catch-light (fix item 15)
+    juice_mat = HS.mat_spray_drop("MAT_S6_JuiceDrops", tint=(1.0, 0.95, 0.86), absorb=(1.0, 0.78, 0.36),
+                                  density=70.0, emit=(1.0, 0.60, 0.20), emit_strength=0.14,
+                                  gain=0.035, near=(0.32, 0.52, 0.06))
+    wedge = CR.make_wedge_real("FX_S6_WedgeHero", "orange", seed=5, R=WR, alpha_deg=WA, bead_mat=juice_mat)
     # lying like a smile (fruit axis horizontal, straight edge up), first cut face toward the lens, then it
     # tumbles forward about the camera's horizontal axis and shows its pored peel
     w_base = Matrix.Rotation(math.radians(14.0), 4, "Z") @ Matrix.Rotation(math.radians(90.0), 4, "Y")
@@ -836,7 +858,10 @@ def build(ctx):
     lib.set_interp(wedge, "LINEAR")
     spray_src.append((M_wedge, WR, CR.wedge_emitter(WR, WA), 22))
     # juice spray flung off the slices / wedge (fix item 15)
-    CR.juice_spray("FX_S6_JuiceSpray", spray_src, s, e, random.Random(31))
+    jk = random.Random(78)
+    CR.juice_spray("FX_S6_JuiceSpray", spray_src, s, e, random.Random(31), mat=juice_mat, fl=(0.95, 1.0),
+                   stretch=1.0, max_stretch=1.3,
+                   keep=lambda dd: dd["v"].length * (e - dd["t0"]) < 0.045 or jk.random() < 0.4)
 
     # fine floating droplets (sparkle + scale cues)
     wmat = s01.mat_water_drop("MAT_S6_Drops")

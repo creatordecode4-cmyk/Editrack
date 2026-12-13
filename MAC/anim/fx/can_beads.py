@@ -39,13 +39,15 @@ def _bead(loc, nrm, r, rnd, big):
                 ryu=r * (1 - 0.18 * sag), ryd=r * (1 + 0.40 * sag), h=r * h, sink=r * 0.08)
 
 
-def scatter(ctx, seed=31, classes=None, cluster_scale=55.0, corridors=(), z_range=BODY_Z, name="FX_Beads"):
+def scatter(ctx, seed=31, classes=None, cluster_scale=55.0, corridors=(), z_range=BODY_Z, thin=(), name="FX_Beads"):
     """Clustered mixed-size beads on the label band. Returns {class_name: [drop dicts]}.
 
     classes: [(name, count, rmin, rmax, cluster_lo, halo)] placed big-first; a bead is accepted with
     probability smoothstep(cluster_lo, cluster_lo + 0.5, field) where field = clustered noise + gravity
     bias, halo = extra clearance factor (dry ring round big drops). corridors: [(deg, half_width_m, z0, z1,
-    rmax_inside)] = trail paths, where only beads up to rmax_inside survive (the run swept the rest)."""
+    rmax_inside)] = trail paths, where only beads up to rmax_inside survive (the run swept the rest).
+    thin: [(deg, half_deg, z0, z1, {class: keep_probability})] = zones kept sparser (e.g. over the logo, so
+    sub-pixel beads do not break its letters into dots at the pipeline resolution)."""
     rnd = random.Random(seed)
     body = ctx.body
     R = lib.CAN_R
@@ -82,6 +84,10 @@ def scatter(ctx, seed=31, classes=None, cluster_scale=55.0, corridors=(), z_rang
                 continue                                               # big drops favour the lower body
             s = math.radians(deg) * R
             blocked = False
+            for tdeg, thd, tz0, tz1, keep in thin:
+                dd = (deg - tdeg + 180.0) % 360.0 - 180.0
+                if abs(dd) < thd and tz0 < z < tz1 and rnd.random() > keep.get(cname, 1.0):
+                    blocked = True; break
             for cdeg, hw, z0, z1, rmax_in in corridors:
                 ds = (math.radians(deg - cdeg) + math.pi) % (2 * math.pi) - math.pi
                 if abs(ds * R) < hw + r and z0 - r < z < z1 + r and r > rmax_in:
@@ -133,18 +139,23 @@ def build_beads(ctx, groups, mats, name="FX_Beads"):
 
 
 # ---------------------------------------------------------------- trails + running drips
-def _trail_mesh(name, width, taper_top=0.35, lift=0.00008, rings=24, segs=8):
+def _trail_mesh(name, width, taper_top=0.35, lift=0.00008, rings=24, segs=12, crown=0.00022):
     """Unit-length clear water film on the label, hanging DOWN from its origin (z in [-1, 0]); object
-    scale z = trail length. One skin curved to the can (a ~50 um film does not refract: see mat_trail),
-    full width at the bottom (the drop that made it), tapering to a point-ish tip at the top."""
+    scale z = trail length. One skin curved to the can (a thin film does not refract: see mat_trail),
+    full width at the bottom (the drop that made it), tapering to a point-ish tip at the top.
+    crown: the film is a shallow rivulet (thickest on its centre line, feathering to 0 at its edges), so
+    its surface normal tilts a few degrees toward each edge: the edges of the wet path catch the softbox /
+    strip at a slightly different angle than the dry label -> the path reads as a glossy channel."""
     R = lib.CAN_R
     V = []; F = []
-    rr = R + lift
     for i in range(rings + 1):
         vi = i / rings                                  # 0 = top, 1 = bottom
         w = width * 0.5 * (taper_top + (1 - taper_top) * vi ** 0.6)
+        cz = crown * (0.45 + 0.55 * vi)                 # thicker toward the drop
         for j in range(segs + 1):
-            a = ((j / segs) * 2 - 1) * w / R
+            t = (j / segs) * 2 - 1
+            a = t * w / R
+            rr = R + lift + cz * (1 - t * t)
             V.append((rr * math.sin(a), -rr * math.cos(a), -vi))
     nu = segs + 1
     for i in range(rings):
@@ -155,12 +166,14 @@ def _trail_mesh(name, width, taper_top=0.35, lift=0.00008, rings=24, segs=8):
     return me
 
 
-def mat_trail(name, window=None, rough=0.10, skin=0.45, wet=0.80):
+def mat_trail(name, window=None, rough=0.06, skin=0.55, wet=0.95):
     """Clear wet trail = a ~50 um water film: it does not bend the print (no lens, no refraction walls ->
     no dark outline / 'scratch'), it adds a smooth Fresnel skin over the label (a clean glossy path that
     mirrors the softbox and the strip as one continuous line) and the WET DARKENING of a satin print: the
     film index-matches the varnish micro-roughness, so less light scatters back from its surface and the
-    wetted path reads a little deeper / more saturated than the dry label beside it (wet x `wet`)."""
+    wetted path reads a little deeper / more saturated than the dry label beside it (wet x `wet`). Keep wet
+    near 1 (0.93-0.97): a satin print only deepens a few percent, a stronger value draws a dark 'scratch'
+    line at the pipeline resolution."""
     import bpy
     from fx.print_lens import _window_reflection
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -191,31 +204,32 @@ def add_trail(ctx, name, deg, z_top, length, width, mat):
     return o
 
 
-def add_old_trail(ctx, groups, name, deg, z_drop, length, r, mat, seed=0):
+def add_old_trail(ctx, groups, name, deg, z_drop, length, r, mat, seed=0, width=1.8):
     """A drop that ran before the shot: the drop itself (added to the 'big' class) + its static trail film."""
     d = ldir(deg)
     ok, loc, nrm, _ = ctx.body.ray_cast(Vector((0, 0, z_drop)) + d * 0.06, -d)
     if ok:
         groups["big"].append(_bead(loc, nrm, r, random.Random(seed), True))
-    return add_trail(ctx, name, deg, z_drop + length, length - r * 0.7, r * 1.25, mat)
+    return add_trail(ctx, name, deg, z_drop + length, length - r * 0.7, r * width, mat)
 
 
-def _drip_mesh(name, r):
-    """A running drop: pear-shaped water lens, full head at the bottom, sharper tail up (local -Y = out)."""
-    V, F = _template("uv", 18, 12)
-    d = dict(p=(0.0, 0.0, 0.0), n=(0.0, -1.0, 0.0), b=(0.0, 0.0, 1.0), rx=r, ryu=r * 1.55, ryd=r * 1.05,
-             h=r * 0.68, sink=r * 0.06)
+def _drip_mesh(name, r, tail=2.3):
+    """A running drop: elongated teardrop water lens, full round head at the bottom, a long thinning tail
+    up into its trail (local -Y = out)."""
+    V, F = _template("uv", 24, 14)
+    d = dict(p=(0.0, 0.0, 0.0), n=(0.0, -1.0, 0.0), b=(0.0, 0.0, 1.0), rx=r, ryu=r * tail, ryd=r * 1.02,
+             h=r * 0.62, sink=r * 0.05)
     return _drops_to_mesh(name, [d], V, F)
 
 
-def add_running_drip(ctx, name, deg, r, path, mat, trail_mat=None, trail_top=None, trail_w=None):
+def add_running_drip(ctx, name, deg, r, path, mat, trail_mat=None, trail_top=None, trail_w=None, tail=2.3):
     """Drop running down the label at azimuth `deg` (CAN_Root space, turns with the can).
 
     path: [(frame, z_centre)] stick-slip keys (repeat z for a hold). The trail film above it grows with it:
     its top stays at trail_top (where the run started, default = first z + head), its bottom follows the
     drop's tail. Returns (drop, trail)."""
     R = lib.CAN_R
-    o = new_obj(ctx, name, _drip_mesh(name, r)); lib.link(o, mat); parent_to_can(ctx, o)
+    o = new_obj(ctx, name, _drip_mesh(name, r, tail)); lib.link(o, mat); parent_to_can(ctx, o)
     o.visible_shadow = False
     o.rotation_euler = (0, 0, math.radians(deg))
     n = ldir(deg)
@@ -226,5 +240,5 @@ def add_running_drip(ctx, name, deg, r, path, mat, trail_mat=None, trail_top=Non
     for f, z in path:
         o.location = n * R + Vector((0, 0, z)); o.keyframe_insert("location", frame=f)
         if tr is not None:
-            tr.scale = (1, 1, max(1e-4, top - (z + r * 0.9))); tr.keyframe_insert("scale", frame=f)
+            tr.scale = (1, 1, max(1e-4, top - (z + r * tail * 0.75))); tr.keyframe_insert("scale", frame=f)
     return o, tr

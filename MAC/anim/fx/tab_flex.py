@@ -10,7 +10,7 @@ vertices to the long fill triangles of the flat caps (so the sheet can bend smoo
 originals (CAN_Tab keeps its object/transform for anything that reads it) and drives a Geometry Nodes
 deformation with three keyable angles:
   A   body angle about the hinge line (tab-local y = HINGE_Y): the island stays riveted, the body hinges.
-      The bend is spread over the web (y 2.6 -> 3.6 mm) and creased at the U-slot ends, like a real hinge.
+      The bend is spread over the web (y 2.6 -> 3.2 mm) and creased at the U-slot ends, like a real hinge.
   Bf  finger-arm bow (extra angle growing toward the finger end): the arm curls up under load, then whips
       / rings elastically when the score lets go.
   Bn  nose lag: the nose is held by the score while the finger rises (nose arm bent back), released at the pop.
@@ -96,7 +96,7 @@ def _flex_nodes(name):
     r = M("SQRT", M("ADD", M("MULTIPLY", x, x), M("POWER", M("SUBTRACT", y, RIVET_C[1]), 2.0)))
     # body weight: 1 outside the U lance (the 0.22 mm slot r 2.19-2.41 mm separates island and body), and
     # across the web beyond the slot ends it ramps 0 -> 1 over 1 mm (the hinge bend)
-    w = M("MAXIMUM", ss(r, 0.00220, 0.00240), ss(y, 0.0026, 0.0036))
+    w = M("MAXIMUM", ss(r, 0.00220, 0.00240), ss(y, 0.0026, 0.0032))   # short web: a visible kink
     sf = ss(y, 0.0045, 0.0158)                       # finger arm: bow grows toward the finger end
     sn = M("SUBTRACT", 1.0, ss(y, -0.0044, 0.0005))  # nose arm: lag grows toward the nose tip
     th = M("MULTIPLY", w, M("SUBTRACT", M("ADD", gi.outputs["A"], M("MULTIPLY", gi.outputs["Bf"], sf)),

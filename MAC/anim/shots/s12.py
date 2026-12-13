@@ -6,7 +6,7 @@ gradient, satin pearl-metal returns), standing on the glossy warm floor 1.9 m be
 the lens is stopped down (f/22, focus a hair behind the can front) so the letters read crisply while the
 can stays tack-sharp; the glow is the letters' own clean, even face light (no halo shells / bloom).
 Between can and letters: the triple Mach-cone chevron as a REAL freestanding LED-neon sculpture
-(fx/neon_tube.py): 5 mm milky tubes with filleted bends whose legs run down to two satin foot blocks on
+(fx/neon_tube.py): 5 mm milky tubes with filleted bends whose legs run down to two anodised-peach foot rails on
 the floor. The tube emission is the light source: it lights the floor, the podium's wet top and glints on
 the can's rim / chime. The light runs down the tubes from the apex, then holds. Letters rise into place
 with a stagger and switch on after landing. Lower third (podium front + floor) stays clean for the MG
@@ -39,7 +39,7 @@ def mat_letter_face(name="MAT_S12_LetterFace"):
 
 def mat_letter_side(name="MAT_S12_LetterSide"):
     m, b = lib._principled(name)
-    b.inputs["Base Color"].default_value = (0.62, 0.55, 0.50, 1)
+    b.inputs["Base Color"].default_value = (0.47, 0.41, 0.37, 1)     # darker returns: the lit faces read as the light
     b.inputs["Roughness"].default_value = 0.22
     b.inputs["Coat Weight"].default_value = 1.0; b.inputs["Coat Roughness"].default_value = 0.05
     if "Thin Film Thickness" in b.inputs:
@@ -140,7 +140,7 @@ def dim_in_reflections(mat, keep=0.35):
 
 FACE_BOTTOM = (0.955, 0.373, 0.246)     # #FAA488 (linear)
 FACE_TOP = (1.0, 0.716, 0.491)          # #FFDCBA (linear)
-NEON_COL = (1.0, 0.50, 0.31)            # peach LED-neon (cores clip toward #FFDCBA cream in PBR Neutral)
+NEON_COL = (1.0, 0.42, 0.24)            # saturated peach LED-neon: body reads #FAA488, only the thin core clips cream
 
 
 def _env(name, default):
@@ -148,27 +148,33 @@ def _env(name, default):
     return type(default)(v) if v is not None else default
 
 
-def make_neon_chevron(ctx, apex_z, y, half_deg, n=3, gap=0.024, radius=0.0024, foot_z=0.011,
-                      strength=40.0, name="FX_S12_Neon"):
-    """Triple Mach-cone chevron as a freestanding LED-neon sculpture: n nested tubes (filleted apex,
-    legs straight down to the floor) ending in two satin foot blocks. Returns (tubes, [(run, gain)])."""
+def make_neon_chevron(ctx, apex_z, y, half_deg, foot_z=0.011, radius=0.0024, dy=0.009,
+                      strength=8.0, name="FX_S12_Neon"):
+    """Triple Mach-cone fan as a freestanding LED-neon sculpture. Each tube k is a filleted chevron with its
+    apex apex_z[k] HIDDEN BEHIND THE CAN (the can is the cone's nose), legs at half-angle half_deg[k] running
+    straight down to the floor. Tubes sit dy apart in depth so the legs pass behind one another without
+    touching where they cross (also behind the can). Two low anodised-peach foot rails take the legs.
+    Returns (tubes, [(run, gain)])."""
     coll = ctx.sc.collection
-    h = math.radians(half_deg)
+    n = len(apex_z)
     tubes, socks, feet_x = [], [], []
     for k in range(n):
-        az = apex_z - k * gap
+        az, h, yk = apex_z[k], math.radians(half_deg[k]), y + dy * k
         dx = (az - foot_z) * math.tan(h)
-        pts = neon_tube.neon_path([(-dx, y, foot_z), (0.0, y, az), (dx, y, foot_z)], fillet=0.010)
-        m, run, gain = neon_tube.mat_neon(f"MAT_{name}{k}", NEON_COL, strength * (1.0 - 0.12 * k), az)
-        o = neon_tube.build_tube(coll, f"{name}{k}", pts, radius * (1.0 - 0.08 * k), m)
+        pts = neon_tube.neon_path([(-dx, yk, foot_z), (0.0, yk, az), (dx, yk, foot_z)], fillet=0.010)
+        m, run, gain = neon_tube.mat_neon(f"MAT_{name}{k}", NEON_COL, strength * (1.0 - 0.10 * k), az,
+                                          floor_front=(-0.20, -0.04, _env("MAC_S12_NKEEP", 0.08)),
+                                          core=_env("MAC_S12_NCORE", 0.30))
+        o = neon_tube.build_tube(coll, f"{name}{k}", pts, radius * (1.0 - 0.06 * k), m)
         tubes.append(o); socks.append((run, gain)); feet_x.append(dx)
-    # two low satin foot blocks (electrode housings) the legs plug into
-    fm = lib.mat_simple("MAT_S12_NeonFoot", (0.60, 0.56, 0.53), rough=0.30, metallic=1.0)
+    # two low foot rails (electrode housings) the legs plug into
+    fm = lib.mat_simple("MAT_S12_NeonFoot", lib.TAB_TINT, rough=0.30, metallic=1.0)   # anodised peach, like the tab
     x0, x1 = min(feet_x) - 0.012, max(feet_x) + 0.012
+    yc, dpt = y + dy * (n - 1) / 2, dy * (n - 1) + 0.016
     for sgn in (-1, 1):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sgn * (x0 + x1) / 2, y, foot_z * 0.5))
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sgn * (x0 + x1) / 2, yc, foot_z * 0.5))
         b = bpy.context.active_object; b.name = f"{name}_Foot{'L' if sgn < 0 else 'R'}"
-        b.scale = (x1 - x0, 0.020, foot_z)
+        b.scale = (x1 - x0, dpt, foot_z)
         bpy.ops.object.transform_apply(scale=True)
         bv = b.modifiers.new("bevel", "BEVEL"); bv.width = 0.0035; bv.segments = 4
         b.data.shade_smooth()
@@ -193,26 +199,26 @@ def build(ctx):
 
     def face_fn(cap_h):
         m, g = neon_tube.mat_channel_face("MAT_S12_LetterFace", FACE_BOTTOM, FACE_TOP, 0.0, cap_h,
-                                          _env("MAC_S12_FACE", 1.0))
+                                          _env("MAC_S12_FACE", 1.1))
         face_gain.append(g)
         return m
     letters = make_letters(ctx, height=LH, depth=0.08, y=1.90, face_fn=face_fn)
-    for i, ob in enumerate(letters):
-        z1 = 0.0
-        f0 = s + 2 + i * 5
-        lib.key(ob, "location", f0, (ob.location.x, ob.location.y + 0.04, -(LH + 0.08)))   # fully below the floor
-        lib.key(ob, "location", f0 + 26, (ob.location.x, ob.location.y - 0.04, z1))
-        lib.key(ob, "location", e - 1, (ob.location.x, ob.location.y - 0.045, z1))
+    # Critique fix: NO rise through the solid floor. The letters stand on the floor from the first frame
+    # (an unlit sign) and are revealed by their face LEDs switching on (below). A slow 4 cm push-in over
+    # the whole shot keeps the end of the shot alive and lands on the old resting position (BG alignment).
     for ob in letters:
+        x, y0 = ob.location.x, ob.location.y
+        lib.key(ob, "location", s, (x, y0 - 0.005, 0.0))
+        lib.key(ob, "location", e - 1, (x, y0 - 0.045, 0.0))
         for fc in lib._fcurves(ob.animation_data.action):
-            if fc.data_path == "location" and fc.array_index == 2:
-                k0 = fc.keyframe_points[0]
-                k0.handle_right_type = "FREE"; k0.handle_right = (k0.co[0] + 4, k0.co[1] + 0.14)
+            for kp in fc.keyframe_points:
+                kp.interpolation = "BEZIER"
+                kp.handle_left_type = kp.handle_right_type = "VECTOR"   # near-linear drift, no settle stop
     for m in {sl.material for ob in letters for sl in ob.material_slots}:
         dim_in_reflections(m, keep=0.35)
     # soft wash for the letters only (light-linked so the can keeps its approved lighting)
     ld = bpy.data.lights.new("LGT_S12_LetterWash", "AREA"); ld.size = 0.9; ld.size_y = 0.5
-    ld.shape = "RECTANGLE"; ld.energy = 26.0; ld.color = (1.0, 0.90, 0.82)
+    ld.shape = "RECTANGLE"; ld.energy = _env("MAC_S12_WASH", 6.0); ld.color = (1.0, 0.90, 0.82)
     wash = bpy.data.objects.new("LGT_S12_LetterWash", ld); sc.collection.objects.link(wash)
     wash.location = (-0.40, 1.00, 0.80)
     wash.rotation_euler = (Vector((0, 1.9, 0.14)) - wash.location).to_track_quat("-Z", "Y").to_euler()
@@ -229,27 +235,41 @@ def build(ctx):
     rim.visible_camera = False
     rim.light_linking.receiver_collection = col
 
-    # ---- glowing Mach-cone graphic between can and letters: draws on from the apex, flashes,
-    # then breathes. Apex just above the lid/tab, legs dissolve toward the podium top.
-    cones = make_cone_graphic(ctx, apex_z=POD_H + 0.172, y=0.30, half_deg=32.0, leg_z=POD_H - 0.01)
-    for k, pair in enumerate(cones):
-        f0 = s + 6 + k * 4
-        for o in pair:
-            cu = o.data
-            cu.bevel_factor_start = 0.5; cu.bevel_factor_end = 0.5     # grow out from the apex both ways
-            cu.keyframe_insert("bevel_factor_start", frame=f0); cu.keyframe_insert("bevel_factor_end", frame=f0)
-            cu.bevel_factor_start = 0.0; cu.bevel_factor_end = 1.0
-            cu.keyframe_insert("bevel_factor_start", frame=f0 + 22); cu.keyframe_insert("bevel_factor_end", frame=f0 + 22)
-            em = [n for n in o.active_material.node_tree.nodes if n.bl_idname == "ShaderNodeEmission"][0].inputs["Strength"]
-            base = em.default_value
-            for f, kk in ((f0, 2.2), (f0 + 10, 1.4), (f0 + 26, 1.0), (s + 70, 1.15), (e - 1, 1.0)):
-                em.default_value = base * kk; em.keyframe_insert("default_value", frame=f)
+    # letters switch on (face LEDs) one after another, stagger 5 f, a smooth 12 f ramp, then steady.
+    # Starts on beat 88 (f1598.5), with the BG portal reveals (f1592 -> f1618).
+    for i, ob in enumerate(letters):
+        fl = s + 9 + i * 5
+        for f, v in ((fl, 0.0), (fl + 12, 1.0)):
+            ob["glow"] = v; ob.keyframe_insert('["glow"]', frame=f)
+
+    # ---- the Mach-cone as a real LED-neon sculpture between can and letters. Critique fix: every apex
+    # is HIDDEN BEHIND THE CAN (<= POD_H + 0.125 at y 0.14 projects >= ~20 px below the chime at 960), so
+    # the three shock lines fan out from behind the can's shoulders (the can is the cone's nose) and no
+    # tube touches the tab / lid / chime. Light is already running down from behind the can on the cut,
+    # staggered 3 f per tube, then holds steady.
+    NEON_Y = _env("MAC_S12_NY", 0.14)
+    APEX = (POD_H + _env("MAC_S12_APEX", 0.122),) * 3
+    HALF = (34.0, 42.0, 50.0)
+    tubes, socks = make_neon_chevron(ctx, apex_z=APEX, y=NEON_Y, half_deg=HALF,
+                                     strength=_env("MAC_S12_NEON", 8.0))
+    for k, (run, gain) in enumerate(socks):
+        f0 = s - 12 + k * 3
+        neon_tube.key_socket(run, ((f0, APEX[k] + 0.03), (f0 + 20, -0.04)))
+        neon_tube.key_socket(gain, ((f0, 1.0), (f0 + 20, 1.10), (f0 + 34, 1.0)))
 
     # ---- locked 85 mm at the can's upper third, aimed low: can + podium fill v 0.24-0.88, the
     # letters tower over the can (top ~0.96), the bottom ~24% (floor in front of the podium,
     # only dim/soft reflections) stays clean for the tagline "Break the Barrier.".
-    cam, aim = lib.camera_rig(ctx, lens=85.0, fstop=2.8)
+    # Fix item 21: stopped down to f/22 and focused a hair behind the can's front face (1.40 m;
+    # the label at 1.27 m stays < 1 px soft at 960) so the giant letters 3.2 m away resolve crisply
+    # (blur circle ~3 px at 960 instead of ~34 px at f/2.8) while still sitting just behind the focus.
+    cam, aim = lib.camera_rig(ctx, lens=85.0, fstop=_env("MAC_S12_FSTOP", 22.0))
     cam.data.clip_start = 0.05
     cam.location = (0.0, -1.30, POD_H + 0.070)
+    # a slow packshot creep (3 cm over the shot, constant speed) so the hold after f1640 is not frozen
+    lib.key(cam, "location", s, (0.0, -1.315, POD_H + 0.070), interp="LINEAR")
+    lib.key(cam, "location", e - 1, (0.0, -1.285, POD_H + 0.070), interp="LINEAR")
     aim.location = (0.0, 0.0, POD_H + 0.025)
     cam.data.shift_y = 0.0
+    cam.data.dof.focus_object = None
+    cam.data.dof.focus_distance = _env("MAC_S12_FOCUS", 1.40)

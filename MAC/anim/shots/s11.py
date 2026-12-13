@@ -12,7 +12,12 @@ Phase-3 fix item 20 (realism):
   * STRIP HIGHLIGHT (fx/strip_sweep): a tall white strip softbox travels on a big arc behind the camera,
     so its long, clean mirror image slides across the body from the right silhouette to the left one in
     one eased move (against the label's own motion, so it reads as light, not print). Evaluated
-    analytically in the label varnish, the alu rims and the water (noise-free at 8 spp, nothing in the floor).
+    analytically in the label varnish, the alu rims, the water and the polished podium wall (noise-free
+    at 8 spp, nothing in the floor): a hot core with a soft roll-off, not a clipped bar.
+  Round 2 (critic): bead glints cut to one small hot point + stronger dark contact rim (lenses, not white
+    flecks, at 480 / 8 spp); sub-pixel beads thinned over the logo; running drops bigger elongated teardrops
+    (dark meniscus, one window glint) that visibly travel frame to frame; trails = barely-darker glossy
+    rivulets (wet x0.95, 1.8 r wide, crowned so their edges catch the light) instead of dark 'scratch' rules.
 """
 import math
 
@@ -92,39 +97,51 @@ def build(ctx):
 
     # ---- water: one lens material per size class (window strength falls with size: sub-mm beads mirroring
     # a full-strength box twinkle as sub-pixel sparkle at 8 spp; the big drops carry the clean glints)
-    def water(nm, rad, rim=0.92, shade=0.90, caustic=1.25, rough=0.05):
-        return print_lens.mat_water_bead(nm, rim_amt=rim, shade_top=shade, caustic_bot=caustic, skin_rough=rough,
-                                         window=dict(WINDOW, radiance=rad) if rad else None)
-    mats = {"big": water("MAT_S11_BeadBig", 85.0), "mid": water("MAT_S11_BeadMid", 60.0),
-            "small": water("MAT_S11_BeadSmall", 0.0, rim=0.30, caustic=1.1), "tiny": water("MAT_S11_BeadTiny", 0.0, rim=0.2, caustic=1.05)}
-    drip_m = water("MAT_S11_Drip", 85.0)
-    trail_m = can_beads.mat_trail("MAT_S11_Trail", window=dict(WINDOW, radiance=160.0), wet=0.72, skin=0.35)
+    def water(nm, rad, rim=1.0, shade=0.75, caustic=1.0, rough=0.05, rim_lo=0.55, half=None):
+        win = dict(WINDOW, radiance=rad, **({"half": half} if half else {})) if rad else None
+        return print_lens.mat_water_bead(nm, rim_amt=rim, rim_lo=rim_lo, shade_top=shade, caustic_bot=caustic,
+                                         skin_rough=rough, window=win)
+    # Glints kept to a small hot point per bead (35 / 25), not a white fill: at 8 spp + OIDN a bright window
+    # filling half a 2-px bead smeared into white flecks. The dark contact rim (rim 1.0, upper flank in the
+    # drop's own shade 0.75) is what keeps each bead reading as a lens at 480 px.
+    mats = {"big": water("MAT_S11_BeadBig", 35.0), "mid": water("MAT_S11_BeadMid", 25.0),
+            "small": water("MAT_S11_BeadSmall", 0.0, rim=0.45, shade=0.85), "tiny": water("MAT_S11_BeadTiny", 0.0, rim=0.25, shade=0.9)}
+    # the running drops: a wider dark meniscus (rim from 0.45 facing), the upper body in the drop's shade,
+    # the caustic crescent low, and ONE crisp window glint (a smaller box mirrored hot)
+    drip_m = water("MAT_S11_Drip", 60.0, rim=1.0, shade=0.62, caustic=1.12, rim_lo=0.42, half=(0.42, 0.30))
+    trail_m = can_beads.mat_trail("MAT_S11_Trail", window=dict(WINDOW, radiance=45.0), wet=0.95, skin=0.55)
 
     # ---- running drips: placed on the face that is turning toward the camera while each one runs
     # (stick-slip: creep, hold, quick slide, hold). Label az relative to the camera-facing az at mid-run.
     # Each drop: (name, frame of its main slide, label offset from the camera-facing azimuth at that frame,
     # radius, [(frame, z)]). The main slide happens just off centre-front, where it reads best.
     runs = [
-        ("A", s + 38, -12.0, 0.0031, [(s, 0.1060), (s + 10, 0.1050), (s + 18, 0.0990), (s + 30, 0.0980),
-                                      (s + 46, 0.0780), (s + 56, 0.0770), (s + 66, 0.0700), (s + 90, 0.0690)]),
-        ("B", s + 92, 10.0, 0.0029, [(s + 56, 0.1040), (s + 66, 0.1030), (s + 74, 0.0970), (s + 84, 0.0960),
-                                    (s + 100, 0.0740), (s + 110, 0.0730), (s + 120, 0.0660)]),
-        ("C", s + 153, 14.0, 0.0032, [(s + 120, 0.1080), (s + 130, 0.1070), (s + 138, 0.1010), (s + 146, 0.1000),
-                                      (s + 160, 0.0820), (s + 168, 0.0810), (e - 1, 0.0770)]),
+        ("A", s + 38, -12.0, 0.0044, [(s, 0.1000), (s + 10, 0.0990), (s + 18, 0.0935), (s + 32, 0.0925),
+                                      (s + 44, 0.0660), (s + 54, 0.0650), (s + 66, 0.0580), (s + 90, 0.0570)]),
+        ("B", s + 92, 10.0, 0.0041, [(s + 56, 0.0990), (s + 66, 0.0980), (s + 74, 0.0925), (s + 86, 0.0915),
+                                    (s + 98, 0.0650), (s + 108, 0.0640), (s + 120, 0.0570)]),
+        ("C", s + 153, 14.0, 0.0043, [(s + 120, 0.1000), (s + 130, 0.0990), (s + 138, 0.0935), (s + 148, 0.0925),
+                                      (s + 160, 0.0690), (s + 168, 0.0680), (e - 1, 0.0650)]),
     ]
+    TAIL = 2.3
     corridors = []
     for nm, fm, doff, r, path in runs:
         deg = _facing(can, cam, fm) + doff
-        top = min(path[0][1] + 0.010, can_beads.BODY_Z[1])   # it had already run ~1 cm before its first key
-        corridors.append((deg, r * 1.5, path[-1][1] - r * 1.2, top, 0.00016))
+        top = min(path[0][1] + r * TAIL + 0.008, can_beads.BODY_Z[1])   # it had already run ~1 cm before its first key
+        tw = r * 1.8
+        corridors.append((deg, tw * 0.5 + 0.0012, path[-1][1] - r * 1.2, top, 0.00016))
         can_beads.add_running_drip(ctx, f"FX_S11_Drip{nm}", deg, r, path, drip_m, trail_m, trail_top=top,
-                                   trail_w=r * 1.2)
+                                   trail_w=tw, tail=TAIL)
     # old run trails (static): drops that slid before the shot, a clear path above each, (label deg, z of the
     # drop, trail length)
     old = [(-120.0, 0.040, 0.030), (150.0, 0.055, 0.022), (75.0, 0.032, 0.034), (-60.0, 0.050, 0.018)]
     for deg, zb, ln in old:
-        corridors.append((deg, 0.0016, zb - 0.0025, zb + ln, 0.00016))
-    groups = can_beads.scatter(ctx, seed=31, corridors=corridors)
+        corridors.append((deg, 0.0022, zb - 0.0025, zb + ln, 0.00016))   # = trail half-width + margin
+    # logo zone (faces the camera at the first and last frame): sub-pixel beads thinned there so they do not
+    # break the MAC letters into white dots at 480 px; the big / mid drops stay (they read as water)
+    logo = (_facing(can, cam, s), 34.0, can_beads.BODY_Z[0], can_beads.BODY_Z[1],
+            {"small": 0.35, "tiny": 0.25, "mid": 0.8})
+    groups = can_beads.scatter(ctx, seed=31, corridors=corridors, thin=[logo])
     for k, (deg, hw, z0, z1, _) in enumerate(corridors):       # beads pushed aside along every run path
         can_beads.line_corridor(ctx, groups, deg, z0 + 0.003, z1, hw, seed=40 + k)
     for i, (deg, zb, ln) in enumerate(old):
@@ -133,7 +150,7 @@ def build(ctx):
     can_beads.build_beads(ctx, groups, mats, name="FX_S11_Bead")
 
     # ---- strip highlight sweep
-    grp = strip_sweep.strip_group("NG_S11_Strip", width=0.15, soft=0.35, sheen_width=0.22)
+    grp = strip_sweep.strip_group("NG_S11_Strip", width=0.15, soft=0.6, sheen_width=0.26)
     # Keyed by where the highlight should SIT on screen (x / R across the body: +0.96 = right silhouette ->
     # -0.96 = left), not by the light's angle: an eased light angle made the highlight park on the edges for
     # ~40 frames each and whip across the middle. x(u) = mild ease (speed 0.5x at the ends, 1.5x mid-shot);
@@ -145,10 +162,17 @@ def build(ctx):
         x = X_EDGE * (1 - 2 * (u - 0.08 * math.sin(2 * math.pi * u)))
         az_keys.append((f, _cam_az(cam, f) - 2 * math.degrees(math.asin(x))))
     strip_sweep.key_sweep(grp, az_keys, [(f0, 0.0), (f0 + 14, 1.0), (f1 - 14, 1.0), (f1, 0.0)])
+    # a hot core with a visible roll-off into a halo (not a clipped flat bar): core x Fresnel(1.5) ~ 1.4 at
+    # normal incidence, sheen spreads it into the pearl flake
     label = bpy.data.materials["MAT_Label_Print"]
-    strip_sweep.add_strip(label, grp, core=110.0, sheen=3.0, ior=1.5)
+    strip_sweep.add_strip(label, grp, core=36.0, sheen=5.0, ior=1.5)
     for mn in ("MAT_Alu_Lid", "MAT_Alu_Bottom"):
-        strip_sweep.add_strip(bpy.data.materials[mn], grp, core=1.6, sheen=1.2, ior=None)
+        strip_sweep.add_strip(bpy.data.materials[mn], grp, core=1.3, sheen=1.0, ior=None)
     for m in (mats["big"], mats["mid"], drip_m, trail_m):
-        strip_sweep.add_strip(m, grp, core=150.0, sheen=12.0, ior=1.333)
-    strip_sweep.add_strip(mats["small"], grp, core=40.0, sheen=0.0, ior=1.333)
+        strip_sweep.add_strip(m, grp, core=50.0, sheen=6.0, ior=1.333)
+    strip_sweep.add_strip(mats["small"], grp, core=18.0, sheen=0.0, ior=1.333)
+    # the same light in the polished podium wall (coat Fresnel), so the moving strip is one physical light
+    # on the whole set, not a can-only effect; low, like the podium's own fixed strip boxes
+    pm = bpy.data.materials.get("MAT_Podium_Stone")
+    if pm is not None:
+        strip_sweep.add_strip(pm, grp, core=7.0, sheen=0.6, ior=1.5)

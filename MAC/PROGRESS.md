@@ -97,11 +97,22 @@ Creative pass (3 creative directors, 2 judges, build + independent critic + fix)
 
 ### Fix Phase 3 — realism, shot by shot  🔄 in progress
 - Step 1 (now): shots 2, 5, 9 (client wants old vs new for these before the full render): item 12 printed wrapped label, item 14 sonic boom (vapour cone, shock rings, droplets, shake, speed ramp), item 18 wave foam/breakup/surf. Light look kept (colour items of the fix prompt were declined by the client).
-- Step 2 (approved "Ok", running): shots 1, 3, 6, 7, 8, 10, 11, 12, 13. Shots 1 (tab in lib) and 10 (shared podium) go first, then 3, 11, 6, 12, 7, 13, 8. Each: old stills, fix, new stills, critic, one refix.
+- Step 2 (approved "Ok", done; waiting for the client's OK): shots 1, 3, 6, 7, 8, 10, 11, 12, 13. Shots 1 (tab in lib) and 10 (shared podium) go first, then 3, 11, 6, 12, 7, 13, 8. Each: old stills, fix, new stills, critic, one refix.
 - Step 1 result (shots 2, 5, 9), boards in renders/phase3/boards/:
   - Shot 2 (item 12): no overlay existed; the print now has translucent ink over the pearl flake plus a thin satin coat, beads get a softbox highlight, trails are a soft film, rime is finer. Gain is modest; ink still reads fairly flat on the H. Status: partly.
   - Shot 5 (item 14): vapour cone is now a self-shadowed cloud collar that forms over ~5 frames; 3 refractive ring fronts; old glowing discs and white flash blob removed; mixed drops. Cone still looks a bit like cotton puffs. Status: mostly done.
   - Shot 9 (item 18): drink colour back to saturated orange, torn lip highlights at f1050, launch spray thinned out of the BREAK THROUGH zone. Foam and crest breakup are subtle. Status: partly.
   - First critic round failed all three; one refix round ran; the refix was not re-judged by a critic.
   - Waiting for the client's OK before step 2.
+- Step 2 result (shots 1, 3, 6, 7, 8, 10, 11, 12, 13), boards in renders/phase3/boards/ (top row old, bottom row new). Critic scores are from round 1 (photoreal / fix items met, out of 10); every shot failed round 1, got one refix, and the refix was not re-scored.
+  - Shot 1 (6/5): tab sharp with finger hole and rivet, clearer falling drop, crown with jets, flat sessile drop. Crown is hand-animated, not a fluid sim. Better.
+  - Shot 3 (4/3, critic said worse than old): tab flex barely visible; mist changed from the big peach cloud to a small off-white plume that fades fast. Lid opening now readable. Weakest shot; the pop moment lost drama. Needs another pass.
+  - Shot 6 (5/5): helix is a ragged translucent sheet with drops and ligaments, amber drops, juicier citrus, new wedges. Better.
+  - Shot 7 (7/5.5): frosted ice cube with milky core and bubbles; shatter has white shards, chips and ice dust. Clearly better.
+  - Shot 8 (6.5/6): wave crest at f880 crisper (shorter shutter in mini-shot C); drop landing (f975) reframed closer to the can with a reflection. Floor switch at f980 still visible. Better, modest.
+  - Shot 10 (6/6): marble podium with wet film and beads; neon ripple ring removed; contact reflection weaker at f1300. Modest.
+  - Shot 11 (5/6): condensation beads, running drips and the strip glint now read; dark trail lines gone. Beads partly break up the MAC logo at f1570. Better.
+  - Shot 12 (6.5/6.5): giant MAC letters are now sharp, behind the can, self-lit, switching on letter by letter; neon is a fan of real tubes behind the can, no floor slicing. Clearly better.
+  - Shot 13 (7/7.5): wet reflective floor, crisp can and podium reflection, can on the right third with clean left half for the CTA. Can is smaller in frame than before.
+  - Shared code check: s01 tab change re-rendered in s03, s05, s10; s10 podium in s11-s13; smoke renders of s04, s05, s09 build and render after all step-2 changes.
 

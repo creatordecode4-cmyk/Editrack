@@ -13,7 +13,8 @@ mat_neon()         : LED-neon / glass-neon tube shader. One Principled surface:
                          physically; nothing is faked with halo shells.
 mat_channel_face() : face-lit channel-letter face (opal acrylic over LEDs): an even, clean self-glow with
                      a vertical #FAA488 -> #FFDCBA logo gradient under a thin satin clear coat. Emission is
-                     a keyed multiplier (sign switches on after the letter lands).
+                     GAIN x the object's custom property "glow" (key it per letter: the sign switches on
+                     after the letter lands).
 """
 import math
 
@@ -61,9 +62,13 @@ def build_tube(coll, name, pts, radius, mat, res=4):
     return o
 
 
-def mat_neon(name, color, strength, z_top, soft=0.018, unlit=(0.80, 0.74, 0.70)):
+def mat_neon(name, color, strength, z_top, soft=0.018, unlit=(0.80, 0.74, 0.70), floor_front=None, core=0.45):
     """Returns (material, run_socket, gain_socket). run_socket: world-Z of the light front (light is on
-    ABOVE it; key it from z_top down to below the floor). gain_socket: overall brightness multiplier."""
+    ABOVE it; key it from z_top down to below the floor). gain_socket: overall brightness multiplier.
+    floor_front=(y0, y1, keep): light / reflections reaching floor points with world y < y1 fade to
+    `keep` by y0 (see the node comment: keeps the lower-third tagline zone calm). The can, podium and
+    the floor round the feet get the full light.
+    """
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*unlit, 1)
@@ -73,11 +78,12 @@ def mat_neon(name, color, strength, z_top, soft=0.018, unlit=(0.80, 0.74, 0.70))
     b.inputs["Coat Roughness"].default_value = 0.04
     b.inputs["Coat IOR"].default_value = 1.45
     b.inputs["Emission Color"].default_value = (*color, 1)
-    # radial profile: facing = 0 on the axis, -> 1 at the limbs. core brighter, limbs ~45 %
+    # radial profile: facing = 0 on the axis, -> 1 at the limbs. A thin hot core, the body of the tube
+    # falls to `core` at the limbs (smoothstep from the axis), so only the core line clips
     lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
-    prof = nt.nodes.new("ShaderNodeMapRange")
-    prof.inputs["From Min"].default_value = 0.0; prof.inputs["From Max"].default_value = 1.0
-    prof.inputs["To Min"].default_value = 1.0; prof.inputs["To Max"].default_value = 0.45
+    prof = nt.nodes.new("ShaderNodeMapRange"); prof.interpolation_type = "SMOOTHSTEP"
+    prof.inputs["From Min"].default_value = 0.0; prof.inputs["From Max"].default_value = 0.55
+    prof.inputs["To Min"].default_value = 1.0; prof.inputs["To Max"].default_value = core
     nt.links.new(lw.outputs["Facing"], prof.inputs["Value"])
     # run mask on world Z (object sits at the origin)
     geo = nt.nodes.new("ShaderNodeNewGeometry"); sx = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -95,7 +101,40 @@ def mat_neon(name, color, strength, z_top, soft=0.018, unlit=(0.80, 0.74, 0.70))
     nt.links.new(prof.outputs["Result"], m1.inputs[0]); nt.links.new(mask.outputs["Result"], m1.inputs[1])
     nt.links.new(m1.outputs[0], m2.inputs[0]); nt.links.new(gain.outputs[0], m2.inputs[1])
     nt.links.new(m2.outputs[0], m3.inputs[0])
-    nt.links.new(m3.outputs[0], b.inputs["Emission Strength"])
+    out = m3.outputs[0]
+    if floor_front:
+        # Where did the ray that reached the tube START? origin = P + Incoming * RayLength (valid for
+        # BSDF hits AND for light-sampling / NEE evaluation, where Cycles sets I = -D and the length
+        # to the sample). Rays starting ON THE FLOOR in front of the podium (y < y1, z ~ 0) see the
+        # tube at `keep`: that is the floor area the camera sees in the lower-third tagline zone, so
+        # its neon reflection streaks fade out toward the lens (like a hazier floor), while the floor
+        # round the feet, the podium wet top and the can rim / chime get the full light.
+        y0, y1, keep = floor_front
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        g2 = nt.nodes.new("ShaderNodeNewGeometry")
+        sc_ = nt.nodes.new("ShaderNodeVectorMath"); sc_.operation = "SCALE"
+        nt.links.new(g2.outputs["Incoming"], sc_.inputs[0]); nt.links.new(lp.outputs["Ray Length"], sc_.inputs["Scale"])
+        ad = nt.nodes.new("ShaderNodeVectorMath"); ad.operation = "ADD"
+        nt.links.new(g2.outputs["Position"], ad.inputs[0]); nt.links.new(sc_.outputs["Vector"], ad.inputs[1])
+        so = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(ad.outputs["Vector"], so.inputs[0])
+        onf = nt.nodes.new("ShaderNodeMapRange")                         # 1 on the floor plane
+        onf.inputs["From Min"].default_value = 0.002; onf.inputs["From Max"].default_value = 0.008
+        onf.inputs["To Min"].default_value = 1.0; onf.inputs["To Max"].default_value = 0.0
+        nt.links.new(so.outputs["Z"], onf.inputs["Value"])
+        fr = nt.nodes.new("ShaderNodeMapRange"); fr.interpolation_type = "SMOOTHSTEP"
+        fr.inputs["From Min"].default_value = y0; fr.inputs["From Max"].default_value = y1
+        fr.inputs["To Min"].default_value = keep; fr.inputs["To Max"].default_value = 1.0
+        nt.links.new(so.outputs["Y"], fr.inputs["Value"])
+        one_m = nt.nodes.new("ShaderNodeMath"); one_m.operation = "SUBTRACT"; one_m.inputs[0].default_value = 1.0
+        nt.links.new(fr.outputs["Result"], one_m.inputs[1])
+        gm = nt.nodes.new("ShaderNodeMath"); gm.operation = "MULTIPLY"
+        nt.links.new(onf.outputs["Result"], gm.inputs[0]); nt.links.new(one_m.outputs[0], gm.inputs[1])
+        kk = nt.nodes.new("ShaderNodeMath"); kk.operation = "SUBTRACT"; kk.inputs[0].default_value = 1.0
+        nt.links.new(gm.outputs[0], kk.inputs[1])
+        m4 = nt.nodes.new("ShaderNodeMath"); m4.operation = "MULTIPLY"
+        nt.links.new(out, m4.inputs[0]); nt.links.new(kk.outputs[0], m4.inputs[1])
+        out = m4.outputs[0]
+    nt.links.new(out, b.inputs["Emission Strength"])
     _set_emission_sampling(m, "AUTO")
     return m, run.outputs[0], gain.outputs[0]
 
@@ -123,8 +162,12 @@ def mat_channel_face(name, c_bottom, c_top, z0, z1, strength, axis="Y"):
     nt.links.new(mix.outputs["Result"], dim.inputs["A"])
     nt.links.new(dim.outputs["Result"], b.inputs["Base Color"])
     gain = nt.nodes.new("ShaderNodeValue"); gain.name = "GAIN"; gain.outputs[0].default_value = 1.0
+    # per-object switch: object custom property "glow" (keyed per letter -> staggered switch-on)
+    at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_type = "OBJECT"; at.attribute_name = "glow"
+    g2 = nt.nodes.new("ShaderNodeMath"); g2.operation = "MULTIPLY"
+    nt.links.new(gain.outputs[0], g2.inputs[0]); nt.links.new(at.outputs["Fac"], g2.inputs[1])
     mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = strength
-    nt.links.new(gain.outputs[0], mul.inputs[0]); nt.links.new(mul.outputs[0], b.inputs["Emission Strength"])
+    nt.links.new(g2.outputs[0], mul.inputs[0]); nt.links.new(mul.outputs[0], b.inputs["Emission Strength"])
     _set_emission_sampling(m, "AUTO")
     return m, gain.outputs[0]
 

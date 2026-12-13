@@ -3,16 +3,31 @@
 Five beat-synced mini-shots in one range (128 BPM, drop at f361 -> beat k at 361 + k*14.0625;
 cuts every 2 beats on the nearest frame: 811, 839, 867, 895, 924; the drip gets the long tail):
 
-  A  810-839  LOGO MACRO     100 mm f/2.8, whip-in from camera-right, slow rise over the "MAC" letters
-  B  839-867  RIM / LID      100 mm f/4, high 3/4 view across the open lid + tab, can on the right
+  A  810-839  LOGO MACRO     100 mm f/16, whip-in from camera-right, slow rise over the "MAC" letters
+  B  839-867  RIM / LID      100 mm f/8, high 3/4 view across the open lid + tab, can on the right
                              (clean upper-left taupe for MG [CLAIM 1] at 0:28 = f840)
-  C  867-895  LIQUID WAVE    100 mm, lens at liquid level: an orange wave rolls past the can's base,
-                             slaps it on beat 881 (splash + droplets), ripple rings
-  D  895-924  SHOCKWAVE RING 70 mm: the can jolts, refractive rings + floor ring burst out on 895 and 909
-  E  924-990  DRIP           100 mm f/2.8, can hovering: a bead slides down the label, hangs on the
-                             bottom chime, lets go on beat 952, falls in slow-mo, hits the floor at ~978;
-                             whip-tilt DOWN on beat 980 -> cut to shot 9 (which whips in from above).
+  C  867-895  LIQUID WAVE    100 mm f/16, 72-deg shutter, lens at liquid level: an orange wave rolls
+                             past the can's base, slaps it on beat 881 (splash + droplets), ripple rings
+  D  895-924  SHOCKWAVE RING 70 mm f/8: the can jolts, refractive rings + floor ring burst out on 895 and 909
+  E  924-990  DRIP           100 mm f/11 -> f/8, can hovering 3 cm above the floor: a bead slides down the
+                             label, hangs on the bottom chime, lets go on beat 952, falls in slow-mo
+                             (~13x) and splats on the floor at ~f981 (one frame after the beat-980 floor
+                             swatch switch); whip on beat 980 -> cut to shot 9 (which whips in from above).
                              (clean left side for MG [CLAIM 2] at 0:31 = f930)
+
+Phase 3 (fix item 17, "near-blank frames / too much blur"): every mini-shot keeps a clear subject.
+  - lenses stopped down (FSTOP: A f/16, B f/8, C f/16, D f/8, E f/11 -> f/8 when pulled back): the
+    macro DOF was ~1-2 mm deep, so most of the label was out of focus;
+  - whips shortened to 3 frames with ~1/3-frame aim travel (WHIP_*): the can stays in frame, smeared;
+  - E no longer chases the falling drop onto an empty floor: the can hovers lower (E_HOVER) and on
+    the detach beat a motion-control pull-back (0.26 -> 0.82 m, 100 mm) + crane-up (22 deg) frames
+    the lower can with the whole "MAC", the falling drop (~14 px at 480 wide) and its floor contact
+    at ~3/4 frame height together; the whip on 980 is a small crane-up orbit + tilt-down, so the can
+    stays in frame up to the cut. The falling drop uses the bead shader (no material pop at detach).
+  Round 2 (critic): C gets a 72-deg shutter (the 180-deg shutter blended the half-frame wave flipbook
+  into an orange smear); the bead/drop rim is softer and uneven (uneven_bead_rim); the splat's
+  satellite droplets use the bead shader (the IOR transmission ones vanished at 8 spp; at 480 wide
+  they are still only specks -- the impact reads as the drop flattening into a splat).
 
 Cuts: every animated channel is baked with keys on every frame AND half frame, LINEAR inside a
 mini-shot and CONSTANT on the last key before a cut, and the render uses motion_blur_position
@@ -40,6 +55,25 @@ RING2_F = 909                                           # beat 39: second ring
 DETACH_F = 952                                          # beat 42: drip lets go
 WHIP_F = 980                                            # beat 44: whip-out
 CAN_ROT_Z = -0.14
+# phase 3 (fix item 17: every mini-shot readable): stopped-down lenses (was f/8, 4, 6.3, 5.6, 4.5)
+# and short whips that never empty the frame (was 0.11 / 0.20 / 0.21 / 0.50 / 0.40 m of aim travel)
+FSTOP = (16.0, 8.0, 16.0, 8.0, 11.0, 8.0)                # A, B, C, D, E (macro), E (pulled back)
+WHIP_A, WHIP_B, WHIP_C, WHIP_D, WHIP_E = 0.030, 0.035, 0.06, 0.09, 0.040
+E_PULL0, E_PULL1 = DETACH_F - 2, 971                    # E pull-back window (settles ~10 f before the hit,
+                                                         # so the last part of the fall reads in a still frame)
+E_DIST0, E_DIST1 = 0.26, 0.82                            # camera distance macro -> wide
+E_LENS1 = 100.0                                          # lens at the wide end (100 mm throughout: no zoom)
+E_HOVER = 0.030                                          # can hover height in E (was 0.105, then 0.062): low
+                                                         # enough that one 100 mm frame holds "MAC" AND the
+                                                         # floor hit at ~3/4 frame height (~14 px drop @480)
+E_WHIP_EL = 4.0                                          # extra elevation on the whip-out (deg)
+C_FOCUS_FWD = 0.025                                      # C: focus offset toward the lens (m)
+E_Z0, E_Z1 = 0.028, 0.006                                # E macro aim height above the can base: slide -> hang
+E_FALL_FR = 29.0                                         # detach -> floor hit (frames): lands at ~f981, one
+                                                         # frame AFTER the bg's floor-swatch switch on beat 980
+E_WIDE_Z, E_EL1 = 0.044, 22.0                            # wide framing: aim height, elevation (deg)
+C_SHUTTER = 0.2                                          # C: shutter (frames) for the wave mini-shot only
+BEAD_EDGE = dict(edge_amt=0.5, edge_col=(0.24, 0.20, 0.18), gloss=0.25)   # bead / drop shader (softer rim)
 LOGO_AZ = -6.0                                          # world azimuth that looks straight at the logo
 
 
@@ -307,6 +341,39 @@ def ballistic_drops(name, drops, mat, gravity=-0.00022, stretch=1.6, subdiv=2, d
     return o
 
 
+def uneven_bead_rim(mat, lo=0.45, edge_lo=0.30):
+    """Round 2 (s08 only; patches this shot's own copy of s01.mat_bead_fast): an even dark rim all
+    round a drop reads as a drawn outline. Most of that ring came from the Fresnel mirror on the
+    sphere's BACK faces (seen through the transparent front, they reflect the dim camera side of the
+    set back at the lens). Back faces become plain transparent; the remaining rim is scaled by a
+    world-normal Z gradient (a real drop refracts the darker floor into its upper half and the bright
+    set into its lower half: darker at the top, thin and light at the bottom) and made thinner."""
+    nt = mat.node_tree; N = nt.nodes; L = nt.links
+    fa = next(n for n in N if n.type == "MATH" and n.operation == "ADD")     # Fresnel + gloss -> core mix
+    geo0 = N.new("ShaderNodeNewGeometry")
+    inv = N.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
+    L.new(geo0.outputs["Backfacing"], inv.inputs[1])
+    fm = N.new("ShaderNodeMath"); fm.operation = "MULTIPLY"
+    L.new(fa.outputs[0], fm.inputs[0]); L.new(inv.outputs[0], fm.inputs[1])
+    for lk in list(fa.outputs[0].links):
+        if lk.to_node != fm:
+            to = lk.to_socket; L.remove(lk); L.new(fm.outputs[0], to)
+    ed = next(n for n in N if n.type == "MAP_RANGE")
+    ed.inputs["From Min"].default_value = edge_lo
+    geo = N.new("ShaderNodeNewGeometry")
+    sep = N.new("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Normal"], sep.inputs[0])
+    gr = N.new("ShaderNodeMapRange"); gr.interpolation_type = "SMOOTHSTEP"
+    gr.inputs["From Min"].default_value = -0.4; gr.inputs["From Max"].default_value = 0.7
+    gr.inputs["To Min"].default_value = lo; gr.inputs["To Max"].default_value = 1.0
+    L.new(sep.outputs["Z"], gr.inputs["Value"])
+    mu = N.new("ShaderNodeMath"); mu.operation = "MULTIPLY"
+    L.new(ed.outputs["Result"], mu.inputs[0]); L.new(gr.outputs["Result"], mu.inputs[1])
+    for lk in list(ed.outputs["Result"].links):
+        if lk.to_node != mu:
+            to = lk.to_socket; L.remove(lk); L.new(mu.outputs[0], to)
+    return mat
+
+
 # =================================================================== set pieces
 def liquid_pool(name, f0, f1, cam_az):
     """C: orange liquid around the can's base with a wave crest rolling across the frame
@@ -366,6 +433,13 @@ def build(ctx):
     s, e, _ = lib.SHOT_TABLE[8]               # 810, 990
     sc = ctx.sc
     sc.render.motion_blur_position = "START"  # shutter [f, f+0.5]: never straddles a cut
+    # phase 3 round 2: the C wave crest moves ~12 mm/frame and is a half-frame shape-key flipbook; a
+    # 180-deg shutter blends two crest positions into a soft orange smear. C alone gets a 72-deg
+    # shutter (CONSTANT keys on the cuts; lib.setup_render's static 0.5 is overridden by the fcurve).
+    for f, v in ((s, 0.5), (CUT_C, C_SHUTTER), (CUT_D, 0.5)):
+        sc.render.motion_blur_shutter = v
+        sc.render.keyframe_insert("motion_blur_shutter", frame=f)
+    lib.set_interp(sc, "CONSTANT", "render.motion_blur_shutter")
     cuts = [CUT_B, CUT_C, CUT_D, CUT_E]
     starts = [CUT_A, CUT_B, CUT_C, CUT_D, CUT_E]
 
@@ -387,7 +461,7 @@ def build(ctx):
         return Vector(jit[i]) * amp
 
     CAN_MID = Vector((0, 0, lib.CAN_H / 2))
-    HOVER = Vector((0, 0, 0.105))             # E: can hangs above the floor
+    HOVER = Vector((0, 0, E_HOVER))           # E: can hangs above the floor
 
     # ---------------------------------------------------------- can pose per mini-shot
     def can_loc(f):
@@ -450,7 +524,9 @@ def build(ctx):
     bead = bpy.context.active_object; bead.name = "FX_S8_DripBead"; bead.data.shade_smooth()
     s01.parent_to_can(ctx, bead)
     wmat = s01.mat_water_drop("MAT_S8_Water")
-    bmat = s01.mat_bead_fast("MAT_S8_BeadSlide", edge_amt=0.9, gloss=0.18)
+    # round 2: softer warm-grey rim (was edge_amt 0.9, near-black 0.11: read as a drawn outline)
+    bmat = s01.mat_bead_fast("MAT_S8_BeadSlide", **BEAD_EDGE)
+    uneven_bead_rim(bmat)
     lib.link(bead, bmat)
     bead.visible_shadow = False
 
@@ -524,13 +600,17 @@ def build(ctx):
     sc.frame_set(DETACH_F - 1)
     Mw = can.matrix_world.copy()
     p_det = Mw @ (blo + Vector((0, 0, -drop_r * 1.9)))
-    g_s = -0.00030                                          # slow-mo gravity (m / frame^2)
+    # slow-mo gravity (m / frame^2): solved from the hover height so the drop hits the floor E_FALL_FR
+    # frames after the detach (round 2: ~f981, ~13x slow-mo)
+    g_s = -2.0 * (p_det.z - drop_r) / (E_FALL_FR ** 2)
     t_hit = math.sqrt(2 * (p_det.z - drop_r) / -g_s)
     HIT_F = DETACH_F + t_hit
     print("S8 drip: detach z %.4f  floor hit at f%.1f" % (p_det.z, HIT_F))
     bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1.0)
     fall = bpy.context.active_object; fall.name = "FX_S8_DripFall"; fall.data.shade_smooth()
-    lib.link(fall, wmat); fall.visible_shadow = False
+    # phase 3: same edge-darkened bead shader as the sliding/hanging bead -> no material pop on the
+    # detach beat, and the drop keeps a readable dark rim against the floor in the wide pull-back
+    lib.link(fall, bmat); fall.visible_shadow = False
 
     def fall_z(f):
         t = max(0.0, f - DETACH_F)
@@ -551,16 +631,20 @@ def build(ctx):
     bake(fall, "location", fall_loc, DETACH_F, e, ())
     bake(fall, "scale", fall_scale, DETACH_F, e, ())
     visible_in(fall, DETACH_F, e + 1)
-    # crown droplets on impact
+    # satellite droplets on impact (object name kept for continuity). Round 2: fewer, bigger droplets
+    # (r 0.8-1.5 mm) with the bead shader: the IOR-1.33 wmat ones (0.4-0.8 mm) vanished into the
+    # denoiser at 8 spp. In the wide frame they are still only 1-3 px specks at 480 wide: the impact
+    # reads as the drop flattening into a splat on the floor (a drop on a dry floor makes no crown).
     rn = random.Random(5)
     crown = []
-    for i in range(22):
-        a = 2 * math.pi * i / 22 + rn.uniform(-0.1, 0.1)
+    NCR = 9
+    for i in range(NCR):
+        a = 2 * math.pi * i / NCR + rn.uniform(-0.25, 0.25)
         sp_ = rn.uniform(0.0008, 0.0016)
-        crown.append(dict(p=(p_det.x + 0.002 * math.cos(a), p_det.y + 0.002 * math.sin(a), 0.0008),
+        crown.append(dict(p=(p_det.x + 0.003 * math.cos(a), p_det.y + 0.003 * math.sin(a), 0.0010),
                           v=(sp_ * math.cos(a), sp_ * math.sin(a), rn.uniform(0.0007, 0.0013)),
-                          t0=HIT_F + 0.5, life=40, r=rn.uniform(0.0004, 0.0008)))
-    co = ballistic_drops("FX_S8_DripCrown", crown, wmat, gravity=-0.00016, stretch=0.8)
+                          t0=HIT_F + 0.5, life=40, r=rn.uniform(0.0008, 0.0015)))
+    co = ballistic_drops("FX_S8_DripCrown", crown, bmat, gravity=-0.00016, stretch=0.8)
     visible_in(co, int(HIT_F), e + 1)
 
     # ---------------------------------------------------------- C: liquid pool + splash
@@ -643,23 +727,13 @@ def build(ctx):
     bl = ballistic_drops("FX_S8_Blast", blast, wmat, gravity=-0.0002, stretch=1.0)
     visible_in(bl, CUT_D, CUT_E)
 
-    # E camera height: holds on the label while the bead slides through frame, eases down to the
-    # hanging drop, then follows the fall (double exponential lag = ease in/out, like an operator)
-    def subj_z(f):
-        if f < 938:
-            return HOVER.z + 0.034
-        if f < DETACH_F:
-            return HOVER.z + 0.001
-        return fall_z(f) + 0.004
-
+    # E camera height while the bead slides: phase 3 replaces the old step + lag (a fast 33 mm tilt
+    # around f938-945 that smeared the whole label vertically with 180-deg-shutter motion blur) by one
+    # slow eased 22 mm descent over the whole slide (peak ~0.9 mm/frame -> a few px of blur).
     E_PATH = {}
-    z1 = z2 = subj_z(CUT_E)
     f2 = CUT_E * 2
     while f2 <= e * 2 + 2:
-        k_ = 0.16 if f2 / 2 < DETACH_F + 4 else 0.40
-        z1 += (subj_z(f2 / 2) - z1) * k_
-        z2 += (z1 - z2) * k_
-        E_PATH[f2] = z2
+        E_PATH[f2] = HOVER.z + E_Z0 + (E_Z1 - E_Z0) * smooth(CUT_E + 1, DETACH_F - 2, f2 / 2)
         f2 += 1
 
     # ---------------------------------------------------------- camera: five set-ups (per-frame bake)
@@ -669,12 +743,13 @@ def build(ctx):
         if k == 0:                                           # A: logo macro, whip-in from the right
             t = f - CUT_A
             u = t / (CUT_B - CUT_A)
-            az = LOGO_AZ + 6.0 - 7.0 * u
-            zt = 0.052 + 0.036 * u
+            az = LOGO_AZ + 5.0 - 4.0 * u                    # phase 3: half the drift (was 7 deg, 36 mm rise:
+            zt = 0.060 + 0.018 * u                          # 180-deg-shutter blur softened the logo)
             tgt = Vector((0, 0, zt))
             c = orbit(tgt, az, 4.0, 0.235 - 0.02 * u)
-            whip = right_of(az) * 0.11 * math.exp(-t / 0.7)
-            return c, tgt + whip, 100.0, 8.0, az
+            # phase 3: shorter whip-in (was 0.11 m -> the first frame was an empty smear)
+            whip = right_of(az) * WHIP_A * math.exp(-t / 0.8)
+            return c, tgt + whip, 100.0, FSTOP[0], az
         if k == 1:                                           # B: lid / rim, can lower-right
             t = f - CUT_B
             u = t / (CUT_C - CUT_B)
@@ -684,9 +759,9 @@ def build(ctx):
             # aim left/up of the lid -> the rim sits lower-right, clean space upper-left
             a = tgt - right_of(az) * 0.024 + Vector((0, 0, 0.010))
             # whip-out to the left in the last frames (into C's whip-in)
-            w = smooth(CUT_C - 4, CUT_C, f)
-            a += -right_of(az) * 0.20 * w * w
-            return c, a, 100.0, 4.0, az
+            w = smooth(CUT_C - 3, CUT_C, f)
+            a += -right_of(az) * WHIP_B * w * w
+            return c, a, 100.0, FSTOP[1], az
         if k == 2:                                           # C: lens at liquid level
             t = f - CUT_C
             u = t / (CUT_D - CUT_C)
@@ -694,10 +769,10 @@ def build(ctx):
             tgt = Vector((0, 0, 0.022))
             c = orbit(tgt, az, 0.0, 0.40 - 0.05 * u)
             c.z = 0.046
-            a = tgt + Vector((0, 0, 0.010)) - right_of(az) * 0.030 + right_of(az) * 0.21 * math.exp(-(t + 0.5) / 1.5)
+            a = tgt + Vector((0, 0, 0.010)) - right_of(az) * 0.030 + right_of(az) * WHIP_C * math.exp(-(t + 0.5) / 1.5)
             if f >= SLAP_F:
                 c = c + jitter(f, 0.0012 * math.exp(-(f - SLAP_F) / 3))
-            return c, a, 100.0, 6.3, az
+            return c, a, 100.0, FSTOP[2], az
         if k == 3:                                           # D: ring burst
             t = f - CUT_D
             u = t / (CUT_E - CUT_D)
@@ -709,22 +784,35 @@ def build(ctx):
                 if 0 <= tt < 4:                                     # 3-frame impact shake
                     c = c + jitter(f, amp * (1 - tt / 4))
             # whip-out right
-            w = smooth(CUT_E - 4, CUT_E, f)
-            a = tgt + right_of(az) * 0.5 * w * w
-            return c, a, 70.0, 5.6, az
-        # E: drip macro on the hovering can's lower half, then follow the fall, whip down on WHIP_F
+            w = smooth(CUT_E - 3, CUT_E, f)
+            a = tgt + right_of(az) * WHIP_D * w * w
+            return c, a, 70.0, FSTOP[3], az
+        # E: drip macro on the hovering can's lower half (bead slides + hangs), then -- phase 3 --
+        # a motion-control PULL-BACK on the detach beat instead of chasing the drop: the camera
+        # dollies out E_DIST0 -> E_DIST1 (0.26 -> 0.82 m, 100 mm throughout) and cranes up to E_EL1
+        # (22 deg) so the hovering can (whole "MAC", bottom chime), the falling drop, its floor
+        # contact (~3/4 frame height) and the can's reflection in the glossy floor share the frame
+        # (the old fall framed only a lone drop on an empty floor = near-blank). The pull-back
+        # settles at E_PULL1 (971), so the end of the fall plays in a still frame. 22 deg also keeps
+        # every corner of the frame on the bg's 0.55 m floor disc from f980 (no dark band beyond it).
+        # The can stays right of centre (left half calm for the claim-2 text, f924-978).
+        # On WHIP_F a short accelerating crane-up + tilt-down hands over to shot 9 (can stays in frame).
         t = f - CUT_E
         az = LOGO_AZ + 34.0 - 4.0 * (t / (e - CUT_E))
-        # aim: follow-focus on the bead with a soft lag (operator), slightly left -> can sits right
-        bw = bead_world(f) if f < DETACH_F else fall_loc(f)
-        zs = E_PATH[round(f * 2)]
+        p = smooth(E_PULL0, E_PULL1, f)                        # pull-back progress 0..1
+        bw = bead_world(min(f, DETACH_F - 0.01))
+        zs = E_PATH[round(f * 2)] * (1 - p) + E_WIDE_Z * p
         tgt = Vector((bw.x * 0.5, bw.y * 0.5, zs))
-        c = orbit(tgt, az, -1.5 + 13.0 * smooth(DETACH_F - 6, HIT_F - 4, f), 0.26 + 0.05 * smooth(DETACH_F, HIT_F, f))
-        a = tgt - right_of(az) * 0.018
-        if f >= WHIP_F:                                        # whip-tilt down, accelerating
-            w = (f - WHIP_F + 0.5) / (e - WHIP_F)
-            a += Vector((0, 0, -0.40 * w ** 2.0))
-        return c, a, 100.0, 4.5, az
+        dist = E_DIST0 + (E_DIST1 - E_DIST0) * p
+        el = -1.5 + (E_EL1 + 1.5) * p
+        w = (f - WHIP_F + 0.5) / (e - WHIP_F) if f >= WHIP_F else 0.0
+        el += E_WHIP_EL * w ** 2.0                             # whip: fast crane-up orbit (can stays put)
+        c = orbit(tgt, az, el, dist)
+        lens = 100.0 + (E_LENS1 - 100.0) * p
+        a = tgt - right_of(az) * (0.080 * dist * 100.0 / lens)  # can sits right of centre at any distance
+        a += Vector((0, 0, -WHIP_E * w ** 2.0))                 # + an accelerating tilt-down
+        fst = FSTOP[4] + (FSTOP[5] - FSTOP[4]) * p             # ~constant on-screen DOF while pulling out
+        return c, a, lens, fst, az
 
     bake(cam, "location", lambda f: shot_cam(f)[0], s, e, cuts)
     bake(aim, "location", lambda f: shot_cam(f)[1], s, e, cuts)
@@ -743,7 +831,8 @@ def build(ctx):
             h = Vector((c.x, c.y, 0)).normalized()
             return Vector((0, 0, 0.131)) + h * 0.012
         if k == 2:
-            return Vector((0, 0, 0.022)) + (c - Vector((0, 0, 0.022))).normalized() * lib.CAN_R
+            # phase 3: focus a little in front of the can so the crest (between lens and can) holds
+            return Vector((0, 0, 0.022)) + (c - Vector((0, 0, 0.022))).normalized() * (lib.CAN_R + C_FOCUS_FWD)
         if k == 3:
             return Vector((0, 0, 0.06))
         if f < DETACH_F:

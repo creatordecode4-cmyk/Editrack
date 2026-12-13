@@ -484,7 +484,7 @@ def mat_sheet_drink(name="MAT_S6_Sheet", tint=(1.0, 0.90, 0.74), absorb=(1.0, 0.
 
 # ------------------------------------------------------------------ spray from the rim fingers
 def spray(name, tips, fc_end, f0, f1, mat, rnd, per_tip=(1, 3), speed=(0.00012, 0.00045), size=(0.0005, 0.0015),
-          extra=()):
+          extra=(), fl=(0.75, 1.0), stretch=2.5, max_stretch=2.4, keep=None):
     """Drops (and a few stretched ligament fragments) pinch off the finger tips after the head passes.
     extra: [dict(p, v, t0, r, fl)] additional drops. Positions in the parent (helix root) space."""
     drops = list(extra)
@@ -502,8 +502,10 @@ def spray(name, tips, fc_end, f0, f1, mat, rnd, per_tip=(1, 3), speed=(0.00012, 
             v = d * rnd.uniform(*speed)
             lig = rnd.random() < 0.25
             drops.append(dict(p=tp["p"] + d * r * 0.5, v=v, t0=t0, r=r * (0.8 if lig else 1.0),
-                              fl=rnd.uniform(0.75, 1.0), roll=rnd.uniform(0, 6.28)))
-    o = LS.shard_drops(name, drops, mat, gravity=-0.000004, stretch=2.5, max_stretch=2.4, subdiv=2)
+                              fl=rnd.uniform(*fl), roll=rnd.uniform(0, 6.28)))
+    if keep is not None:                       # e.g. thin out the drops that drift far from the sheet
+        drops = [dd for dd in drops if keep(dd)]
+    o = LS.shard_drops(name, drops, mat, gravity=-0.000004, stretch=stretch, max_stretch=max_stretch, subdiv=2)
     grow_in(o, frames=3.0)
     return o, drops
 
@@ -524,3 +526,125 @@ def grow_in(o, frames=3.0):
     sq = N.new("ShaderNodeMath"); sq.operation = "SQRT"; L(g.outputs[0], sq.inputs[0])
     mm = N.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; L(alive_sock, mm.inputs[0]); L(sq.outputs[0], mm.inputs[1])
     L(mm.outputs[0], rs.inputs[1])
+
+
+# ------------------------------------------------------------------ phase-3 step-2 additions (shot 6 only)
+def bead_train(seed, L, spacing, amp=0.30, base=0.80, size_jit=0.40, space_jit=0.50, p_lig=0.22, step=0.0002):
+    """Irregular Rayleigh-Plateau beading along a rim: bead spacing +-space_jit, bead size +-size_jit, and
+    some neighbouring beads merged into longer even ligament runs (no necklace). Returns f(s_m) -> factor
+    (about base .. base + amp*(1+size_jit)), sampled on a fine grid and linearly interpolated."""
+    rnd = random.Random(seed)
+    n = int(L / step) + 2
+    val = [base] * n
+    s = rnd.uniform(0, spacing)
+    while s < L + spacing:
+        d = spacing * rnd.uniform(1 - space_jit, 1 + space_jit)
+        if rnd.random() < p_lig:
+            # ligament run: 2-3.5 bead spacings of thick, nearly even thread with soft ends
+            ln = d * rnd.uniform(2.0, 3.5)
+            a = amp * rnd.uniform(0.40, 0.65)
+            c, hw = s + ln / 2, ln / 2
+            prof = lambda x, hw=hw: _smooth(-hw, -hw * 0.55, x) * (1 - _smooth(hw * 0.55, hw, x))
+            s += ln + d * 0.5
+        else:
+            a = amp * rnd.uniform(1 - size_jit, 1 + size_jit)
+            hw = d * rnd.uniform(0.38, 0.55)
+            c = s
+            prof = lambda x, hw=hw: 0.5 * (1 + math.cos(math.pi * max(-1.0, min(1.0, x / hw))))
+            s += d
+        i0, i1 = max(0, int((c - hw) / step)), min(n - 1, int((c + hw) / step) + 1)
+        for i in range(i0, i1 + 1):
+            val[i] = max(val[i], base + a * prof(i * step - c))
+
+    def f(sm):
+        x = max(0.0, min(n - 1.001, sm / step))
+        i = int(x); t = x - i
+        return val[i] * (1 - t) + val[i + 1] * t
+    return f
+
+
+def _glint_nodes(nt, normal_sock, lights, rim, rim_col, camera_only=True, near=(0.30, 0.50, 0.12)):
+    """Analytic camera-relative specular glints (Blinn lobe toward each rig light, evaluated on the camera
+    hit -> noise-free at 8 spp even on 2-px drops) + a thin Fresnel rim. Returns a shader socket to ADD.
+    lights: [(cam-space dir to light, cos_inner, cos_outer, strength, colour)]."""
+    N = nt.nodes; L = nt.links.new
+
+    def mth(op, a, b=None):
+        n = N.new("ShaderNodeMath"); n.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                L(v, n.inputs[i])
+        return n.outputs[0]
+    geo = N.new("ShaderNodeNewGeometry")
+    nrm = normal_sock if normal_sock is not None else geo.outputs["Normal"]
+    vtn = N.new("ShaderNodeVectorTransform"); vtn.vector_type = "NORMAL"
+    vtn.convert_from = "WORLD"; vtn.convert_to = "CAMERA"; L(nrm, vtn.inputs[0])
+    vti = N.new("ShaderNodeVectorTransform"); vti.vector_type = "VECTOR"
+    vti.convert_from = "WORLD"; vti.convert_to = "CAMERA"; L(geo.outputs["Incoming"], vti.inputs[0])
+    nn = N.new("ShaderNodeVectorMath"); nn.operation = "NORMALIZE"; L(vtn.outputs[0], nn.inputs[0])
+    vi = N.new("ShaderNodeVectorMath"); vi.operation = "NORMALIZE"; L(vti.outputs[0], vi.inputs[0])
+    # near-lens drops are big on screen (their real highlight resolves) and defocused (a boosted glint
+    # blooms into white bokeh discs): fade the boost out toward the lens by camera-ray length
+    lpn = N.new("ShaderNodeLightPath")
+    att = N.new("ShaderNodeMapRange"); att.clamp = True
+    L(lpn.outputs["Ray Length"], att.inputs["Value"])
+    att.inputs["From Min"].default_value = near[0]; att.inputs["From Max"].default_value = near[1]
+    att.inputs["To Min"].default_value = near[2]; att.inputs["To Max"].default_value = 1.0
+    acc = None
+    for d, c_in, c_out, strength, col in lights:
+        d = Vector(d).normalized()
+        hv = N.new("ShaderNodeVectorMath"); hv.operation = "ADD"; L(vi.outputs[0], hv.inputs[0])
+        hv.inputs[1].default_value = tuple(d)
+        hn = N.new("ShaderNodeVectorMath"); hn.operation = "NORMALIZE"; L(hv.outputs[0], hn.inputs[0])
+        dt = N.new("ShaderNodeVectorMath"); dt.operation = "DOT_PRODUCT"
+        L(nn.outputs[0], dt.inputs[0]); L(hn.outputs[0], dt.inputs[1])
+        mr = N.new("ShaderNodeMapRange"); mr.clamp = True; mr.interpolation_type = "SMOOTHSTEP"
+        L(dt.outputs["Value"], mr.inputs["Value"])
+        mr.inputs["From Min"].default_value = c_out; mr.inputs["From Max"].default_value = c_in
+        em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*col, 1)
+        L(mth("MULTIPLY", mth("MULTIPLY", mr.outputs["Result"], strength), att.outputs["Result"]), em.inputs["Strength"])
+        if acc is None:
+            acc = em.outputs[0]
+        else:
+            ad = N.new("ShaderNodeAddShader"); L(acc, ad.inputs[0]); L(em.outputs[0], ad.inputs[1]); acc = ad.outputs[0]
+    if rim > 0:
+        lw = N.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.10
+        L(nrm, lw.inputs["Normal"])
+        mr = N.new("ShaderNodeMapRange"); mr.clamp = True; mr.interpolation_type = "SMOOTHSTEP"
+        L(lw.outputs["Facing"], mr.inputs["Value"])
+        mr.inputs["From Min"].default_value = 0.55; mr.inputs["From Max"].default_value = 0.92
+        em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*rim_col, 1)
+        L(mth("MULTIPLY", mth("MULTIPLY", mr.outputs["Result"], rim), att.outputs["Result"]), em.inputs["Strength"])
+        ad = N.new("ShaderNodeAddShader"); L(acc, ad.inputs[0]); L(em.outputs[0], ad.inputs[1]); acc = ad.outputs[0]
+    if camera_only:                     # keep the glints out of reflections / refractions of the drop
+        lp = N.new("ShaderNodeLightPath")
+        em0 = N.new("ShaderNodeEmission"); em0.inputs["Strength"].default_value = 0.0
+        mx = N.new("ShaderNodeMixShader"); L(lp.outputs["Is Camera Ray"], mx.inputs[0])
+        L(em0.outputs[0], mx.inputs[1]); L(acc, mx.inputs[2]); acc = mx.outputs[0]
+    return acc
+
+
+# key softbox up-left of the lens, strip right (the rig turns with the camera) - camera space (x right, y up, -z fwd)
+GLINT_LIGHTS = [((-0.42, 0.62, 0.66), 0.9965, 0.9850, 8.0, (1.0, 0.97, 0.92)),
+                ((0.80, 0.30, 0.52), 0.9975, 0.9900, 4.0, (1.0, 0.97, 0.93))]
+
+
+def mat_spray_drop(name, tint=(1.0, 0.92, 0.78), absorb=(1.0, 0.70, 0.20), density=150.0, emit=(1.0, 0.50, 0.10),
+                   emit_strength=0.22, lights=None, rim=0.25, rim_col=(1.0, 0.88, 0.72), gain=1.0,
+                   near=(0.30, 0.50, 0.12)):
+    """Translucent orange drink drop for the spray (fx.liquid_surf.mat_drop optics, lighter absorption so
+    1-3 mm drops stay see-through orange instead of brown flakes) + analytic glint and Fresnel rim, so
+    every drop carries a sharp catch-light even at 480x270 / 8 spp."""
+    m = LS.mat_drop(name, tint=tint, absorb=absorb, density=density, emit=emit, emit_strength=emit_strength)
+    nt = m.node_tree
+    out = nt.nodes["Material Output"]
+    surf = out.inputs["Surface"].links[0].from_socket
+    lights = [(d, ci, co, st * gain, c) for d, ci, co, st, c in (lights or GLINT_LIGHTS)]
+    g = _glint_nodes(nt, None, lights, rim * gain, rim_col, near=near)
+    ad = nt.nodes.new("ShaderNodeAddShader"); nt.links.new(surf, ad.inputs[0]); nt.links.new(g, ad.inputs[1])
+    nt.links.new(ad.outputs[0], out.inputs["Surface"])
+    return m

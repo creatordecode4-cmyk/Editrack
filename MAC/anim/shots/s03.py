@@ -135,11 +135,12 @@ def build(ctx):
           (POP_F + 2, 0.95 - rest), (POP_F + 5, 1.24 - rest), (POP_F + 9, 1.10 - rest), (POP_F + 14, 1.17 - rest),
           (POP_F + 20, TAB_OPEN - rest), (last, TAB_OPEN - rest)]
     # finger arm curls up under the load, whips back past straight when the score lets go, rings out
-    Bf += [(s + 19, 0.0), (POP_F - 6, 0.06), (POP_F - 1, 0.10), (POP_F, 0.10), (POP_F + 1, -0.07),
-           (POP_F + 3, 0.04), (POP_F + 5, -0.02), (POP_F + 8, 0.008), (POP_F + 11, 0.0), (last, 0.0)]
+    # (critic r2: 0.06-0.10 rad did not read at 85 mm; the tab is seen near face-on, so ~0.28 rad bow, -0.15 whip-through)
+    Bf += [(s + 19, 0.0), (POP_F - 6, 0.14), (POP_F - 1, 0.28), (POP_F, 0.29), (POP_F + 1, -0.15),
+           (POP_F + 3, 0.07), (POP_F + 5, -0.03), (POP_F + 7, 0.012), (POP_F + 10, 0.0), (last, 0.0)]
     # nose held down by the score (nose arm bent back) until it ruptures, then snaps through
-    Bn = [(s, 0.0), (s + 19, 0.0), (POP_F - 6, 0.12), (POP_F - 1, 0.20), (POP_F, 0.20), (POP_F + 1, -0.06),
-          (POP_F + 2, 0.03), (POP_F + 4, -0.012), (POP_F + 6, 0.0), (last, 0.0)]
+    Bn = [(s, 0.0), (s + 19, 0.0), (POP_F - 6, 0.16), (POP_F - 1, 0.28), (POP_F, 0.28), (POP_F + 1, -0.10),
+          (POP_F + 2, 0.04), (POP_F + 4, -0.015), (POP_F + 6, 0.0), (last, 0.0)]
     tab_flex.key_flex(ftab, fmd, "A", A)
     tab_flex.key_flex(ftab, fmd, "Bf", Bf)
     tab_flex.key_flex(ftab, fmd, "Bn", Bn)
@@ -167,18 +168,32 @@ def build(ctx):
             m.blend_in = 0.5; m.blend_out = 3
 
     # ------------------------------------------------------------ CO2 mist: real volume (fx/co2_mist)
-    mist = co2_mist.add_mist(ctx, density=MIST_DENSITY, color=MIST_COLOR, anisotropy=0.45, show_from=POP_F)
+    mist = co2_mist.add_mist(ctx, sim_params=MIST_SIM, density=MIST_DENSITY, color=MIST_COLOR, anisotropy=0.45,
+                             show_from=POP_F, spill_gain=MIST_SPILL, gamma=MIST_GAMMA, wisp_scale=MIST_WISP,
+                             wisp_thr=0.52, edge_cells=4.0, lid_fade=MIST_LID_FADE,
+                             wisp_adv=0.15, core_mod=0.85)
     mist.hide_viewport = True                         # read from the bake at render only
 
     # ------------------------------------------------------------ peach/orange back-light for the mist
     # kept just above lid level behind the can: lights the mist from behind without mirroring in the lid
     back = to_world(ctx, (0, -0.004, LID_Z)) - cdir * 0.16 + Vector((0, 0, 0.012))
+    # near-neutral (critic r2: the saturated peach made the condensate read as flesh-coloured powder)
     bl = add_glint_light(ctx, "LGT_S3_Back", back, to_world(ctx, (0, -0.006, LID_Z + 0.02)),
-                         energy=1.0, size=0.05, color=(1.0, 0.72, 0.56))
-    for f, en in [(s, 0.7), (POP_F - 1, 0.8), (POP_F + 1, 1.6), (POP_F + 8, 1.2), (last, 1.0)]:
+                         energy=1.0, size=0.05, color=(1.0, 0.90, 0.82))
+    for f, en in [(s, 0.7), (POP_F - 1, 0.8), (POP_F + 1, 1.0), (POP_F + 8, 0.9), (last, 0.8)]:
         bl.data.energy = en; bl.data.keyframe_insert("energy", frame=f)
     add_glint_light(ctx, "LGT_S3_BackAmber", back + (cdir.cross(Vector((0, 0, 1)))) * 0.09,
                     to_world(ctx, (0, -0.01, LID_Z + 0.015)), energy=0.6, size=0.05, color=lib.AMBER)
+    # soft top/side key on the condensate only (light-linked: lid / tab / label exposure unchanged), from
+    # above camera-left at ~45 deg so the plume gets a lit top and self-shadowed grey cores
+    left_l = Vector((math.sin(math.radians(22)), -math.cos(math.radians(22)), 0.0)) * -1.0
+    kdir = (cdir_l * 0.45 + left_l * 0.9).normalized()
+    kpos_l = Vector((0, -0.012, LID_Z + 0.012)) + (kdir * math.cos(math.radians(45)) + Vector((0, 0, math.sin(math.radians(45))))) * 0.22
+    key = add_glint_light(ctx, "LGT_S3_MistKey", to_world(ctx, kpos_l), to_world(ctx, (0, -0.012, LID_Z + 0.012)),
+                          energy=MIST_KEY, size=0.10, color=(1.0, 0.97, 0.94))
+    kcol = bpy.data.collections.new("S3_MistOnly"); kcol.objects.link(mist)
+    key.light_linking.receiver_collection = kcol
+    key.visible_glossy = False
     add_glint_light(ctx, "LGT_S3_Glint", centre + cdir * 0.12 + Vector((0, 0, 0.2)), centre, energy=0.6, size=0.02)
 
     # ------------------------------------------------------------ warm-taupe backdrop (client: no dark colour)
@@ -191,5 +206,23 @@ def build(ctx):
     wash.visible_glossy = False
 
 
-MIST_DENSITY = 260.0                 # extinction per metre at visual density 1 (sim d ** 0.55)
+MIST_DENSITY = 90.0                  # extinction per metre at visual density 1 (sim d ** MIST_GAMMA)
+MIST_GAMMA = 0.55                    # lifts the thinning veils a little (0.42 made the core a solid cotton ball)
+MIST_SPILL = 4.0                     # extra optical weight for the sheet that rolls off the rim (below the lid line)
+MIST_WISP = 100.0                    # wisp noise scale (1/m): ~1 cm tears, survive 480x270 / 8 spp / OIDN
+MIST_LID_FADE = 0.35                 # optical weight of the thin fog layer lying in the lid well
+MIST_KEY = 25.0                      # W, light-linked key on the mist only
 MIST_COLOR = (0.93, 0.94, 0.96)      # cold condensate: a touch cool against the warm set, not peach powder
+# sim (fx/co2_mist.simulate overrides), round 2:
+#  * bigger box (-X face 12 mm further out, 55 mm under the lid) + 4-cell edge fade in GN: no planar cut-offs
+#  * the vent is a pinned velocity + volume source, CG pressure solve, 12 substeps while it blows: a narrow
+#    leaning jet for ~3 frames (CFL ~40 had smeared it into a round puff in one step)
+#  * jet / vent lean toward the camera (CAN_Root (-0.93, -0.37) = cdir_l), much heavier cold gas: the cap
+#    stalls, falls back OUTSIDE the near rim and slides down the front of the body at a gravity-current
+#    pace (sinking capped at 5 cm/s in fog), so the descent reads over ~1 s instead of free-falling
+#  * short vent tail + fast evaporation of the layer lying in the lid well: the opening reads again by ~f256
+MIST_SIM = dict(x0=-0.046, nx=64, below=44, nz=86, solver="cg", jacobi=40, jet_substeps=12,
+                jet_v=1.3, jet_tau=1.5, src_d=0.75, jet_narrow_y=-0.006, jet_pin=1, jet_q=1.0, jet_lean=0.8,
+                lean_dir=(0.15, -0.99), drift=(0.0, -0.010, 0.0), vent_v=0.12, vent_lean=2.0,
+                vent_end=26.0, src_tail_tau=7.0, gravity=14.0, heavy_k=25.0, vel_tau=0.6, vmax_down=0.05,
+                mix_tau=1.5, d_tau_lid=0.35, lid_band=0.0055)
