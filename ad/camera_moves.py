@@ -122,17 +122,34 @@ def _catmull(p0, p1, p2, p3, t):
     return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
 
 
-def cam_fly_through(f, a, b, *, p0, gate, p1, g=0.5, k=2.4):
+def cam_fly_through(f, a, b, *, p0, gate, p1, g=0.5, k=2.4, v1=None):
     """/cam-fly-through: accelerate from p0 through the gate (between the two glowing light-bar strips)
-    and on to p1. Ease-in, so the next move can take over at speed."""
+    and on to p1. Before the gate: ease-in. After the gate the camera rides the curve by arc length with a
+    quintic speed profile (zero acceleration at both ends), so it peaks once and lands on p1 at v1, the
+    next move's own velocity per frame: one bell curve, no brake-and-restart, no blend needed."""
     u = (f - a) / (b - a); e = ease_in(u, k)
     A, G, B = p0['pos'], Vector(gate), p1['pos']
+    v1 = (B - G) * (0.8 * k / ((1 - g) * (b - a))) if v1 is None else Vector(v1)
     if e <= g:
         pos = _catmull(A + (A - G), A, G, B, e / g)
-    elif e <= 1:
-        pos = _catmull(A, G, B, B + (B - G) * 0.6, (e - g) / (1 - g))
+    elif f <= b:
+        ug = g ** (1.0 / k); fg = a + ug * (b - a); T = b - fg
+        sp0 = (0.5 * (B - A)).length / g * k * ug ** (k - 1) / (b - a)          # speed at the gate, m per frame
+        sp1 = v1.length
+        m0 = (B - A) * (0.5 * (1 - g) / g); m1 = v1.normalized() * (0.5 * (B - G).length)
+        N = 200; pts = []
+        for n in range(N + 1):
+            t = n / N
+            pts.append((2 * t ** 3 - 3 * t ** 2 + 1) * G + (t ** 3 - 2 * t ** 2 + t) * m0 + (-2 * t ** 3 + 3 * t ** 2) * B + (t ** 3 - t ** 2) * m1)
+        cum = [0.0]
+        for n in range(N): cum.append(cum[-1] + (pts[n + 1] - pts[n]).length)
+        L = cum[-1]; D = L - T * (sp0 + sp1) / 2; x = clamp01((f - fg) / T)
+        dist = T * (sp0 * x + (sp1 - sp0) * (x ** 3 - x ** 4 / 2)) + D * 30 * (x ** 3 / 3 - x ** 4 / 2 + x ** 5 / 5)
+        n = 0
+        while n < N - 1 and cum[n + 1] < dist: n += 1
+        pos = pts[n].lerp(pts[n + 1], clamp01((dist - cum[n]) / max(cum[n + 1] - cum[n], 1e-9)))
     else:
-        pos = B + (B - G) * 0.6 * (e - 1) / (1 - g) * 0.5
+        pos = B + v1 * (f - b)
     w = s5((e - 0.12) / 0.62); wf = s5((e - (g - 0.24)) / 0.30)          # look ahead early, rack focus only after the gate
     st = state(pos, p0['tgt'].lerp(p1['tgt'], w), lens=lerp(p0['lens'], p1['lens'], w), fstop=lerp(p0['fstop'], p1['fstop'], wf))
     st['focus'] = p0['focus'].lerp(p1['focus'], wf)

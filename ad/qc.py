@@ -40,10 +40,14 @@ def flow_series(a, b):
     for f in range(a, b):
         g0 = cv2.resize(cv2.imread(files[f], 0), (480, 270)); g1 = cv2.resize(cv2.imread(files[f + 1], 0), (480, 270))
         fl = cv2.calcOpticalFlowFarneback(g0, g1, None, 0.5, 3, 21, 3, 5, 1.2, 0)
-        out.append(float(np.median(np.hypot(fl[..., 0], fl[..., 1]))))
+        mag = np.hypot(fl[..., 0], fl[..., 1])
+        # the set is mostly dark and flat, where flow reads 0: measure only where there is texture to track
+        gr = np.hypot(cv2.Sobel(g0, cv2.CV_32F, 1, 0), cv2.Sobel(g0, cv2.CV_32F, 0, 1))
+        m = cv2.dilate((gr > 24).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        out.append(float(np.median(mag[m])) if m.sum() > 400 else float(np.median(mag)))
     return out
 
-say('\noptical flow (median px/frame at 480x270) per transition; J = > 2x both neighbours and > 1 px')
+say('\noptical flow (median px/frame over textured pixels, 480x270) per transition; J = > 2x both neighbours and > 1 px')
 windows = [('/cam-pullback-open', 0, 90), ('colour wave + /cam-arc-dolly', 236, 390), ('/cam-cutaway ease-out', 391, 450),
            ('/cam-whip-spin', 446, 514), ('/cam-fly-through', 566, 634), ('/cam-tilt-orbit', 630, 780), ('/cam-glow-morph', 776, 880)]
 for name, a, b in windows:
@@ -56,17 +60,26 @@ for name, a, b in windows:
     say('%-24s f%d-%d  peak %.2f px at f%d  mean %.2f  jolts: %s' % (name, a, b, s[pk], a + pk, float(np.mean(s)), jolts or 'none'))
     say('   ' + ' '.join('%.1f' % v for v in s[::3]))
 
-# pulse sync on the raw layer frames
-say('\npulse sync (light-bar patch brightness vs pulse(f)), beats at %s ...' % an.BEATS[:8])
-for layer, (a, b) in an.LAYERS.items():
+# pulse sync on the raw layer frames, per shot: framing changes the patch's base level, so one number per
+# layer mixes shots; the wave window is left out because the body under the patch turns white there
+say('\npulse sync per shot (light-bar patch brightness vs pulse(f)); beats at %s ...' % an.BEATS[:8])
+allr = []
+for a, b, cmd in an.PLAN:
+    if a >= 630: continue
     xs, ys = [], []
     for f in range(a, min(b, 630)):
+        if an.WAVE[0] - 4 <= f <= an.WAVE[1] + 4: continue
+        layer = [k for k, (la, lb) in an.LAYERS.items() if la <= f < lb][0]
         m = json.load(open(os.path.join(D, layer, 'f_%04d.json' % f))); im = cv2.imread(os.path.join(D, layer, 'f_%04d.png' % f))
         x, y = int(m['barR'][0] * im.shape[1]), int(m['barR'][1] * im.shape[0])
         if 4 <= x < im.shape[1] - 4 and 4 <= y < im.shape[0] - 4 and m['barR'][2] > 0:
             xs.append(an.pulse(f)); ys.append(float(im[y - 3:y + 4, x - 3:x + 4, 0].mean()))
-    if len(xs) > 20:
-        say('  %-5s  n=%d  correlation(pulse, bar brightness) = %.2f' % (layer, len(xs), float(np.corrcoef(xs, ys)[0, 1])))
+    if len(xs) > 20 and np.std(ys) > 0:
+        r = float(np.corrcoef(xs, ys)[0, 1]); allr.append(r)
+        say('  f%3d-%3d  n=%3d  r = %5.2f   %s' % (a, b, len(xs), r, cmd.split('  ')[0]))
+    else:
+        say('  f%3d-%3d  bar off-frame or hidden (n=%d)   %s' % (a, b, len(xs), cmd.split('  ')[0]))
+if allr: say('  median r over shots = %.2f' % float(np.median(allr)))
 
 # contact sheets at 10 fps
 for name, a, b in [('01_open', 0, 96), ('02_multi_angle_cuts', 84, 192), ('03_colour_wave', 234, 312), ('04_arc_cutaway', 300, 456), ('05_whip_spin', 444, 516),
