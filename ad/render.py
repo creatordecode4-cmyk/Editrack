@@ -3,7 +3,7 @@
   python3 render.py black            # frames of the layer, 640x360 / 24 spp (animatic)
   python3 render.py red 480 900 --res 1920 1080 --spp 96 --out final
   python3 render.py white --frames 260,330,395   # just these frames (tests)
-Output: ad/out/<out>/<layer>/f_0000.png + f_0000.json (pulse, projected light-bar position for the star matte).
+Output: ad/out/<out>/<layer>/f_0000.png + f_0000.json (pulse, projected light-bar position for QC).
 """
 import bpy, os, sys, json, time, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)

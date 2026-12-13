@@ -1,8 +1,8 @@
 """PULSE timeline: one master pulse(frame) drives light-bar emission, floor ripples, trigger depth, camera push and fog.
 
 Three render layers (each its own Blender scene, built by build(layer)):
-  black  frames   0-299   Midnight Black hero            (240-299 is the outside of the star matte)
-  white  frames 240-479   White hero                     (240-299 is the inside of the star matte)
+  black  frames   0-389   Midnight Black hero; at 240 a colour wave from the light bar turns it White in-scene (no matte, no cut)
+  white  frames 390-479   White hero: cutaway + whip-spin out
   red    frames 480-899   Cosmic Red hero, fly-through, console + line-up, glow-morph plate
 SHOTS is the transition plan: retime a move by editing its a / b.
 """
@@ -14,7 +14,7 @@ import build_scene as bs, build_console as bk, build_controller as bc, materials
 from camera_moves import s5, lerp, clamp01
 
 FPS, NF = 30, 900
-LAYERS = {'black': (0, 300), 'white': (240, 480), 'red': (480, 900)}           # [a, b)
+LAYERS = {'black': (0, 390), 'white': (390, 480), 'red': (480, 900)}           # [a, b)
 HERO = {'black': 'black', 'white': 'white', 'red': 'red'}
 H = Vector((0, 0, 0.095))                       # hero float position
 CONSOLE = Vector((0, 2.70, 0))
@@ -23,7 +23,7 @@ SLOT = {'white': (Vector((0, 1.92, 0.125)), 0.0), 'black': (Vector((-0.235, 2.04
 HERO_YAW = {'black': -14.0, 'white': 12.0, 'red': -10.0}
 
 # ---------------------------------------------------------------------------------------------- master pulse
-BEATS = [0, 30, 60, 90, 135, 180] + list(range(240, 900, 30))                 # 60 bpm; the heart races in shot 2, holds its breath before the star
+BEATS = [0, 30, 60, 90, 135, 180] + list(range(240, 900, 30))                 # 60 bpm; the heart races in shot 2, holds its breath before the colour wave
 BEAT_AMP = {720: 2.4, 240: 1.5, 480: 1.4, 870: 1.2}                            # big shockwave at 0:24
 NO_RING = {0, 30, 60, 90, 570, 600, 810, 840, 870}                              # macro / fly-through / end card: no floor ring
 
@@ -90,8 +90,10 @@ def ctrl(cw, f):
         loc = H.lerp(slot, t) + Vector((0, 0, 0.10 * math.sin(math.pi * t))) + bob * (1 - 0.6 * run * (1 - back))
         return loc, tilt, 3.0 * (1 - run) + dr, yaw + dy
     if f < LAYERS[cw][1] + 2:                          # hero phase in its own layer
-        tip = 28.0 * s5((f - 146) / 50.0) if cw == 'black' else 0.0     # black tips forward to show its top edge and R2
-        return H + bob, 64.0 + tip, 3.0 + dr, HERO_YAW[cw] + dy
+        if cw == 'black':                              # tips forward to show its top edge and R2, straightens while the wave turns it white
+            tip = 28.0 * s5((f - 146) / 50.0) * (1 - s5((f - 240) / 70.0))
+            return H + bob, 64.0 + tip, 3.0 + dr, lerp(HERO_YAW['black'], HERO_YAW['white'], s5((f - 240) / 100.0)) + dy
+        return H + bob, 64.0, 3.0 + dr, HERO_YAW[cw] + dy
     a0, start = (634, Vector((-1.15, 1.55, 0.40))) if cw == 'black' else (646, Vector((0.25, 0.75, 1.05)))
     u = s5((f - a0) / 66.0)                            # /cam-tilt-orbit stagger: arrive tilted (rotX -22, rotY 18), settle flat
     return start.lerp(slot, u) + bob * u, 62.0 - 22.0 * (1 - u), dr, syaw + (18.0 if cw == 'black' else -18.0) * (1 - u) + dy * u
@@ -114,7 +116,7 @@ def parts(cw, f):
     d = dict(R2=0.0, L2=0.0, cross=0.0, circle=0.0, triangle=0.0, square=0.0, stickL=(0.0, 0.0), stickR=(0.0, 0.0))
     if cw == 'black':
         d['R2'] = press(f, 184); d['L2'] = 0.45 * press(f, 188)
-    if cw == 'white':
+    if cw == 'white' or (cw == 'black' and f < 392):
         d['cross'] = press(f, 330, 3, 5, 8) + press(f, 390, 3, 6, 8); d['circle'] = press(f, 360, 3, 5, 8) + press(f, 420, 3, 6, 8)
         k = s5((f - 392) / 14.0) * (1 - s5((f - 432) / 16.0)); a = 2 * math.pi * (f - 392) / 44.0
         d['stickR'] = (11.0 * k * math.cos(a), 11.0 * k * math.sin(a))
@@ -147,10 +149,10 @@ SHOTS = [
         focus0=P('black', 'padL', f), focus1=P('black', 'padR', f))),
     dict(layer='black', a=135, b=180, cmd='/cam-multi-angle B (front 1.6x) + /cam-punch-cut', cut=True, fn=lambda f: cm.cam_angle(
         f, 135, 180, tgt=P('black', 'centre', f), az=0, el=9, d=0.40, lens=50, push=0.06, fstop=4.0)),
-    dict(layer='black', a=180, b=300, cmd='/cam-multi-angle C (wide, other side) + /cam-punch-cut, then /cam-star-reveal 240-300', cut=True, fn=lambda f: cm.cam_angle(
-        f, 180, 300, tgt=P('black', 'centre', f), tgt1=P('black', 'centre', f).lerp(P('black', 'barR', f), 0.6), az=34, el=44, d=0.47, lens=50, push=0.14, daz=-8, fstop=4.0)),
-    dict(layer='white', a=240, b=390, cmd='/cam-arc-dolly', cut=False, fn=lambda f: cm.cam_arc_dolly(
-        f, 240, 390, tgt=P('white', 'centre', f), az0=-32, az1=26, el=10, d=0.60, lens=50, pullback=0.09, bob=0.004, fstop=4.0)),
+    dict(layer='black', a=180, b=240, cmd='/cam-multi-angle C (wide, other side) + /cam-punch-cut', cut=True, fn=lambda f: cm.cam_angle(
+        f, 180, 240, tgt=P('black', 'centre', f), tgt1=P('black', 'centre', f).lerp(P('black', 'barR', f), 0.5), az=34, el=44, d=0.47, lens=50, push=0.10, daz=-8, fstop=4.0)),
+    dict(layer='black', a=240, b=390, cmd='/cam-arc-dolly over the colour wave (black -> white, in-scene)', cut=False, blend=14, fn=lambda f: cm.cam_arc_dolly(
+        f, 240, 390, tgt=P('black', 'centre', f), az0=26, az1=64, el=44, el1=9, d=0.42, d1=0.60, lens=50, pullback=0.09, bob=0.004, fstop=4.0)),
     dict(layer='white', a=390, b=450, cmd='/cam-cutaway + /cam-punch-cut', cut=True, fn=lambda f: _hero_end_white(f)),
     dict(layer='white', a=450, b=480, cmd='/cam-whip-spin (out) + /cam-light-leak', cut=False, fn=lambda f: cm.cam_whip_spin(
         f, 450, 510, out=_hero_end_white(f), inn=_red_hero(510), side='out')),
@@ -167,8 +169,7 @@ PLAN = [   # the transition report: (start, end, command)
     (90, 135, '/cam-multi-angle A: macro touchpad  (+/cam-punch-cut at the cut)'),
     (135, 180, '/cam-multi-angle B: front 1.6x  (+/cam-punch-cut)'),
     (180, 240, '/cam-multi-angle C: wide, other side, R2 press  (+/cam-punch-cut)'),
-    (240, 300, '/cam-star-reveal  black -> white'),
-    (300, 390, '/cam-arc-dolly'),
+    (240, 390, '/cam-arc-dolly + in-scene colour wave from the light bar  black -> white (240-290)'),
     (390, 450, '/cam-cutaway  (+/cam-punch-cut)'),
     (450, 510, '/cam-whip-spin + /cam-light-leak  white -> cosmic red'),
     (510, 570, '/cam-arc-dolly  low-angle hero'),
@@ -177,7 +178,7 @@ PLAN = [   # the transition report: (start, end, command)
     (780, 900, '/cam-glow-morph  -> end card'),
 ]
 CUTS = [90, 135, 180, 390]                              # hard cuts that get the /cam-punch-cut post-FX
-STAR = (240, 300); WHIP = (450, 510); MORPH = (780, 900)
+WAVE = (244, 302); WHIP = (450, 510); MORPH = (780, 900)
 
 
 def cam_state(f, layer, force=None):
@@ -207,6 +208,8 @@ def look(f, layer):
     """everything that is not a transform: light energies and colours, emission, fog, rings."""
     p, sp = pulse(f), soft_pulse(f)
     cw = HERO[layer]; t = dict(bs.TUNE[cw]); hero = 1.0; cons = 0.0; lineup = 0.0
+    if layer == 'black':                                 # the rig retunes from black to white as the wave passes
+        wl = s5((f - WAVE[0] + 4) / 30.0); t = {k: lerp(bs.TUNE['black'][k], bs.TUNE['white'][k], wl) for k in ('key', 'rim', 'top', 'fill')}
     back_col = Vector((0.75, 0.05, 0.16)) if cw == 'red' else Vector((0.10, 0.30, 1.0)); back = t.get('back', 9)
     bar_base, top_x = 0.6, 0.0
     if layer == 'black':
@@ -338,6 +341,7 @@ def build(layer, res=(640, 360), samples=24):
         pl.data.materials.append(_plate_material())
         pl.visible_shadow = pl.visible_diffuse = pl.visible_glossy = pl.visible_volume_scatter = False
         S['plate'] = pl
+    if layer == 'black': S['xf'] = mt.make_xf(S['ctrl']['black'], 'black', 'white', LOCAL['bars'])
     cam = bs.camera('CAM', (0, -0.6, 0.15), H, 50, 4.0); cam.rotation_mode = 'QUATERNION'; sc.camera = cam; S['cam'] = cam
     if layer == 'red': S['plate'].parent = cam
     return S
@@ -414,6 +418,10 @@ def apply(S, f):
         bpy.data.materials['MAT_ps_led'].node_tree.nodes['PULSE'].outputs[0].default_value = 0.5 + 0.9 * lk['pulse']
         S['dust'].hide_render = f > 640
     bpy.data.materials['MAT_fog'].node_tree.nodes['FOG_DENSITY'].outputs[0].default_value = lk['fog']
+    for m in S.get('xf', []):                              # the colour wave: front spreads from the light bar, glowing edge
+        u = (f - WAVE[0]) / float(WAVE[1] - WAVE[0])
+        m.node_tree.nodes['XF_FRONT'].outputs[0].default_value = lerp(-0.02, 0.16, 0.5 * (clamp01(u) + s5(u)))
+        m.node_tree.nodes['XF_GLOW'].outputs[0].default_value = 14.0 * math.sin(math.pi * clamp01(u)) ** 0.6
     (r, centre) = lk['rings']
     for i, (age, amp) in enumerate(r): bs.set_ring(i, age, amp, *centre)
     meta = dict(frame=f, pulse=lk['pulse'])

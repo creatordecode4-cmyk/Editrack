@@ -219,3 +219,43 @@ def fog_material(density=0.22, aniso=0.6):
     dv = _n(nt, 'ShaderNodeValue', (-300, 0)); dv.name = dv.label = 'FOG_DENSITY'; dv.outputs[0].default_value = density
     nt.links.new(dv.outputs[0], vs.inputs['Density']); nt.links.new(vs.outputs[0], out.inputs['Volume'])
     _M['MAT_fog'] = m; return m
+
+
+def make_xf(O, cw_a, cw_b, origin):
+    """in-scene colour wave: the shell / buttons / pad / symbols of this controller blend from colourway a to b
+    behind a front that spreads from `origin` (controller frame, metres). Value nodes: 'XF_FRONT' (m), 'XF_GLOW'."""
+    a, b = CW[cw_a], CW[cw_b]
+    target = {'MAT_shell_' + cw_a: b['shell'], 'MAT_btn_' + cw_a: b['btn'], 'MAT_pad_' + cw_a: b['pad'], 'MAT_sym_' + cw_a: b['sym']}
+    made = {}
+    for k, o in O.items():
+        if not isinstance(o, bpy.types.Object) or o.type != 'MESH' or not o.material_slots: continue
+        m = o.material_slots[0].material
+        if m is None or m.name not in target: continue
+        if m.name not in made:
+            x = m.copy(); x.name = m.name + '_xf'; nt = x.node_tree
+            bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+            tc = _n(nt, 'ShaderNodeTexCoord', (-1600, 900)); tc.object = O['root']
+            dist = _n(nt, 'ShaderNodeVectorMath', (-1400, 900), operation='DISTANCE'); dist.inputs[1].default_value = tuple(origin)
+            nt.links.new(tc.outputs['Object'], dist.inputs[0])
+            nz = _n(nt, 'ShaderNodeTexNoise', (-1400, 700)); nz.inputs['Scale'].default_value = 55.0; nz.inputs['Detail'].default_value = 2.0
+            nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+            def M(op, p, q, clamp=False):
+                n = _n(nt, 'ShaderNodeMath', (-1000, 800), operation=op); n.use_clamp = clamp
+                for i, s in enumerate((p, q)):
+                    if isinstance(s, (int, float)): n.inputs[i].default_value = s
+                    else: nt.links.new(s, n.inputs[i])
+                return n.outputs[0]
+            d = M('ADD', dist.outputs['Value'], M('MULTIPLY', M('SUBTRACT', nz.outputs['Fac'], 0.5), 0.018))      # liquid, uneven front
+            fr = _n(nt, 'ShaderNodeValue', (-1400, 500)); fr.name = fr.label = 'XF_FRONT'; fr.outputs[0].default_value = -1.0
+            gl = _n(nt, 'ShaderNodeValue', (-1400, 400)); gl.name = gl.label = 'XF_GLOW'; gl.outputs[0].default_value = 0.0
+            s = M('SUBTRACT', fr.outputs[0], d)
+            mask = M('ADD', M('DIVIDE', s, 0.004), 0.5, clamp=True)
+            mix = _n(nt, 'ShaderNodeMix', (-600, 800)); mix.data_type = 'RGBA'
+            mix.inputs[6].default_value = tuple(bsdf.inputs['Base Color'].default_value); mix.inputs[7].default_value = (*target[m.name], 1)
+            nt.links.new(mask, mix.inputs[0]); nt.links.new(mix.outputs[2], bsdf.inputs['Base Color'])
+            e = M('DIVIDE', s, 0.0045); edge = M('POWER', 2.718, M('MULTIPLY', M('MULTIPLY', e, e), -1.0))
+            bsdf.inputs['Emission Color'].default_value = (0.22, 0.48, 1.0, 1)
+            nt.links.new(M('MULTIPLY', edge, gl.outputs[0]), bsdf.inputs['Emission Strength'])
+            made[m.name] = x
+        bc.set_mat(o, made[m.name])
+    return list(made.values())

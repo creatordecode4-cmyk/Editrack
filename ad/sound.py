@@ -1,7 +1,7 @@
 """Synthesised sound design for PULSE (numpy only, nothing sampled, no copyrighted music).
   python3 sound.py  ->  ad/out/audio/pulse_mix.wav (48 kHz stereo), then normalise to -14 LUFS with ffmpeg loudnorm.
 Everything is timed from animate.py: the sub heartbeat follows BEATS (the same list that drives pulse(frame)),
-a haptic thud on each trigger press, a whoosh per camera move, risers before the star reveal and into shot 7.
+a haptic thud on each trigger press, a whoosh per camera move, risers before the colour wave and into shot 7.
 """
 import os, sys, math, wave
 import numpy as np
@@ -92,8 +92,8 @@ for f in (330, 360, 390, 420): put(click(), f, 0.35, 0.3)
 # ---- one whoosh per camera move, shaped like the move
 put(whoosh(3.0, 0.45, 160, 900, 300), 0, 0.30)                       # /cam-pullback-open
 for c in an.CUTS: put(whoosh(0.35, 0.3, 500, 3500, 900), c - 3, 0.5, 0.4 if c % 2 else -0.4)   # /cam-punch-cut
-put(riser(2.0), 180, 0.55)                                           # riser before the star reveal
-put(whoosh(1.6, 0.25, 600, 4200, 700), 240, 0.45)                    # /cam-star-reveal
+put(riser(2.0), 180, 0.55)                                           # riser before the colour wave
+put(whoosh(1.6, 0.25, 600, 4200, 700), 240, 0.45)                    # colour wave black -> white
 put(whoosh(3.0, 0.5, 250, 1400, 300), 300, 0.22, -0.3)               # /cam-arc-dolly
 put(whoosh(2.0, 0.5, 300, 5200, 400), 450, 0.75)                     # /cam-whip-spin
 put(whoosh(2.0, 0.5, 250, 1100, 300), 510, 0.20, 0.3)                # low-angle arc

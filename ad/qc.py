@@ -32,7 +32,7 @@ for i in range(1, an.NF - 1):
 say('glitch detector: %s' % (glitch or 'no frames flagged'))
 med = float(np.median(d1)); cuts = [i + 1 for i, d in enumerate(d1) if d > 8 * med]
 say('median frame difference %.2f; frames with a difference > 8x median: %s' % (med, cuts))
-say('planned hard cuts: %s (+ whip seam 480, star 240-300 is a matte, not a cut)' % an.CUTS)
+say('planned hard cuts: %s (+ whip seam 480; the black -> white change at 240-300 is in-scene, not a cut)' % an.CUTS)
 
 # optical flow
 def flow_series(a, b):
@@ -44,7 +44,7 @@ def flow_series(a, b):
     return out
 
 say('\noptical flow (median px/frame at 480x270) per transition; J = > 2x both neighbours and > 1 px')
-windows = [('/cam-pullback-open', 0, 90), ('/cam-star-reveal', 236, 304), ('/cam-arc-dolly', 300, 390), ('/cam-cutaway ease-out', 391, 450),
+windows = [('/cam-pullback-open', 0, 90), ('colour wave + /cam-arc-dolly', 236, 390), ('/cam-cutaway ease-out', 391, 450),
            ('/cam-whip-spin', 446, 514), ('/cam-fly-through', 566, 634), ('/cam-tilt-orbit', 630, 780), ('/cam-glow-morph', 776, 880)]
 for name, a, b in windows:
     s = flow_series(a, min(b, an.NF - 1)); jolts = []
@@ -69,7 +69,7 @@ for layer, (a, b) in an.LAYERS.items():
         say('  %-5s  n=%d  correlation(pulse, bar brightness) = %.2f' % (layer, len(xs), float(np.corrcoef(xs, ys)[0, 1])))
 
 # contact sheets at 10 fps
-for name, a, b in [('01_open', 0, 96), ('02_multi_angle_cuts', 84, 192), ('03_star_reveal', 234, 306), ('04_arc_cutaway', 300, 456), ('05_whip_spin', 444, 516),
+for name, a, b in [('01_open', 0, 96), ('02_multi_angle_cuts', 84, 192), ('03_colour_wave', 234, 312), ('04_arc_cutaway', 300, 456), ('05_whip_spin', 444, 516),
                    ('06_fly_through', 564, 636), ('07_tilt_orbit', 630, 786), ('08_glow_morph', 774, 900)]:
     fr = list(range(a, min(b, an.NF), 3))
     sheet.sheet(os.path.join(QC, 'sheet_%s.png' % name), [files[f] for f in fr], cols=8, w=320, labels=['f%d  %.2fs' % (f, f / 30.0) for f in fr])

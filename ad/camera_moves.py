@@ -165,17 +165,3 @@ def glow_morph_plate(f, a, b):
     k = s5((u - 0.28) / 0.20)                                             # 0 = glowing bar, 1 = dark plate with glowing rim
     return dict(w=w, h=h, r=r, k=k, centre=s5(u / 0.26), dist=lerp(1.0, 0.0, s5(u / 0.24)),
                 sweep=(u - 0.06) / 0.34)
-
-
-def star_radius(f, a, b, width, height, k=1.3):
-    """/cam-star-reveal: matte radius in pixels, R = half the diagonal * 1.3."""
-    return 0.5 * math.hypot(width, height) * k * s5((f - a) / (b - a))
-
-
-def star_mask(width, height, cx, cy, R, np):
-    """four-point star r(t) = R / (|cos t|^0.5 + |sin t|^0.5)^2 as a float mask (1 = inside)."""
-    y, x = np.mgrid[0:height, 0:width].astype(np.float32)
-    dx, dy = x - cx, y - cy
-    r = np.sqrt(dx * dx + dy * dy) + 1e-6
-    lim = R / (np.sqrt(np.abs(dx) / r) + np.sqrt(np.abs(dy) / r)) ** 2
-    return np.clip((lim - r) / 1.5 + 0.5, 0.0, 1.0)

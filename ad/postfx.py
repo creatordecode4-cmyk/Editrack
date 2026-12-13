@@ -1,8 +1,9 @@
-"""Post-FX on the rendered frames with OpenCV (no re-render needed):
-star matte (/cam-star-reveal), whip blur + light leak (/cam-whip-spin, /cam-light-leak),
-/cam-punch-cut on every hard cut (zoom, zoom blur, RGB split, soft flash), end-card text, final fade.
+"""Finishing pass on the rendered frames with OpenCV (no re-render needed).
+Default: 3D-only, the picture is exactly what Blender rendered; this pass only joins the layers and adds the
+end-card text and the final fade. All transitions (colour wave, whip-spin roll, fly-through, glow-morph) are in-scene.
+--fx adds the optional 2D edit effects: whip blur + light leak, /cam-punch-cut on hard cuts (zoom, RGB split, flash).
 
-  python3 postfx.py [src=anim] [--review]     -> out/<src>/post/f_0000.png  (+ out/<src>/review/ with burn-in)
+  python3 postfx.py [src=anim] [--review] [--fx]   -> out/<src>/post/f_0000.png  (+ out/<src>/review/ with burn-in)
 """
 import os, sys, json, math
 import numpy as np, cv2
@@ -42,7 +43,7 @@ class Post:
     def __init__(self, src='anim'):
         self.dir = os.path.join(HERE, 'out', src)
         im = cv2.imread(os.path.join(self.dir, 'black', 'f_0000.png')); self.h, self.w = im.shape[:2]; self.k = self.w / 1920.0
-        self._text = None
+        self._text = None; self.fx = False
 
     def load(self, layer, f):
         im = cv2.imread(os.path.join(self.dir, layer, 'f_%04d.png' % f))
@@ -52,27 +53,9 @@ class Post:
     def meta(self, layer, f):
         with open(os.path.join(self.dir, layer, 'f_%04d.json' % f)) as fh: return json.load(fh)
 
-    # ---- /cam-star-reveal
-    def star(self, f):
-        a, b = an.STAR; A, B = self.load('black', f), self.load('white', f)
-        m = self.meta('black', f); cx, cy = m['barR'][0] * self.w, m['barR'][1] * self.h
-        far = max(math.hypot(cx - x, cy - y) for x in (0, self.w) for y in (0, self.h))
-        R = 2.9 * far * s5((f - a) / (b - a)) ** 1.25 + 0.5          # 2.9x: the concave star must still cover the corners at u = 1
-        M = cm.star_mask(self.w, self.h, cx, cy, R, np)
-        out = A * (1 - M[..., None]) + B * M[..., None]
-        soft = cv2.GaussianBlur(M, (0, 0), 12 * self.k + 0.6)          # edge glow, 12 px at 1080p
-        edge = np.clip(4 * soft * (1 - soft), 0, 1)
-        yy, xx = np.mgrid[0:self.h, 0:self.w].astype(np.float32)
-        t = np.clip(np.hypot(xx - cx, yy - cy) / (0.6 * far), 0, 1)[..., None]     # blue at the light bar -> violet outwards
-        glow = edge[..., None] * (BLUE * (1 - t) + VIOLET * t) * 1.25 + (edge ** 4)[..., None] * 0.55
-        burst = np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * (28 * self.k + 6) ** 2))[..., None] * BLUE * 1.2 * (1 - s5((f - a) / 14.0))
-        return screen(out, np.clip(glow + burst, 0, 1))
-
     def base(self, f):
-        if f < an.STAR[0]: return self.load('black', f)
-        if f < an.STAR[1]: return self.star(f)
-        if f < 480: return self.load('white', f)
-        return self.load('red', f)
+        la, lb = an.LAYERS['black']; wa, wb = an.LAYERS['white']
+        return self.load('black' if f < lb else 'white' if f < wb else 'red', f)
 
     # ---- /cam-whip-spin + /cam-light-leak
     def whip(self, im, f):
@@ -139,7 +122,9 @@ class Post:
 
     def frame(self, f):
         im = self.base(f)
-        im = self.whip(im, f); im = self.punch(im, f); im = self.endcard(im, f)
+        if self.fx:                                          # 2D edit effects are optional: the film is 3D-first, every transition happens in-scene
+            im = self.whip(im, f); im = self.punch(im, f)
+        im = self.endcard(im, f)
         im = im * (1 - s5((f - 880) / 19.0))                                               # last heartbeat at 0:29, then fade
         return np.clip(im, 0, 1)
 
@@ -158,7 +143,7 @@ def burn(im, f):
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else 'anim'
     review = '--review' in sys.argv
-    P = Post(src); out = os.path.join(P.dir, 'post'); os.makedirs(out, exist_ok=True)
+    P = Post(src); P.fx = '--fx' in sys.argv; out = os.path.join(P.dir, 'post'); os.makedirs(out, exist_ok=True)
     rev = os.path.join(P.dir, 'review'); os.makedirs(rev, exist_ok=True)
     for f in range(an.NF):
         im = P.frame(f)
