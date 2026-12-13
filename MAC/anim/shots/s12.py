@@ -1,11 +1,16 @@
 """Shot 12 (f1590-1710, 0:53-0:57) "Packshot".
 
 Locked 85 mm hero on the same pearl podium. Behind the can: giant 3D extruded "MAC" (Orbitron,
-italic shear, peach faces / pearl returns), standing on the glossy warm floor ~0.9 m back, softly
-lit and thrown out of focus (f/2.8 on the can). Between them: the glowing triple Mach-cone chevron
-(the label's graphic, as emissive tubes) draws itself on, then breathes. Letters rise into place
-with a stagger. Lower third (podium front + floor) stays clean for the MG tagline
-"Break the Barrier.".
+italic shear) built as FACE-LIT CHANNEL LETTERS (opal acrylic faces glowing an even #FAA488 -> #FFDCBA
+gradient, satin pearl-metal returns), standing on the glossy warm floor 1.9 m behind the can. Fix item 21:
+the lens is stopped down (f/22, focus a hair behind the can front) so the letters read crisply while the
+can stays tack-sharp; the glow is the letters' own clean, even face light (no halo shells / bloom).
+Between can and letters: the triple Mach-cone chevron as a REAL freestanding LED-neon sculpture
+(fx/neon_tube.py): 5 mm milky tubes with filleted bends whose legs run down to two satin foot blocks on
+the floor. The tube emission is the light source: it lights the floor, the podium's wet top and glints on
+the can's rim / chime. The light runs down the tubes from the apex, then holds. Letters rise into place
+with a stagger and switch on after landing. Lower third (podium front + floor) stays clean for the MG
+tagline "Break the Barrier.".
 """
 import math
 import os
@@ -14,6 +19,7 @@ import bpy
 from mathutils import Vector
 
 import lib
+from fx import neon_tube
 from shots.s10 import POD_H, add_film_solidify, build_podium, can_condensation, closing_look
 
 SHOT = dict(id=12)
@@ -41,7 +47,7 @@ def mat_letter_side(name="MAT_S12_LetterSide"):
     return m
 
 
-def make_letters(ctx, text="MAC", height=0.26, depth=0.05, y=0.95, shear=0.22, name="SET_S12_MAC"):
+def make_letters(ctx, text="MAC", height=0.26, depth=0.05, y=0.95, shear=0.22, name="SET_S12_MAC", face_fn=None):
     """Extruded Orbitron text standing on the floor, facing the camera (-Y). Converted to a mesh so
     front faces (peach) and returns/bevels (pearl) get separate materials. Returns per-letter objects."""
     font = bpy.data.fonts.load(FONT, check_existing=True)
@@ -57,7 +63,8 @@ def make_letters(ctx, text="MAC", height=0.26, depth=0.05, y=0.95, shear=0.22, n
     bpy.data.meshes.remove(me)
     bpy.data.objects.remove(tmp); bpy.data.curves.remove(cu)
     s = height / cap_h
-    face, side = mat_letter_face(), mat_letter_side()
+    face = face_fn(cap_h) if face_fn else mat_letter_face()
+    side = mat_letter_side()
     # per-letter x advance from the font itself (render prefix widths)
     x_cursor = 0.0
     for i, ch in enumerate(text):
@@ -117,28 +124,6 @@ def _islands(bm):
     return out
 
 
-def make_chevrons(ctx, apex=(0.0, 0.33, 0.30), spread=0.62, legs=0.42, n=3, gap=0.022, end_z=0.002, name="FX_S12_Cone"):
-    """Triple Mach-cone chevron (Λ) as emissive tubes, nested like the label art. Returns curve data."""
-    curves = []
-    for k in range(n):
-        cu = bpy.data.curves.new(f"{name}{k}", "CURVE"); cu.dimensions = "3D"
-        sp = cu.splines.new("POLY"); sp.points.add(2)
-        ax, ay, az = apex
-        dz = k * gap
-        half = math.atan(spread)
-        L = (az - dz - end_z) / math.cos(half) if legs is None else legs     # legs end at height end_z
-        sp.points[0].co = (ax - L * math.sin(half), ay, az - dz - L * math.cos(half), 1)
-        sp.points[1].co = (ax, ay, az - dz, 1)
-        sp.points[2].co = (ax + L * math.sin(half), ay, az - dz - L * math.cos(half), 1)
-        cu.bevel_depth = 0.0011 * (1.0 - 0.2 * k); cu.bevel_resolution = 2
-        o = bpy.data.objects.new(f"{name}{k}", cu); ctx.sc.collection.objects.link(o)
-        col = lib.PEACH if k == 0 else (1.0, 0.56, 0.38)
-        lib.link(o, lib.mat_emit(f"MAT_{name}{k}", col, 14.0 * (1.0 - 0.30 * k)))
-        o.visible_shadow = False
-        curves.append(o)
-    return curves
-
-
 def dim_in_reflections(mat, keep=0.35):
     """Glossy rays see the material only `keep` opaque: the giant letters still ground themselves
     with a floor reflection, but the lower third stays calm for the tagline."""
@@ -153,64 +138,42 @@ def dim_in_reflections(mat, keep=0.35):
     nt.links.new(mx.outputs[0], out.inputs["Surface"])
 
 
-def mat_glow(name, color, strength, alpha):
-    """Soft halo shell around an emissive tube (cheap bloom stand-in: no compositor glare)."""
-    m = lib.mat_emit(name, color, strength)
-    nt = m.node_tree; out = nt.nodes["Material Output"]
-    em = [n for n in nt.nodes if n.bl_idname == "ShaderNodeEmission"][0]
-    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader")
-    mx.inputs["Fac"].default_value = alpha
-    nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
-    nt.links.new(mx.outputs[0], out.inputs["Surface"])
-    return m
+FACE_BOTTOM = (0.955, 0.373, 0.246)     # #FAA488 (linear)
+FACE_TOP = (1.0, 0.716, 0.491)          # #FFDCBA (linear)
+NEON_COL = (1.0, 0.50, 0.31)            # peach LED-neon (cores clip toward #FFDCBA cream in PBR Neutral)
 
 
-def _fade_down(mat, z0, z1, power=1.4):
-    """Make an emissive material fade to transparent below z1 -> z0 (world z, object at origin):
-    the chevron legs dissolve into the air instead of ending in hard floating stubs."""
-    nt = mat.node_tree; out = nt.nodes["Material Output"]
-    src = out.inputs["Surface"].links[0].from_socket
-    tc = nt.nodes.new("ShaderNodeTexCoord"); sx = nt.nodes.new("ShaderNodeSeparateXYZ")
-    mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = z0; mr.inputs["From Max"].default_value = z1
-    pw = nt.nodes.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = power
-    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(tc.outputs["Object"], sx.inputs[0]); nt.links.new(sx.outputs["Z"], mr.inputs["Value"])
-    nt.links.new(mr.outputs["Result"], pw.inputs[0]); nt.links.new(pw.outputs[0], mx.inputs["Fac"])
-    nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(src, mx.inputs[2])
-    nt.links.new(mx.outputs[0], out.inputs["Surface"])
+def _env(name, default):
+    v = os.environ.get(name)
+    return type(default)(v) if v is not None else default
 
 
-def make_cone_graphic(ctx, apex_z, y, half_deg, leg_z, n=3, gap=0.016, name="FX_S12_Cone"):
-    """Triple Mach-cone chevron (the label art, as glowing peach tubes) floating behind the can:
-    apex just above the lid/tab, legs fading out toward `leg_z` (no hard floating ends).
-    Each line gets a faint halo tube (bloom stand-in). Returns [(core, halo), ...]."""
-    out = []
+def make_neon_chevron(ctx, apex_z, y, half_deg, n=3, gap=0.024, radius=0.0024, foot_z=0.011,
+                      strength=40.0, name="FX_S12_Neon"):
+    """Triple Mach-cone chevron as a freestanding LED-neon sculpture: n nested tubes (filleted apex,
+    legs straight down to the floor) ending in two satin foot blocks. Returns (tubes, [(run, gain)])."""
+    coll = ctx.sc.collection
     h = math.radians(half_deg)
+    tubes, socks, feet_x = [], [], []
     for k in range(n):
         az = apex_z - k * gap
-        L = (az - leg_z) / math.cos(h)
-        pts = [(-L * math.sin(h), y, leg_z), (0.0, y, az), (L * math.sin(h), y, leg_z)]
-        pair = []
-        for kind, bev in (("core", 0.0012 * (1.0 - 0.2 * k)), ("halo", 0.0050 * (1.0 - 0.2 * k))):
-            cu = bpy.data.curves.new(f"{name}{k}_{kind}", "CURVE"); cu.dimensions = "3D"
-            sp = cu.splines.new("POLY"); sp.points.add(2)
-            for i, p in enumerate(pts):
-                sp.points[i].co = (*p, 1)
-            cu.bevel_depth = bev; cu.bevel_resolution = 2 if kind == "core" else 3
-            o = bpy.data.objects.new(f"{name}{k}_{kind}", cu); ctx.sc.collection.objects.link(o)
-            col = lib.PEACH if k == 0 else (1.0, 0.56, 0.38)
-            if kind == "core":
-                m = lib.mat_emit(f"MAT_{name}{k}", col, 14.0 * (1.0 - 0.30 * k))
-            else:
-                m = mat_glow(f"MAT_{name}{k}_halo", col, 6.0, 0.10)
-                o.visible_glossy = False
-            _fade_down(m, leg_z, leg_z + 0.45 * (az - leg_z))
-            lib.link(o, m)
-            o.visible_shadow = False
-            pair.append(o)
-        out.append(tuple(pair))
-    return out
+        dx = (az - foot_z) * math.tan(h)
+        pts = neon_tube.neon_path([(-dx, y, foot_z), (0.0, y, az), (dx, y, foot_z)], fillet=0.010)
+        m, run, gain = neon_tube.mat_neon(f"MAT_{name}{k}", NEON_COL, strength * (1.0 - 0.12 * k), az)
+        o = neon_tube.build_tube(coll, f"{name}{k}", pts, radius * (1.0 - 0.08 * k), m)
+        tubes.append(o); socks.append((run, gain)); feet_x.append(dx)
+    # two low satin foot blocks (electrode housings) the legs plug into
+    fm = lib.mat_simple("MAT_S12_NeonFoot", (0.60, 0.56, 0.53), rough=0.30, metallic=1.0)
+    x0, x1 = min(feet_x) - 0.012, max(feet_x) + 0.012
+    for sgn in (-1, 1):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sgn * (x0 + x1) / 2, y, foot_z * 0.5))
+        b = bpy.context.active_object; b.name = f"{name}_Foot{'L' if sgn < 0 else 'R'}"
+        b.scale = (x1 - x0, 0.020, foot_z)
+        bpy.ops.object.transform_apply(scale=True)
+        bv = b.modifiers.new("bevel", "BEVEL"); bv.width = 0.0035; bv.segments = 4
+        b.data.shade_smooth()
+        lib.link(b, fm)
+    return tubes, socks
 
 
 def build(ctx):
@@ -226,7 +189,14 @@ def build(ctx):
     # ---- giant MAC behind, standing on the floor, letters rise into place with a stagger.
     # Far enough back (1.9 m) that the can stands INSIDE the A's legs: M-A-C still reads.
     LH = 0.33
-    letters = make_letters(ctx, height=LH, depth=0.08, y=1.90)
+    face_gain = []
+
+    def face_fn(cap_h):
+        m, g = neon_tube.mat_channel_face("MAT_S12_LetterFace", FACE_BOTTOM, FACE_TOP, 0.0, cap_h,
+                                          _env("MAC_S12_FACE", 1.0))
+        face_gain.append(g)
+        return m
+    letters = make_letters(ctx, height=LH, depth=0.08, y=1.90, face_fn=face_fn)
     for i, ob in enumerate(letters):
         z1 = 0.0
         f0 = s + 2 + i * 5
