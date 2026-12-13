@@ -57,7 +57,7 @@ class Post:
         a, b = an.STAR; A, B = self.load('black', f), self.load('white', f)
         m = self.meta('black', f); cx, cy = m['barR'][0] * self.w, m['barR'][1] * self.h
         far = max(math.hypot(cx - x, cy - y) for x in (0, self.w) for y in (0, self.h))
-        R = 2.9 * far * s5((f - a) / (b - a)) ** 1.6 + 0.5          # 2.9x: the concave star must still cover the corners at u = 1
+        R = 2.9 * far * s5((f - a) / (b - a)) ** 1.25 + 0.5          # 2.9x: the concave star must still cover the corners at u = 1
         M = cm.star_mask(self.w, self.h, cx, cy, R, np)
         out = A * (1 - M[..., None]) + B * M[..., None]
         soft = cv2.GaussianBlur(M, (0, 0), 12 * self.k + 0.6)          # edge glow, 12 px at 1080p
