@@ -7,10 +7,13 @@ mushrooms into a billowing cloud drifting up and to camera-right, then lingers a
 Phase 3 (fix item 13):
   * the tab FLEXES (fx/tab_flex): riveted island stays down, the sheet bends across the hinge web, the
     arms bow under load and ring back elastically when the score lets go (no rigid hinge rotation)
-  * the mist is a real VOLUME (fx/co2_mist), self-shadowing Principled Volume (replaces the camera-facing cards).
-    Option A (client): the big billowing plume of phase 2 is back - a volumetric puff cloud (puff_mist) that
-    jets out of the opening, mushrooms and drifts up / camera-right to fill the upper right by f270, then
-    lingers and thins - in cold off-white condensate with grey self-shadowed undersides (not peach)
+  * the mist: option A2 (client) - the phase-2 camera-facing puff-card burst is back (c129b8b: same plan,
+    timing, drift and growth, born in the tear-drop opening), recoloured cold off-white / light grey: every studio
+    light skips the cards (light-linking exclusions) and two light-linked neutral-white fog lights of their own
+    (back-light through the translucent cards, key from above camera-left) replace the peach glow; they stay low
+    while the young puffs are dense (no clipped puffball) and rise as the plume thins (body to f300); grey
+    bellies, a thin-veil extinction on the front-most card only (fringes greyer over the warm set without a blue
+    core), finer torn outlines, and a thin tail so the cloud lingers and thins to f300. (The volumetric fx/co2_mist puff cloud of option A is no longer used.)
   * macro continuity with shots 1/2: lid finish (fx/lid_macro), satin rivet, water-lens beads with the
     softbox window + finer rime (fx/print_lens), same flagging of the sub-mm beads as shot 1
 
@@ -61,13 +64,12 @@ def _flat_poly(name, pts, z, pivot_y=None):
 
 
 def build(ctx):
-    from fx import co2_mist, lid_macro, print_lens, splash_crown, tab_flex
+    from fx import lid_macro, print_lens, splash_crown, tab_flex
     s, e, _ = lib.SHOT_TABLE[3]
     sc = ctx.sc
     last = e - 1
     world_transmission_taupe()
-    sc.cycles.transparent_max_bounces = 64          # frost shell + bead films (not set by lib)
-    sc.cycles.volume_biased = True                   # ray-marched mist: clean under OIDN at 8 spp (unbiased = grain)
+    sc.cycles.transparent_max_bounces = 64          # stacked fog cards + frost shell + bead films (not set by lib)
 
     def lid_ex(x, y):
         if abs(x) < 0.0095 and -0.0075 < y < 0.0195:      # tab + rivet
@@ -77,7 +79,7 @@ def build(ctx):
     # ------------------------------------------------------------ macro look shared with shots 1/2
     # same exposure trim as shot 1 (the lid read blown-out peach/white at this low angle)
     scale_lights(ctx, 0.85)
-    # the peach rims wash the lid pink at this low angle; the mist has its own peach back-light below
+    # the peach rims wash the lid pink at this low angle (the fog cards skip them, see the fog lights below)
     scale_light("LGT_Rim_Orange_L", 0.5); scale_light("LGT_Rim_Orange_R", 0.5)
     lid_macro.lid_finish()                           # seam tooling lines, the score hairline, micro scratches
     rv = bpy.data.objects.get("CAN_Rivet")
@@ -169,33 +171,22 @@ def build(ctx):
             m.use_restricted_range = True; m.frame_start = POP_F; m.frame_end = POP_F + 6
             m.blend_in = 0.5; m.blend_out = 3
 
-    # ------------------------------------------------------------ CO2 mist: volumetric puff cloud (fx/co2_mist)
-    # option A: the big billowing plume of the phase-2 cards (rises out of the opening, fills the upper right
-    # by f270, lingers and thins to f300) rebuilt as one self-shadowing volume in cold off-white condensate
-    mist = co2_mist.add_mist(ctx, puff_params=MIST_PUFF, show_from=POP_F, **MIST_VOL)
-    mist.hide_viewport = True                         # read from the bake at render only
+    # ------------------------------------------------------------ CO2 fog: a burst of camera-facing puff cards
+    # Option A2 (client): the big billowing plume of phase 2 is back, as the phase-2 puff cards (same plan,
+    # timing, drift and growth), recoloured cold off-white / light grey. Each puff is born in the tear-drop
+    # opening (OPEN_Y, unchanged since phase 2), rises, expands, slows and thins; later ones are heavier and roll
+    # over the near rim and slide down the can (cold fog sinks). Together they read as one plume.
+    fog = add_fog_cards(ctx, cam)
 
-    # ------------------------------------------------------------ back-lights (lid / opening; the mist skips them, see below)
-    # kept just above lid level behind the can: lights the mist from behind without mirroring in the lid
+    # ------------------------------------------------------------ back-lights (lid / opening; the fog skips them, see below)
+    # kept just above lid level behind the can: lights the lid from behind without mirroring in it
     back = to_world(ctx, (0, -0.004, LID_Z)) - cdir * 0.16 + Vector((0, 0, 0.012))
-    # near-neutral (critic r2: the saturated peach made the condensate read as flesh-coloured powder)
     bl = add_glint_light(ctx, "LGT_S3_Back", back, to_world(ctx, (0, -0.006, LID_Z + 0.02)),
                          energy=1.0, size=0.05, color=(1.0, 0.90, 0.82))
     for f, en in [(s, 0.7), (POP_F - 1, 0.8), (POP_F + 1, 1.0), (POP_F + 8, 0.9), (last, 0.8)]:
         bl.data.energy = en; bl.data.keyframe_insert("energy", frame=f)
     add_glint_light(ctx, "LGT_S3_BackAmber", back + (cdir.cross(Vector((0, 0, 1)))) * 0.09,
                     to_world(ctx, (0, -0.01, LID_Z + 0.015)), energy=0.6, size=0.05, color=lib.AMBER)
-    # soft top/side key on the condensate only (light-linked: lid / tab / label exposure unchanged), from
-    # high above camera-left (MIST_KEY_EL) so the plume gets lit tops and self-shadowed grey bellies
-    left_l = Vector((math.sin(math.radians(22)), -math.cos(math.radians(22)), 0.0)) * -1.0
-    kdir = (cdir_l * 0.45 + left_l * 0.9).normalized()
-    kel = math.radians(MIST_KEY_EL)
-    kpos_l = Vector((0, -0.012, LID_Z + 0.012)) + (kdir * math.cos(kel) + Vector((0, 0, math.sin(kel)))) * 0.22
-    key = add_glint_light(ctx, "LGT_S3_MistKey", to_world(ctx, kpos_l), to_world(ctx, (0, -0.012, LID_Z + 0.012)),
-                          energy=MIST_KEY, size=0.10, color=(0.93, 0.96, 1.0))
-    kcol = bpy.data.collections.new("S3_MistOnly"); kcol.objects.link(mist)
-    key.light_linking.receiver_collection = kcol
-    key.visible_glossy = False
     add_glint_light(ctx, "LGT_S3_Glint", centre + cdir * 0.12 + Vector((0, 0, 0.2)), centre, energy=0.6, size=0.02)
 
     # ------------------------------------------------------------ warm-taupe backdrop (client: no dark colour)
@@ -207,64 +198,233 @@ def build(ctx):
                            energy=8.0, size=0.6, color=(1.0, 0.80, 0.68))
     wash.visible_glossy = False
 
-    # ------------------------------------------------------------ the condensate's own light
-    # the warm studio rig (front softbox, fills, peach/amber back-lights, floor wash) lit the dense cloud evenly
-    # from every side: a flat cream ball with no form. Those lights skip the mist (one exclusion collection per
-    # light, the background adds its own exclusions to them later); it is shaped by the cool light-linked key
-    # from above camera-left (lit tops, grey self-shadowed undersides) plus the soft taupe world as fill
-    for ln in MIST_EXCLUDE_LIGHTS:
-        lo = bpy.data.objects.get(ln)
-        if lo is None:
-            continue
+    # ------------------------------------------------------------ the condensate's own lights (fog cards only)
+    # In phase 2 the peach/amber back-lights and the warm floor wash glowed through the translucent cards: that
+    # is what made the fog peach. Every studio light now skips the cards (one exclusion collection per light;
+    # the background adds its own exclusions to those collections later) and the fog is lit by two
+    # light-linked lights of its own: a neutral-white back-light in the old peach back-light's place (the
+    # translucent glow that made the old plume dramatic) and a neutral key from high above camera-left (lit tops).
+    fcol = bpy.data.collections.new("S3_FogOnly")
+    for o in fog:
+        fcol.objects.link(o)
+    for lo in [o for o in bpy.data.objects if o.type == "LIGHT"]:
         rc = lo.light_linking.receiver_collection
         if rc is None:
-            rc = bpy.data.collections.new("S3_NoMist_" + ln)
+            rc = bpy.data.collections.new("S3_NoFog_" + lo.name)
             lo.light_linking.receiver_collection = rc
-        rc.objects.link(mist)
-        rc.collection_objects[list(rc.objects).index(mist)].light_linking.link_state = "EXCLUDE"
+        for o in fog:
+            if rc.objects.get(o.name) is None:          # shared receiver sets (e.g. LL_Can_Only) once only
+                rc.objects.link(o)
+            rc.collection_objects[list(rc.objects).index(o)].light_linking.link_state = "EXCLUDE"
+    mb = add_glint_light(ctx, "LGT_S3_FogBack", back + Vector((0, 0, 0.01)), to_world(ctx, (0, -0.006, LID_Z + 0.02)),
+                         energy=FOG_BACK, size=0.06, color=FOG_BACK_COL)
+    # no flash at the pop (it blew the young dense puffs out to clipped white); instead the fog lights rise as
+    # the plume thins (POP_F+12 -> +27), so the older, thinner cloud keeps the body and contrast of phase 2
+    for f, en in [(s, FOG_BACK), (POP_F + FOG_RAMP[0], FOG_BACK), (POP_F + FOG_RAMP[1], FOG_BACK * FOG_LATE), (last, FOG_BACK * FOG_LATE)]:
+        mb.data.energy = en; mb.data.keyframe_insert("energy", frame=f)
+    left_l = Vector((math.sin(math.radians(22)), -math.cos(math.radians(22)), 0.0)) * -1.0
+    kdir = (cdir_l * 0.45 + left_l * 0.9).normalized()
+    kel = math.radians(FOG_KEY_EL)
+    kpos_l = Vector((0, -0.012, LID_Z + 0.012)) + (kdir * math.cos(kel) + Vector((0, 0, math.sin(kel)))) * 0.22
+    key = add_glint_light(ctx, "LGT_S3_FogKey", to_world(ctx, kpos_l), to_world(ctx, (0, -0.012, LID_Z + 0.012)),
+                          energy=FOG_KEY, size=0.10, color=FOG_KEY_COL)
+    for f, en in [(s, FOG_KEY), (POP_F + FOG_RAMP[0], FOG_KEY), (POP_F + FOG_RAMP[1], FOG_KEY * FOG_LATE), (last, FOG_KEY * FOG_LATE)]:
+        key.data.energy = en; key.data.keyframe_insert("energy", frame=f)
+    for lo in (mb, key):
+        lo.light_linking.receiver_collection = fcol
+        lo.visible_glossy = False
 
 
-MIST_KEY = 2.5                       # W, light-linked cool key on the mist only. The studio rig is macro-scaled
-                                     # (key softbox 1.7 W): 5-25 W blew the cloud to flat white, no form
-MIST_KEY_EL = 70.0                   # deg above the lid: lit tops, grey self-shadowed bellies
-MIST_EXCLUDE_LIGHTS = ("LGT_Key_Softbox", "LGT_Fill_Cool", "LGT_Top_Softbox", "LGT_S3_Back", "LGT_S3_BackAmber",
-                       "LGT_S3_Glint", "LGT_S3_FloorWash")
-# render side (fx/co2_mist.add_volume): visual density from the puff field (gamma 1), carved by a cauliflower fbm
-# riding each puff (erode: ~1 cm lobes, partly relative to the local density so thin veils fray instead of
-# vanishing; strong gain -> optically deep lumps the key can self-shadow), billow lanes in the core (core_mod),
-# distorted torn wisps at the margins. Structure is ~1 cm so it survives the 85 mm f/5.6 blur, 480 px and OIDN.
-# root_keep: the young jet / stream column right over the opening shares one noise value (every parcel is born
-# at the vent), so the masks are relaxed there (to 40 %: fully off, or with a density boost, it read as cotton
-# wool): the plume stays rooted in the opening. Cold off-white scattering colour, a touch blue against the warm set (never peach).
-MIST_VOL = dict(density=100.0, color=(0.80, 0.83, 0.88), anisotropy=0.2, spill_gain=1.0, gamma=1.0, edge_cells=4.0,
-                lid_fade=1.0, wisp_adv=1.0, erode=1.0, erode_scale=90.0, erode_rel=0.65, erode_gain=3.0,
-                erode_dist=0.4, wisp_scale=140.0, wisp_base=0.50, wisp_thr=0.10, wisp_soft=0.06, wisp_dist=0.7,
-                core_mod=0.7, billow_scale=60.0, root_keep=(0.006, 0.016, 0.006, 0.011, 0.4))
-# the pop as a burst of soft volumetric puffs (fx/co2_mist.puff_mist; CAN_Root metres, m/s, seconds). Each
-# flies a damped path out of the tear-drop opening and relaxes into a slow draught up and to camera-right,
-# growing and thinning; d = 1 - exp(-sat * sum of puff profiles).
-# Depth: the camera looks down 17 deg at f/5.6 from 16 cm (CoC ~ 4 px @480 per cm off focus), so a rising
-# parcel moves TOWARD the lens (~0.3 x its rise). A small drift away from camera ('back' wind 0.006, vb >= 0)
-# keeps the cloud centred on the focus plane (measured mean offset <= 2.5 mm, f246-f299) and depth_squash
-# flattens the puffs along the view axis: lobes and torn edges stay in focus instead of a defocused smudge.
-MIST_PUFF = dict(sat=0.25, wind=(0.020, 0.006, 0.003), wind_floor=0.12, wind_decay=0.9, seed=5,
-                 c_ext=1.6, c_k=2.0, seed_spread=0.008, depth_squash=0.45, groups=[
-    # pssht: a stretched column shot up out of the vent (~0.15-0.3 m/s), born 242.8-248 with a fast ramp so
-    # it touches the opening from f243 and reads as gas venting, not a floating puff
-    dict(n=14, born=(242.8, 248.0), jit=0.002, vu=(0.12, 0.28), vr=(0.0, 0.05), vb=(0.0, 0.02), tau_v=0.08,
-         r0=0.005, rmax=0.012, tau_r=0.35, a0=(3.0, 3.6), tau_a=1.0, stretch=2.4, ramp=0.4),
-    # burst: the mushrooming cap that becomes the cloud, spreading to camera-right and low (fills from the rim up)
-    dict(n=18, born=(243.5, 250.0), jit=0.0025, vu=(0.04, 0.14), vr=(0.0, 0.30), vb=(-0.01, 0.02), tau_v=0.07,
-         r0=0.003, rmax=0.015, tau_r=0.55, a0=(0.8, 1.1), tau_a=0.8, stretch=1.4, rmax_var=0.5),
-    # billow: later lobes rolling up into the cloud from below
-    dict(n=10, born=(246.0, 262.0), up0=0.003, jit=0.003, vu=(0.03, 0.08), vr=(0.04, 0.18), vb=(0.0, 0.02),
-         tau_v=0.15, r0=0.004, rmax=0.013, tau_r=0.6, a0=(0.6, 0.9), tau_a=0.8, rmax_var=0.4),
-    # veils: big thin translucent haze of uneven size that outlives the lobes (the cloud thins out, no vanish)
-    dict(n=12, born=(245.0, 262.0), up0=0.006, jit=0.005, vu=(0.04, 0.10), vr=(0.02, 0.18), vb=(0.0, 0.02),
-         tau_v=0.2, r0=0.006, rmax=0.025, tau_r=0.7, a0=(0.15, 0.28), tau_a=1.6, rmax_var=0.5),
-    # stream: thin translucent wisps leaving the opening until f298, the root linking vent and cloud (dense
-    # enough overlap - ~1 puff per frame - that it reads as one continuous wisp, not separate balls popping in)
-    dict(n=48, born=(244.0, 298.0), up0=0.001, jit=0.0012, vu=(0.04, 0.07), vr=(0.01, 0.03), vb=(0.015, 0.02),
-         tau_v=1.0, r0=0.0035, rmax=0.009, tau_r=0.45, a0=(1.0, 1.3), tau_a=0.9, wind_scale=1.0, stretch=1.6,
-         ramp=0.6),
-])
+# stream (rooted column) birth offsets after POP_F: phase 2 started it at +5; +0/+1/+3 root the jet in the opening
+STREAM_D = (0, 0, 1, 2, 3, 5, 8, 11, 14, 18, 22, 27, 32, 38, 44)
+LINGER = dict(burst=(0.28, 70.0), stream=(0.12, 60.0))   # (tail opacity x peak, tail length in frames)
+FOG_KEY = 0.8                         # W, light-linked neutral key on the fog cards only (rig is macro-scaled)
+FOG_KEY_EL = 70.0                     # deg above the lid: lit tops
+FOG_KEY_COL = (1.0, 1.0, 1.0)
+FOG_BACK = 0.45                       # W, light-linked back-light through the translucent cards (was peach)
+FOG_BACK_COL = (1.0, 1.0, 1.0)
+FOG_LATE = 1.6                        # fog-light gain once the plume has thinned
+FOG_CULL = 0.03                       # opacity under which a card is no longer rendered
+FOG_RAMP = (12, 27)                   # frames after POP_F: start / end of that rise
+FOG_COL = (0.86, 0.86, 0.865)          # card albedo, lit tops: off-white (phase 2: 0.97, 0.955, 0.94)
+FOG_UNDER = (0.57, 0.57, 0.58)        # card albedo, bellies: neutral self-shadow grey at the bottom of each puff
+# chromatic extinction of the thin veils (see mat_puff_card): transmission tint at a = 0.5, applied only on the
+# front-most FOG_EXT_DEPTH cards and only once a puff has thinned (Opacity FOG_EXT_AGE[0] -> [1]: none -> full)
+FOG_EXT = (0.84, 0.91, 1.0)
+FOG_EXT_DEPTH = 1.5
+FOG_EXT_AGE = (0.8, 0.4)
+
+
+def mat_puff_card(name, seed=0.0, color=FOG_COL, under=FOG_UNDER, ext=FOG_EXT):
+    """Soft round wisp for a camera-facing card: noise alpha * radial falloff * Opacity (animated).
+
+    Phase-2 shader (same noise, falloff, lid fade) plus a soft top-to-bottom grey (object y = screen up, the
+    card tracks the camera with up = Y) so each puff has a lit top and a greyer, self-shadowed belly."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links
+    N.remove(N["Principled BSDF"])
+    tc = N.new("ShaderNodeTexCoord")
+    mp = N.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = (seed, seed * 0.7, 0)
+    mp.inputs["Scale"].default_value = (1.6, 1.6, 1.6)
+    L.new(tc.outputs["Object"], mp.inputs["Vector"])
+    nz = N.new("ShaderNodeTexNoise"); nz.noise_dimensions = "4D"
+    nz.inputs["Scale"].default_value = 1.8; nz.inputs["Detail"].default_value = 4.0
+    nz.inputs["Roughness"].default_value = 0.62; nz.inputs["Distortion"].default_value = 0.5
+    key_socket(nz.inputs["W"], 0, seed); key_socket(nz.inputs["W"], 400, seed + 4.0)
+    L.new(mp.outputs["Vector"], nz.inputs["Vector"])
+    sh = N.new("ShaderNodeMapRange"); sh.name = "FogSh"; sh.inputs["From Min"].default_value = 0.40
+    sh.inputs["From Max"].default_value = 0.80; sh.interpolation_type = "SMOOTHSTEP"
+    L.new(nz.outputs["Fac"], sh.inputs["Value"])
+    # radial falloff (object xy), distorted by the noise so the outline is ragged
+    ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; L.new(tc.outputs["Object"], ln.inputs[0])
+    dl = N.new("ShaderNodeMath"); dl.operation = "MULTIPLY_ADD"; dl.inputs[1].default_value = -0.45
+    L.new(nz.outputs["Fac"], dl.inputs[0]); L.new(ln.outputs["Value"], dl.inputs[2])
+    fo = N.new("ShaderNodeMapRange"); fo.inputs["From Min"].default_value = 0.55
+    fo.inputs["From Max"].default_value = -0.15; fo.interpolation_type = "SMOOTHSTEP"
+    L.new(dl.outputs[0], fo.inputs["Value"])
+    a = N.new("ShaderNodeMath"); a.operation = "MULTIPLY"; L.new(sh.outputs["Result"], a.inputs[0]); L.new(fo.outputs["Result"], a.inputs[1])
+    # fade out where the card dips below the lid inside the rim (fog comes out of the hole softly)
+    geo = N.new("ShaderNodeNewGeometry")
+    sp = N.new("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Position"], sp.inputs[0])
+    zf = N.new("ShaderNodeMapRange"); zf.inputs["From Min"].default_value = LID_Z - 0.0002
+    zf.inputs["From Max"].default_value = LID_Z + 0.0008; zf.interpolation_type = "SMOOTHSTEP"
+    L.new(sp.outputs["Z"], zf.inputs["Value"])
+    cxy = N.new("ShaderNodeCombineXYZ"); L.new(sp.outputs["X"], cxy.inputs["X"]); L.new(sp.outputs["Y"], cxy.inputs["Y"])
+    rl = N.new("ShaderNodeVectorMath"); rl.operation = "LENGTH"; L.new(cxy.outputs[0], rl.inputs[0])
+    rf = N.new("ShaderNodeMapRange"); rf.inputs["From Min"].default_value = 0.0262
+    rf.inputs["From Max"].default_value = 0.0285; rf.interpolation_type = "SMOOTHSTEP"
+    L.new(rl.outputs["Value"], rf.inputs["Value"])
+    keep = N.new("ShaderNodeMath"); keep.operation = "MAXIMUM"
+    L.new(zf.outputs["Result"], keep.inputs[0]); L.new(rf.outputs["Result"], keep.inputs[1])
+    a1 = N.new("ShaderNodeMath"); a1.operation = "MULTIPLY"; L.new(a.outputs[0], a1.inputs[0]); L.new(keep.outputs[0], a1.inputs[1])
+    a = a1
+    op = N.new("ShaderNodeValue"); op.name = "Opacity"; op.outputs[0].default_value = 1.0
+    a2 = N.new("ShaderNodeMath"); a2.operation = "MULTIPLY"; L.new(a.outputs[0], a2.inputs[0]); L.new(op.outputs[0], a2.inputs[1])
+    # top-to-bottom grey: object y (screen up) nudged by the same noise so the shadow line follows the lobes
+    so = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], so.inputs[0])
+    gy = N.new("ShaderNodeMath"); gy.operation = "MULTIPLY_ADD"; gy.inputs[1].default_value = 0.8
+    L.new(nz.outputs["Fac"], gy.inputs[0]); L.new(so.outputs["Y"], gy.inputs[2])
+    gr = N.new("ShaderNodeMapRange"); gr.inputs["From Min"].default_value = -0.1
+    gr.inputs["From Max"].default_value = 0.9; gr.interpolation_type = "SMOOTHSTEP"
+    L.new(gy.outputs[0], gr.inputs["Value"])
+    cm = N.new("ShaderNodeMix"); cm.data_type = "RGBA"; cm.name = "FogTint"
+    cm.inputs["A"].default_value = (*under, 1); cm.inputs["B"].default_value = (*color, 1)
+    L.new(gr.outputs["Result"], cm.inputs["Factor"])
+    df = N.new("ShaderNodeBsdfDiffuse"); L.new(cm.outputs["Result"], df.inputs["Color"])
+    tl = N.new("ShaderNodeBsdfTranslucent"); L.new(cm.outputs["Result"], tl.inputs["Color"])
+    mx = N.new("ShaderNodeMixShader"); mx.inputs[0].default_value = 0.45
+    L.new(df.outputs[0], mx.inputs[1]); L.new(tl.outputs[0], mx.inputs[2])
+    # chromatic extinction: what the set shows THROUGH a thin veil loses a little red (cold condensate
+    # scatters out the warm light), so semi-transparent fringes read light grey, not tan, over the warm set.
+    # Only the veils (4 a (1-a), peak at a = 0.5): near-opaque lobes keep their own colour, so stacked cards
+    # do not compound the tint into a blue core
+    tr = N.new("ShaderNodeBsdfTransparent")
+    ac = N.new("ShaderNodeClamp"); L.new(a2.outputs[0], ac.inputs["Value"])
+    a1m = N.new("ShaderNodeMath"); a1m.operation = "SUBTRACT"; a1m.inputs[0].default_value = 1.0
+    L.new(ac.outputs[0], a1m.inputs[1])
+    ef = N.new("ShaderNodeMath"); ef.operation = "MULTIPLY"; L.new(ac.outputs[0], ef.inputs[0]); L.new(a1m.outputs[0], ef.inputs[1])
+    ef2 = N.new("ShaderNodeMath"); ef2.operation = "MULTIPLY"; ef2.use_clamp = True; ef2.name = "FogExtGain"
+    ef2.inputs[1].default_value = 7.0; L.new(ef.outputs[0], ef2.inputs[0])
+    lp = N.new("ShaderNodeLightPath")                 # and only the front-most few cards: no compounding into a blue core
+    td = N.new("ShaderNodeMath"); td.operation = "LESS_THAN"; td.name = "FogExtDepth"
+    td.inputs[1].default_value = FOG_EXT_DEPTH; L.new(lp.outputs["Transparent Depth"], td.inputs[0])
+    ef3 = N.new("ShaderNodeMath"); ef3.operation = "MULTIPLY"; L.new(ef2.outputs[0], ef3.inputs[0]); L.new(td.outputs[0], ef3.inputs[1])
+    og = N.new("ShaderNodeMapRange"); og.name = "FogExtAge"          # young dense puffs (Opacity > 1.2) untinted
+    og.inputs["From Min"].default_value = FOG_EXT_AGE[0]; og.inputs["From Max"].default_value = FOG_EXT_AGE[1]
+    L.new(op.outputs[0], og.inputs["Value"])
+    ef4 = N.new("ShaderNodeMath"); ef4.operation = "MULTIPLY"; L.new(ef3.outputs[0], ef4.inputs[0]); L.new(og.outputs["Result"], ef4.inputs[1])
+    ef = ef4
+    et = N.new("ShaderNodeMix"); et.data_type = "RGBA"; et.name = "FogExt"
+    et.inputs["A"].default_value = (1, 1, 1, 1); et.inputs["B"].default_value = (*ext, 1)
+    L.new(ef.outputs[0], et.inputs["Factor"]); L.new(et.outputs["Result"], tr.inputs["Color"])
+    mf = N.new("ShaderNodeMixShader"); L.new(a2.outputs[0], mf.inputs[0])
+    L.new(tr.outputs[0], mf.inputs[1]); L.new(mx.outputs[0], mf.inputs[2])
+    L.new(mf.outputs[0], N["Material Output"].inputs["Surface"])
+    return m
+
+
+def add_fog_cards(ctx, cam):
+    """Phase-2 CO2 fog burst (c129b8b): jet / burst / stream / spill puff cards born in the opening."""
+    s, e, _ = lib.SHOT_TABLE[3]
+    rnd = random.Random(21)
+    R_rim = 0.0255
+    # (birth offset, kind)  jet = the 'pssht' itself: small dense stretched puffs shot straight up out of the
+    # hole in ~6 frames; burst = the mushrooming cap; stream = keeps the plume rooted in the hole;
+    # spill = heavy cold fog rolling over the near rim and sliding down the body
+    plan = ([(d, "jet") for d in (0, 0, 1, 1, 2)] +
+            [(d, "burst") for d in (0, 0, 1, 2, 3, 5, 6)] +
+            [(d, "stream") for d in STREAM_D] +
+            [(d, "spill") for d in (3, 7, 12, 17, 23, 30)])
+    cards = []
+    for k, (db, kind) in enumerate(plan):
+        born = POP_F + db
+        me = bpy.data.meshes.new(f"FX_S3_Fog{k:02d}")
+        # a 16-gon, not a square: the ragged falloff never reaches past r ~ 0.93, and the square's corners were
+        # ~30% of the card area costing transparent bounces for nothing (the plume stacks 20+ cards late)
+        me.from_pydata([(0.96 * math.cos(i * math.pi / 8), 0.96 * math.sin(i * math.pi / 8), 0) for i in range(16)],
+                       [], [tuple(range(16))])
+        o = new_obj(ctx, f"FX_S3_Fog{k:02d}", me)
+        parent_to_can(ctx, o)
+        c = o.constraints.new("TRACK_TO"); c.target = cam; c.track_axis = "TRACK_Z"; c.up_axis = "UP_Y"
+        m = mat_puff_card(f"MAT_S3_Fog{k:02d}", seed=k * 1.7)
+        lib.link(o, m)
+        op = m.node_tree.nodes["Opacity"].outputs[0]
+        x, y = rnd.uniform(-0.0012, 0.0012), OPEN_Y + rnd.uniform(-0.0015, 0.0015)
+        z = LID_Z + 0.001
+        if kind == "jet":
+            vz, grow, peak, life = 0.0026 * rnd.uniform(0.85, 1.15), 0.00045, 2.1, 18.0
+            vx, vy = rnd.uniform(-0.00015, 0.00015), rnd.uniform(-0.0002, 0.0001)
+        elif kind == "burst":
+            vz, grow, peak, life = 0.00085 * rnd.uniform(0.8, 1.25), 0.0011, 1.7, 42.0
+            vx, vy = rnd.uniform(-0.0002, 0.0002), rnd.uniform(-0.00025, 0.0001)
+        elif kind == "stream":
+            vz, grow, peak, life = 0.00045 * rnd.uniform(0.8, 1.2), 0.0005, (1.8 if db < 6 else 1.3), 30.0
+            vx, vy = rnd.uniform(-0.0001, 0.0001), rnd.uniform(-0.0001, 0.00005)
+        else:
+            vz, grow, peak, life = 0.00025, 0.0006, 1.5, 44.0
+            vx, vy = rnd.uniform(-0.00012, 0.00012), -0.0011 * rnd.uniform(0.8, 1.1)
+        rad = 0.0009 if kind == "jet" else 0.0012
+        tail, tail_life = LINGER.get(kind, (0.0, 1.0))
+        f = born; seen = born
+        while f <= e + 1:
+            t = f - born
+            if kind == "spill":
+                # keep the card centre outside the can once over the rim
+                rr = math.hypot(x, y)
+                cz = z + rad * 0.45
+                if rr > R_rim - 0.001:
+                    d = Vector((x, y)).normalized() * max(rr, R_rim + rad * 0.5)
+                    o.location = (d.x, d.y, cz)
+                else:
+                    o.location = (x, y, cz)
+            else:
+                # stream puffs sit lower so their base straddles the lid (the lid fade hides what is below)
+                o.location = (x, y, z + rad * (0.5 if kind == "stream" else 0.8))
+            if kind == "jet":
+                sq = 1.2 + 0.8 * math.exp(-t / 4.0)              # stretched streak that relaxes into a puff
+            else:
+                sq = 1.3 if kind == "burst" else (1.1 if kind == "stream" else 0.85)
+            o.scale = (rad * 1.15, rad * 1.15 * sq, 1)
+            o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
+            # phase-2 fade, plus a long thin tail so the cloud lingers and thins to f300 instead of vanishing
+            fade = max(max(0.0, 1.0 - t / life) ** 1.3, tail * max(0.0, 1.0 - t / tail_life))
+            val = peak * fade * min(1.0, (t + 1) / 1.5)
+            key_socket(op, f, val)
+            if val >= FOG_CULL:
+                seen = f
+            x += vx; y += vy; z += vz                           # one physics step per frame (keys every frame)
+            vz *= (0.86 if kind == "jet" else 0.93); vx *= 0.96
+            rad += grow * (0.95 ** t)
+            if kind == "spill":
+                rr = math.hypot(x, y)
+                if rr > R_rim - 0.002:                           # over the rim: sink along the body
+                    vy *= 0.7
+                    vz = max(vz - 0.00012, -0.0009)
+            f += 1
+        o.visible_shadow = False
+        o.visible_diffuse = False                               # no bounce light off the fog (and cheaper)
+        # render only while the card can show: once its opacity is below FOG_CULL it is invisible but would
+        # still cost a transparent bounce in every pixel it covers
+        lib.show_between(o, born, int(min(e + 2, seen + 2)))
+        cards.append(o)
+    return cards

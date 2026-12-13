@@ -119,3 +119,11 @@ Creative pass (3 creative directors, 2 judges, build + independent critic + fix)
 - Client chose option A for shot 3 (keep the new tab, bring back the big old mist in off-white/grey instead of peach). Running: fix, critic, one refix, final critic score. Phase 4 waits for the client's OK after this.
 - Shot 3 option A result (volumetric puff mist): critic round 1 photoreal 4, refix, final score photoreal 5 / targets 5, FAIL. Better than step 2, not better than old: the cloud is about half the old size (8.5% vs 20% of frame at f270), soft and defocused, and not rooted in the opening. Board: renders/phase3/boards/BOARD_s03_old_step2_A.png. The agent rebuilt the mist as a volume instead of bringing back the old one.
 - Shot 3 option A2 started: restore the exact Phase 2 puff-card mist (git c129b8b) on top of the new tab and lid, recoloured off-white/grey by keeping the warm and peach lights off the cards. Stills go to renders/phase3/s03/a2/. Phase 4 still waits for the client's OK.
+- Shot 3 option A2 result: the Phase 2 puff cards are back on the new tab (anim/shots/s03.py only). Every light skips the cards; two neutral fog lights of their own light them. Card colour goes from off-white tops to grey bellies.
+  - Critic round 1: photoreal 6. Problems: blown-out white puff, blue core, beige veils.
+  - Refix: clipping 0%, no blue core. Thin veils still read a little warm, because the out-of-focus taupe set shows through them.
+  - Final score: photoreal 6, FAIL. Better than A: yes. Better than old: no. Not peach: yes. Tab readable: yes.
+  - Main must-fix: size. At f270 the cloud covers about 14% of the frame vs 22% for old. Also the pop is faint at f244-246, and the cloud floats a little above the opening.
+  - Cost 3.5-8 s/frame at 480x270, 8 spp. s04 still builds.
+  - Board: renders/phase3/boards/BOARD_s03_old_step2_A_A2.png.
+  - Waiting for the client: accept A2 as is, or one more round to make it bigger. Phase 4 still waits for the client's OK.
