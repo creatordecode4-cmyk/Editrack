@@ -117,3 +117,5 @@ Creative pass (3 creative directors, 2 judges, build + independent critic + fix)
   - Shared code check: s01 tab change re-rendered in s03, s05, s10; s10 podium in s11-s13; smoke renders of s04, s05, s09 build and render after all step-2 changes.
 
 - Client chose option A for shot 3 (keep the new tab, bring back the big old mist in off-white/grey instead of peach). Running: fix, critic, one refix, final critic score. Phase 4 waits for the client's OK after this.
+- Shot 3 option A result (volumetric puff mist): critic round 1 photoreal 4, refix, final score photoreal 5 / targets 5, FAIL. Better than step 2, not better than old: the cloud is about half the old size (8.5% vs 20% of frame at f270), soft and defocused, and not rooted in the opening. Board: renders/phase3/boards/BOARD_s03_old_step2_A.png. The agent rebuilt the mist as a volume instead of bringing back the old one.
+- Shot 3 option A2 started: restore the exact Phase 2 puff-card mist (git c129b8b) on top of the new tab and lid, recoloured off-white/grey by keeping the warm and peach lights off the cards. Stills go to renders/phase3/s03/a2/. Phase 4 still waits for the client's OK.

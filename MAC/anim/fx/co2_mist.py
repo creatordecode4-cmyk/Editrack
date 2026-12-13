@@ -279,8 +279,17 @@ def simulate(p=None, cache_dir=None, verbose=True):
                 u[2] += e * (Ny * wz - Nz * wy)
                 u[1] += e * (Nz * wx - Nx * wz)
                 u[0] += e * (Nx * wy - Ny * wx)
-            # turbulent mixing / drag: the jet loses momentum within a few cm
-            u *= math.exp(-dt / p["vel_tau"])
+            # turbulent mixing / drag: the jet loses momentum within a few cm. With `wind` the drag pulls toward
+            # a slow room draught (x, y, z m/s, easing off over wind_decay frames) instead of still air, so the
+            # cloud is carried up and away while keeping its own eddies (a relaxed 'drift' would move it rigidly)
+            if p.get("wind"):
+                wf = p.get("wind_floor", 1.0) + (1.0 - p.get("wind_floor", 1.0)) * math.exp(-t / p.get("wind_decay", 1e9))
+                wgt = math.exp(-dt / p["vel_tau"])
+                for a, wv in zip((2, 1, 0), p["wind"]):
+                    u[a] = wv * wf + (u[a] - wv * wf) * wgt
+                    u[a][solid] = 0.0
+            else:
+                u *= math.exp(-dt / p["vel_tau"])
             if p.get("vmax_down"):
                 # a dilute cold-fog gravity current runs at a few cm/s (~sqrt(g' h)), it does not free-fall:
                 # cap the sinking speed where there is fog (the jet / room air are untouched)
@@ -297,6 +306,17 @@ def simulate(p=None, cache_dir=None, verbose=True):
                 for a in range(3):
                     u[a][src_jet] = pin[a]
             d, T, C[0], C[1], C[2] = advect_all([ghost(d), ghost(T), ghost(C[0]), ghost(C[1]), ghost(C[2])])
+            if p.get("spread"):
+                # sub-grid turbulent mixing: the visible condensate cloud grows as it entrains room air
+                # (explicit diffusion of fog + coldness, kappa m2/s; split into stable sub-steps)
+                lam = p["spread"] * dt / (dx * dx)
+                nsp = int(math.ceil(lam / 0.15))
+                for _ in range(nsp):
+                    for fld in (d, T):
+                        fp = np.pad(fld, 1, mode="edge")
+                        lp = (fp[2:, 1:-1, 1:-1] + fp[:-2, 1:-1, 1:-1] + fp[1:-1, 2:, 1:-1] + fp[1:-1, :-2, 1:-1]
+                              + fp[1:-1, 1:-1, 2:] + fp[1:-1, 1:-1, :-2] - 6.0 * fld)
+                        fld += (lam / nsp) * lp * fluid
             # condensate evaporates as the parcel mixes with warm room air: cold cores persist, warmed edges
             # fade fast (wispy margins, no fog bath building up on the lid)
             d *= np.exp(-dt * (inv_tau + np.clip(1.0 - T, 0.0, 1.0) / p["mix_tau"]))
@@ -311,6 +331,127 @@ def simulate(p=None, cache_dir=None, verbose=True):
     if path:
         np.savez_compressed(path, d=D, c=Cc)
     return dict(p=p, frames=list(range(p["f_start"], p["f_end"] + 1)), d=D, c=Cc)
+
+
+# ------------------------------------------------------------------ art-directed puff cloud (option A)
+PUFF_DEFAULTS = dict(
+    dx=0.00125, x0=-0.032, nx=64, y0=-0.068, ny=66, nz=60, below=8,
+    f_start=243, f_end=300, lid_z=0.12915, rim_z=0.1339, well_r=0.0233, seed=5,
+    origin=(0.0, -0.0105, 0.1305),            # tear-drop opening (CAN_Root), a hair above the panel
+    right=(0.37, -0.93), back=(0.93, 0.37),  # camera-right / away-from-camera in CAN_Root xy (cdir_l at 22 deg)
+    # room draught carrying the cloud up and to camera-right (m/s along right / back / up), easing off
+    wind=(0.020, 0.006, 0.012), wind_floor=0.35, wind_decay=1.4,
+    groups=[],                                # filled by the shot (list of dicts, see puff_mist)
+    sat=1.3, r_ref=0.010, grow_k=0.6, seed_spread=0.012,
+    depth_squash=1.0,                         # <1: puffs (and spawn jitter) flattened along 'back' (view depth)
+)
+
+
+def puff_mist(p=None):
+    """Volumetric puff cloud on the same grid layout as simulate(): returns dict(p, frames, d, c).
+
+    The pop as a burst of soft spherical puffs born at the opening (jet -> burst -> billow -> stream groups),
+    each flying a damped ballistic path that relaxes into a slow draught (up and to camera-right), growing
+    and thinning. d = 1 - exp(-sat * sum(puff profiles)) in visual units (0..1, use gamma 1); c = the
+    per-puff NOISE coordinate (rides with its puff, scaled down as it grows, so the eroded billow detail
+    expands and travels with the cloud instead of boiling in place; use wisp_adv = 1).
+    Group dict: n, born=(f0, f1), jit (m), vu/vr/vb=(lo, hi) m/s, tau_v (s), r0, rmax (m), tau_r (s),
+    a0=(lo, hi), tau_a (s), up0 (m, spawn height above the origin), stretch (vertical elongation at birth),
+    ramp (frames to full amplitude after birth, default 1.5)."""
+    p = dict(PUFF_DEFAULTS, **(p or {}))
+    rng = np.random.default_rng(p["seed"])
+    dx, nx, ny, nz = p["dx"], p["nx"], p["ny"], p["nz"]
+    z0 = p["lid_z"] - p["below"] * dx
+    xs = p["x0"] + (np.arange(nx) + 0.5) * dx
+    ys = p["y0"] + (np.arange(ny) + 0.5) * dx
+    zs = z0 + (np.arange(nz) + 0.5) * dx
+    Z, Y, X = np.meshgrid(zs, ys, xs, indexing="ij")
+    solid = (np.hypot(X, Y) < _profile(Z)) & (Z < p["rim_z"]) & ~((np.hypot(X, Y) < p["well_r"]) & (Z > p["lid_z"]))
+    rt = np.array([p["right"][0], p["right"][1], 0.0]); bk = np.array([p["back"][0], p["back"][1], 0.0])
+    up = np.array([0.0, 0.0, 1.0])
+    O = np.array(p["origin"], float)
+    frames = list(range(p["f_start"], p["f_end"] + 1))
+    puffs = []
+    for g in p["groups"]:
+        for i in range(g["n"]):
+            born = g["born"][0] + (g["born"][1] - g["born"][0]) * (i / max(g["n"] - 1, 1)) + rng.uniform(-0.4, 0.4)
+            jv = rng.uniform(-1, 1, 3) * np.array([g["jit"], g["jit"], g["jit"] * 0.5])
+            jv = jv - (1.0 - p["depth_squash"]) * float(jv @ bk) * bk      # less scatter along the view depth
+            pos0 = O + up * g.get("up0", 0.0) + jv
+            v0 = (up * rng.uniform(*g["vu"]) + rt * rng.uniform(*g["vr"]) + bk * rng.uniform(*g["vb"]))
+            puffs.append(dict(born=born, pos0=pos0, v0=v0, tau_v=g["tau_v"] * rng.uniform(0.8, 1.25),
+                              r0=g["r0"] * rng.uniform(0.85, 1.15),
+                              rmax=g["rmax"] * rng.uniform(1.0 - g.get("rmax_var", 0.2), 1.0 + g.get("rmax_var", 0.2)),
+                              tau_r=g["tau_r"] * rng.uniform(0.8, 1.25), a0=rng.uniform(*g["a0"]),
+                              tau_a=g["tau_a"] * rng.uniform(0.85, 1.2), stretch=g.get("stretch", 1.0),
+                              seed=rng.uniform(-1, 1, 3) * p["seed_spread"], wscale=g.get("wind_scale", 1.0),
+                              ramp=g.get("ramp", 1.5)))
+    wind = rt * p["wind"][0] + bk * p["wind"][1] + up * p["wind"][2]
+
+    def state(q, f):
+        """Position / radius / amplitude / vertical stretch of puff q at (fractional) frame f."""
+        t = (f - q["born"]) / 30.0
+        if t < 0:
+            return None
+        # damped flight toward the draught: x(t) = v_rel*tau*(1-e^-t/tau) + integral of wind(t)
+        tv = q["tau_v"]
+        wd, wf = p["wind_decay"], p["wind_floor"]
+        T0 = (q["born"] - p["f_start"]) / 30.0
+        wint = wf * t + (1 - wf) * wd * (math.exp(-T0 / wd) - math.exp(-(T0 + t) / wd))
+        wnow = wf + (1 - wf) * math.exp(-T0 / wd)
+        pos = q["pos0"] + (q["v0"] - wind * wnow * q["wscale"]) * tv * (1 - math.exp(-t / tv)) + wind * wint * q["wscale"]
+        r = q["r0"] + (q["rmax"] - q["r0"]) * (1 - math.exp(-t / q["tau_r"]))
+        a = q["a0"] * min(1.0, t * 30.0 / q["ramp"] + 0.15) * math.exp(-t / q["tau_a"])
+        st = 1.0 + (q["stretch"] - 1.0) * math.exp(-t / 0.08)
+        return pos, r, a, st
+
+    out_d, out_c = [], []
+    for f in frames:
+        acc = np.zeros(X.shape, np.float32)
+        wsum = np.zeros(X.shape, np.float32)
+        csum = np.zeros((3,) + X.shape, np.float32)
+        for q in puffs:
+            sq = state(q, f)
+            if sq is None or sq[2] < 0.004:
+                continue
+            pos, r, a, st = sq
+            rz = r * st
+            # the noise-coordinate weights reach past the visible puff (gaussian, ce x radius) so neighbouring
+            # puffs' coordinates blend over a wide overlap: a narrow blend compressed the noise into rings
+            ce = p.get("c_ext", 1.0)
+            re_, rze = r * ce, rz * ce
+            i0 = max(int((pos[0] - re_ - p["x0"]) / dx), 0); i1 = min(int((pos[0] + re_ - p["x0"]) / dx) + 2, nx)
+            j0 = max(int((pos[1] - re_ - p["y0"]) / dx), 0); j1 = min(int((pos[1] + re_ - p["y0"]) / dx) + 2, ny)
+            k0 = max(int((pos[2] - rze - z0) / dx), 0); k1 = min(int((pos[2] + rze - z0) / dx) + 2, nz)
+            if i0 >= i1 or j0 >= j1 or k0 >= k1:
+                continue
+            sl = (slice(k0, k1), slice(j0, j1), slice(i0, i1))
+            ox, oy, oz = X[sl] - pos[0], Y[sl] - pos[1], (Z[sl] - pos[2]) / st
+            if p["depth_squash"] != 1.0:
+                # puffs thinner along the camera depth axis ('back'): the silhouette is unchanged but less of the
+                # cloud sits outside the 85 mm f/5.6 focus slab (keeps lobes / torn edges sharp)
+                ob = ox * bk[0] + oy * bk[1]
+                q2 = (ox * ox + oy * oy - ob * ob + (ob / p["depth_squash"]) ** 2 + oz * oz) / (r * r)
+            else:
+                q2 = (ox * ox + oy * oy + oz * oz) / (r * r)
+            prof = np.clip(1.0 - q2, 0.0, 1.0) ** 1.5
+            w = a * prof
+            acc[sl] += w
+            if ce > 1.0:
+                w2 = a * np.exp(-p.get("c_k", 2.0) * q2) * (q2 < ce * ce)
+            else:
+                w2 = w ** p.get("cw_pow", 2.0) + 1e-12 * (prof > 0)
+            sc_ = (p["r_ref"] / r) ** p["grow_k"]
+            csum[0][sl] += w2 * (q["seed"][0] + ox * sc_)
+            csum[1][sl] += w2 * (q["seed"][1] + oy * sc_)
+            csum[2][sl] += w2 * (q["seed"][2] + oz * st * sc_)
+            wsum[sl] += w2
+        d = 1.0 - np.exp(-p["sat"] * acc)
+        d[solid] = 0.0
+        c = csum / np.maximum(wsum, 1e-12)[None]
+        out_d.append(d.astype(np.float16))
+        out_c.append(np.stack([c[0], c[1], c[2]], -1).astype(np.float16))
+    return dict(p=p, frames=frames, d=np.stack(out_d), c=np.stack(out_c))
 
 
 # ------------------------------------------------------------------ Blender side
@@ -328,7 +469,9 @@ def _gn_math(N, L, op, a=None, b=None, c=None):
 
 def add_volume(ctx, sim, name="FX_S3_CO2", density=110.0, color=(0.95, 0.94, 0.93), anisotropy=0.35,
                wisp_scale=240.0, fine=2, show_from=None, gamma=0.55, spill_gain=1.0, wisp_thr=0.40,
-               edge_cells=4.0, lid_fade=1.0, wisp_adv=0.35, core_mod=0.0):
+               edge_cells=4.0, lid_fade=1.0, wisp_adv=0.35, core_mod=0.0, wisp_base=0.56, billow_scale=None,
+               erode=0.0, erode_scale=45.0, erode_gain=1.0, dnorm=0.0, erode_rel=0.0, wisp_dist=0.35,
+               wisp_soft=0.12, erode_dist=0.25, root_keep=None, root_gain=0.0):
     """Hidden data mesh (per-frame d / c attributes) + a GN-built volume object parented to CAN_Root."""
     import bpy
     p = sim["p"]; frames = sim["frames"]
@@ -339,9 +482,21 @@ def add_volume(ctx, sim, name="FX_S3_CO2", density=110.0, color=(0.95, 0.94, 0.9
     n = nx * ny * nz
     me = bpy.data.meshes.new(name + "_Data")
     me.vertices.add(n)
+    gains = np.ones(len(frames), np.float32)
+    if dnorm > 0:
+        # visible condensate outlives the sim's dilution: the solver spreads the cloud over ~30x the volume of
+        # the jet cap within a second (mixing + numerical diffusion), which would leave a faint glow. Rescale
+        # each frame by (1 / its 99th-percentile density) ** dnorm (running min, so the gain only rises and
+        # the cloud still thins out slowly), capped at 14x
+        ref = 1.0
+        for i in range(len(frames)):
+            di = sim["d"][i].astype(np.float32); m_ = di > 0.01
+            if m_.any():
+                ref = min(ref, max(float(np.percentile(di[m_], 99)), 1e-3))
+            gains[i] = min((1.0 / ref) ** dnorm, 14.0)
     for i, f in enumerate(frames):
         a = me.attributes.new(f"d{f}", "FLOAT", "POINT")
-        a.data.foreach_set("value", sim["d"][i].astype(np.float32).ravel())
+        a.data.foreach_set("value", (sim["d"][i].astype(np.float32) * gains[i]).ravel())
         a = me.attributes.new(f"c{f}", "FLOAT_VECTOR", "POINT")
         a.data.foreach_set("vector", sim["c"][i].astype(np.float32).reshape(-1))
     data = bpy.data.objects.new(name + "_Data", me); ctx.sc.collection.objects.link(data)
@@ -467,23 +622,70 @@ def add_volume(ctx, sim, name="FX_S3_CO2", density=110.0, color=(0.95, 0.94, 0.9
     vs_.inputs["Scale"].default_value = wisp_adv
     va = N.new("ShaderNodeVectorMath"); va.operation = "ADD"; L(pv2.outputs[0], va.inputs[0]); L(vs_.outputs[0], va.inputs[1])
     nvec = va.outputs[0]
+    rk = None
+    if root_keep is not None:
+        # the young jet / stream column just above the opening: every parcel there is born at the same few vent
+        # cells, so it shares one noise value and the erosion / wisp mask could cut the whole root away (a
+        # plume floating free of the can). Below root_keep[0] (m above the lid) the masks are off, fading in
+        # by root_keep[1]
+        sr = N.new("ShaderNodeSeparateXYZ"); L(pos2.outputs[0], sr.inputs[0])
+        rkm = N.new("ShaderNodeMapRange"); rkm.interpolation_type = "SMOOTHSTEP"
+        L(sr.outputs[2], rkm.inputs["Value"])
+        rkm.inputs["From Min"].default_value = p["lid_z"] + root_keep[0]
+        rkm.inputs["From Max"].default_value = p["lid_z"] + root_keep[1]
+        rkm.inputs["To Min"].default_value = 1.0; rkm.inputs["To Max"].default_value = 0.0
+        rk = rkm.outputs["Result"]
+        if len(root_keep) > 2:
+            # ... only in a column over the opening (root_keep[2] .. [3] m from its axis), not the whole low cloud
+            ox_, oy_ = p["origin"][0], p["origin"][1]
+            ddx_ = M("SUBTRACT", sr.outputs[0], ox_); ddy_ = M("SUBTRACT", sr.outputs[1], oy_)
+            rr_ = M("SQRT", M("ADD", M("MULTIPLY", ddx_, ddx_), M("MULTIPLY", ddy_, ddy_)))
+            rkr = N.new("ShaderNodeMapRange"); rkr.interpolation_type = "SMOOTHSTEP"
+            L(rr_, rkr.inputs["Value"])
+            rkr.inputs["From Min"].default_value = root_keep[2]; rkr.inputs["From Max"].default_value = root_keep[3]
+            rkr.inputs["To Min"].default_value = 1.0; rkr.inputs["To Max"].default_value = 0.0
+            rk = M("MULTIPLY", rk, rkr.outputs["Result"])
+        if len(root_keep) > 4:
+            # partial: the root keeps some lumps / torn edges (a smooth unmasked root reads as cotton wool)
+            rk = M("MULTIPLY", rk, root_keep[4])
+    dd_raw = dd
+    if erode > 0:
+        # cloud erosion: the smooth sim density is carved by a cauliflower fbm (cm-scale lobes riding the
+        # flow): thin haze is cut away, what survives is lumpy billows with crisp-ish rounded margins and
+        # optically deep cores the key light can self-shadow (a diluted sim alone reads as flat glow)
+        ne = N.new("ShaderNodeTexNoise"); ne.noise_dimensions = "4D"; ne.name = "Billow"
+        ne.inputs["Scale"].default_value = erode_scale; ne.inputs["Detail"].default_value = 4.0
+        ne.inputs["Roughness"].default_value = 0.6; ne.inputs["Distortion"].default_value = erode_dist
+        L(nvec, ne.inputs["Vector"]); L(M("ADD", M("MULTIPLY", F, 0.02), 3.1), ne.inputs["W"])
+        cut = M("MULTIPLY", erode, M("SUBTRACT", 1.0, ne.outputs["Fac"]))
+        if erode_rel > 0:
+            # erosion relative to the local density (x d ** erode_rel): thin wisps fray instead of vanishing
+            cut = M("MULTIPLY", cut, M("POWER", M("MAXIMUM", dd, 1e-4), erode_rel))
+        dd = M("MULTIPLY", M("MAXIMUM", M("SUBTRACT", dd, cut), 0.0), erode_gain)
+        if rk is not None:
+            dd = M("ADD", dd, M("MULTIPLY", rk, M("SUBTRACT", M("MULTIPLY", dd_raw, erode_gain), dd)))
     nz_ = N.new("ShaderNodeTexNoise"); nz_.noise_dimensions = "4D"
     nz_.inputs["Scale"].default_value = wisp_scale; nz_.inputs["Detail"].default_value = 3.0
-    nz_.inputs["Roughness"].default_value = 0.55; nz_.inputs["Distortion"].default_value = 0.35
+    nz_.inputs["Roughness"].default_value = 0.55; nz_.inputs["Distortion"].default_value = wisp_dist
     L(nvec, nz_.inputs["Vector"])
     L(M("MULTIPLY", F, 0.035), nz_.inputs["W"])              # evolves: the veils curl and tear frame to frame
     nz_.name = "Wisp"
     # dense core keeps body, thin fog tears into veils: threshold rises as the density drops
-    thr = M("SUBTRACT", 0.56, M("MULTIPLY", wisp_thr, M("MINIMUM", M("MULTIPLY", dd, 3.0), 1.0)))
+    thr = M("SUBTRACT", wisp_base, M("MULTIPLY", wisp_thr, M("MINIMUM", M("MULTIPLY", dd, 3.0), 1.0)))
     mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"
     L(nz_.outputs["Fac"], mr.inputs["Value"])
-    L(M("SUBTRACT", thr, 0.12), mr.inputs["From Min"]); L(M("ADD", thr, 0.12), mr.inputs["From Max"])
-    dfine = M("MULTIPLY", M("MULTIPLY", dd, mr.outputs["Result"]), 1.35)
+    L(M("SUBTRACT", thr, wisp_soft), mr.inputs["From Min"]); L(M("ADD", thr, wisp_soft), mr.inputs["From Max"])
+    wm = mr.outputs["Result"] if rk is None else M("MAXIMUM", mr.outputs["Result"], rk)
+    dfine = M("MULTIPLY", M("MULTIPLY", dd, wm), 1.35)
+    if rk is not None and root_gain > 0:
+        # fresh condensate right at the vent is optically denser than the mixed cloud: the root reads as a
+        # column of fog even against the bright lid
+        dfine = M("MULTIPLY", dfine, M("ADD", 1.0, M("MULTIPLY", rk, root_gain)))
     if core_mod > 0:
         # billows inside the cap: a second, coarser noise modulates the dense core (0.25x .. 1.25x) so it has
         # lumps and lanes that the key light can shade, instead of one uniform optical-depth ball
         n2 = N.new("ShaderNodeTexNoise"); n2.noise_dimensions = "4D"
-        n2.inputs["Scale"].default_value = wisp_scale * 1.1; n2.inputs["Detail"].default_value = 2.0
+        n2.inputs["Scale"].default_value = billow_scale or wisp_scale * 1.1; n2.inputs["Detail"].default_value = 2.0
         n2.inputs["Roughness"].default_value = 0.5
         L(nvec, n2.inputs["Vector"]); L(M("ADD", M("MULTIPLY", F, 0.03), 7.3), n2.inputs["W"])
         m2 = N.new("ShaderNodeMapRange"); m2.interpolation_type = "SMOOTHSTEP"
@@ -553,8 +755,8 @@ def bake_volume(vol, directory, frames, stamp):
     return ok
 
 
-def add_mist(ctx, sim_params=None, cache_root=None, **vol_kw):
-    """simulate (cached) -> GN volume -> disk bake (cached). Returns the volume object."""
+def add_mist(ctx, sim_params=None, cache_root=None, puff_params=None, **vol_kw):
+    """simulate (cached) or puff_mist -> GN volume -> disk bake (cached). Returns the volume object."""
     import inspect
     import bpy
     root = cache_root or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "cache")
@@ -563,11 +765,16 @@ def add_mist(ctx, sim_params=None, cache_root=None, **vol_kw):
     if not os.path.exists(gi):
         with open(gi, "w") as fh:
             fh.write("# simulation / GN bakes, rebuilt automatically by the shot build\n*\n")
-    sim = simulate(sim_params, cache_dir=root, verbose=False)
+    if puff_params is not None:
+        sim = puff_mist(puff_params)
+        skey = hashlib.sha1((json.dumps(sim["p"], sort_keys=True) + inspect.getsource(puff_mist)).encode()).hexdigest()[:10]
+    else:
+        sim = simulate(sim_params, cache_dir=root, verbose=False)
+        skey = _key(sim["p"])
     vol, data = add_volume(ctx, sim, **vol_kw)
-    stamp = hashlib.sha1((_key(sim["p"]) + json.dumps({k: v for k, v in vol_kw.items() if k in ("wisp_scale", "fine", "gamma", "spill_gain", "wisp_thr", "edge_cells", "lid_fade", "wisp_adv", "core_mod")}, sort_keys=True)
+    stamp = hashlib.sha1((skey + json.dumps({k: v for k, v in vol_kw.items() if k in ("wisp_scale", "fine", "gamma", "spill_gain", "wisp_thr", "edge_cells", "lid_fade", "wisp_adv", "core_mod", "wisp_base", "billow_scale", "erode", "erode_scale", "erode_gain", "dnorm", "erode_rel", "wisp_dist", "wisp_soft", "erode_dist", "root_keep", "root_gain")}, sort_keys=True)
                           + inspect.getsource(add_volume)).encode()).hexdigest()[:12]
-    keep = {f"s03_co2_{_key(sim['p'])}.npz", f"s03_co2_vdb_{stamp}"}
+    keep = {f"s03_co2_{skey}.npz", f"s03_co2_vdb_{stamp}"}
     import shutil
     for fn in os.listdir(root):                       # drop stale sims / bakes of earlier parameter sets
         if fn.startswith("s03_co2_") and fn not in keep:

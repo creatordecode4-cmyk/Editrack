@@ -1,14 +1,16 @@
 """Shot 3 (f210-300, 0:07-0:10) "Tab opens, pssht".
 
 85 mm, low 3/4 angle on the lid. The tab trembles, lifts by itself, the scored tear-drop panel snaps
-down into the can at POP_F ("pssht"), and cold CO2 mist vents out of the opening: a fast rising jet,
-then a heavier plume that settles back, rolls over the rim and slides down the sweating body.
+down into the can at POP_F ("pssht"), and cold CO2 mist vents out of the opening: a fast rising jet that
+mushrooms into a billowing cloud drifting up and to camera-right, then lingers and thins out.
 
 Phase 3 (fix item 13):
   * the tab FLEXES (fx/tab_flex): riveted island stays down, the sheet bends across the hinge web, the
     arms bow under load and ring back elastically when the score lets go (no rigid hinge rotation)
-  * the mist is a real VOLUME (fx/co2_mist): numpy smoke solve with the can as obstacle, negatively buoyant
-    cold gas, advected wisp detail, self-shadowing Principled Volume (replaces the camera-facing cards)
+  * the mist is a real VOLUME (fx/co2_mist), self-shadowing Principled Volume (replaces the camera-facing cards).
+    Option A (client): the big billowing plume of phase 2 is back - a volumetric puff cloud (puff_mist) that
+    jets out of the opening, mushrooms and drifts up / camera-right to fill the upper right by f270, then
+    lingers and thins - in cold off-white condensate with grey self-shadowed undersides (not peach)
   * macro continuity with shots 1/2: lid finish (fx/lid_macro), satin rivet, water-lens beads with the
     softbox window + finer rime (fx/print_lens), same flagging of the sub-mm beads as shot 1
 
@@ -167,14 +169,13 @@ def build(ctx):
             m.use_restricted_range = True; m.frame_start = POP_F; m.frame_end = POP_F + 6
             m.blend_in = 0.5; m.blend_out = 3
 
-    # ------------------------------------------------------------ CO2 mist: real volume (fx/co2_mist)
-    mist = co2_mist.add_mist(ctx, sim_params=MIST_SIM, density=MIST_DENSITY, color=MIST_COLOR, anisotropy=0.45,
-                             show_from=POP_F, spill_gain=MIST_SPILL, gamma=MIST_GAMMA, wisp_scale=MIST_WISP,
-                             wisp_thr=0.52, edge_cells=4.0, lid_fade=MIST_LID_FADE,
-                             wisp_adv=0.15, core_mod=0.85)
+    # ------------------------------------------------------------ CO2 mist: volumetric puff cloud (fx/co2_mist)
+    # option A: the big billowing plume of the phase-2 cards (rises out of the opening, fills the upper right
+    # by f270, lingers and thins to f300) rebuilt as one self-shadowing volume in cold off-white condensate
+    mist = co2_mist.add_mist(ctx, puff_params=MIST_PUFF, show_from=POP_F, **MIST_VOL)
     mist.hide_viewport = True                         # read from the bake at render only
 
-    # ------------------------------------------------------------ peach/orange back-light for the mist
+    # ------------------------------------------------------------ back-lights (lid / opening; the mist skips them, see below)
     # kept just above lid level behind the can: lights the mist from behind without mirroring in the lid
     back = to_world(ctx, (0, -0.004, LID_Z)) - cdir * 0.16 + Vector((0, 0, 0.012))
     # near-neutral (critic r2: the saturated peach made the condensate read as flesh-coloured powder)
@@ -185,12 +186,13 @@ def build(ctx):
     add_glint_light(ctx, "LGT_S3_BackAmber", back + (cdir.cross(Vector((0, 0, 1)))) * 0.09,
                     to_world(ctx, (0, -0.01, LID_Z + 0.015)), energy=0.6, size=0.05, color=lib.AMBER)
     # soft top/side key on the condensate only (light-linked: lid / tab / label exposure unchanged), from
-    # above camera-left at ~45 deg so the plume gets a lit top and self-shadowed grey cores
+    # high above camera-left (MIST_KEY_EL) so the plume gets lit tops and self-shadowed grey bellies
     left_l = Vector((math.sin(math.radians(22)), -math.cos(math.radians(22)), 0.0)) * -1.0
     kdir = (cdir_l * 0.45 + left_l * 0.9).normalized()
-    kpos_l = Vector((0, -0.012, LID_Z + 0.012)) + (kdir * math.cos(math.radians(45)) + Vector((0, 0, math.sin(math.radians(45))))) * 0.22
+    kel = math.radians(MIST_KEY_EL)
+    kpos_l = Vector((0, -0.012, LID_Z + 0.012)) + (kdir * math.cos(kel) + Vector((0, 0, math.sin(kel)))) * 0.22
     key = add_glint_light(ctx, "LGT_S3_MistKey", to_world(ctx, kpos_l), to_world(ctx, (0, -0.012, LID_Z + 0.012)),
-                          energy=MIST_KEY, size=0.10, color=(1.0, 0.97, 0.94))
+                          energy=MIST_KEY, size=0.10, color=(0.93, 0.96, 1.0))
     kcol = bpy.data.collections.new("S3_MistOnly"); kcol.objects.link(mist)
     key.light_linking.receiver_collection = kcol
     key.visible_glossy = False
@@ -205,24 +207,64 @@ def build(ctx):
                            energy=8.0, size=0.6, color=(1.0, 0.80, 0.68))
     wash.visible_glossy = False
 
+    # ------------------------------------------------------------ the condensate's own light
+    # the warm studio rig (front softbox, fills, peach/amber back-lights, floor wash) lit the dense cloud evenly
+    # from every side: a flat cream ball with no form. Those lights skip the mist (one exclusion collection per
+    # light, the background adds its own exclusions to them later); it is shaped by the cool light-linked key
+    # from above camera-left (lit tops, grey self-shadowed undersides) plus the soft taupe world as fill
+    for ln in MIST_EXCLUDE_LIGHTS:
+        lo = bpy.data.objects.get(ln)
+        if lo is None:
+            continue
+        rc = lo.light_linking.receiver_collection
+        if rc is None:
+            rc = bpy.data.collections.new("S3_NoMist_" + ln)
+            lo.light_linking.receiver_collection = rc
+        rc.objects.link(mist)
+        rc.collection_objects[list(rc.objects).index(mist)].light_linking.link_state = "EXCLUDE"
 
-MIST_DENSITY = 90.0                  # extinction per metre at visual density 1 (sim d ** MIST_GAMMA)
-MIST_GAMMA = 0.55                    # lifts the thinning veils a little (0.42 made the core a solid cotton ball)
-MIST_SPILL = 4.0                     # extra optical weight for the sheet that rolls off the rim (below the lid line)
-MIST_WISP = 100.0                    # wisp noise scale (1/m): ~1 cm tears, survive 480x270 / 8 spp / OIDN
-MIST_LID_FADE = 0.35                 # optical weight of the thin fog layer lying in the lid well
-MIST_KEY = 25.0                      # W, light-linked key on the mist only
-MIST_COLOR = (0.93, 0.94, 0.96)      # cold condensate: a touch cool against the warm set, not peach powder
-# sim (fx/co2_mist.simulate overrides), round 2:
-#  * bigger box (-X face 12 mm further out, 55 mm under the lid) + 4-cell edge fade in GN: no planar cut-offs
-#  * the vent is a pinned velocity + volume source, CG pressure solve, 12 substeps while it blows: a narrow
-#    leaning jet for ~3 frames (CFL ~40 had smeared it into a round puff in one step)
-#  * jet / vent lean toward the camera (CAN_Root (-0.93, -0.37) = cdir_l), much heavier cold gas: the cap
-#    stalls, falls back OUTSIDE the near rim and slides down the front of the body at a gravity-current
-#    pace (sinking capped at 5 cm/s in fog), so the descent reads over ~1 s instead of free-falling
-#  * short vent tail + fast evaporation of the layer lying in the lid well: the opening reads again by ~f256
-MIST_SIM = dict(x0=-0.046, nx=64, below=44, nz=86, solver="cg", jacobi=40, jet_substeps=12,
-                jet_v=1.3, jet_tau=1.5, src_d=0.75, jet_narrow_y=-0.006, jet_pin=1, jet_q=1.0, jet_lean=0.8,
-                lean_dir=(0.15, -0.99), drift=(0.0, -0.010, 0.0), vent_v=0.12, vent_lean=2.0,
-                vent_end=26.0, src_tail_tau=7.0, gravity=14.0, heavy_k=25.0, vel_tau=0.6, vmax_down=0.05,
-                mix_tau=1.5, d_tau_lid=0.35, lid_band=0.0055)
+
+MIST_KEY = 2.5                       # W, light-linked cool key on the mist only. The studio rig is macro-scaled
+                                     # (key softbox 1.7 W): 5-25 W blew the cloud to flat white, no form
+MIST_KEY_EL = 70.0                   # deg above the lid: lit tops, grey self-shadowed bellies
+MIST_EXCLUDE_LIGHTS = ("LGT_Key_Softbox", "LGT_Fill_Cool", "LGT_Top_Softbox", "LGT_S3_Back", "LGT_S3_BackAmber",
+                       "LGT_S3_Glint", "LGT_S3_FloorWash")
+# render side (fx/co2_mist.add_volume): visual density from the puff field (gamma 1), carved by a cauliflower fbm
+# riding each puff (erode: ~1 cm lobes, partly relative to the local density so thin veils fray instead of
+# vanishing; strong gain -> optically deep lumps the key can self-shadow), billow lanes in the core (core_mod),
+# distorted torn wisps at the margins. Structure is ~1 cm so it survives the 85 mm f/5.6 blur, 480 px and OIDN.
+# root_keep: the young jet / stream column right over the opening shares one noise value (every parcel is born
+# at the vent), so the masks are relaxed there (to 40 %: fully off, or with a density boost, it read as cotton
+# wool): the plume stays rooted in the opening. Cold off-white scattering colour, a touch blue against the warm set (never peach).
+MIST_VOL = dict(density=100.0, color=(0.80, 0.83, 0.88), anisotropy=0.2, spill_gain=1.0, gamma=1.0, edge_cells=4.0,
+                lid_fade=1.0, wisp_adv=1.0, erode=1.0, erode_scale=90.0, erode_rel=0.65, erode_gain=3.0,
+                erode_dist=0.4, wisp_scale=140.0, wisp_base=0.50, wisp_thr=0.10, wisp_soft=0.06, wisp_dist=0.7,
+                core_mod=0.7, billow_scale=60.0, root_keep=(0.006, 0.016, 0.006, 0.011, 0.4))
+# the pop as a burst of soft volumetric puffs (fx/co2_mist.puff_mist; CAN_Root metres, m/s, seconds). Each
+# flies a damped path out of the tear-drop opening and relaxes into a slow draught up and to camera-right,
+# growing and thinning; d = 1 - exp(-sat * sum of puff profiles).
+# Depth: the camera looks down 17 deg at f/5.6 from 16 cm (CoC ~ 4 px @480 per cm off focus), so a rising
+# parcel moves TOWARD the lens (~0.3 x its rise). A small drift away from camera ('back' wind 0.006, vb >= 0)
+# keeps the cloud centred on the focus plane (measured mean offset <= 2.5 mm, f246-f299) and depth_squash
+# flattens the puffs along the view axis: lobes and torn edges stay in focus instead of a defocused smudge.
+MIST_PUFF = dict(sat=0.25, wind=(0.020, 0.006, 0.003), wind_floor=0.12, wind_decay=0.9, seed=5,
+                 c_ext=1.6, c_k=2.0, seed_spread=0.008, depth_squash=0.45, groups=[
+    # pssht: a stretched column shot up out of the vent (~0.15-0.3 m/s), born 242.8-248 with a fast ramp so
+    # it touches the opening from f243 and reads as gas venting, not a floating puff
+    dict(n=14, born=(242.8, 248.0), jit=0.002, vu=(0.12, 0.28), vr=(0.0, 0.05), vb=(0.0, 0.02), tau_v=0.08,
+         r0=0.005, rmax=0.012, tau_r=0.35, a0=(3.0, 3.6), tau_a=1.0, stretch=2.4, ramp=0.4),
+    # burst: the mushrooming cap that becomes the cloud, spreading to camera-right and low (fills from the rim up)
+    dict(n=18, born=(243.5, 250.0), jit=0.0025, vu=(0.04, 0.14), vr=(0.0, 0.30), vb=(-0.01, 0.02), tau_v=0.07,
+         r0=0.003, rmax=0.015, tau_r=0.55, a0=(0.8, 1.1), tau_a=0.8, stretch=1.4, rmax_var=0.5),
+    # billow: later lobes rolling up into the cloud from below
+    dict(n=10, born=(246.0, 262.0), up0=0.003, jit=0.003, vu=(0.03, 0.08), vr=(0.04, 0.18), vb=(0.0, 0.02),
+         tau_v=0.15, r0=0.004, rmax=0.013, tau_r=0.6, a0=(0.6, 0.9), tau_a=0.8, rmax_var=0.4),
+    # veils: big thin translucent haze of uneven size that outlives the lobes (the cloud thins out, no vanish)
+    dict(n=12, born=(245.0, 262.0), up0=0.006, jit=0.005, vu=(0.04, 0.10), vr=(0.02, 0.18), vb=(0.0, 0.02),
+         tau_v=0.2, r0=0.006, rmax=0.025, tau_r=0.7, a0=(0.15, 0.28), tau_a=1.6, rmax_var=0.5),
+    # stream: thin translucent wisps leaving the opening until f298, the root linking vent and cloud (dense
+    # enough overlap - ~1 puff per frame - that it reads as one continuous wisp, not separate balls popping in)
+    dict(n=48, born=(244.0, 298.0), up0=0.001, jit=0.0012, vu=(0.04, 0.07), vr=(0.01, 0.03), vb=(0.015, 0.02),
+         tau_v=1.0, r0=0.0035, rmax=0.009, tau_r=0.45, a0=(1.0, 1.3), tau_a=0.9, wind_scale=1.0, stretch=1.6,
+         ramp=0.6),
+])
