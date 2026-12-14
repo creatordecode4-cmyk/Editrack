@@ -520,11 +520,17 @@ def build(ctx):
     # r2: and it now travels round the FRONT (az -125 -> -235, through the lens side) instead of round the back:
     # behind the can (|az| < 60) any source mirrors at the grazing edge, i.e. as the outline; in front its mirror
     # image crosses the face (0.46 R left -> centre -> 0.46 R right) as a travelling glint broken by the print
-    _piv, sweep = add_light_sweep(ctx, IMPACT_F + 18, e - 25, *P4B_SWEEP["az"], energy=P4B_SWEEP["energy"],
-                                  size=P4B_SWEEP["size"], receivers=[ctx.body])
-    # phase 4b: specular only. Its diffuse share lit the peach ink / frost edge-on and drew a soft peach outline
-    # down the left side while it was behind the can (f1270-1310); a real swept strip only shows as a reflection
-    sweep.visible_diffuse = False
+    # phase 4c: the sweep is DROPPED (P4C_S10['sweep'] = False). Even as a 3 x 14 cm source it mirrored as a ~8 mm wide
+    # soft peach band (the band width is set by the print / metal roughness, not by the source size): travelling round
+    # the front it washed over the MAC logo and the small print (f1290-1300). Tests at f1290 (960 px): a 3 x 3 cm source
+    # high above (40 deg elevation, so only the curved shoulder could mirror it) still read as a soft peach blob on the
+    # top of the print, not a glint. The light now comes from ONE short hard rim behind camera-right (P4C_EDGE).
+    if P4C_S10["sweep"]:
+        _piv, sweep = add_light_sweep(ctx, IMPACT_F + 18, e - 25, *P4B_SWEEP["az"], energy=P4B_SWEEP["energy"],
+                                      size=P4B_SWEEP["size"], receivers=[ctx.body])
+        # phase 4b: specular only. Its diffuse share lit the peach ink / frost edge-on and drew a soft peach outline
+        # down the left side while it was behind the can (f1270-1310); a real swept strip only shows as a reflection
+        sweep.visible_diffuse = False
     add_glint_light(ctx, "LGT_S10_Glint", (-0.16, -0.22, POD_H + 0.20), (0, 0, POD_H + 0.06), energy=1.0, size=0.03)
 
     # ---- phase 4 (items 23-24): big soft key upper-left, peach rims behind (also caught by the water on the can),
@@ -533,8 +539,8 @@ def build(ctx):
     p4_rig(ctx, cam_ref, tgt, **P4_S10, rim_extra=[o for o in bpy.data.objects if o.name.startswith("FX_S10_Wet")])
     # phase 4b r2: while the sweep is up the kept rim drops to half, so the two peach sources never outline both
     # edges of the can at once
-    rim = bpy.data.objects.get(P4B_EDGE["keep"])
-    if rim is not None:
+    rim = bpy.data.objects.get(P4C_EDGE["keep"])
+    if rim is not None and P4C_S10["sweep"]:
         f0, f1 = IMPACT_F + 18, e - 25; fm = (f0 + f1) // 2; e0 = rim.data.energy
         for f, k in ((f0, 1.0), (f0 + (fm - f0) // 2, P4B_SWEEP["rim_dip"]), (f1 - (f1 - fm) // 2, P4B_SWEEP["rim_dip"]),
                      (f1, 1.0)):
@@ -549,7 +555,13 @@ def build(ctx):
 # a little further behind and lower (so the straight wall mirrors it), glossy only (s01.p4b_rim).
 P4B_SWEEP = dict(size=(0.03, 0.14), energy=6.0, rim_dip=0.5, az=(-125, -235))
 P4B_EDGE = dict(keep="LGT_Rim_Orange_R", off="LGT_Rim_Orange_L", shape="RECTANGLE", size=(0.035, 0.26), radiance=18.0)
-P4_S10 = dict(key=dict(), rims=dict(gain=0.85, spread=0.5, up=0.12, edge=P4B_EDGE),    # 4b: spread 0.6, up 0.35 before
+# phase 4c (shot 10 only; shots 11 / 13 keep P4B_EDGE): the 3.5 x 26 cm rim at the can's height mirrored as an even
+# full-height peach line down the right edge. A 2 x 5 cm source raised to ~24 deg (rims up 0.12 -> 0.45) is mirrored
+# by the curved shoulder and only grazes the straight wall through the metal's roughness: a thin peach streak that is
+# brightest at the shoulder and fades out down the edge (radiance 18 -> 30 so the streak keeps its punch)
+P4C_EDGE = dict(P4B_EDGE, size=(0.02, 0.05), radiance=30.0)
+P4C_S10 = dict(sweep=False)
+P4_S10 = dict(key=dict(), rims=dict(gain=0.85, spread=0.5, up=0.45, edge=P4C_EDGE),    # 4b: up 0.12 (4: 0.35); 4c: 0.45
               strip=dict(side=0.9, front=0.6))
 P4_S10_FSTOP = 5.6        # 85 mm at 0.77-0.98 m: f/4 left the label edge ~1.3 px soft at 960; f/5.6 keeps it < 1 px
 P4_S10_WET = dict(under=0.60, near=(0.95, 0.55), near_r=(0.026, 0.090))

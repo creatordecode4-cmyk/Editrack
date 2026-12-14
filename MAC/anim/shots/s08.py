@@ -39,6 +39,7 @@ Helpers re-used by shot 9 live here: bake(), ballistic_drops(), animated_mesh(),
 import math
 import random
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Vector
@@ -896,6 +897,7 @@ def build(ctx):
     for f, v in ((s, 0.0), (CUT_E, 0.8), (e, 0.8)):
         g2.data.energy = v; g2.data.keyframe_insert("energy", frame=f)
     lib.set_interp(g2.data, "CONSTANT")
+    p4c_neutral_lid(ctx)                                 # phase 4c: lid / tab continuity with shots 1 and 3
 
 
 # =================================================================== phase 4 (items 23 / 24)
@@ -918,3 +920,58 @@ def p4_lighting_s8(ctx, pool):
     # linked to the floor -> invisible (the pool covers the floor in every C frame); linked to the can, glossy ->
     # one broad amber sheen streak on the metal; diffuse only -> soft stain-like blotches on the label (the thin
     # focus lines do not survive OIDN at 8-24 spp). None read as caustics, so C keeps its phase 3 light.
+
+
+# =================================================================== phase 4c (lid / tab continuity)
+# Shots 1 and 3 show a neutral brushed-aluminium lid with the copper tab; here the lid read peach-pink (B, f850).
+# Render test f850 (480 px, 8 spp): the whole tint is the two peach rims (light-linked can-only, LL_Can_Only)
+# mirrored by the flat lid from B's high 3/4 view -- with them off the lid is the neutral grey of shot 1. Shots 1/3
+# switch the rims off (or to a weak edge) for the whole can; here they still have to edge the can wall in every
+# mini-shot, and the lid is part of CAN_Body (material slot MAT_Alu_Lid), so the lid faces are split off into their
+# own object (normals baked from the evaluated WeightedNormal mesh first, so shading is unchanged) and the rims get
+# a receiver set without the lid, tab, tab hem and rivet. Every other light keeps exactly the receivers it had.
+P4C_LID_RIMS = ("LGT_Rim_Orange_L", "LGT_Rim_Orange_R")
+P4C_LID_SKIP = ("CAN_Lid_S8", "CAN_Tab", "CAN_Tab_Hem", "CAN_Rivet")
+
+
+def p4c_neutral_lid(ctx):
+    body = ctx.body
+    dg = bpy.context.evaluated_depsgraph_get()
+    full = bpy.data.meshes.new_from_object(body.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    lid_i = body.material_slots.find("MAT_Alu_Lid")
+    if lid_i < 0:
+        return None
+
+    def part(keep_lid, name):
+        me = full.copy(); me.name = name
+        bm = bmesh.new(); bm.from_mesh(me)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.material_index == lid_i) != keep_lid], context="FACES")
+        bm.to_mesh(me); bm.free()
+        return me
+
+    lid = body.copy(); lid.name = "CAN_Lid_S8"; lid.data = part(True, "CAN_Lid_S8")
+    for o in (lid, body):                         # normals are baked into the meshes (WeightedNormal applied)
+        for m in list(o.modifiers):
+            o.modifiers.remove(m)
+    body.data = part(False, "CAN_Body_S8")
+    for col in bpy.data.collections:              # same collections / light-linking states as the body
+        if col.objects.get(body.name) is not None and col.objects.get(lid.name) is None:
+            col.objects.link(lid)
+            objs = list(col.objects)
+            col.collection_objects[objs.index(lid)].light_linking.link_state = \
+                col.collection_objects[objs.index(body)].light_linking.link_state
+    if not lid.users_collection:
+        ctx.sc.collection.objects.link(lid)
+    for nm in P4C_LID_RIMS:
+        o = bpy.data.objects.get(nm)
+        rc = o.light_linking.receiver_collection if o is not None else None
+        if rc is None:
+            continue
+        nc = bpy.data.collections.get("S8_RimNoLid")
+        if nc is None:
+            nc = bpy.data.collections.new("S8_RimNoLid")
+            for ob in rc.objects:
+                if ob.name not in P4C_LID_SKIP:
+                    nc.objects.link(ob)
+        o.light_linking.receiver_collection = nc
+    return lid

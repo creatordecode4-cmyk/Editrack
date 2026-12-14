@@ -444,6 +444,35 @@ P4B_S5 = dict(rim=dict(keep="LGT_Rim_Orange_R", off="LGT_Rim_Orange_L", shape="R
               shutter=[(BOOM, 0.5), (BOOM + 1, 0.25), (BOOM + 8, 0.25), (BOOM + 19, 0.5)])
 
 
+# phase 4c (f360-362): no bloom round the charged print (the emission-pass bloom drew a soft peach halo over the logo
+# at f360); the can holds still through f360's shutter; the impact shake / roll / lens punch keep their amplitudes
+# but are eased (Bezier, auto-clamped: zero velocity at each extreme). Keyed LINEAR, the camera moved fastest exactly
+# at the sampled frames, so f362 (shutter 361.875-362.125) caught ~3 mm of aim travel + 0.3 deg of roll and the
+# whole frame smeared; eased, the shake reverses AT f361 / f362 / f363 (a real damped jolt) and only the can's own
+# launch speed blurs it (can-point path inside f362's shutter: ~11 px -> ~4 px at 960).
+# strip (f420 tests, 960 px): the 'broad band' right of the logo was the strip's DIFFUSE light on the pearl paint
+# (base metallic 0.2, so the print is mostly a light dielectric): a ~40 px clipped plateau. Specular only and 4 -> 1.2 cm
+# wide (same power), it is one ~10 px bright line with grey metal either side, like a real strip in a pearl can.
+P4C_S5 = dict(bloom=False, can_rest=True, shake_ease=True, strip=dict(width=0.012), strip_spec_only=True)
+
+
+def p4c_ease_shake(ids, f0, f1):
+    for idb in ids:
+        ad = idb.animation_data
+        if not ad or not ad.action:
+            continue
+        for fc in lib._fcurves(ad.action):
+            for kp in fc.keyframe_points:
+                if f0 - 1e-3 <= kp.co.x <= f1 + 1e-3:
+                    if kp.co.x < f1 - 1e-3:              # segment after f1 stays LINEAR
+                        kp.interpolation = "BEZIER"
+                    if kp.co.x > f0 + 1e-3:
+                        kp.handle_left_type = "AUTO_CLAMPED"
+                    if kp.co.x < f1 - 1e-3:
+                        kp.handle_right_type = "AUTO_CLAMPED"
+            fc.update()
+
+
 def p4b_can_key(ctx):
     key = bpy.data.objects.get("LGT_Key_Softbox")
     if key is None:
@@ -630,7 +659,8 @@ def build(ctx):
     # r2: boom peak 30 -> 18 and the f362 tail 4 -> 1.5: the charged print bloomed into a peach halo over the can
     s04.charge_label(sweeps=[], base_keys=[(s, 12.0), (BOOM, 18.0), (BOOM + 1, 1.5), (BOOM + 2, 0.8), (BOOM + 10, 0.3), (BOOM + 20, 0.0)],
                      gain=12.0)
-    s04.add_bloom(sc, **s04.P4B_S4["bloom"])      # 4b: only the white-hot cone lines bloom, no halo round the can
+    if P4C_S5["bloom"]:                            # 4c: off (s04 keeps its bloom; the option is shot-local)
+        s04.add_bloom(sc, **s04.P4B_S4["bloom"])  # 4b: only the white-hot cone lines bloom, no halo round the can
 
     # ---- the can: launch on the shared clock, slight spin + tilt building into shot 6's spiral
     can = ctx.can
@@ -645,6 +675,13 @@ def build(ctx):
             can.location = (0.0, 0.0, 0.00048)
             can.rotation_euler = (math.radians(0.9), math.radians(-0.6), CAN_ROT_Z)
         can.keyframe_insert("location", frame=f); can.keyframe_insert("rotation_euler", frame=f)
+    if P4C_S5["can_rest"]:
+        # phase 4c: the launch was keyed LINEAR from the f360 rest pose to f361 (12 mm up), so f360's shutter
+        # (359.75-360.25) already saw the can rising ~3 mm: a soft, ghosted can on the held-breath frame. The rest
+        # pose is held until rest_at (just before the hit), like the camera: f360 is a still frame.
+        can.location = (0.0, 0.0, 0.00048)
+        can.rotation_euler = (math.radians(0.9), math.radians(-0.6), CAN_ROT_Z)
+        can.keyframe_insert("location", frame=P4B_S5["rest_at"]); can.keyframe_insert("rotation_euler", frame=P4B_S5["rest_at"])
     lib.set_interp(can, "LINEAR")
     # phase 4 lighting (item 23), shot-local, placed for the camera's mean position (az 0, low) before the rig
     # starts following the can: big key softbox upper-left of the lens, peach rims behind the can, ONE long strip
@@ -652,7 +689,9 @@ def build(ctx):
     s01.p4_key(c_ref, t_ref, **P4_S5["key"])
     s01.p4_rims(c_ref, t_ref, **P4_S5["rims"])
     s01.p4b_rim(**P4B_S5["rim"])                   # phase 4b: one small hard specular rim (camera-right)
-    s01.p4_strip(c_ref, t_ref, off=("LGT_Strip_L",), **P4_S5["strip"])
+    st = s01.p4_strip(c_ref, t_ref, off=("LGT_Strip_L",), **dict(P4_S5["strip"], **P4C_S5["strip"]))
+    if st is not None and P4C_S5["strip_spec_only"]:
+        st.visible_diffuse = False                 # 4c: the strip's diffuse wash on the pearl paint WAS the broad band
     lib.lights_follow(ctx)
     p4b_can_key(ctx)                               # phase 4b: darker reflected tones on the metal (can-only key share)
 
@@ -834,6 +873,8 @@ def build(ctx):
             cam.location += Vector((cdx, 0.0, cdz)); aim.location += Vector((adx, 0.0, adz))
         cam.keyframe_insert("location", frame=f); aim.keyframe_insert("location", frame=f)
     fr = P4B_S5["rest_at"]; k = fr - (BOOM - 1)          # r2: un-shaken path until just before the hit
+    if P4C_S5["can_rest"]:
+        k = 0.0          # 4c: the crane holds with the can (it rose 1.8 mm / tilted 0.12 deg inside f360's shutter)
     for o, i in ((cam, 0), (aim, 1)):
         o.location = base[BOOM - 1][i].lerp(base[BOOM][i], k)
         o.keyframe_insert("location", frame=fr)
@@ -850,6 +891,8 @@ def build(ctx):
         cam.data.lens = punch.get(f, 35.0)
         cam.data.keyframe_insert("lens", frame=f)
     lib.set_interp(cam.data, "LINEAR")
+    if P4C_S5["shake_ease"]:
+        p4c_ease_shake([cam, aim, rl, cam.data], P4B_S5["rest_at"], BOOM + 3)
     # r2: shutter keyed on the scene (lib.setup_render's static 0.5 is overridden by the fcurve on frame change)
     for f, v in P4B_S5["shutter"]:
         sc.render.motion_blur_shutter = v

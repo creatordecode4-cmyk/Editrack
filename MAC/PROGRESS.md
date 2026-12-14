@@ -208,3 +208,28 @@ Still open:
 - s09 floating ending: the client must decide.
 - s08 lid is still peach; it should match the neutral lid of shots 1 and 3.
 - From earlier: s08 mini-shot C smear, grain on s12-s13, CRF at delivery.
+
+### Phase 4 fix round 2: done, one small item left before Phase 5
+
+Workflow: two groups in parallel (fix, critic, refix), then one final score. No agent errors.
+
+| Shot | Before (photoreal) | After | What changed |
+|---|---|---|---|
+| s05 | 6.5 | 7 | f360 bloom removed (shot-local, s04 untouched), can still on hold frame, f362 smear eased, strip is a thin specular line |
+| s08 | 7 | 6.5 | Lid now neutral aluminium + copper tab, matches s01/s03 (BOARD_lid_continuity). New must-fix found: opened drinking hole is a flat brown shape |
+| s09 | 5.5 | 6.5 | Paint streaks, smoke band, panel reflection gone; crown is clear amber; settle sea f1128-1199 has can reflection and glints (~7); floating ending kept |
+| s10 | 6.5 | 7.5 | Peach sweep band through logo removed; logo crisp f1240-1410 |
+
+- Shared code (liquid_surf.py, lib.py, backgrounds) untouched. Dependents re-rendered and match: s06 f560, s04 f340, s11 f1500, s12 f1650, s13 f1760 (mean diff 1-3/255).
+- Render cost about 1.0x on every changed shot.
+- 9 -> 10 cut reads as an intentional hard cut.
+- ready_for_phase5 = false, only because of the s08 hole.
+
+Open items:
+1. MUST: s08 f839-866 drinking hole: add a recess, curled rim edge and glossy dark drink surface (shot-local).
+2. s09 f1000-1010: can looks bent through refraction; a few pinkish zig-zag glints.
+3. s09 f1056-1080: spray partly reads as flakes; f1050 still two-tone.
+4. s09 settle: no meniscus at the waterline; sea slightly opaque rust-orange.
+5. s05 f361: one blown flash frame (works as a boom flash; client decision).
+
+Boards: renders/phase4c/boards/.

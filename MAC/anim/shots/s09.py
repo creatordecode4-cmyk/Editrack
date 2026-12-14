@@ -86,6 +86,43 @@ Phase 4b round 2 (critic 5.0/10; every cause below was isolated by hiding / swit
     the sea mirrors the panel, the rings and the can's reflection read; rim lights 0.6 -> 0.3 (the even peach outline).
   - caustics: the gobo energies were ~20x too low to show on the metallic can (measured); a caustic net on the lower
     ring at the waterline from f1095 (RING_GOBO; ring position solved as in the background module).
+
+Phase 4c (critic 5.5/10; causes isolated by hiding / switching single elements in test builds, shared code untouched):
+  - f1030 "smoky white strip band", f1050 "white serrated paint streaks", f1150 "glitter haze": the shader bump (chop +
+    crest draw-lines + mm capillary MICRO) varied the normal below the pixel, so every strip reflection smeared into a
+    white haze / torn white plates (bump 0 gave crisp lines). WAVE_BUMP 0.35 -> 0.06, MICRO off: the geometry ripples
+    carry the detail, highlights are sharp lines that break on them; the refraction through the face shows depth.
+  - face highlight: the 4 m x 4 cm hard area strip -> a 1.8 m soft-gradient emissive strip (soft_strip, glossy rays only)
+    on the same per-frame mirror pose, dimmed through the launch (f1050).
+  - colour: more orange in the skin tint, absorption 7 -> 4.5 with less green taken out: the thick wave deep orange
+    instead of red, thin sheets orange-gold instead of pale yellow (the f1050 red-over-yellow layering).
+  - touchdown crown (f1120 "brown chips"): a thin clear liquid crown SHEET (FX_S9_CrownSheet, closed 1.8 -> 0.6 mm wall,
+    flaring, fingers) + round clear beads pinching off the finger tips; the flat sheet shards are gone. crown_mat: clear
+    drink (IOR 1.34, amber absorption scaled to mm, no emission, no TIR traps). The spray uses the same clear drink.
+  - f1120 frame-wide smear: the aim followed the plunge / bob under the 180-degree shutter; it now eases onto the float
+    line before the touchdown (AIM_SETTLE).
+  - settle (f1110 on; "flat matte orange, pale rectangular reflection, no can reflection, peach outline"): the 6 x 1.6 m
+    glossy panel is replaced by a curved feathered reflector band low over the horizon (soft_reflector) + two small soft
+    strips mirror-placed so their reflections are glints on the ripple rings; deeper drink (absorption keyed 4.5 -> 32)
+    over a shallower, dimmer light table -> a deep orange glossy body on which the can's reflection reads; peach rims
+    faded to 5 % after the landing; thinner contact foam (the milky collar was a yellow band at the base); sea caustic
+    gobo 6 -> 3 (a yellow blotch on the logo).
+
+Phase 4c round 2 (critic 5.8/10; each cause isolated by hiding single objects in test builds):
+  - tray-like slab edge / dark horizon band (f1110-1199): the glossy-only emitters were opaque, so where their emission
+    window falls to 0 they mirrored as BLACK. soft_reflector / soft_strip (and the transmission-only light cards
+    under_glow / back_glow) are now Emission + Transparent weighted (1 - window) (_see_through, _see_through_mr).
+  - face strip "neon zig-zag" (f1000, f1046-1056): wider, dimmer, broken strip (feathered gaps along it), off from
+    f1046 through the launch.
+  - dark olive "worm" marbling on the face (f1000-1040): the back-glow card's falloff refracted through the rippled
+    crest (gone with the card hidden). The card is off during the surf; a short launch card (BACK_GLOW_LIP, f1040-1060)
+    and a wide flat-core card for the airborne spray (f1057-1098) backlight the beads; WAVE_ABSORB less green.
+  - airborne spray "brown chips" (f1056-1080): round beads (SHARD_FL), paler (SPRAY_ABS 60 -> 25), backlit by the
+    spray card, a small hard catch-light (DROP_SPEC 0.06 m / 150 W).
+  - settled drink: absorption 32 -> 30 with less green kept, colour (1, .62, .18), light table raised 0.42 -> 0.52 m
+    and 0.30 -> 0.45 (rust-brown body, olive can base); the can stops its plunge within ~2 frames (PLUNGE); meniscus collar 6 -> 8.5 mm (MENISCUS). Settle reflector / ripple strips ramp in after the touchdown
+    (LAND_F+2 .. +10: at f1110 the half-lit strips were a pale blurred patch). Spray buffeting ends by f1110 (the can
+    smeared at f1116-1123). Surfing-can contact foam x 0.3 (SURF_COLLAR_FOAM: a milky lower third at f1030).
 """
 import math
 import random
@@ -108,30 +145,51 @@ LAND_F = 1118                   # touchdown, just ahead of beat 54 (f1120.4)
 LAND_XY = (-0.20, -1.38)        # in front of the collapsed wave, left of the camera (flat drink from f1110 on)
 HOP = 0.27                      # apex above the launch point (m)
 SUBMERGE = 0.042                # floating: base ~4 cm under the surface
+PLUNGE = (1.2, 0.004)           # r2: plunge stop (frames, critically damped) + residual bob amplitude (m); None = round 1
 BOB_P, BOB_TAU = 26.0, 8.0      # bob period / damping (frames, slow-mo)
 SLIDE_K, DRIFT = 5.0, 0.0004    # skid after touchdown (frames), drift with the sea (m / frame)
 AIM_LEAD = 3.0                  # round 2: frames of lead on the aim follow through the climb / launch
 AIM_UP = 0.10                   # settled framing: aim above the can (can lower-middle, set above)
+AIM_SETTLE = (16.0, 2.0)        # phase 4c: frames before LAND_F over which the aim eases onto the float line
 CAM_FSTOP = 8.0                 # round 2: f/8 (5.6 left the crest foam as defocused white smoke)
-CROWN_N = 360                   # touchdown crown drops / sheets
+SPRAY_ABS = 25.0                # phase 4c: spray / fragments absorption (mm-cm beads: pale amber, no red rims)
+CLEAR_SPRAY = True              # phase 4c: spray drops in the clear crown drink (crown_mat), not the glowing gold bead
+CROWN_N = 140                   # phase 4c: touchdown crown drops (360 incl. flat sheet shards = "brown chips")
+CROWN_FINGERS = 15              # phase 4c: fingers on the crown sheet's rim (two beads pinch off each)
+CROWN_LIFE = 16                 # phase 4c: crown sheet frames after the touchdown
+CROWN_HMAX = 0.034              # phase 4c: crown sheet peak height (m, fingers up to ~1.2x)
+CROWN_ABS = ((1.0, 0.72, 0.22), 60.0)   # phase 4c: clear drink for mm-thin sheets / beads: amber, never opaque
 # round 2 (critic: "flat red-orange jelly / tomato paint"): lighter tint, less green absorbed -> thick drink deep
 # amber, thin sheets pale gold; bump 0.8 -> 0.35 (the strong chop smeared every highlight into a brushed band)
-WAVE_TINT = ((1.0, 0.90, 0.72), (1.0, 0.80, 0.55))
-WAVE_ABSORB = (1.0, 0.82, 0.26)
-WAVE_BUMP = 0.35
-ABSORB = 7.0                    # wave absorption density (round 1: 12, round 0: 14)
+# phase 4c (critic: "flat red-over-yellow layering", f1050): more of the orange in the skin tint, less absorption with
+# less green taken out -> the thick body deep orange instead of red, the thin sheets orange-gold instead of pale yellow
+WAVE_TINT = ((1.0, 0.82, 0.55), (1.0, 0.75, 0.45))       # round 2: (1.0, 0.90, 0.72), (1.0, 0.80, 0.55)
+WAVE_ABSORB = (1.0, 0.76, 0.24)                         # round 2: (1.0, 0.82, 0.26)
+WAVE_BUMP = 0.06                # phase 4c: 0.35 -> 0.06. The shader chop / draw-lines / mm capillary bump varied the
+                                # normal below the pixel: every strip highlight smeared into white smoke (f1030) or
+                                # serrated paint streaks (f1050), a glitter haze on the settled sea (isolated: bump 0
+                                # gives crisp lines). The real ripples are geometry (Wave.verts rip, rings)
+ABSORB = 4.5                    # wave absorption density (phase 4c; round 2: 7, round 1: 12, round 0: 14)
+GLINT_SURF = (0.012, 0.0)       # r2: LGT_S9_Glint width (m) / energy (W) f990-1098: OFF (50 W: white wire squiggles;
+                                # 0.15 m / 40 W tested: broad white blobs)
+SURF_COLLAR_FOAM = 0.30         # r2: contact foam round the surfing can (x 0.40 line / 0.30 bow): the lower third of
+                                # the can read milky and ghostly through the face collar at f1030
+SEE_THROUGH_CARDS = True        # r2: under / back glow cards transparent where their glow has faded (see _see_through_mr)
+MENISCUS = 0.0085               # r2: meniscus collar on the floating can (m; 0.006 before)
 FLOAT_RIPPLE = 0.0025           # round 2: ring amplitude (4.5 mm: slopes ~0.5 rad broke the can's reflection apart)
-FLOAT_FOAM = (0.22, 0.40)       # round 2: contact line / touchdown churn foam (0.45 / 0.65: frosted sleeve)
+FLOAT_FOAM = (0.06, 0.40)       # contact line / touchdown churn foam (phase 4c 0.22 -> 0.06: the milky collar read as a
+                                # pale yellow band round the can base; round 2: 0.45 / 0.65: frosted sleeve)
 TAIL_END, TAIL_DENSITY = 20, 10.0   # round 2: tail life after the launch (34 before), absorption (34: olive leaf)
 NEAR_LENS = 0.24                # round 2: m, no surf drop closer to the riding camera (bokeh blisters)
 SURF_SPRAY_N = 520              # round 2: rooster-tail drops (1100)
-DROP_DENSITY = 14.0             # round 2: spray absorption (40: flat orange lentils / wood chips)
+DROP_DENSITY = 8.0              # round 2: spray absorption (40: flat orange lentils / wood chips)
 SPRAY_STRETCH = (0.3, 1.5)      # round 2: velocity stretch, max (0.5-0.7 / 2.5 before)
-SHARD_FL = (0.62, 0.88)         # round 2: flatness of the sheet fragments (1 = round; 0.35-0.70 before)
+SHARD_FL = (0.95, 1.00)         # phase 4c: flatness of the sheet fragments (1 = round; round 2 0.62-0.88: flakes)
 LIP_FOAM = (0.6, 0.45, 0.016)    # round 2: crest cap / torn-tip foam gain, tip band width (1, 1, 0.028: the torn lip
                                  # read as white translucent plastic sheets around the can at f1046-1054)
 FOCUS_FADE = (0.30, 0.70, 0.85)  # round 2: crest foam fades from CoC 0.30 to 0.70 (relative) by 85 %
-MICRO = 0.30                    # mm capillary ripples in the bump (highlights break up like a real liquid)
+FACE_FOAM = 0.25                # phase 4c: foam streaks dragged down the face (0.45: white vertical drips at f1050)
+MICRO = 0.0                     # phase 4c: off (was 0.30: mm capillary bump = the sub-pixel smear above)
 EMIT = 0.03                    # wave inner glow (was 0.12: the self-lit glow was the flat "orange jelly" cue)
 # camera offsets from the can while surfing, then world keys after the launch
 CAM_SURF = [(990, (0.25, -0.34, 0.035)), (1020, (0.23, -0.34, 0.02)), (1042, (0.21, -0.34, 0.01)),
@@ -305,7 +363,7 @@ class Wave:
               + 0.20 * np.sin(x * 23 - 0.6 * drift + ph[5]))
         st = np.clip((st - 0.42) / 0.5, 0.0, 1.0)                              # discrete streaks along x
         br_l = _ss(1034.0, 1058.0, fc)                                        # streaks only once the lip has thrown
-        face = front * _ss(0.16, 0.55, h) * (1 - _ss(0.90, 0.98, h)) * st * (0.45 * br_l)
+        face = front * _ss(0.16, 0.55, h) * (1 - _ss(0.90, 0.98, h)) * st * (FACE_FOAM * br_l)
         wn = 0.5 + 0.5 * np.sin(x * 19 + s * 11 + ph[6] + 0.02 * f) * np.sin(x * 7.3 - s * 17 + ph[7])
         # whitewater on the collapsed wave; phase 4b: lacy, 0.4x (seen up close behind the floating can the full
         # cover read as a pale sandy rock)
@@ -356,7 +414,7 @@ class Wave:
             # contact foam: a thin BROKEN meniscus line + a few bubbles on the bow, no halo
             brk = np.clip(0.2 + 0.8 * np.sin(ang * 5 + 0.7 * f + ph[13]) * np.sin(ang * 3 - 0.4 * f + ph[14]), 0, 1)
             brk2 = np.clip(0.5 + 0.5 * np.sin(ang * 9 - 0.9 * f + ph[15]), 0, 1)
-            W = np.maximum(W, wc * win * (0.40 * np.exp(-((d - R - 0.002) / 0.005) ** 2) * (0.3 + 0.7 * brk)
+            W = np.maximum(W, wc * win * SURF_COLLAR_FOAM * (0.40 * np.exp(-((d - R - 0.002) / 0.005) ** 2) * (0.3 + 0.7 * brk)
                                           + 0.30 * np.exp(-((d - R - 0.022) / 0.010) ** 2)
                                           * np.clip(lead, 0, 1) * brk2))
         post = 1.0 - smooth(LAUNCH_F + 8, LAUNCH_F + 45, f)
@@ -410,7 +468,8 @@ class Wave:
         win = _ss(H2 + 0.010, H2 - 0.004, np.abs(k)) * pres                 # the surface crosses the can
         tp = max(t, 0.0)
         # meniscus: the drink climbs the wetted wall (~6 mm, resolved by the 8.5 mm / 1 cm mesh as a collar)
-        disp = 0.006 * np.exp(-((r - 0.002) / 0.009) ** 2) * win
+        # r2: 6 -> 8.5 mm (the waterline read as a hard straight cut; the raised collar catches a curved highlight)
+        disp = MENISCUS * np.exp(-((r - 0.002) / 0.009) ** 2) * win
         # impact: crater around the can, then a rim running outward
         disp -= 0.022 * np.exp(-(r / 0.030) ** 2) * np.exp(-tp / 3.5) * pres
         disp += 0.010 * np.exp(-((r - 0.018 - 0.0065 * tp) / 0.016) ** 2) * np.exp(-tp / 7.0) * pres
@@ -589,7 +648,12 @@ def _slim_deep_clone(m):
 
 
 # round 2: hard face strip (mirror-placed per frame), back rim right behind the crest at lip height
-FACE_STRIP = dict(len=4.0, w=0.04, energy=45.0, dist=1.7, dx=-0.12, dz=0.05)
+FACE_STRIP = dict(len=4.0, w=0.04, energy=45.0, dist=1.7, dx=-0.12, dz=0.05,
+                  # phase 4c: soft-gradient mesh strip in place of the area light (which stays built, hidden)
+                  # r2: 0.08 m / 40 -> 0.30 m / 10, broken along its length (one thin line mirrored in the rippled face
+                  # = a neon zig-zag scribble, f1000); off through the launch (0.12 drew the zig-zag at f1046-1056)
+                  mesh_len=1.8, mesh_w=0.30, mesh_e=10.0, mesh_break=7.0,
+                  mesh_keys=[(990, 1.0), (1040, 1.0), (1046, 0.0), (1080, 0.0)])
 BACK_RIM = dict(loc=(-0.45, 1.5, 0.62), tgt=(-0.45, -0.3, 0.50), size=1.2, energy=140.0, color=(1.0, 0.66, 0.40))
 P4_S9 = dict(key=2.0, rim=0.3, strip=1.0, backrim_tr=1.0,
              # item 23 caustics, gobo fallback: light bounced off the rippling settled sea dancing on the can's
@@ -597,7 +661,8 @@ P4_S9 = dict(key=2.0, rim=0.3, strip=1.0, backrim_tr=1.0,
              # round 2: dark cells (lo 0), thin lines, ~3x bigger cells, energies 3 / 7 -> 6 / 10 (measured: the old
              # nets were invisible; 40-110 W washed the logo out); the surf net comes from camera-left onto the lower
              # third (it was overhead and only grazed the lid), the logo stays clean
-             gobo=dict(loc=(0.06, -0.30, -0.05), tgt=(0.0, 0.0, 0.035), energy=6.0, color=(1.0, 0.70, 0.40),
+             gobo=dict(loc=(0.06, -0.30, -0.05), tgt=(0.0, 0.0, 0.035), energy=3.0,   # 4c: 6 -> 3 (blotch on the logo)
+                       color=(1.0, 0.70, 0.40),
                        cone_deg=16.0, scale=18.0, lo=0.0, hi=3.0, width=0.035, rate=0.05),
              surf_gobo=dict(loc=(-0.20, -0.12, 0.10), tgt=(0.0, 0.0, 0.03), energy=10.0, color=(1.0, 0.74, 0.46),
                             cone_deg=22.0, scale=12.0, lo=0.0, hi=3.0, width=0.035, rate=0.09))
@@ -607,10 +672,217 @@ P4B = dict(pan_dist=6.0, pan_z=2.2, pan_hit=0.45, pan_w=6.0, pan_h=1.6, pan_e=11
 # round 2: pan 25 -> 110 (the settled sea mirrors it: the ring train and the can's reflection read), under glow
 # 0.7 -> 0.55; soft amber card behind the crest (BACK_GLOW, transmission only); a small glossy-only key on the spray
 # (DROP_SPEC); caustic gobo on the lower ring from f1095 (RING_GOBO)
-BACK_GLOW = dict(c=(-0.35, 1.1, 0.60), size=(3.6, 1.0), e=1.2, col=(1.0, 0.74, 0.44))
-DROP_SPEC = dict(loc=(-1.2, -1.6, 2.4), tgt=(-0.1, -0.6, 0.5), size=0.30, energy=45.0)
+# phase 4c settle (f1110 on): soft reflector band + ripple strips (mirror-placed from the camera at `at`), deeper drink,
+# shallower / dimmer light table, peach rims faded on the floating can
+SETTLE = dict(at=1170.0, refl_r=7.0, refl_span=80.0, refl_el=(1.5, 14.0), refl_peak=0.35, refl_e=1.0,
+              refl_col=(1.0, 0.93, 0.85), strips=[(0.18, 0.05, 1.0), (0.30, -0.20, 0.7)],
+              strip_dist=2.4, strip_len=1.2, strip_w=0.06, strip_e=12.0,
+              # r2: 32 / (1, .85, .22) / 0.42 m / 0.30 -> 30 / (1, .62, .18) / 0.52 m / 0.45: the body read rust-brown
+              # and the submerged can base olive-yellow (too much green kept; the light table now ~10 cm under)
+              absorb=30.0, absorb_col=(1.0, 0.62, 0.18), under_dz=0.52, under_e=0.45, rim=0.05)
+# r2: ON ONLY for the airborne spray (f1057-1098): during the surf its falloff refracted through the rippled crest drew
+# the dark olive "worm" marbling on the face (isolated by hiding it, f1000 / f1030); a wide card with a flat core
+# (10 x 3 m, core 0.65) backlights the flying beads pale amber (they read as brown chips against the taupe set);
+# off before the settled sea comes into view (the card cuts through the drink: the sea turned flat coral). The
+# round-2 card (3.6 x 1.0 m, BACK_GLOW_LIP) stays for the launch only (f1040-1060: the crest spray pale gold)
+BACK_GLOW = dict(c=(-0.35, 1.1, 0.60), size=(10.0, 3.0), core=0.65, e=1.2,
+                 keys=((990, 0.0), (1057, 0.0), (1063, 1.0), (1088, 1.0), (1098, 0.0)), col=(1.0, 0.74, 0.44))
+BACK_GLOW_LIP = dict(c=(-0.35, 1.1, 0.60), size=(3.6, 1.0), core=0.25, e=1.2,
+                     keys=((990, 0.0), (1038, 0.0), (1044, 1.0), (1054, 1.0), (1060, 0.0)), col=(1.0, 0.74, 0.44))
+# r2: 0.30 m / 45 W -> 0.06 m / 150 W: a small hard source, one pinpoint catch-light per bead (brown-chip cue at f1080)
+DROP_SPEC = dict(loc=(-1.2, -1.6, 2.4), tgt=(-0.1, -0.6, 0.5), size=0.06, energy=150.0)
 RING_GOBO = dict(back=5.0, z=0.08, aim_z=0.8, cone=70.0, blend=0.6, scale=25.0, energy=1100.0, lo=0.1, hi=3.0,
                  color=(1.0, 0.74, 0.46), rate=0.03, on=1095)
+
+
+def soft_reflector(name, center, az0, radius, az_span, el_lo, el_hi, strength, col, peak=0.3, nu=48, nv=14):
+    """Phase 4c: curved, feathered emissive band seen by GLOSSY rays only (no light-tree entry): a cylinder arc around
+    `center` (sea level), azimuth az0 +- az_span / 2 (rad, 0 = +Y), elevation el_lo..el_hi (rad) seen from `center`.
+    Emission: a smooth window across (feathered sides) and a vertical profile brightest at `peak` (0 bottom .. 1 top),
+    falling smoothly to 0 at both edges: the studio's curved diffusion scrim, whose reflection in the rippled drink is
+    a soft gradient broken by the rings, never a hard-edged rectangle. -> (object, strength socket)."""
+    me = bpy.data.meshes.new(name)
+    V, F, UV = [], [], []
+    for j in range(nv + 1):
+        v = j / nv
+        el = el_lo + (el_hi - el_lo) * v
+        for i in range(nu + 1):
+            u = i / nu
+            az = az0 + (u - 0.5) * az_span
+            V.append((center[0] + radius * math.sin(az), center[1] + radius * math.cos(az),
+                      center[2] + radius * math.tan(el)))
+            UV.append((u, v))
+    for j in range(nv):
+        for i in range(nu):
+            a = j * (nu + 1) + i
+            F.append((a, a + 1, a + nu + 2, a + nu + 1))
+    me.from_pydata(V, [], F)
+    uvl = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            uvl.data[li].uv = UV[me.loops[li].vertex_index]
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    m = bpy.data.materials.new("MAT_" + name); m.use_nodes = True
+    m.cycles.emission_sampling = "NONE"
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    for nd in list(N):
+        N.remove(nd)
+    out = N.new("ShaderNodeOutputMaterial")
+    uvn = N.new("ShaderNodeUVMap"); uvn.uv_map = "UVMap"
+    sp = N.new("ShaderNodeSeparateXYZ"); L(uvn.outputs[0], sp.inputs[0])
+
+    def mr(val, a, b):
+        n = N.new("ShaderNodeMapRange"); n.interpolation_type = "SMOOTHERSTEP"; n.clamp = True
+        L(val, n.inputs["Value"])
+        n.inputs["From Min"].default_value = a; n.inputs["From Max"].default_value = b
+        return n.outputs["Result"]
+
+    def math_(op, a, b):
+        n = N.new("ShaderNodeMath"); n.operation = op
+        for i, x in enumerate((a, b)):
+            if isinstance(x, (int, float)):
+                n.inputs[i].default_value = x
+            else:
+                L(x, n.inputs[i])
+        return n
+
+    cx = math_("ABSOLUTE", math_("SUBTRACT", sp.outputs[0], 0.5).outputs[0], 0.0)
+    w = math_("MULTIPLY", mr(cx.outputs[0], 0.5, 0.15),
+              math_("MULTIPLY", mr(sp.outputs[1], 0.0, peak), mr(sp.outputs[1], 1.0, peak)).outputs[0])
+    st = math_("MULTIPLY", w.outputs[0], strength)
+    em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*col, 1)
+    L(st.outputs[0], em.inputs["Strength"])
+    _see_through(N, L, em, w.outputs[0], out, math_)
+    me.materials.append(m)
+    for attr in ("visible_camera", "visible_diffuse", "visible_transmission", "visible_volume_scatter", "visible_shadow"):
+        setattr(o, attr, False)
+    return o, st.inputs[1]
+
+
+def _see_through(N, L, em, w, out, math_):
+    """Phase 4c r2: the glossy-only emitter is OPAQUE to the glossy rays that hit it, so wherever its emission window
+    falls to 0 it mirrored as BLACK in the drink (the tray-like slab edge / dark horizon band, f1110-1199; the dark
+    outlines round the face-strip glints). Emission + Transparent weighted (1 - window): outside the window the
+    rays pass on to whatever is behind it (the set, the haze)."""
+    tr = N.new("ShaderNodeBsdfTransparent")
+    inv = math_("SUBTRACT", 1.0, w)
+    cmb = N.new("ShaderNodeCombineXYZ")
+    for k in range(3):
+        L(inv.outputs[0], cmb.inputs[k])
+    L(cmb.outputs[0], tr.inputs["Color"])
+    ad = N.new("ShaderNodeAddShader"); L(em.outputs[0], ad.inputs[0]); L(tr.outputs[0], ad.inputs[1])
+    L(ad.outputs[0], out.inputs["Surface"])
+
+
+def soft_strip(name, length, width, strength, col=(1.0, 0.95, 0.88), end_fade=0.3, breakup=0.0):
+    """Phase 4c: a strip softbox as the camera sees it in a reflection - an emissive plane (local X = length, Y = width)
+    seen by GLOSSY rays only, brightest along its centre line and falling smoothly to 0 at both long edges (diffusion
+    gradient), the ends feathered over `end_fade` of the length. Its reflection is a sharp highlight line with soft
+    edges and fading ends, never a clipped white bar. -> (object, strength socket)."""
+    me = bpy.data.meshes.new(name)
+    hl, hw = length / 2, width / 2
+    me.from_pydata([(-hl, -hw, 0), (hl, -hw, 0), (hl, hw, 0), (-hl, hw, 0)], [], [(0, 1, 2, 3)])
+    uvl = me.uv_layers.new(name="UVMap")
+    for li, uv in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+        uvl.data[li].uv = uv
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    m = bpy.data.materials.new("MAT_" + name); m.use_nodes = True
+    m.cycles.emission_sampling = "NONE"
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    for nd in list(N):
+        N.remove(nd)
+    out = N.new("ShaderNodeOutputMaterial")
+    uvn = N.new("ShaderNodeUVMap"); uvn.uv_map = "UVMap"
+    sp = N.new("ShaderNodeSeparateXYZ"); L(uvn.outputs[0], sp.inputs[0])
+
+    def math_(op, a, b):
+        n = N.new("ShaderNodeMath"); n.operation = op
+        for i, x in enumerate((a, b)):
+            if isinstance(x, (int, float)):
+                n.inputs[i].default_value = x
+            else:
+                L(x, n.inputs[i])
+        return n
+
+    def mr(val, a, b):
+        n = N.new("ShaderNodeMapRange"); n.interpolation_type = "SMOOTHERSTEP"; n.clamp = True
+        L(val, n.inputs["Value"])
+        n.inputs["From Min"].default_value = a; n.inputs["From Max"].default_value = b
+        return n.outputs["Result"]
+
+    across = mr(math_("ABSOLUTE", math_("SUBTRACT", sp.outputs[1], 0.5).outputs[0], 0.0).outputs[0], 0.5, 0.0)
+    along = mr(math_("ABSOLUTE", math_("SUBTRACT", sp.outputs[0], 0.5).outputs[0], 0.0).outputs[0], 0.5, 0.5 - end_fade)
+    win = math_("MULTIPLY", across, along)
+    if breakup > 0:
+        # r2: a broken scrim (feathered dark gaps along the length): one continuous line mirrored in the rippled face
+        # was a neon-wire zig-zag; the broken strip gives a run of separate glints along the ripples
+        nz = N.new("ShaderNodeTexNoise"); nz.noise_dimensions = "1D"
+        nz.inputs["Scale"].default_value = breakup; nz.inputs["Detail"].default_value = 1.0
+        L(sp.outputs[0], nz.inputs["W"])
+        win = math_("MULTIPLY", win.outputs[0], mr(nz.outputs["Fac"], 0.42, 0.58))
+    st = math_("MULTIPLY", win.outputs[0], strength)
+    em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*col, 1)
+    L(st.outputs[0], em.inputs["Strength"])
+    _see_through(N, L, em, win.outputs[0], out, math_)
+    me.materials.append(m)
+    for attr in ("visible_camera", "visible_diffuse", "visible_transmission", "visible_volume_scatter", "visible_shadow"):
+        setattr(o, attr, False)
+    return o, st.inputs[1]
+
+
+def crown_h(tt):
+    """Phase 4c: crown sheet height (m) tt frames after the touchdown: fast rise (~2 frames), slow collapse."""
+    return CROWN_HMAX * (1.0 - math.exp(-tt / 0.9)) * math.exp(-tt / 8.0) / 0.69
+
+
+def crown_mat(name="MAT_P4c_S9_Crown", density=None):
+    """Phase 4c: clear drink for the touchdown crown sheet and its beads - the same drink as the sea (IOR 1.34,
+    near-mirror skin) with an amber absorption scaled to mm thicknesses (a 1-2 mm wall / bead is pale amber and
+    see-through, the curled rim and finger tips where the path runs along the sheet go deeper orange). No
+    transparent short-cut and no emission: every tint comes from the light refracted through it."""
+    m, b = lib._principled(name)
+    nt = m.node_tree
+    b.inputs["Base Color"].default_value = (1.0, 0.96, 0.88, 1)
+    b.inputs["Roughness"].default_value = 0.01
+    b.inputs["Transmission Weight"].default_value = 1.0
+    b.inputs["IOR"].default_value = 1.34
+    va = nt.nodes.new("ShaderNodeVolumeAbsorption")
+    va.inputs["Color"].default_value = (*CROWN_ABS[0], 1)
+    va.inputs["Density"].default_value = CROWN_ABS[1] if density is None else density
+    nt.links.new(va.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
+    # rays trapped by total internal reflection inside the mm-thin wall ran out of bounces (black streaks / dark
+    # outlines on the fingers): after one refraction through a wall or one reflection the light passes on, tinted
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 1.5
+    nt.links.new(lp.outputs["Transmission Depth"], gt.inputs[0])
+    gg = nt.nodes.new("ShaderNodeMath"); gg.operation = "GREATER_THAN"; gg.inputs[1].default_value = 0.5
+    nt.links.new(lp.outputs["Glossy Depth"], gg.inputs[0])
+    gx = nt.nodes.new("ShaderNodeMath"); gx.operation = "MAXIMUM"
+    nt.links.new(gt.outputs[0], gx.inputs[0]); nt.links.new(gg.outputs[0], gx.inputs[1])
+    gt = gx
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (1.0, 0.86, 0.62, 1)
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(gt.outputs[0], mx.inputs[0]); nt.links.new(b.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    return m
+
+
+def _see_through_mr(N, L, em, src, a, b, out):
+    """Phase 4c r2: same as _see_through for the transmission-only light cards (under_glow / back_glow): a window
+    1 -> 0 over the same falloff (a .. b) as the emission; Transparent weighted (1 - window), so the refracted rays
+    that reach the card where its glow has faded pass through instead of seeing BLACK (the dark olive "worm"
+    marbling on the backlit crest, f1000-1040, was the faded edge of the back-glow card seen through the ripples)."""
+    wn = N.new("ShaderNodeMapRange"); wn.interpolation_type = "SMOOTHSTEP"; wn.clamp = True
+    L(src, wn.inputs["Value"])
+    wn.inputs["From Min"].default_value = a; wn.inputs["From Max"].default_value = b
+    wn.inputs["To Min"].default_value = 0.0; wn.inputs["To Max"].default_value = 1.0     # = 1 - window
+    tr = N.new("ShaderNodeBsdfTransparent")
+    cmb = N.new("ShaderNodeCombineXYZ")
+    for k in range(3):
+        L(wn.outputs["Result"], cmb.inputs[k])
+    L(cmb.outputs[0], tr.inputs["Color"])
+    ad = N.new("ShaderNodeAddShader"); L(em.outputs[0], ad.inputs[0]); L(tr.outputs[0], ad.inputs[1])
+    L(ad.outputs[0], out.inputs["Surface"])
 
 
 def under_glow(c, z, r, strength, col, name="FX_P4b_S9_UnderGlow"):
@@ -635,7 +907,11 @@ def under_glow(c, z, r, strength, col, name="FX_P4b_S9_UnderGlow"):
     mr.inputs["From Min"].default_value = r[0]; mr.inputs["From Max"].default_value = r[1]
     mr.inputs["To Min"].default_value = strength; mr.inputs["To Max"].default_value = 0.0
     em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*col, 1)
-    L(mr.outputs["Result"], em.inputs["Strength"]); L(em.outputs[0], out.inputs["Surface"])
+    L(mr.outputs["Result"], em.inputs["Strength"])
+    if SEE_THROUGH_CARDS:
+        _see_through_mr(N, L, em, d.outputs["Value"], r[0], r[1], out)
+    else:
+        L(em.outputs[0], out.inputs["Surface"])
     me.materials.append(m)
     for attr in ("visible_camera", "visible_diffuse", "visible_glossy", "visible_volume_scatter", "visible_shadow"):
         setattr(o, attr, False)
@@ -643,7 +919,7 @@ def under_glow(c, z, r, strength, col, name="FX_P4b_S9_UnderGlow"):
     return o
 
 
-def back_glow(c, size, strength, col, name="FX_P4b_S9_BackGlow"):
+def back_glow(c, size, strength, col, name="FX_P4b_S9_BackGlow", core=0.25, keys=None):
     """Round 2: the amber back light of a liquid shot, behind the crest at lip height. A soft-edged emitting card
     (elliptical smoothstep falloff, no hard edge) facing the camera side (-Y), seen by transmission rays only (no
     light-tree entry): the thin crest / lip / sheets in front of it glow backlit amber, the thick body absorbs it."""
@@ -666,10 +942,21 @@ def back_glow(c, size, strength, col, name="FX_P4b_S9_BackGlow"):
     ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; L(cb.outputs[0], ln.inputs[0])
     mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.clamp = True
     L(ln.outputs["Value"], mr.inputs["Value"])
-    mr.inputs["From Min"].default_value = 0.25; mr.inputs["From Max"].default_value = 1.0
+    mr.inputs["From Min"].default_value = core; mr.inputs["From Max"].default_value = 1.0
     mr.inputs["To Min"].default_value = strength; mr.inputs["To Max"].default_value = 0.0
     em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*col, 1)
-    L(mr.outputs["Result"], em.inputs["Strength"]); L(em.outputs[0], out.inputs["Surface"])
+    L(mr.outputs["Result"], em.inputs["Strength"])
+    if SEE_THROUGH_CARDS:
+        _see_through_mr(N, L, em, ln.outputs["Value"], core, 1.0, out)
+    else:
+        L(em.outputs[0], out.inputs["Surface"])
+    if keys:
+        # r2: faded in and out as a whole (0 = fully transparent, not a dark card): (frame, 0..1) keys
+        src = out.inputs["Surface"].links[0].from_socket
+        mx = N.new("ShaderNodeMixShader"); tr0 = N.new("ShaderNodeBsdfTransparent")
+        L(tr0.outputs[0], mx.inputs[1]); L(src, mx.inputs[2]); L(mx.outputs[0], out.inputs["Surface"])
+        for f_, v_ in keys:
+            mx.inputs["Fac"].default_value = v_; mx.inputs["Fac"].keyframe_insert("default_value", frame=f_)
     me.materials.append(m)
     for attr in ("visible_camera", "visible_diffuse", "visible_glossy", "visible_volume_scatter", "visible_shadow"):
         setattr(o, attr, False)
@@ -745,7 +1032,15 @@ def build(ctx):
         return (LAND_XY[0] + V_TD.x * sl, LAND_XY[1] + V_TD.y * sl - DRIFT * t)
 
     def bob(t):
-        return math.exp(-t / TD_B) * (B0 * math.cos(W_B * t) + ((V_TD.z + B0 / TD_B) / W_B) * math.sin(W_B * t))
+        if PLUNGE is None:
+            return math.exp(-t / TD_B) * (B0 * math.cos(W_B * t) + ((V_TD.z + B0 / TD_B) / W_B) * math.sin(W_B * t))
+        # r2 (critic: "f1116-1123 the can is vertically smeared, the logo unreadable"): the underdamped bob kept the can
+        # plunging at 1.7 cm / frame two frames after contact (and 8 cm deep). The drink's drag + buoyancy stop it
+        # within ~2 frames (critically damped onto the float line, same touchdown position and velocity), then a
+        # small slow bob keeps it alive (~0.7 cm / frame at f1120 -> ~3 px of shutter blur instead of ~9)
+        tp_, ab_ = PLUNGE
+        v0_ = V_TD.z - ab_ * W_B
+        return (B0 + (v0_ + B0 / tp_) * t) * math.exp(-t / tp_) + ab_ * math.exp(-t / 40.0) * math.sin(W_B * t)
 
     def face_off(f):
         """Can axis offset in front of the undisturbed face: 28 mm while surfing, easing to 34 mm at the launch."""
@@ -866,6 +1161,13 @@ def build(ctx):
         else:                     # flight: look ahead on the hop (the lagged follow left the can at the frame top
             # on the launch); settled: the can in the lower middle, the sea and the set above it
             tgt = can_center(f + 3.0 * (1 - smooth(LAND_F - 12, LAND_F, f)))
+            # phase 4c (f1120 was smeared frame-wide: the aim followed the plunge and bob, a fast tilt under the
+            # 180-degree shutter): the operator settles on the float line before the touchdown, the can drops into
+            # the frame and bobs in it
+            w_ = smooth(LAND_F - AIM_SETTLE[0], LAND_F - AIM_SETTLE[1], f)
+            if w_ > 0:
+                x_, y_ = float_xy(f)
+                tgt = tgt * (1 - w_) + Vector((x_, y_, float_z(f) + Z_FLOAT)) * w_
             tgt = tgt + Vector((0, 0, AIM_UP)) * smooth(LAND_F - 10, LAND_F + 20, f)
         a1 = a1 + (tgt - a1) * 0.22
         a2 = a2 + (a1 - a2) * 0.22
@@ -883,7 +1185,7 @@ def build(ctx):
         if 0 <= t < 5:                                            # short burst kick (smooth, no per-sample jitter
             c = c + shake(f, 0.0025, 1.0) * math.sin(math.pi * t / 5)   #  -> no smear under motion blur)
         if 1056 <= f < 1125:                                      # buffeting in the spray
-            c = c + shake(f, 0.0010, 3.0) * smooth(1056, 1062, f) * (1 - smooth(1112, 1125, f))
+            c = c + shake(f, 0.0010, 3.0) * smooth(1056, 1062, f) * (1 - smooth(1100, 1110, f))
         return c
 
     def aim_loc(f):
@@ -1064,6 +1366,10 @@ def build(ctx):
     for nd in jdrop.node_tree.nodes:             # shot-local instance: the straight-through pass after the first
         if nd.bl_idname == "ShaderNodeBsdfTransparent":       # interface is a pale gold wash (was 1.0, 0.80, 0.52:
             nd.inputs["Color"].default_value = (1.0, 0.90, 0.70, 1)   # brown chips against the taupe set)
+    if CLEAR_SPRAY:
+        # phase 4c: the spray / fragments / tail beads use the crown's clear drink (full refraction, amber absorption
+        # scaled to mm, no glow): against the taupe set they were opaque gold flecks (confetti cue)
+        jdrop = crown_mat("MAT_P4c_S9_Drops", density=SPRAY_ABS)
     drops = []
 
     def keep(d, near_can=0.0):
@@ -1279,20 +1585,39 @@ def build(ctx):
     c0 = can_center(LAND_F); zs0 = wave.surf_z(LAND_F, *LAND_XY)
     G_CR = G * dtau_ld * dtau_ld                                  # m / frame^2 (negative)
     vh = Vector((V_TD.x, V_TD.y, 0.0))
+    # phase 4c (critic: "the touchdown crown reads as brown chips"): the crown is now a thin clear liquid SHEET
+    # (FX_S9_CrownSheet, below) whose finger tips pinch off into round clear droplets; the flattened 2.5-5.5 mm
+    # "sheet" shards (the chips) are gone, the loose drops are fewer, round and clear (CROWN_MAT)
+    crown_fingers = []
+    nfg = CROWN_FINGERS
+    for k in range(nfg):
+        crown_fingers.append((2 * math.pi * (k + r2.uniform(-0.3, 0.3)) / nfg, r2.uniform(0.75, 1.15)))
     for i in range(CROWN_N):
-        a_ = r2.uniform(0, 2 * math.pi)
+        if i < 2 * nfg:                                           # two beads pinch off each finger tip
+            a_, gk = crown_fingers[i % nfg]
+            tip = True
+        else:
+            a_ = r2.uniform(0, 2 * math.pi); gk = 1.0; tip = False
         out = Vector((math.cos(a_), math.sin(a_), 0.0))
         lead = max(0.0, out.dot(vh.normalized())) if vh.length > 1e-6 else 0.0
-        rr = R + r2.uniform(0.004, 0.016)
-        sheet = r2.random() < 0.30
-        vz = r2.uniform(0.0025, 0.0065) * (0.7 + 0.6 * lead)     # crown 1-4 cm high, back in ~10-25 frames
-        v = out * r2.uniform(0.0015, 0.0055) * (0.7 + 0.8 * lead) + Vector((0, 0, vz)) + vh * 0.25
-        t0 = LAND_F + r2.uniform(-0.5, 3.0) + (0.0 if sheet else r2.uniform(0, 2.0))
+        if tip:
+            tb = LAND_F + 2.5 + (i // nfg) * 1.8 + r2.uniform(0.0, 1.0)
+            tt = tb - LAND_F
+            rb_ = R + 0.012 + 0.0055 * tt
+            hh = crown_h(tt) * (0.55 + 0.50 * gk) * (0.8 + 0.4 * lead)
+            p = Vector((c0.x, c0.y, zs0 - 0.006)) + out * (rb_ + 0.45 * hh) + Vector((0, 0, hh + 0.0010))
+            vz = r2.uniform(0.0016, 0.0032) * (0.8 + 0.4 * lead)
+            v = out * r2.uniform(0.0010, 0.0022) + Vector((0, 0, vz))
+            rad = r2.uniform(0.0011, 0.0019)
+        else:
+            rr = R + r2.uniform(0.010, 0.022)
+            vz = r2.uniform(0.0020, 0.0050) * (0.7 + 0.6 * lead)
+            v = out * r2.uniform(0.0012, 0.0040) * (0.7 + 0.8 * lead) + Vector((0, 0, vz)) + vh * 0.2
+            tb = LAND_F + r2.uniform(0.5, 4.0)
+            p = Vector((c0.x, c0.y, zs0 + 0.004)) + out * rr
+            rad = r2.uniform(0.0005, 0.0013)
         life = max(3.0, 2.0 * vz / -G_CR)
-        p = Vector((c0.x, c0.y, zs0 + 0.003)) + out * rr
-        rad = r2.uniform(0.0025, 0.0055) if sheet else r2.uniform(0.0007, 0.0024)
-        crown.append(dict(p=tuple(p), v=tuple(v), t0=t0, life=life, r=rad,
-                          fl=(r2.uniform(0.6, 0.9) if sheet else 1.0), roll=r2.uniform(0, math.pi)))
+        crown.append(dict(p=tuple(p), v=tuple(v), t0=tb, life=life, r=rad, fl=1.0, roll=0.0))
     # drops that fall back INTO the wave die there (inside the dense body they rendered as dark specks)
     def inside_liquid(f, x, y, z):
         """Point-in-liquid test on the profile (vertical ray up: an odd number of surface crossings above
@@ -1370,8 +1695,60 @@ def build(ctx):
     shards = LS.shard_drops("FX_S9_Shards", sh, jdrop, gravity=-0.00020, stretch=SPRAY_STRETCH[0],
                             max_stretch=SPRAY_STRETCH[1], subdiv=2, drag=0.015)
     print("S9 fix18 drops %d shards %d" % (len(sd), len(sh)))
-    crown_o = LS.shard_drops("FX_S9_Crown", crown, jdrop, gravity=G_CR, stretch=0.45, max_stretch=2.0, subdiv=2)
+    cmat = crown_mat()
+    crown_o = LS.shard_drops("FX_S9_Crown", crown, cmat, gravity=G_CR, stretch=0.30, max_stretch=1.6, subdiv=3)
     print("S9 touchdown crown drops %d (gravity %.5f m/f^2)" % (len(crown), G_CR))
+
+    # phase 4c: the crown sheet itself - a thin (1.8 -> 0.6 mm) closed liquid wall rising out of the crater rim
+    # around the can, flaring outward, its top edge drawn up into fingers (the droplets above pinch off them),
+    # then falling back into the drink. Clear drink material: transmission + strong amber absorption, so the
+    # thin wall reads as a backlit amber sheet with sharp highlights (no flat colour, no chips)
+    CNA, CNV = 96, 7
+    cxy0 = Vector((c0.x, c0.y))
+
+    def crown_verts(f):
+        tt = max(f - LAND_F, 0.0)
+        fx_, fy_ = float_xy(f)
+        cc = cxy0 * 0.5 + Vector((fx_, fy_)) * 0.5                  # half-way between impact and the sliding can
+        zb = zs0 - 0.006 - 0.016 * math.exp(-tt / 3.5)            # the base stays under the crater wall
+        h0 = crown_h(tt)
+        rb_ = R + 0.012 + 0.0055 * tt
+        V = []
+        outer, inner = [], []
+        for j in range(CNV + 1):
+            v = j / CNV
+            for i in range(CNA):
+                th = 2 * math.pi * i / CNA
+                out = Vector((math.cos(th), math.sin(th)))
+                lead = max(0.0, out.dot(vh.to_2d().normalized())) if vh.length > 1e-6 else 0.0
+                fg = 0.0
+                for (ak, gk) in crown_fingers:
+                    da = (th - ak + math.pi) % (2 * math.pi) - math.pi
+                    fg = max(fg, gk * math.exp(-(da / 0.16) ** 2))
+                hth = h0 * (0.8 + 0.4 * lead) * (0.55 + 0.50 * fg + 0.06 * math.sin(7 * th + 1.3))
+                rr = rb_ + 0.45 * hth * v ** 1.5
+                thk = (0.0018 - 0.0012 * v) * (0.4 + 0.6 * math.exp(-tt / 10.0))
+                z = zb + hth * v
+                outer.append((cc.x + out.x * (rr + thk * 0.5), cc.y + out.y * (rr + thk * 0.5), z))
+                inner.append((cc.x + out.x * (rr - thk * 0.5), cc.y + out.y * (rr - thk * 0.5), z))
+        # loop per column: outer bottom -> top, inner top -> bottom
+        for j in range(CNV + 1):
+            V.extend(outer[j * CNA:(j + 1) * CNA])
+        for j in range(CNV, -1, -1):
+            V.extend(inner[j * CNA:(j + 1) * CNA])
+        return np.array(V)
+
+    CF = []
+    nring = 2 * (CNV + 1)
+    for j in range(nring):
+        j2 = (j + 1) % nring
+        for i in range(CNA):
+            i2 = (i + 1) % CNA
+            CF.append((j * CNA + i, j * CNA + i2, j2 * CNA + i2, j2 * CNA + i))
+    crown_s = s08.animated_mesh("FX_S9_CrownSheet", CF, [LAND_F + 0.5 * k for k in range(-1, 2 * CROWN_LIFE + 2)],
+                                crown_verts, cmat)
+    crown_s.visible_shadow = False
+    lib.show_between(crown_s, LAND_F, LAND_F + CROWN_LIFE)
 
     def in_view(dl, f, drag=0.0):
         n = 0
@@ -1455,10 +1832,19 @@ def build(ctx):
         return M
 
     st_o = big[2]
+    # phase 4c: the 4 m x 4 cm hard area strip is replaced by a shorter soft-gradient strip mesh (glossy only) on the
+    # same per-frame mirror pose: one sharp highlight line with soft edges and fading ends along the face
+    fsm, fsm_k = soft_strip("FX_P4c_S9_FaceStrip", FACE_STRIP["mesh_len"], FACE_STRIP["mesh_w"], FACE_STRIP["mesh_e"],
+                          breakup=FACE_STRIP["mesh_break"])
+    st_o.hide_render = True
     for f_ in range(s, e + 1):
         M = strip_pose(f_)
         st_o.location = M.translation; st_o.rotation_euler = M.to_euler("XYZ")
         st_o.keyframe_insert("location", frame=f_); st_o.keyframe_insert("rotation_euler", frame=f_)
+        fsm.location = M.translation; fsm.rotation_euler = M.to_euler("XYZ")
+        fsm.keyframe_insert("location", frame=f_); fsm.keyframe_insert("rotation_euler", frame=f_)
+    for f_, v_ in FACE_STRIP["mesh_keys"]:
+        fsm_k.default_value = FACE_STRIP["mesh_e"] * v_; fsm_k.keyframe_insert("default_value", frame=f_)
 
     # light linking: the studio rig (follows the can) lights only the can -> no softbox reflections
     # floating on the open sea; the big wave lights light only the liquid -> the can keeps its look
@@ -1473,13 +1859,14 @@ def build(ctx):
         if o.type in ("MESH", "CURVE"):
             can_coll.objects.link(o)
     liq_coll = bpy.data.collections.new("LL_S9_Liquid")
-    for o in (wo, spray, tail, spray_s, shards, film, crown_o):
+    for o in (wo, spray, tail, spray_s, shards, film, crown_o, crown_s):
         liq_coll.objects.link(o)
     can_coll.objects.link(film)              # the film sits on the can: lit by both rigs
     for l in ctx.lights:
         l.light_linking.receiver_collection = can_coll
     for l in big:
         l.light_linking.receiver_collection = liq_coll
+    fsm.light_linking.receiver_collection = liq_coll
     for l in big[:2]:
         l.visible_glossy = False             # no big softbox mirrors on the sea, the strip gives the crest glint
     # glint keys are flagged off where their only reflection in frame is a defocused smooth patch of the
@@ -1499,7 +1886,7 @@ def build(ctx):
     for attr in ("visible_diffuse", "visible_glossy", "visible_volume_scatter"):
         setattr(tw, attr, False)
     thin = bpy.data.collections.new("LL_S9_ThinLiquid")     # round 2: spray / tail / fine spray / shards only
-    for o in (spray, tail, spray_s, shards, crown_o):        # (the thick wave body stays deep orange)
+    for o in (spray, tail, spray_s, shards, crown_o, crown_s):   # (the thick wave body stays deep orange)
         thin.objects.link(o)
     tw.light_linking.receiver_collection = thin
     big.append(tw)
@@ -1516,6 +1903,13 @@ def build(ctx):
         # phase 4b: no lights-off at f1095-1118 any more (the camera stays on the drink: the can floats in it)
         for f, v in keys:
             l.data.energy = v; l.data.keyframe_insert("energy", frame=f)
+    # r2: the 1.8 m x 12 mm glint mirrored in the rippled foreground sheet drew the white "neon wire" squiggles at
+    # f1030 / f1050 (isolated: gone with it off). Off through the surf, the launch and the flight (the face strip
+    # carries the face highlight); back on (thin hard line) for the ring glints on the settled sea
+    gl_ = big[3].data
+    for f_, w_, e_ in ((s, GLINT_SURF[0], GLINT_SURF[1]), (1098, GLINT_SURF[0], GLINT_SURF[1]), (1104, 0.012, 50.0)):
+        gl_.size_y = w_; gl_.keyframe_insert("size_y", frame=f_)
+        gl_.energy = e_; gl_.keyframe_insert("energy", frame=f_)
     # phase 4 round 2 (item 23 caustics, gobo fallback): light bounced off the rippling settled sea dances on the
     # can's lower body once it hangs above the calm sea (MNEE / shadow-ray nets: nothing readable at 24 mm)
     gb = s06.p4_caustic_gobo(ctx, None, [(s, 0.0), (LAND_F - 6, 1.0)], name="LGT_P4_S9_SeaCaustic", **P4_S9["gobo"])
@@ -1549,26 +1943,70 @@ def build(ctx):
         print("S9 ring caustic gobo at", tuple(round(v, 2) for v in g_loc), "ring centre", tuple(round(v, 2) for v in ctr))
 
     # ---------------------------------------------------------- phase 4b: liquid-only studio sources
-    # (b) the studio's big soft back panel mirrored in the settled sea around the floating can (glossy only):
-    #     the surface reads as liquid (sheen, broken by the ripple rings, the can's reflection in it), not paint
-    c50 = cam_path(1150); d50 = can_center(1150) - c50; d50.z = 0.0; d50.normalize()
-    pan = area("LGT_P4b_S9_SeaPanel", tuple(c50 + d50 * P4B["pan_dist"] + Vector((0, 0, P4B["pan_z"]))),
-               tuple(c50 + d50 * P4B["pan_hit"] - Vector((0, 0, c50.z))), P4B["pan_w"], P4B["pan_e"],
-               P4B["pan_col"], size_y=P4B["pan_h"])
-    for attr in ("visible_diffuse", "visible_transmission", "visible_volume_scatter"):
-        setattr(pan, attr, False)
-    pan.light_linking.receiver_collection = liq_coll
+    # (b) phase 4c (critic: "flat matte orange with a pale rectangular reflection, no can reflection"): the 6 x 1.6 m
+    #     glossy-only panel (its hard-edged rectangle mirrored in the settled sea) is replaced by a CURVED, FEATHERED
+    #     reflector band low over the horizon (soft_reflector: gradient, no edges; it mirrors as a soft sheen in the
+    #     middle distance, broken by the rings) + three small hard strips whose reflections are crisp glints on the
+    #     ripple rings around the can (mirror-placed from the settled camera). With the bump down to the geometry
+    #     ripples (WAVE_BUMP / MICRO) they stay sharp lines instead of a hazy glitter field.
+    fs_ = SETTLE["at"]
+    # r2: ramp in only once the camera has settled (at f1110 the half-lit strips were a pale blurred patch, lower left)
+    SETTLE_RAMP = ((s, 0.0), (LAND_F - 24, 0.0), (LAND_F + 2, 0.0), (LAND_F + 10, 1.0))
+    c_s = cam_loc(fs_); k_s = can_center(fs_)
+    fw_s = k_s - c_s; fw_s.z = 0.0; fw_s.normalize()
+    sd_s = Vector((fw_s.y, -fw_s.x, 0.0))
+    refl, refl_k = soft_reflector("FX_P4c_S9_SoftRefl", (c_s.x, c_s.y, 0.0), math.atan2(fw_s.x, fw_s.y),
+                                  SETTLE["refl_r"], math.radians(SETTLE["refl_span"]), math.radians(SETTLE["refl_el"][0]),
+                                  math.radians(SETTLE["refl_el"][1]), SETTLE["refl_e"], SETTLE["refl_col"],
+                                  peak=SETTLE["refl_peak"])
+    refl.light_linking.receiver_collection = liq_coll
+    for f_, v_ in SETTLE_RAMP:
+        refl_k.default_value = SETTLE["refl_e"] * v_; refl_k.keyframe_insert("default_value", frame=f_)
+    rips = []
+    for k_, (fo_, so_, g_) in enumerate(SETTLE["strips"]):
+        p_ = Vector((k_s.x, k_s.y, 0.0)) + fw_s * fo_ + sd_s * so_
+        d_ = (p_ - c_s).normalized()
+        loc_ = p_ + Vector((d_.x, d_.y, -d_.z)) * SETTLE["strip_dist"]
+        o_, k2_ = soft_strip("FX_P4c_S9_RipStrip%d" % k_, SETTLE["strip_len"], SETTLE["strip_w"], SETTLE["strip_e"] * g_)
+        zax_ = (loc_ - p_).normalized()
+        xax_ = Vector((0, 0, 1)).cross(zax_).normalized(); yax_ = zax_.cross(xax_)
+        M_ = Matrix((xax_, yax_, zax_)).transposed().to_4x4(); M_.translation = loc_
+        o_.matrix_world = M_
+        for f_, v_ in SETTLE_RAMP:
+            k2_.default_value = SETTLE["strip_e"] * g_ * v_; k2_.keyframe_insert("default_value", frame=f_)
+        o_.light_linking.receiver_collection = liq_coll
+        rips.append(o_)
+    # the settled drink: deeper, more absorbing body lit from a shallower light table (short paths stay orange, the
+    # submerged can base fades into the drink at the water line; the reflections now read on the darker body)
+    va_ = [n for n in juice.node_tree.nodes if n.bl_idname == "ShaderNodeVolumeAbsorption"][0]
+    for f_, dens_, col_ in ((LAND_F - 24, ABSORB, WAVE_ABSORB), (LAND_F - 8, SETTLE["absorb"], SETTLE["absorb_col"])):
+        va_.inputs["Density"].default_value = dens_; va_.inputs["Density"].keyframe_insert("default_value", frame=f_)
+        va_.inputs["Color"].default_value = (*col_, 1); va_.inputs["Color"].keyframe_insert("default_value", frame=f_)
+    # the peach rims behind the can drew an even outline round the floating can (sticker cue): faded after landing
+    for nm_ in ("LGT_Rim_Orange_L", "LGT_Rim_Orange_R"):
+        rl_ = bpy.data.objects.get(nm_)
+        if rl_ is None:
+            continue
+        e0_ = rl_.data.energy
+        for f_, v_ in ((LAND_F - 8, 1.0), (LAND_F + 4, SETTLE["rim"])):
+            rl_.data.energy = e0_ * v_; rl_.data.keyframe_insert("energy", frame=f_)
+        rl_.data.energy = e0_
     # (c) a light table under the drink: the studio trick for a "sea" of drink (a shallow tray over a lit floor).
     #     An emitting plane under the surface (radial falloff, no edges) seen ONLY through the liquid
     #     (transmission rays; no light sampling): the colour comes from the path length through the drink, so the
     #     calm sea glows saturated orange, thin sheets amber, the thick wave body deep orange. Replaces most of
     #     the flat inner-glow emission (the "orange jelly" cue: the same glow everywhere, whatever the depth)
     und = under_glow(P4B["under_c"], P4B["under_z"], P4B["under_r"], P4B["under_e"], P4B["under_col"])
+    # phase 4c: the light table rises under the settled drink (shorter path: orange, not red, at the higher absorption)
+    # and dims (the body is a deep orange under the reflections instead of a self-lit flat orange)
+    ug_mr = [n for n in und.active_material.node_tree.nodes if n.bl_idname == "ShaderNodeMapRange"][0]
+    for f_, dz_, e_ in ((LAND_F - 24, 0.0, P4B["under_e"]), (LAND_F - 8, SETTLE["under_dz"], SETTLE["under_e"])):
+        und.location.z = dz_; und.keyframe_insert("location", index=2, frame=f_)
+        ug_mr.inputs["To Min"].default_value = e_; ug_mr.inputs["To Min"].keyframe_insert("default_value", frame=f_)
     if BACK_GLOW["e"] > 0:
-        bg_ = back_glow(BACK_GLOW["c"], BACK_GLOW["size"], BACK_GLOW["e"], BACK_GLOW["col"])
+        bg_ = back_glow(BACK_GLOW["c"], BACK_GLOW["size"], BACK_GLOW["e"], BACK_GLOW["col"], core=BACK_GLOW["core"],
+                        keys=BACK_GLOW["keys"])
+        bgl_ = back_glow(BACK_GLOW_LIP["c"], BACK_GLOW_LIP["size"], BACK_GLOW_LIP["e"], BACK_GLOW_LIP["col"],
+                         name="FX_P4c_S9_BackGlowLip", core=BACK_GLOW_LIP["core"], keys=BACK_GLOW_LIP["keys"])
     if P4B["key_glossy"]:
         big[0].visible_glossy = True         # the big key softbox mirrored on the wave face (wet, broken highlight)
-    for l_, ks_ in ((pan, [(s, 0.0), (LAUNCH_F + 20, 0.0), (LAND_F - 10, 1.0)]),):
-        e0 = l_.data.energy
-        for f_, v_ in ks_:
-            l_.data.energy = e0 * v_; l_.data.keyframe_insert("energy", frame=f_)
