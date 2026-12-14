@@ -32,4 +32,7 @@ def wire():
     for f in frames:
         s.frame_set(f); s.render.filepath = f'{a[2]}_wire_{f:03d}.png'; bpy.ops.render.render(write_still=True)
 
-clay(); wire()
+import os
+mode = os.environ.get("CW_MODE", "both")
+if mode in ("both", "clay"): clay()
+if mode in ("both", "wire"): wire()
