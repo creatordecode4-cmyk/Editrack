@@ -66,6 +66,17 @@ def mix_orbit(A, B, t):
     return st
 
 
+def kick_ease(x, pre, post):
+    """progress (0..1) and speed (0..1, 1 on the beat) of a pulse-kick, x frames after its launch.
+    Speed rises as sin^2 over `pre` frames, peaks on the beat and falls as (1 - w)^2 over `post` frames:
+    one bell with a short attack and a long tail, so the swing melts into the next shot's own drift."""
+    x = max(0.0, min(float(pre + post), x)); tot = pre / 2.0 + post / 3.0
+    if x <= pre:
+        return (x / 2.0 - pre / (2 * math.pi) * math.sin(math.pi * x / pre)) / tot, math.sin(math.pi / 2 * x / pre) ** 2
+    w = (x - pre) / float(post)
+    return (pre / 2.0 + post / 3.0 * (1 - (1 - w) ** 3)) / tot, (1 - w) ** 2
+
+
 # ----------------------------------------------------------------------------------------------- commands
 def cam_pullback_open(f, a, b, *, bar, centre, az=0.0, el=6.0, d0=0.21, d1=0.64, lens0=100.0, lens1=50.0,
                       tilt0=14.0, fstop=5.6, blur=0.17):

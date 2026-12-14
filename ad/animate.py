@@ -25,7 +25,7 @@ HERO_YAW = {'black': -14.0, 'white': 12.0, 'red': -10.0}
 # ---------------------------------------------------------------------------------------------- master pulse
 BEATS = [0, 30, 60, 90, 135, 180] + list(range(240, 900, 30))                 # 60 bpm; the heart races in shot 2, holds its breath before the colour wave
 BEAT_AMP = {720: 2.4, 240: 1.5, 480: 1.4, 870: 1.2}                            # big shockwave at 0:24
-NO_RING = {0, 30, 60, 90, 570, 600, 810, 840, 870}                              # macro / fly-through / end card: no floor ring
+NO_RING = {0, 30, 60, 90, 570, 600, 870}                              # macro / fly-through / end card: no floor ring
 
 
 def _env(t, tau):
@@ -141,16 +141,16 @@ SHOTS = [
     # layer, a, b, command, cut-in?, blend-in frames, fn
     dict(layer='black', a=0, b=90, cmd='/cam-pullback-open', cut=True, fn=lambda f: cm.cam_pullback_open(
         f, 0, 90, bar=P('black', 'bars', f), centre=P('black', 'centre', f), az=-6, el=7, d0=0.25, d1=0.64, lens0=100, lens1=50, tilt0=14, fstop=5.6)),
-    dict(layer='black', a=90, b=135, cmd='/cam-multi-angle A (macro touchpad), pulse-kick in', cut=False, kick=6.0, win=(5, 12), fn=lambda f: cm.cam_angle(
+    dict(layer='black', a=90, b=135, cmd='/cam-multi-angle A (macro touchpad), pulse-kick in', cut=False, kick=6.0, fn=lambda f: cm.cam_angle(
         f, 90, 135, tgt=P('black', 'pad', f), az=-22, el=30, d=0.30, lens=100, push=0.07, fstop=8.0,
         focus0=P('black', 'padL', f), focus1=P('black', 'padR', f))),
-    dict(layer='black', a=135, b=180, cmd='/cam-multi-angle B (front 1.6x), pulse-kick in', cut=False, kick=-6.0, win=(5, 12), fn=lambda f: cm.cam_angle(
+    dict(layer='black', a=135, b=180, cmd='/cam-multi-angle B (front 1.6x), pulse-kick in', cut=False, kick=-6.0, fn=lambda f: cm.cam_angle(
         f, 135, 180, tgt=P('black', 'centre', f), az=0, el=9, d=0.40, lens=50, push=0.06, fstop=4.0)),
     dict(layer='black', a=180, b=240, cmd='/cam-multi-angle C (wide, other side), pulse-kick in', cut=False, kick=8.0, fn=lambda f: cm.cam_angle(
         f, 180, 240, tgt=P('black', 'centre', f), tgt1=P('black', 'centre', f).lerp(P('black', 'barR', f), 0.5), az=34, el=44, d=0.47, lens=50, push=0.10, daz=-8, fstop=4.0)),
     dict(layer='black', a=240, b=390, cmd='/cam-arc-dolly over the colour wave (black -> white, in-scene)', cut=False, blend=14, fn=lambda f: cm.cam_arc_dolly(
         f, 240, 390, tgt=P('black', 'centre', f), az0=26, az1=64, el=44, el1=9, d=0.42, d1=0.60, lens=50, pullback=0.09, bob=0.004, fstop=4.0)),
-    dict(layer='black', a=390, b=450, cmd='/cam-cutaway, pulse-kick in', cut=False, kick=-8.0, win=(6, 14),     # an 84 degree swing: give it 20 frames
+    dict(layer='black', a=390, b=450, cmd='/cam-cutaway, pulse-kick in', cut=False, kick=-8.0, win=(6, 30),     # an 84 degree swing: the longest window
           fn=lambda f: _hero_end_white(f)),
     dict(layer='black', a=450, b=480, cmd='/cam-whip-spin (out)', cut=False, fn=lambda f: cm.cam_whip_spin(
         f, 450, 510, out=_hero_end_white(f), inn=_red_hero(510), side='out')),
@@ -161,7 +161,7 @@ SHOTS = [
         f, 570, 630, p0=_red_hero(570), gate=P('red', 'gate', 600), p1=_orbit(630), g=0.42, k=2.4,
         v1=_orbit(631)['pos'] - _orbit(630)['pos'])),       # lands at the orbit's own speed: no blend, no brake-and-restart
     dict(layer='red', a=630, b=780, cmd='/cam-tilt-orbit', cut=False, fn=_orbit),
-    dict(layer='red', a=780, b=900, cmd='/cam-glow-morph', cut=False, blend=12, fn=lambda f: cm.cam_glow_morph(f, 780, 900, base=_orbit(780), push=0.05)),
+    dict(layer='red', a=780, b=900, cmd='/cam-push-in (final hold)', cut=False, blend=12, fn=lambda f: cm.cam_glow_morph(f, 780, 900, base=_orbit(780), push=0.09)),
 ]
 PLAN = [   # the transition report: (start, end, command)
     (0, 90, '/cam-pullback-open'),
@@ -174,13 +174,15 @@ PLAN = [   # the transition report: (start, end, command)
     (510, 570, '/cam-arc-dolly  low-angle hero'),
     (570, 630, '/cam-fly-through  over the red controller into the pulse arch'),
     (630, 780, '/cam-tilt-orbit'),
-    (780, 900, '/cam-glow-morph  -> end card'),
+    (780, 900, '/cam-push-in  final hold on the line-up, the set goes dark, last heartbeat'),
 ]
 CUTS = []                                               # no hard cuts left: every angle change is a camera move
+VFX = False                                             # in-scene VFX (shock rings, ribbons, sparks, warp streaks): off, on request
+PLATE = False                                           # glow-morph plate + end card: off, the film ends on the line-up
 KICKS = [90, 135, 180, 390]                             # pulse-kicks: the beat throws the camera to the next angle (real move, real motion blur)
-KICK = (4, 10)                                          # frames before / after the beat that a kick takes
-SHAKE = {184: 0.22, 240: 0.30, 540: 0.25, 720: 0.60}    # degrees: trigger thuds and shockwaves rattle the camera
-WAVE = (244, 302); WHIP = (450, 510); MORPH = (780, 900)
+KICK = (5, 26)                                          # frames before / after the beat: quick launch, long ease-out into the new shot
+SHAKE = {}                                              # camera rattle (degrees per beat frame): off with the VFX
+WAVE = (244, 302); WHIP = (450, 510); MORPH = (780, 900); END_DIM = (842, 884)
 
 
 def _win(sh):
@@ -193,8 +195,9 @@ def _join(prev, cur, f):
     the beat, fastest on it, eased out after it, with a roll that leans into the swing and comes back."""
     pre, post = _win(cur); u = (f - (cur['a'] - pre)) / float(pre + post)
     if cur.get('kick'):
-        st = cm.mix_orbit(prev['fn'](f), cur['fn'](f), s5(clamp01(u) ** 0.75))
-        st['roll'] += cur['kick'] * math.sin(math.pi * clamp01(u)) ** 2
+        p, v = cm.kick_ease(f - (cur['a'] - pre), pre, post)             # quick launch, fastest on the beat, long ease-out
+        st = cm.mix_orbit(prev['fn'](f), cur['fn'](f), p)
+        st['roll'] += cur['kick'] * v                                    # the roll leans into the swing with its speed
         return st
     return cm.mix(prev['fn'](f), cur['fn'](f), s5(u))
 
@@ -242,8 +245,8 @@ def cut_dip(f):
     so the swing reads as one beat. Milder than a blackout: the product stays readable through the move."""
     d = 1.0
     for c in KICKS:
-        if c - 5 <= f < c: d = min(d, 1 - 0.55 * s5((f - (c - 5)) / 4.0))
-        elif c <= f < c + 4: d = min(d, 0.45 + 0.55 * s5((f - c + 1) / 4.0))
+        if c - 5 <= f < c: d = min(d, 1 - 0.28 * s5((f - (c - 5)) / 4.0))
+        elif c <= f < c + 6: d = min(d, 0.72 + 0.28 * s5((f - c + 1) / 6.0))
     return d
 
 
@@ -256,7 +259,7 @@ def bg_look(f, layer):
         base = s5((f - 20) / 70.0); amp *= s5((f - 20) / 50.0)
         cb = BG_RED; mixv = s5((f - BLEED[0]) / float(BLEED[1] - BLEED[0]))
     if layer == 'red': ca, cb = BG_RED, BG_BLUE; mixv = s5((f - 590) / 70.0)
-    fade = 1 - 0.8 * s5((f - 800) / 50.0)
+    fade = 1 - 0.94 * s5((f - END_DIM[0]) / float(END_DIM[1] - END_DIM[0]))
     return dict(BASE=BG_GAIN * base * cut_dip(f) * fade, AMP=BG_GAIN * amp * fade, WAVE=-0.08 + 1.9 * age, MIX=mixv, COLA=ca, COLB=cb)
 
 
@@ -274,7 +277,7 @@ def look(f, layer):
     if layer == 'red':
         hero = 1 - s5((f - 592) / 50.0); cons = s5((f - 540) / 80.0); lineup = s5((f - 626) / 60.0)
         k = s5((f - 596) / 64.0); back_col = back_col.lerp(Vector((0.10, 0.30, 1.0)), k); back = lerp(back, 3.4, k)
-    fade = 1 - 0.75 * s5((f - 800) / 50.0)               # the world dims as the plate takes over
+    fade = 1 - 0.96 * s5((f - END_DIM[0]) / float(END_DIM[1] - END_DIM[0]))   # the set goes dark at the end: only the light bars keep beating
     dip = cut_dip(f); hero *= dip; back *= dip
     L = {}
     for n in ('key', 'fill', 'top'): L['H_' + n] = (t[n] * hero, None)
@@ -406,7 +409,7 @@ def build(layer, res=(640, 360), samples=24):
     if layer == 'black': S['xf'] = mt.make_xf(S['ctrl']['black'], 'black', 'white', LOCAL['bars'])
     cam = bs.camera('CAM', (0, -0.6, 0.15), H, 50, 4.0); cam.rotation_mode = 'QUATERNION'; sc.camera = cam; S['cam'] = cam
     if layer == 'red': S['plate'].parent = cam
-    S['vfx'] = vfx.build(layer, [cam_state(f, 'red')['pos'].copy() for f in range(576, 634)] if layer == 'red' else None)
+    S['vfx'] = vfx.build(layer, [cam_state(f, 'red')['pos'].copy() for f in range(576, 634)] if layer == 'red' else None) if VFX else {}
     return S
 
 
@@ -441,7 +444,7 @@ def bake(S, a, b):
                 o = O['btn_' + k]; o.location.z = o['z0'] - 0.0013 * min(d[k], 1.0); o.keyframe_insert('location', frame=f)
             for k in ('stickL', 'stickR'):
                 O[k].rotation_euler = (math.radians(d[k][0]), math.radians(d[k][1]), 0); O[k].keyframe_insert('rotation_euler', frame=f)
-        vfx.bake(S['vfx'], f)
+        if S['vfx']: vfx.bake(S['vfx'], f)
         if 'dust' in S:
             S['dust'].location = (0.02 * math.sin(f / 60.0), 0, 0.0005 * (f - 480)); S['dust'].keyframe_insert('location', frame=f)
 
@@ -491,7 +494,7 @@ def apply(S, f):
         m.node_tree.nodes['XF_GLOW'].outputs[0].default_value = 14.0 * math.sin(math.pi * clamp01(u)) ** 0.6
     (r, centre) = lk['rings']
     for i, (age, amp) in enumerate(r): bs.set_ring(i, age, amp, *centre)
-    vfx.apply(S['vfx'], f)
+    if S['vfx']: vfx.apply(S['vfx'], f)
     meta = dict(frame=f, pulse=lk['pulse'])
     from bpy_extras.object_utils import world_to_camera_view
     bpy.context.view_layer.update()
@@ -499,8 +502,8 @@ def apply(S, f):
     for key in ('barR', 'bars', 'centre'):
         v = world_to_camera_view(sc, cam, P(hero, key, f)); meta[key] = (v.x, 1.0 - v.y, v.z)
     if 'plate' in S:
-        pl = S['plate']; pl.hide_render = f < MORPH[0]
-        if f >= MORPH[0]:
+        pl = S['plate']; pl.hide_render = f < MORPH[0] or not PLATE
+        if PLATE and f >= MORPH[0]:
             g = cm.glow_morph_plate(f, *MORPH); nodes = bpy.data.materials['MAT_plate'].node_tree.nodes
             pc = cam.matrix_world.inverted() @ P('white', 'barR', f)                     # the strip in camera space
             dist = lerp(0.42, -pc.z, g['dist']); pl.location = (0, 0, -dist); pl.rotation_euler = (0, 0, 0)

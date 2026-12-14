@@ -1,10 +1,10 @@
 """Finishing pass on the rendered frames with OpenCV (no re-render needed).
-Default: 3D-only, the picture is exactly what Blender rendered; this pass only joins the layers and adds the
-end-card text and the final fade. All transitions (colour wave, whip-spin roll, fly-through, glow-morph) are in-scene.
-A soft lens glow (bloom) on the brightest pixels is on by default; --nobloom turns it off.
---fx adds the optional 2D edit effects: whip blur + light leak, /cam-punch-cut on hard cuts (zoom, RGB split, flash).
+Default: 3D-only, the picture is exactly what Blender rendered; this pass only joins the layers and adds the final
+fade. All transitions (colour wave, whip-spin roll, fly-through) are in-scene. No text, no glow, no 2D effects.
+Optional, all off by default: --text end-card tagline + brand slot (needs animate.PLATE), --bloom soft lens glow,
+--fx 2D edit effects (whip blur + light leak, /cam-punch-cut on hard cuts).
 
-  python3 postfx.py [src=anim] [--review] [--fx]   -> out/<src>/post/f_0000.png  (+ out/<src>/review/ with burn-in)
+  python3 postfx.py [src=anim] [--review] [--text] [--bloom] [--fx]   -> out/<src>/post/f_0000.png  (+ out/<src>/review/ with burn-in)
 """
 import os, sys, json, math
 import numpy as np, cv2
@@ -44,7 +44,7 @@ class Post:
     def __init__(self, src='anim'):
         self.dir = os.path.join(HERE, 'out', src)
         im = cv2.imread(os.path.join(self.dir, 'black', 'f_0000.png')); self.h, self.w = im.shape[:2]; self.k = self.w / 1920.0
-        self._text = None; self.fx = False; self.bloom = True
+        self._text = None; self.fx = False; self.bloom = False; self.text = False
 
     def load(self, layer, f):
         im = cv2.imread(os.path.join(self.dir, layer, 'f_%04d.png' % f))
@@ -110,7 +110,7 @@ class Post:
         return self._text
 
     def endcard(self, im, f):
-        if f < 840: return im
+        if f < 840 or not self.text: return im
         txt, slot = self.text_layer(); p = an.pulse(f)
         a = s5((f - 846) / 16.0); a2 = s5((f - 856) / 16.0)
         glow = cv2.GaussianBlur(txt, (0, 0), 14 * self.k + 0.8)
@@ -151,7 +151,7 @@ def burn(im, f):
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else 'anim'
     review = '--review' in sys.argv
-    P = Post(src); P.fx = '--fx' in sys.argv; P.bloom = '--nobloom' not in sys.argv; out = os.path.join(P.dir, 'post'); os.makedirs(out, exist_ok=True)
+    P = Post(src); P.fx = '--fx' in sys.argv; P.bloom = '--bloom' in sys.argv; P.text = '--text' in sys.argv; out = os.path.join(P.dir, 'post'); os.makedirs(out, exist_ok=True)
     rev = os.path.join(P.dir, 'review'); os.makedirs(rev, exist_ok=True)
     for f in range(an.NF):
         im = P.frame(f)
