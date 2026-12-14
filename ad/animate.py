@@ -141,10 +141,10 @@ SHOTS = [
     # layer, a, b, command, cut-in?, blend-in frames, fn
     dict(layer='black', a=0, b=90, cmd='/cam-pullback-open', cut=True, fn=lambda f: cm.cam_pullback_open(
         f, 0, 90, bar=P('black', 'bars', f), centre=P('black', 'centre', f), az=-6, el=7, d0=0.25, d1=0.64, lens0=100, lens1=50, tilt0=14, fstop=5.6)),
-    dict(layer='black', a=90, b=135, cmd='/cam-multi-angle A (macro touchpad), pulse-kick in', cut=False, kick=6.0, fn=lambda f: cm.cam_angle(
+    dict(layer='black', a=90, b=135, cmd='/cam-multi-angle A (macro touchpad), pulse-kick in', cut=False, kick=6.0, win=(5, 12), fn=lambda f: cm.cam_angle(
         f, 90, 135, tgt=P('black', 'pad', f), az=-22, el=30, d=0.30, lens=100, push=0.07, fstop=8.0,
         focus0=P('black', 'padL', f), focus1=P('black', 'padR', f))),
-    dict(layer='black', a=135, b=180, cmd='/cam-multi-angle B (front 1.6x), pulse-kick in', cut=False, kick=-6.0, fn=lambda f: cm.cam_angle(
+    dict(layer='black', a=135, b=180, cmd='/cam-multi-angle B (front 1.6x), pulse-kick in', cut=False, kick=-6.0, win=(5, 12), fn=lambda f: cm.cam_angle(
         f, 135, 180, tgt=P('black', 'centre', f), az=0, el=9, d=0.40, lens=50, push=0.06, fstop=4.0)),
     dict(layer='black', a=180, b=240, cmd='/cam-multi-angle C (wide, other side), pulse-kick in', cut=False, kick=8.0, fn=lambda f: cm.cam_angle(
         f, 180, 240, tgt=P('black', 'centre', f), tgt1=P('black', 'centre', f).lerp(P('black', 'barR', f), 0.5), az=34, el=44, d=0.47, lens=50, push=0.10, daz=-8, fstop=4.0)),
