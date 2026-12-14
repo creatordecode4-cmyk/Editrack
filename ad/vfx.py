@@ -26,7 +26,7 @@ RIBBON = [dict(a=242, b=306, at=(0, 0, 0.004), sc=(0.150, 0.150, 0.30), col=ICE,
 SPARK = [dict(f=240, at=(0, 0, 0.10), n=48, dist=(0.16, 0.50), size=0.0009, col=(0.22, 0.48, 1.0), e=7.0, life=40, r0=0.05, el=(4, 62), layer='black', seed=3),
          dict(f=540, at=(0, 0, 0.10), n=44, dist=(0.14, 0.44), size=0.0009, col=HOT, e=10.0, life=38, r0=0.05, el=(4, 62), layer='red', seed=5),
          dict(f=720, at=(0, 1.98, 0.12), n=110, dist=(0.45, 1.70), size=0.0016, col=(0.22, 0.48, 1.0), e=9.0, life=56, r0=0.20, el=(2, 30), layer='red', seed=8)]
-WARP = (572, 646)                                         # frames the corridor specks are lit
+WARP = (598, 646)                                         # frames the corridor specks are lit (only once the camera is flying)
 
 
 def _nt(name):
@@ -217,7 +217,7 @@ def apply(V, f):
         u = _spark_u(ev, f); on = 0.0 <= u < 1.0; o.hide_render = not on
         if on: o.data.materials[0].node_tree.nodes['SP_E'].outputs[0].default_value = ev['e'] * min(1.0, u / 0.04) * (1 - u) ** 1.6
     if 'warp' in V:
-        e = mt_s5((f - WARP[0]) / 8.0) * (1 - mt_s5((f - (WARP[1] - 12)) / 12.0)); V['warp'].hide_render = e <= 0.001
+        e = mt_s5((f - WARP[0]) / 10.0) * (1 - mt_s5((f - (WARP[1] - 12)) / 12.0)); V['warp'].hide_render = e <= 0.001
         V['warp'].data.materials[0].node_tree.nodes['WP_E'].outputs[0].default_value = 12.0 * e
 
 
