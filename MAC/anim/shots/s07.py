@@ -75,8 +75,8 @@ def build(ctx):
     tau = make_tau(s, e)
     ti = tau[IMP]
 
-    s04.cold_can(ctx, density=P4_S7["beads"])   # phase 4: 0.45 -> 0.25 (under the big key the beads read as dark specks)
-    s06.p4_clear_beads(P4_S7["beads_clear"])
+    s04.cold_can(ctx, density=P4_S7["beads"], trails=0)   # phase 4: 0.45 -> 0.25; 4b: no run-off trails (dark streaks)
+    p4b_clean_beads(ctx)                           # phase 4b: bright clear lenses with a catch-light (was s06.p4_clear_beads)
     s04.open_can(ctx)
     fr = bpy.data.objects.get("FX_FrostShell")
     if fr:
@@ -101,6 +101,7 @@ def build(ctx):
     lib.lights_follow(ctx)
     s01.scale_lights(ctx, s06.LIGHT_GAIN * 0.85)     # 100 mm close-up: keep the pearl body grey, not blown white
     p4_lighting_s7(ctx)
+    s01.p4b_rim(**P4B_S7["rim"])                     # phase 4b: one small hard specular rim, camera-right
 
     sc.frame_set(IMP)
     hit_w = base0 + lean.to_3x3() @ (n_loc * lib.CAN_R + Vector((0, 0, HIT_Z)))
@@ -287,6 +288,7 @@ def build(ctx):
         r = rnd.uniform(0.00004, 0.00013) if rnd.random() < 0.85 else rnd.uniform(0.00013, 0.00030)
         grains.append((p0, d * spd, rnd.uniform(5.0, 24.0), r, d * spd * rnd.uniform(0.06, 0.16)))
     dust = IF.powder("FX_S7_IceDust", grains, mats["dust"], range(IMP, e + 2), lambda f: max(0.0, tau[f] - ti))
+    dust.visible_shadow = False                     # 4b: no dust specks printed on the label by the hard ice spot
     lib.show_between(dust, IMP, e + 1)
 
     # ---- condensation beads + background floaters keep the animatic's random draws (own stream)
@@ -294,6 +296,9 @@ def build(ctx):
 
     # ---- condensation beads flicked off the label around the hit
     wmat = s01.mat_water_drop("MAT_S7_Drops")
+    # 4b r2: the same clear skin + analytic window catch-light as the beads (the s06 glass blend read as hollow
+    # dark rings against the bright can and the dark set); a weaker Fresnel skin so the rim does not mirror black
+    p4b_clean_beads(ctx, name="MAT_S7_Drops", skin=P4B_S7["drop_skin"])
     dm = s06.drop_mesh("FX_S7_Drop_Mesh")
     for k in range(26):
         a = rnd.uniform(-1.1, 1.1)
@@ -307,6 +312,7 @@ def build(ctx):
         f0 = IMP + int(abs(a) * 4)
         o = bpy.data.objects.new(f"FX_S7_Drop{k:02d}", dm); sc.collection.objects.link(o)
         lib.link(o, wmat)
+        o.visible_shadow = False                    # 4b: glass drops threw black specks on the label (no caustics)
         for f in range(IMP, e + 1, 3):
             t = max(0.0, tau[f] - tau[f0])
             o.location = p0 + v * t
@@ -369,7 +375,7 @@ def random_axis(rnd):
 
 # ---------------------------------------------------------------- phase 4 (items 23 / 24), see s06 phase 4 note
 # rig space = world here (the rig follows the can, camera at ~-Y). The ice is on the can's camera-right flank.
-P4_S7 = dict(key=2.0, rim=0.5, strip=1.6, rim_spread=0.8, beads=0.25, beads_clear=0.65,
+P4_S7 = dict(key=2.0, rim=0.5, strip=1.6, rim_spread=0.5, beads=0.25, beads_clear=0.65,   # 4b: rim_spread 0.8 -> 0.5
              glint=1.0,     # was 2.2: on top of the phase 4 rig it filled the hero cube milky-white (tested, f690)
              back=dict(loc=(0.0, 0.55, 0.10), size=(0.45, 0.40), energy=1.0),
              # ice caustics (item 23): a hard spot from front-right whose light crosses the flying shards before it
@@ -377,7 +383,52 @@ P4_S7 = dict(key=2.0, rim=0.5, strip=1.6, rim_spread=0.8, beads=0.25, beads_clea
              # the spot is glossy-visible: its broad sheen right of centre carries the shards' caustic nets/shadows
              spot=dict(loc=(0.36, -0.03, 0.13), tgt=(0.023, -0.023, 0.10), energy=12.0, radius=0.002, cone_deg=20.0,
                        glossy=True),
-             caus=dict(lo=0.6, hi=3.0, scale=520.0, width=0.10))
+             caus=dict(lo=0.9, hi=3.0, scale=520.0, width=0.10))   # 4b: lo 0.6 -> 0.8 -> 0.9 (r2), shard shadows read as grey grime
+
+
+# ---------------------------------------------------------------- phase 4b (surface fixes)
+# Dark streaks / black specks over the logo after phase 4 came from (render tests, 960x540 crops f700 / f790):
+#   1. the condensation: true IOR-1.33 glass beads + 1-2 cm run-off trails refract / mirror the dark underside of the
+#      set (and run out of bounces) under the big key -> dark beads and vertical grime streaks on the print
+#   2. hard shadows of the flicked glass drops and the ice dust from the small ice-caustic spot -> black specks
+# Fix: no trails; the beads become clear water lenses (straight-through transparent core = the clean label shows
+# through, Fresnel skin, an analytic catch-light of the key softbox, a faint bright caustic low in the footprint),
+# never a dark core; drops / dust cast no shadow; the shard shadows keep their caustic net but are lighter.
+P4B_S7 = dict(win=dict(direction=(-0.85, -0.55, 0.75), half=(0.34, 0.26), soft=0.5, radiance=60.0),
+              skin_rough=0.04, skin=0.6, drop_skin=0.35, transp_bounces=64,
+              # r2: the 7 cm disk at radiance 2 vanished after scale_lights(0.85): same thin rectangle as shots 4 / 5
+              rim=dict(keep="LGT_Rim_Orange_R", off="LGT_Rim_Orange_L", shape="RECTANGLE", size=(0.035, 0.26),
+                       radiance=12.0))
+
+
+def p4b_clean_beads(ctx, name="FX_Condensation_MAT", skin=None):
+    from fx import print_lens
+    m = bpy.data.materials.get(name)
+    if m is None:
+        return None
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    out = [n for n in N if n.bl_idname == "ShaderNodeOutputMaterial"][0]
+    geo = N.new("ShaderNodeNewGeometry")
+    fr = N.new("ShaderNodeFresnel"); fr.inputs["IOR"].default_value = 1.333
+    tr = N.new("ShaderNodeBsdfTransparent")
+    # lower flank of the bead focuses the top light: a faint bright crescent (x1.12), upper flank in its own shade
+    sz = N.new("ShaderNodeSeparateXYZ"); L(geo.outputs["Normal"], sz.inputs[0])
+    tint = N.new("ShaderNodeMapRange"); tint.interpolation_type = "SMOOTHSTEP"
+    tint.inputs["From Min"].default_value = -0.65; tint.inputs["From Max"].default_value = 0.55
+    tint.inputs["To Min"].default_value = 1.12; tint.inputs["To Max"].default_value = 0.97
+    L(sz.outputs["Z"], tint.inputs["Value"])
+    L(tint.outputs["Result"], tr.inputs["Color"])
+    gl = N.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = P4B_S7["skin_rough"]
+    fs = N.new("ShaderNodeMath"); fs.operation = "MULTIPLY"
+    fs.inputs[1].default_value = P4B_S7["skin"] if skin is None else skin
+    L(fr.outputs[0], fs.inputs[0])
+    skin = N.new("ShaderNodeMixShader"); L(fs.outputs[0], skin.inputs[0])
+    L(tr.outputs[0], skin.inputs[1]); L(gl.outputs[0], skin.inputs[2])
+    sh = print_lens._window_reflection(N, L, geo, fr, skin.outputs[0], **P4B_S7["win"])
+    m.cycles.emission_sampling = "NONE"
+    L(sh, out.inputs["Surface"])
+    m["p4_clear"] = True
+    return m
 
 
 def p4_lighting_s7(ctx):
@@ -397,10 +448,24 @@ def p4_caustics_s7(ctx, mats):
         tc = nt.nodes.new("ShaderNodeTexCoord")
         return tc.outputs["Object"]
     s06.caustic_shadow(mats["shard"], (1.0, 1.0, 1.0), vec, first_only=True, **P4_S7["caus"])
-    s06.caustics_shadow_on([o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("FX_S7_Shard")
-                            and not o.name.endswith(("_Core", "_Air", "_Crack"))
-                            and o.active_material == mats["shard"]])     # chips: plain glass would cast black
-    s06.p4_caustic_spot(ctx, receivers=[ctx.body], name="LGT_P4_S7_IceSpot", **P4_S7["spot"])
+    casters = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("FX_S7_Shard")
+               and not o.name.endswith(("_Core", "_Air", "_Crack"))
+               and o.active_material == mats["shard"]]     # chips: plain glass would cast black
+    s06.caustics_shadow_on(casters)
+    spot = s06.p4_caustic_spot(ctx, receivers=[ctx.body], name="LGT_P4_S7_IceSpot", **P4_S7["spot"])
+    # 4b r2 (f700-705 grey smudge left of the cube = an opaque shadow in this hard spot, render test: gone with
+    # the spot off): shadow linking, so only the caustic-net shards block the spot; every other object (cube core
+    # / air / crack meshes, chips, drops, dust) lets it through
+    spot = spot if spot is not None else bpy.data.objects.get("LGT_P4_S7_IceSpot")
+    if spot is not None:
+        bc = bpy.data.collections.new("S7_IceSpot_Blockers")
+        for o in casters:
+            bc.objects.link(o)
+        spot.light_linking.blocker_collection = bc
+    # 4b r2: the actual cause of the smudge (render test f700, crop 300-480 x 100-340): shadow rays crossing a
+    # thick, many-faced shard ran out of transparent bounces (8) and came back OPAQUE. 64 lets the caustic net
+    # through as designed (lib.setup_render does not set this; shot 7 only)
+    ctx.sc.cycles.transparent_max_bounces = P4B_S7["transp_bounces"]
 
 
 def animatic_rnd():

@@ -296,6 +296,7 @@ def p4_rig(ctx, cam_loc, tgt, key=None, rims=None, strip=None, strip_off=("LGT_S
             out["key_can"] = o2
     if rims is not False:
         r = dict(P4_DEFAULT["rims"], **(rims or {}))
+        edge = r.pop("edge", None)
         for nm, sgn in (("LGT_Rim_Orange_L", -1.0), ("LGT_Rim_Orange_R", 1.0)):
             o = bpy.data.objects[nm]
             _rescale(o, tgt, r["dist"], r["gain"])
@@ -305,6 +306,10 @@ def p4_rig(ctx, cam_loc, tgt, key=None, rims=None, strip=None, strip_off=("LGT_S
         for ob in rim_extra:
             if ob is not None and col is not None and ob.name not in col.objects:
                 col.objects.link(ob)
+        if edge:
+            # phase 4b (optional, shots 10 / 11 / 13; shot 12 passes none = unchanged): one small hard specular rim
+            from shots.s01 import p4b_rim
+            p4b_rim(**edge)
     if strip is not False:
         s_ = dict(P4_DEFAULT["strip"], **(strip or {}))
         o = bpy.data.objects["LGT_Strip_R"]
@@ -509,19 +514,42 @@ def build(ctx):
     # ---- peach light sweep wrapping around the landed can
     # (podium not a receiver: at 16 W it flooded the podium front peach around f1270)
     # (wet film not a receiver either: its mirror drew the strip as flat white bars beside the can, f1251-1280)
-    add_light_sweep(ctx, IMPACT_F + 18, e - 25, -125, 125, energy=12.0,
-                    receivers=[ctx.body])
+    # phase 4b r2: a SHORT hot strip (3 x 14 cm, area / 4.6, radiance x ~2.3 -> 6 W) instead of the 3.5 x 55 cm
+    # one, whose mirror image ran as an even full-height peach line down the left edge (f1270-1310): now a short
+    # glint that travels round the can and breaks on the print
+    # r2: and it now travels round the FRONT (az -125 -> -235, through the lens side) instead of round the back:
+    # behind the can (|az| < 60) any source mirrors at the grazing edge, i.e. as the outline; in front its mirror
+    # image crosses the face (0.46 R left -> centre -> 0.46 R right) as a travelling glint broken by the print
+    _piv, sweep = add_light_sweep(ctx, IMPACT_F + 18, e - 25, *P4B_SWEEP["az"], energy=P4B_SWEEP["energy"],
+                                  size=P4B_SWEEP["size"], receivers=[ctx.body])
+    # phase 4b: specular only. Its diffuse share lit the peach ink / frost edge-on and drew a soft peach outline
+    # down the left side while it was behind the can (f1270-1310); a real swept strip only shows as a reflection
+    sweep.visible_diffuse = False
     add_glint_light(ctx, "LGT_S10_Glint", (-0.16, -0.22, POD_H + 0.20), (0, 0, POD_H + 0.06), energy=1.0, size=0.03)
 
     # ---- phase 4 (items 23-24): big soft key upper-left, peach rims behind (also caught by the water on the can),
     # one long strip camera-right; focus on the label (not the can axis); a deeper, crisper wet top (f1300 note)
     cam_ref, tgt = (0.02, -0.90, cz), (0.0, 0.0, POD_H + 0.072)
     p4_rig(ctx, cam_ref, tgt, **P4_S10, rim_extra=[o for o in bpy.data.objects if o.name.startswith("FX_S10_Wet")])
+    # phase 4b r2: while the sweep is up the kept rim drops to half, so the two peach sources never outline both
+    # edges of the can at once
+    rim = bpy.data.objects.get(P4B_EDGE["keep"])
+    if rim is not None:
+        f0, f1 = IMPACT_F + 18, e - 25; fm = (f0 + f1) // 2; e0 = rim.data.energy
+        for f, k in ((f0, 1.0), (f0 + (fm - f0) // 2, P4B_SWEEP["rim_dip"]), (f1 - (f1 - fm) // 2, P4B_SWEEP["rim_dip"]),
+                     (f1, 1.0)):
+            rim.data.energy = e0 * k; rim.data.keyframe_insert("energy", frame=f)
     cam.data.dof.aperture_fstop = P4_S10_FSTOP
     focus_front(ctx, cam, cam_ref, POD_H + 0.072)
     wet_read(**P4_S10_WET)
 
 
-P4_S10 = dict(key=dict(), rims=dict(gain=0.85, spread=0.6), strip=dict(side=0.9, front=0.6))
+# phase 4b (peach rim): the two tall rim strips drew an even peach outline down both sides of the can (and their
+# diffuse share lit the ink / beads edge-on). Shots 10 / 11 / 13: ONE small hard specular rim behind camera-right,
+# a little further behind and lower (so the straight wall mirrors it), glossy only (s01.p4b_rim).
+P4B_SWEEP = dict(size=(0.03, 0.14), energy=6.0, rim_dip=0.5, az=(-125, -235))
+P4B_EDGE = dict(keep="LGT_Rim_Orange_R", off="LGT_Rim_Orange_L", shape="RECTANGLE", size=(0.035, 0.26), radiance=18.0)
+P4_S10 = dict(key=dict(), rims=dict(gain=0.85, spread=0.5, up=0.12, edge=P4B_EDGE),    # 4b: spread 0.6, up 0.35 before
+              strip=dict(side=0.9, front=0.6))
 P4_S10_FSTOP = 5.6        # 85 mm at 0.77-0.98 m: f/4 left the label edge ~1.3 px soft at 960; f/5.6 keeps it < 1 px
 P4_S10_WET = dict(under=0.60, near=(0.95, 0.55), near_r=(0.026, 0.090))

@@ -181,3 +181,30 @@ Items 23-25 of the fix prompt, plus the notes left over from Phase 3.
   - the peach rim reads like an outline or glow on shots 4, 5, 7, 10, 11 and 13;
   - the smeared liquid in shot 8, mini-shot C.
 
+
+### Phase 4 fix round (option A): done, but not ready for Phase 5
+Two parallel tracks, each run as fix, critic and refix, followed by one independent final score. Total time was about 3 h 25 min.
+Boards are in `renders/phase4b/boards/BOARD_sNN_old_vs_new.png`.
+
+Scores are photoreal / lighting / camera.
+
+| Shot | Before | After | Result |
+|---|---|---|---|
+| 3 | 6 / 6 / 7 | 7.5 / 7.5 / 7.5 | Lid is now neutral aluminium with a copper tab, matching shot 1. Mist unchanged (mean difference 1.4/255 against A2). |
+| 4 | 6.5 / 6.5 / 7 | 7 / 7 / 7 | Sticker outline and f355 halo removed. The can is soft at f355 during the charge push. |
+| 5 | 5.5 / 6 / 6.5 | 6.5 / 6.5 / 6 | Can reads as metal. f360 logo bloom and f362 shake smear remain. |
+| 7 | 6 / 6.5 / 7 | 7.5 / 7 / 7.5 | Dark streaks gone, beads clean, grey shard smudge fixed (transparent bounces set to 64). |
+| 9 | 4.5 / 5 / 5.5 | 5.5 / 5.5 / 5.5 | Can is bigger and sharp, settle has ripples and a mirror sea. Surf frames still look like gel or paint. Story change: the can now floats at the end. |
+| 10 | 6.5 / 6.5 / 7 | 6.5 / 6 / 7.5 | Outline gone, but at f1290-1300 a peach sweep band crosses the logo. **Must-fix.** |
+| 11 | 7 / 7 / 7.5 | 7.5 / 7.5 / 8 | Outline removed, clean. |
+| 13 | 7 / 7 / 7.5 | 7.5 / 7.5 / 7.5 | Outline removed, clean end card. |
+
+Shots 1, 2 and 8 are unchanged. The 1→2→3→4 cuts are continuous.
+
+Still open:
+- s10 sweep band on the logo.
+- s05 f360/f362 bloom and smear.
+- s09 surf realism: needs a change to the shared liquid material.
+- s09 floating ending: the client must decide.
+- s08 lid is still peach; it should match the neutral lid of shots 1 and 3.
+- From earlier: s08 mini-shot C smear, grain on s12-s13, CRF at delivery.

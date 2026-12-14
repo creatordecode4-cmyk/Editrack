@@ -26,7 +26,7 @@ import bpy
 import lib
 from fx import can_beads, print_lens, strip_sweep
 from shots.s01 import LOGO_DEG
-from shots.s10 import POD_H, add_film_solidify, build_podium, closing_look, focus_front, p4_rig, wet_read
+from shots.s10 import P4B_EDGE, POD_H, add_film_solidify, build_podium, closing_look, focus_front, p4_rig, wet_read
 
 SHOT = dict(id=11)
 
@@ -55,7 +55,8 @@ FSTOP = 5.6                    # phase 4: 100 mm at 0.86-1.22 m; f/4 left the la
 LOGO_OFF = 0.0                 # zone centre offset from the logo art centre (s01.LOGO_DEG)
 # key carries more of the exposure here: with both fixed base strips off (the sweep is the strip), the label
 # would otherwise drop well below the approved silver
-P4_S11 = dict(key=dict(gain=1.1, can_gain=5.0, front=0.5), rims=dict(gain=1.0, spread=0.8), fill=1.0)
+P4_S11 = dict(key=dict(gain=1.1, can_gain=5.0, front=0.5), fill=1.0,
+              rims=dict(gain=1.0, spread=0.5, up=0.12, edge=P4B_EDGE))     # 4b: one hard specular rim (was spread 0.8, both)
 # the fixed camera-right strip (same placement as shot 12) takes over from the sweep as it fades out, so the shot
 # ends on the strip line shot 12 opens with (no strip-less, dull tail and no exposure jump at the s11 -> s12 cut)
 P4_S11_STRIP = dict(side=0.9, front=0.6, gain=0.8)

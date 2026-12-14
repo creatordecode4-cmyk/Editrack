@@ -20,7 +20,7 @@ import bpy
 
 import lib
 from fx import wet_floor
-from shots.s10 import POD_H, add_film_solidify, build_podium, can_condensation, closing_look, p4_rig, wet_read
+from shots.s10 import P4B_EDGE, POD_H, add_film_solidify, build_podium, can_condensation, closing_look, p4_rig, wet_read
 
 SHOT = dict(id=13)
 
@@ -36,7 +36,11 @@ def build(ctx):
     set_ = build_podium(ctx)
     add_film_solidify(set_["film"])
     ctx.can.location = (0, 0, POD_H)
-    can_condensation(ctx, seed=53, density=0.7, trails=12, name="FX_S13_Cond")
+    # phase 4b r2: no run-off trails, and the shot 7 clear-water bead shader (with the rim outline gone, the true
+    # IOR-1.33 glass beads refracted the dark set and read as grey grime specks on the left third, f1720-1795)
+    can_condensation(ctx, seed=53, density=0.7, trails=0, name="FX_S13_Cond")
+    from shots.s07 import p4b_clean_beads
+    p4b_clean_beads(ctx, name="FX_S13_Cond_MAT")
     foot = None
     if _env("MAC_S13_WET", 1):
         wet_floor.make_wet(ctx.floor, wet_dark=_env("MAC_S13_WD", 0.78), wet_sat=_env("MAC_S13_WS", 1.0),
@@ -77,4 +81,5 @@ def build(ctx):
     wet_read()
 
 
-P4_S13 = dict(key=dict(gain=1.0, can_gain=1.0), rims=dict(), strip=dict(side=0.9, front=0.6))
+P4_S13 = dict(key=dict(gain=1.0, can_gain=1.0), rims=dict(spread=0.5, up=0.12, edge=P4B_EDGE),   # 4b: one hard rim
+              strip=dict(side=0.9, front=0.6))

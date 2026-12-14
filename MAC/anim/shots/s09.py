@@ -4,10 +4,11 @@ A giant orange liquid wave rises out of a calm orange sea under the warm-taupe s
 swell -> steepening face -> the lip pitches forward -> collapse. The can surfs the face, climbing
 toward the lip (half submerged, leaning into its line), and on beat 49 (f1050) it bursts out
 through the lip: spray burst, a liquid tail tears off behind it. A speed ramp (fast launch ->
-slow-mo hang) carries it up over the crest; the 24 mm camera, low on the water at first, rushes
-forward and up THROUGH the spray (drops crossing the lens) and ends level with the can near the
-top of its arc, logo to camera, the can just starting to fall -> shot 10 (landing on the podium).
-Opens with a whip-in from above (shot 8 ends on a whip-tilt down).
+slow-mo hop) carries it up out of the crest and down onto the settled drink in front of the collapsed
+wave (phase 4b): it plunges, bobs and floats IN the drink, logo to camera, ripple rings running out,
+the set (ring + citrus sun) beyond -> shot 10 (landing on the podium). The 24 mm camera rides ~0.4 m
+from the surfing can, rises with the burst, whips round as the can flies over its left shoulder and
+settles low over the drink. Opens with a whip-in from above (shot 8 ends on a whip-tilt down).
 
 Wave: one closed liquid body (profile x extrusion) whose cross-section is a spline through
 17 control points keyed in 5 phases (swell / steep / pitching / thrown / collapsed); the break
@@ -44,6 +45,47 @@ Round 2 (critic must-fix):
     re-drawn when they would spread into the claim box (they may hug the can, which crosses the box edge).
   - cost: emission light sampling off for the glow materials, dense columns only where the can surfs
     (-0.95..0.15), flipbook every frame to f1064 then every 2nd, spray ico subdiv 2.
+
+Phase 4b (critic, photoreal 4.5: "orange jelly", "f1050 the can tiny and smeared", "no caustics / amber backlight",
+"f1150 the can floats over a blurred orange bed"):
+  - drink look: the flat inner glow 0.12 -> 0.03 (EMIT; the same glow at every depth was the jelly cue); a light
+    table under the drink (under_glow: emitting disc 0.62 m under the sea, radial falloff, seen by transmission
+    rays only, no light sampling) colours the body by path length (calm sea saturated orange, thin lip / sheets
+    amber, thick body deep orange); absorption 14 -> 12; mm capillary ripples in the bump (MICRO); the big key
+    softbox mirrors on the face (glossy on), the long glint strip stays on through the surf.
+  - can: camera ~0.40 m from it while surfing (was ~0.7 m; can ~35 % of the frame height, was ~20 %); the launch
+    accelerates over 4 frames (tau table) instead of jumping to full speed on f1050; smooth burst kick instead of
+    per-sample random jitter (smear under motion blur); f/5.6.
+  - hop + float: real slow-mo arc (~0.45x g through the speed ramp; the old arc was ~10x floaty) to a touchdown at
+    LAND_F; plunge / bob / sway; Wave.float_contact: meniscus collar, crater + travelling rim, a ripple-ring train,
+    broken contact foam; touchdown crown (FX_S9_Crown); a glossy-only low back panel mirrored in the sea shows the
+    rings and the can's reflection; the wave lights / foam no longer go off at f1095-1138; the front of the profile
+    continues at 1 cm (extend_front) instead of a 2 cm step onto one 1.8 m quad.
+  - caustics (gobo fallback, MNEE too slow): a moving amber net on the riding can (LGT_P4b_S9_SurfCaustic) and the
+    sea bounce on its lower body from the touchdown (LGT_P4_S9_SeaCaustic).
+  - spray: rounder shards and less geometric stretch (the orange "flakes"), drop glow 0.16 -> 0.07; the launch burst
+    is thrown up / sideways / back (not across the logo); foreground and spindrift drops end before the touchdown.
+
+Phase 4b round 2 (critic 5.0/10; every cause below was isolated by hiding / switching one element in a test build):
+  - white "smoke" sheets beside the can f1040-1056 = the big key softbox mirrored in the thin lip (key_glossy off);
+    rainbow "blister dome" f1050-1056 = the 1.2 m lip-glint panel mirrored in the torn-lip notch (removed).
+  - liquid: tint / absorption retuned (WAVE_TINT, WAVE_ABSORB, ABSORB 12 -> 7: thick drink deep orange, thin sheets
+    amber, no tomato red); bump 0.8 -> 0.35 (the strong chop brushed every highlight into a smeared band); a hard
+    4 m x 4 cm strip kept per frame at the face's mirror angle from the riding camera (long sharp speculars along the
+    face); a soft amber card behind the crest seen through the liquid only (BACK_GLOW); the back rim moved behind the
+    crest at lip height; f/8; crest foam fades with its circle of confusion (focus_mask) and the cap / torn tip are
+    thinner (LIP_FOAM); whiter foam colour.
+  - launch: the surf camera is the can's position + a keyed offset (it interpolated absolute keys and the climb
+    f1037-1050 ran away from it), the aim leads the can by its follow lag (AIM_LEAD): f1046 sharp and in frame.
+  - tail: round 16-sided rope with parallel-transported frames (the twisting rings made a flat leaf), clear amber
+    (density 34 -> 10), gone at +20 where it pinches into beads that fly on.
+  - spray: rooster tail thrown up the face instead of at the lens (it defocused into haze), half the drops; shards
+    -40 %, rounder, stretch 0.3 / 1.5, density 40 -> 14, pale-gold see-through pass, one glossy catch-light (DROP_SPEC);
+    nothing from the surf survives past LAND_F + 8 (defocused crest fragment on the ring at f1150).
+  - settle: thinner, whiter contact foam (FLOAT_FOAM), ring amplitude 4.5 -> 2.5 mm, pan 25 -> 110, under glow 0.55:
+    the sea mirrors the panel, the rings and the can's reflection read; rim lights 0.6 -> 0.3 (the even peach outline).
+  - caustics: the gobo energies were ~20x too low to show on the metallic can (measured); a caustic net on the lower
+    ring at the waterline from f1095 (RING_GOBO; ring position solved as in the background module).
 """
 import math
 import random
@@ -61,6 +103,44 @@ SHOT = dict(id=9)
 LEAN_X = 6.0                    # deg, surfing lean (+ = top toward the camera side / out of the face)
 
 LAUNCH_F = 1050                 # beat 49 (361 + 49 * 14.0625 = 1050.1)
+# phase 4b: launch hop -> touchdown on the settled sea -> float
+LAND_F = 1118                   # touchdown, just ahead of beat 54 (f1120.4)
+LAND_XY = (-0.20, -1.38)        # in front of the collapsed wave, left of the camera (flat drink from f1110 on)
+HOP = 0.27                      # apex above the launch point (m)
+SUBMERGE = 0.042                # floating: base ~4 cm under the surface
+BOB_P, BOB_TAU = 26.0, 8.0      # bob period / damping (frames, slow-mo)
+SLIDE_K, DRIFT = 5.0, 0.0004    # skid after touchdown (frames), drift with the sea (m / frame)
+AIM_LEAD = 3.0                  # round 2: frames of lead on the aim follow through the climb / launch
+AIM_UP = 0.10                   # settled framing: aim above the can (can lower-middle, set above)
+CAM_FSTOP = 8.0                 # round 2: f/8 (5.6 left the crest foam as defocused white smoke)
+CROWN_N = 360                   # touchdown crown drops / sheets
+# round 2 (critic: "flat red-orange jelly / tomato paint"): lighter tint, less green absorbed -> thick drink deep
+# amber, thin sheets pale gold; bump 0.8 -> 0.35 (the strong chop smeared every highlight into a brushed band)
+WAVE_TINT = ((1.0, 0.90, 0.72), (1.0, 0.80, 0.55))
+WAVE_ABSORB = (1.0, 0.82, 0.26)
+WAVE_BUMP = 0.35
+ABSORB = 7.0                    # wave absorption density (round 1: 12, round 0: 14)
+FLOAT_RIPPLE = 0.0025           # round 2: ring amplitude (4.5 mm: slopes ~0.5 rad broke the can's reflection apart)
+FLOAT_FOAM = (0.22, 0.40)       # round 2: contact line / touchdown churn foam (0.45 / 0.65: frosted sleeve)
+TAIL_END, TAIL_DENSITY = 20, 10.0   # round 2: tail life after the launch (34 before), absorption (34: olive leaf)
+NEAR_LENS = 0.24                # round 2: m, no surf drop closer to the riding camera (bokeh blisters)
+SURF_SPRAY_N = 520              # round 2: rooster-tail drops (1100)
+DROP_DENSITY = 14.0             # round 2: spray absorption (40: flat orange lentils / wood chips)
+SPRAY_STRETCH = (0.3, 1.5)      # round 2: velocity stretch, max (0.5-0.7 / 2.5 before)
+SHARD_FL = (0.62, 0.88)         # round 2: flatness of the sheet fragments (1 = round; 0.35-0.70 before)
+LIP_FOAM = (0.6, 0.45, 0.016)    # round 2: crest cap / torn-tip foam gain, tip band width (1, 1, 0.028: the torn lip
+                                 # read as white translucent plastic sheets around the can at f1046-1054)
+FOCUS_FADE = (0.30, 0.70, 0.85)  # round 2: crest foam fades from CoC 0.30 to 0.70 (relative) by 85 %
+MICRO = 0.30                    # mm capillary ripples in the bump (highlights break up like a real liquid)
+EMIT = 0.03                    # wave inner glow (was 0.12: the self-lit glow was the flat "orange jelly" cue)
+# camera offsets from the can while surfing, then world keys after the launch
+CAM_SURF = [(990, (0.25, -0.34, 0.035)), (1020, (0.23, -0.34, 0.02)), (1042, (0.21, -0.34, 0.01)),
+            (1050, (0.22, -0.35, 0.04))]
+# the can flies over the camera's left shoulder: the camera rises with the burst, whips round to the left and
+# settles low on the wave side looking out over the open sea (the set, ring + sun, beyond the floating can)
+CAM_POST = [(1068, (0.19, -0.97, 0.56)), (1086, (0.20, -1.00, 0.50)), (1102, (0.16, -1.01, 0.33)),
+            (1118, (0.10, -1.02, 0.20)), (1135, (0.07, -1.03, 0.165)), (1150, (0.06, -1.04, 0.16)),
+            (1200, (0.03, -1.08, 0.21))]
 CAN_ROT_Z = -0.14
 Y0, VW = 0.0, 0.0015            # wave frame: world y = Y0 - VW*(f-990) - q   (q: toward the camera)
 
@@ -83,6 +163,9 @@ PHASES = [
             (0.98, 0.03), (1.2, 0.01), (2.0, 0)]),
 ]
 NV_ACT = 230                    # profile samples on the active part (arc-length spaced)
+# phase 4b: the active profile ended in a 2 cm step onto ONE 1.8 m quad (the front flat), exactly where the can
+# now lands and floats: 1 cm samples continue it, easing to the sea level over EXT_L (contact, rings, wake)
+NE_EXT, EXT_L = 80, 0.80
 BACK_FLAT = [-16.0, -9.0, -5.5, -3.6]
 FRONT_FLAT = [2.8, 4.2, 6.5, 11.0]
 
@@ -130,6 +213,15 @@ def profile_at(f):
     return np.stack([q, z], axis=1)
 
 
+def extend_front(P):
+    """(..., NV, 2) active profile(s) -> + NE_EXT samples continuing the front at 1 cm, easing to z 0."""
+    qe, ze = P[..., -1:, 0], P[..., -1:, 1]
+    u = np.linspace(1.0 / NE_EXT, 1.0, NE_EXT)
+    k = 1.0 - u * u * (3 - 2 * u)
+    Pe = np.stack([qe + EXT_L * u, ze * k], axis=-1)
+    return np.concatenate([P, Pe], axis=-2)
+
+
 def _ss(a, b, x):
     """Vectorised smoothstep (a > b allowed: falling edge)."""
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
@@ -167,7 +259,9 @@ class Wave:
         rnd = np.random.default_rng(9)
         self.ph = rnd.uniform(0, 6.28, 16)
         self.can_pose = None             # f -> (centre, axis, travel dir) world, set by build()
+        self.land_f = None               # phase 4b: frame the can touches down on the settled sea (float contact)
         self.calm_mask = None            # (f, X, Yw, Z) -> 0..1 inside the BREAK THROUGH claim box, set by build()
+        self.focus_mask = None           # round 2: (f, X, Yw, Z) -> 1 near the focus plane .. 0.15 far out of it
         self.data = {}                   # f -> (N, 3) float32 (foam coverage, aeration, s)
 
     def column_profiles(self, f):
@@ -196,7 +290,7 @@ class Wave:
         lo = 0.97 - 0.05 * _ss(0.5, 0.9, br)
         clump = _ss(0.45, 0.70, 0.5 + 0.5 * np.sin(x * 37 + ph[8]) * np.sin(x * 11 + 0.03 * f + ph[9]))
         clump = clump * (0.55 + 0.45 * _ss(0.3, 0.7, 0.5 + 0.5 * np.sin(x * 97 + ph[10] - 0.05 * f)))
-        cap = _ss(lo, 0.995, h) * (0.04 + 0.96 * br * br) * (0.10 + 0.90 * clump)
+        cap = _ss(lo, 0.995, h) * (0.04 + 0.96 * br * br) * (0.10 + 0.90 * clump) * LIP_FOAM[0]
         over = _ss(0.15, -0.45, nz) * _ss(0.22, 0.42, h) * br                 # lip underside / falling curtain
         # torn lip edge: only once the lip has really thrown (tip near crest height); on the steep pre-break
         # face the front-most point jumps between ripple crests column to column -> isolated chips (removed)
@@ -205,7 +299,7 @@ class Wave:
         s_t = s[ar, jt][:, None]; h_t = h[ar, jt][:, None]
         thrown = _ss(0.80, 0.93, h_t) * _ss(1030.0, 1046.0, fc)
         rag = 0.25 + 0.75 * _ss(0.35, 0.65, 0.5 + 0.5 * np.sin(x * 53 + ph[11]) * np.sin(x * 17 - 0.02 * f + ph[12]))
-        tip = np.exp(-((s - s_t) / 0.028) ** 2) * br * thrown * rag
+        tip = np.exp(-((s - s_t) / LIP_FOAM[2]) ** 2) * br * thrown * rag * LIP_FOAM[1]
         drift = 0.012 * f
         st = (0.5 + 0.22 * np.sin(x * 61 + ph[3]) + 0.18 * np.sin(x * 143 + drift + ph[4])
               + 0.20 * np.sin(x * 23 - 0.6 * drift + ph[5]))
@@ -213,14 +307,21 @@ class Wave:
         br_l = _ss(1034.0, 1058.0, fc)                                        # streaks only once the lip has thrown
         face = front * _ss(0.16, 0.55, h) * (1 - _ss(0.90, 0.98, h)) * st * (0.45 * br_l)
         wn = 0.5 + 0.5 * np.sin(x * 19 + s * 11 + ph[6] + 0.02 * f) * np.sin(x * 7.3 - s * 17 + ph[7])
-        white = col * front * _ss(0.015, 0.09, z) * (0.30 + 0.70 * wn)       # whitewater on the collapsed wave
+        # whitewater on the collapsed wave; phase 4b: lacy, 0.4x (seen up close behind the floating can the full
+        # cover read as a pale sandy rock)
+        white = 0.4 * col * front * _ss(0.015, 0.09, z) * _ss(0.15, 0.75, wn)
         F = np.maximum(cap, tip) + face + white
+        if self.focus_mask is not None:                                       # round 2: crest foam far out of
+            fm = self.focus_mask(f, X, Yw, z)                                 # focus read as white smoke clouds
+            if fm is not None:
+                F = np.maximum(cap, tip) * fm + face * fm + white
         if self.calm_mask is not None:                                        # BREAK THROUGH claim box f1008-1050
             mk = self.calm_mask(f, X, Yw, z)
             if mk is not None:
                 F = F * (1.0 - 0.92 * mk)
         far = np.clip(2.2 - np.abs(x) / 2.0, 0.0, 1.0)                        # far columns sit in the haze
-        far = far * (1.0 - smooth(1106, 1138, f))     # foam dissolves as the wave lights go off (f1095-1118)
+        # phase 4b: the camera now stays on the drink to the end (the can floats in it): the foam no longer
+        # dissolves with the (old) wave-lights-off at f1095-1118
         # aeration (milky, no white foam) only in the throat / falling curtain and the churned collapse;
         # the open face stays clear drink (no baseline milk)
         A = np.maximum(0.30 * over, 0.5 * white)
@@ -286,10 +387,49 @@ class Wave:
             wa = np.arctan2(z - c.z, X - c.x)
             bk = np.clip(0.25 + 0.75 * np.sin(wa * 6 + ph[14]) * np.sin(wa * 11 - 0.3 * f), 0, 1)
             W = np.maximum(W, front * (1 - u) * 0.85 * np.exp(-((dl - rh) / 0.012) ** 2) * bk)   # torn foam rim
+        if self.land_f is not None and f >= self.land_f - 1.0:
+            d_, W_ = self.float_contact(f, X, Yw, z)
+            disp += d_; W = np.maximum(W, W_)
+        return disp, W
+
+    def float_contact(self, f, X, Yw, z):
+        """Phase 4b: the can floating IN the settled drink after the landing: meniscus collar climbing the
+        wall, impact crater + travelling rim, a train of ripple rings running out from the bobbing can,
+        broken foam on the contact line and a short-lived churned patch where it hit."""
+        R, H2 = lib.CAN_R, lib.CAN_H / 2
+        ph = self.ph
+        t = f - self.land_f
+        c, a, _ = self.can_pose(f)
+        az = a.z if abs(a.z) > 0.2 else 0.2
+        k = (z - c.z) / az                                                  # axis parameter at the surface level
+        rx = X - (c.x + a.x * k); ry = Yw - (c.y + a.y * k)
+        d = np.sqrt(rx * rx + ry * ry) + 1e-9
+        r = np.maximum(d - R, 0.0)
+        ang = np.arctan2(ry, rx)
+        pres = smooth(self.land_f - 1.0, self.land_f + 1.0, f)
+        win = _ss(H2 + 0.010, H2 - 0.004, np.abs(k)) * pres                 # the surface crosses the can
+        tp = max(t, 0.0)
+        # meniscus: the drink climbs the wetted wall (~6 mm, resolved by the 8.5 mm / 1 cm mesh as a collar)
+        disp = 0.006 * np.exp(-((r - 0.002) / 0.009) ** 2) * win
+        # impact: crater around the can, then a rim running outward
+        disp -= 0.022 * np.exp(-(r / 0.030) ** 2) * np.exp(-tp / 3.5) * pres
+        disp += 0.010 * np.exp(-((r - 0.018 - 0.0065 * tp) / 0.016) ** 2) * np.exp(-tp / 7.0) * pres
+        # ripple train (lambda 4.5 cm, 4.5 mm / frame slow-mo phase speed) behind a front, fed by the bob
+        lam, cr = 0.045, 0.0045
+        fr = 0.02 + cr * tp
+        amp = FLOAT_RIPPLE * (0.40 + 0.60 * np.exp(-tp / 60.0)) / np.sqrt(1.0 + r / 0.05)
+        disp += amp * np.sin(2 * np.pi * (r / lam - tp * cr / lam)) * np.exp(-r / 0.30) * _ss(fr + 0.03, fr - 0.01, r) * pres
+        # foam: thin broken contact line + a churned patch where it hit (lace comes from the shader)
+        brk = np.clip(0.25 + 0.75 * np.sin(ang * 6 + 0.3 * f + ph[13]) * np.sin(ang * 4 - 0.2 * f + ph[14]), 0, 1)
+        # round 2 (critic: "a dirty yellow frosted sleeve around the can base"): a thin broken white line on the
+        # wetted wall only, the churned patch short-lived (the clear drink wall and the collar carry the contact)
+        W = FLOAT_FOAM[0] * np.exp(-((r - 0.0015) / 0.0035) ** 2) * (0.20 + 0.80 * brk) * win
+        W = np.maximum(W, FLOAT_FOAM[1] * np.exp(-((r - 0.012 - 0.004 * tp) / 0.018) ** 2) * np.exp(-tp / 9.0)
+                       * (0.2 + 0.8 * brk) * pres)
         return disp, W
 
     def verts(self, f):
-        P = self.column_profiles(f)                                           # (nu, NV, 2)
+        P = extend_front(self.column_profiles(f))                             # (nu, NV + NE_EXT, 2)
         nu, nv = P.shape[0], P.shape[1]
         # 2D normals of the profile (pointing out of the liquid: up/front)
         dq = np.gradient(P[:, :, 0], axis=1); dz = np.gradient(P[:, :, 1], axis=1)
@@ -329,7 +469,7 @@ class Wave:
         return V
 
     def loop_len(self):
-        return len(BACK_FLAT) + NV_ACT + len(FRONT_FLAT) + 2
+        return len(BACK_FLAT) + NV_ACT + NE_EXT + len(FRONT_FLAT) + 2
 
     def faces(self):
         nl = self.loop_len()
@@ -380,6 +520,14 @@ class Wave:
                 out.append(p)
         return out
 
+    def surf_z(self, f, x, y):
+        """Liquid surface height (upper envelope, extended front, no chop) at world (x, y)."""
+        P = extend_front(profile_at(np.clip(f + float(np.interp(x, self.x, self.peel)), self.bank_f[0], self.bank_f[-1])))
+        hs = float(np.interp(x, self.x, self.hs))
+        q0 = self.shift(f) - y
+        zs = [P[j, 1] * hs for j in range(len(P) - 1) if (P[j, 0] - q0) * (P[j + 1, 0] - q0) <= 0]
+        return max(zs) if zs else 0.0
+
     def height_at(self, f, x, y):
         """Max liquid height over (x, y) (upper envelope) - for camera clearance checks."""
         P = profile_at(np.clip(f + float(np.interp(x, self.x, self.peel)), self.bank_f[0], self.bank_f[-1]))
@@ -400,10 +548,11 @@ def mat_wave():
     with soft internal depth, the thin lip glows amber; inner glow 0.12 (the old value, constant: the
     settled sea at the end keeps the old vivid orange). Sharper skin (roughness 0.012), stronger bump."""
     m = LS.mat_drink_wave("MAT_S9_Wave", frames=(990, 1200), haze=((0.30, 0.19, 0.145), 3.0, 11.0),
-                          tint=(1.0, 0.78, 0.42), pale=(1.0, 0.62, 0.28),
-                          absorb=(1.0, 0.84, 0.20), absorb_density=14.0, scatter_density=0.0,
-                          emit=(1.0, 0.62, 0.14), emit_strength=0.12,
-                          rough=0.012, bump_strength=0.8, bump_dist=0.004, lace=True)
+                          tint=WAVE_TINT[0], pale=WAVE_TINT[1],
+                          absorb=WAVE_ABSORB, absorb_density=ABSORB, scatter_density=0.0,
+                          emit=(1.0, 0.62, 0.14), emit_strength=EMIT,
+                          rough=0.012, bump_strength=WAVE_BUMP, bump_dist=0.004, lace=True, micro=MICRO,
+                          foam_col=(1.0, 0.95, 0.89))        # round 2: whiter foam (was 1.0, 0.88, 0.72: dirty yellow)
     _slim_deep_clone(m)
     return m
 
@@ -439,11 +588,93 @@ def _slim_deep_clone(m):
         N.remove(b)
 
 
-P4_S9 = dict(key=2.0, rim=0.6, strip=1.0, backrim_tr=0.6,
+# round 2: hard face strip (mirror-placed per frame), back rim right behind the crest at lip height
+FACE_STRIP = dict(len=4.0, w=0.04, energy=45.0, dist=1.7, dx=-0.12, dz=0.05)
+BACK_RIM = dict(loc=(-0.45, 1.5, 0.62), tgt=(-0.45, -0.3, 0.50), size=1.2, energy=140.0, color=(1.0, 0.66, 0.40))
+P4_S9 = dict(key=2.0, rim=0.3, strip=1.0, backrim_tr=1.0,
              # item 23 caustics, gobo fallback: light bounced off the rippling settled sea dancing on the can's
              # lower body (rig space: can base origin, camera along -Y); on f1095 -> end
-             gobo=dict(loc=(0.06, -0.30, -0.05), tgt=(0.0, 0.0, 0.035), energy=3.0, color=(1.0, 0.70, 0.40),
-                       cone_deg=16.0, scale=40.0, lo=0.3, hi=2.8, width=0.07, rate=0.05))
+             # round 2: dark cells (lo 0), thin lines, ~3x bigger cells, energies 3 / 7 -> 6 / 10 (measured: the old
+             # nets were invisible; 40-110 W washed the logo out); the surf net comes from camera-left onto the lower
+             # third (it was overhead and only grazed the lid), the logo stays clean
+             gobo=dict(loc=(0.06, -0.30, -0.05), tgt=(0.0, 0.0, 0.035), energy=6.0, color=(1.0, 0.70, 0.40),
+                       cone_deg=16.0, scale=18.0, lo=0.0, hi=3.0, width=0.035, rate=0.05),
+             surf_gobo=dict(loc=(-0.20, -0.12, 0.10), tgt=(0.0, 0.0, 0.03), energy=10.0, color=(1.0, 0.74, 0.46),
+                            cone_deg=22.0, scale=12.0, lo=0.0, hi=3.0, width=0.035, rate=0.09))
+P4B = dict(pan_dist=6.0, pan_z=2.2, pan_hit=0.45, pan_w=6.0, pan_h=1.6, pan_e=110.0, pan_col=(1.0, 0.93, 0.86),
+           under_c=(-0.30, -0.90), under_z=-0.62, under_r=(2.2, 4.5), under_e=0.55, under_col=(1.0, 0.94, 0.84),
+           key_glossy=False)     # round 2: the key softbox mirrored in the thin lip = white sheets f1040-1056
+# round 2: pan 25 -> 110 (the settled sea mirrors it: the ring train and the can's reflection read), under glow
+# 0.7 -> 0.55; soft amber card behind the crest (BACK_GLOW, transmission only); a small glossy-only key on the spray
+# (DROP_SPEC); caustic gobo on the lower ring from f1095 (RING_GOBO)
+BACK_GLOW = dict(c=(-0.35, 1.1, 0.60), size=(3.6, 1.0), e=1.2, col=(1.0, 0.74, 0.44))
+DROP_SPEC = dict(loc=(-1.2, -1.6, 2.4), tgt=(-0.1, -0.6, 0.5), size=0.30, energy=45.0)
+RING_GOBO = dict(back=5.0, z=0.08, aim_z=0.8, cone=70.0, blend=0.6, scale=25.0, energy=1100.0, lo=0.1, hi=3.0,
+                 color=(1.0, 0.74, 0.46), rate=0.03, on=1095)
+
+
+def under_glow(c, z, r, strength, col, name="FX_P4b_S9_UnderGlow"):
+    """Emitting disc under the drink, visible to transmission rays only (no light-tree entry)."""
+    me = bpy.data.meshes.new(name)
+    n = 64
+    V = [(c[0], c[1], z)] + [(c[0] + r[1] * math.cos(2 * math.pi * i / n), c[1] + r[1] * math.sin(2 * math.pi * i / n), z)
+                             for i in range(n)]
+    me.from_pydata(V, [], [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)])
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    m = bpy.data.materials.new("MAT_" + name); m.use_nodes = True
+    m.cycles.emission_sampling = "NONE"
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    for nd in list(N):
+        N.remove(nd)
+    out = N.new("ShaderNodeOutputMaterial")
+    geo = N.new("ShaderNodeNewGeometry")
+    d = N.new("ShaderNodeVectorMath"); d.operation = "DISTANCE"; L(geo.outputs["Position"], d.inputs[0])
+    d.inputs[1].default_value = (c[0], c[1], z)
+    mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.clamp = True
+    L(d.outputs["Value"], mr.inputs["Value"])
+    mr.inputs["From Min"].default_value = r[0]; mr.inputs["From Max"].default_value = r[1]
+    mr.inputs["To Min"].default_value = strength; mr.inputs["To Max"].default_value = 0.0
+    em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*col, 1)
+    L(mr.outputs["Result"], em.inputs["Strength"]); L(em.outputs[0], out.inputs["Surface"])
+    me.materials.append(m)
+    for attr in ("visible_camera", "visible_diffuse", "visible_glossy", "visible_volume_scatter", "visible_shadow"):
+        setattr(o, attr, False)
+    o.visible_transmission = True
+    return o
+
+
+def back_glow(c, size, strength, col, name="FX_P4b_S9_BackGlow"):
+    """Round 2: the amber back light of a liquid shot, behind the crest at lip height. A soft-edged emitting card
+    (elliptical smoothstep falloff, no hard edge) facing the camera side (-Y), seen by transmission rays only (no
+    light-tree entry): the thin crest / lip / sheets in front of it glow backlit amber, the thick body absorbs it."""
+    hw, hh = size[0] / 2, size[1] / 2
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, hh), (-hw, 0, hh)], [], [(0, 1, 2, 3)])
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    o.location = Vector(c)
+    m = bpy.data.materials.new("MAT_" + name); m.use_nodes = True
+    m.cycles.emission_sampling = "NONE"
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    for nd in list(N):
+        N.remove(nd)
+    out = N.new("ShaderNodeOutputMaterial")
+    tc = N.new("ShaderNodeTexCoord")
+    mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.0 / hw, 1.0, 1.0 / hh)
+    L(tc.outputs["Object"], mp.inputs["Vector"])
+    sp = N.new("ShaderNodeSeparateXYZ"); L(mp.outputs[0], sp.inputs[0])
+    cb = N.new("ShaderNodeCombineXYZ"); L(sp.outputs[0], cb.inputs[0]); L(sp.outputs[2], cb.inputs[1])
+    ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; L(cb.outputs[0], ln.inputs[0])
+    mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.clamp = True
+    L(ln.outputs["Value"], mr.inputs["Value"])
+    mr.inputs["From Min"].default_value = 0.25; mr.inputs["From Max"].default_value = 1.0
+    mr.inputs["To Min"].default_value = strength; mr.inputs["To Max"].default_value = 0.0
+    em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*col, 1)
+    L(mr.outputs["Result"], em.inputs["Strength"]); L(em.outputs[0], out.inputs["Surface"])
+    me.materials.append(m)
+    for attr in ("visible_camera", "visible_diffuse", "visible_glossy", "visible_volume_scatter", "visible_shadow"):
+        setattr(o, attr, False)
+    o.visible_transmission = True
+    return o
 
 
 # ------------------------------------------------------------------ build
@@ -461,21 +692,109 @@ def build(ctx):
 
     wave = Wave(s, e)
 
-    # ---------------------------------------------------------- camera path (24 mm), defined first
-    CAM_KEYS = [
-        (s, Vector((-0.20, -0.93, 0.15))),
-        (1025, Vector((0.14, -0.93, 0.18))),
-        (LAUNCH_F, Vector((0.45, -0.93, 0.22))),
-        (1078, Vector((0.41, -0.99, 0.50))),
-        (1108, Vector((0.44, -1.02, 0.84))),
-        (1150, Vector((0.44, -0.99, 1.06))),
-        (e, Vector((0.43, -0.98, 1.11))),
-    ]
+    # ---------------------------------------------------------- can: surf -> launch -> slow-mo hop -> lands, floats
+    # phase 4b (critic: "f1050 the can is tiny and smeared", "f1150 the can floats over a blurred orange bed"):
+    # the launch hop is a real slow-mo ballistic arc (gravity ~0.45x real g through the 0.42x speed ramp, not the
+    # old 10x-floaty arc to 1.1 m), the can comes down on the settled sea in front of the collapsed wave at
+    # LAND_F, plunges, bobs and floats IN the drink (base ~4 cm under: meniscus, ripple rings, reflection).
+    # speed ramp after launch: the can accelerates through the lip over ~4 frames (phase 4b: the old instant
+    # full-speed start smeared it on the launch frame), full speed for the burst, easing into ~0.42x slow-mo
+    TAU_DT = 0.05
+    tau_tab = [0.0]
+    for i in range(int(200 / TAU_DT)):
+        t_ = (i + 0.5) * TAU_DT
+        rate = (0.42 + 0.58 * math.exp(-t_ / 22.0)) * (0.30 + 0.70 * smooth(0.0, 4.0, t_))
+        tau_tab.append(tau_tab[-1] + rate * TAU_DT)
+
+    def tau(f):
+        t = f - LAUNCH_F
+        if t <= 0:
+            return t
+        i = min(int(t / TAU_DT), len(tau_tab) - 2)
+        u = t / TAU_DT - i
+        return tau_tab[i] * (1 - u) + tau_tab[i + 1] * u
+
+    def surf_xz(f):
+        """The can rides along the face toward camera-right, climbing toward the lip."""
+        u = (f - s) / (LAUNCH_F - s)
+        x = -0.78 + 0.70 * (0.6 * u + 0.4 * u * u)
+        z = 0.13 + 0.10 * smooth(0, 0.8, u) + 0.28 * smooth(0.78, 1.0, u)   # low in the barrel, then up through the lip
+        return x, z
+
+    H2 = lib.CAN_H / 2
+    xL, zL = surf_xz(LAUNCH_F)
+    qL = wave.face_q(LAUNCH_F, xL, zL)
+    P_L = Vector((xL, wave.shift(LAUNCH_F) - qL - 0.034, zL))
+    T_LD = tau(LAND_F)
+    z_td = wave.surf_z(LAND_F, *LAND_XY) + H2 - 0.004                 # centre height when the base touches
+    D_ = z_td - P_L.z
+    s_ = (math.sqrt(2 * HOP) + math.sqrt(2 * HOP - 2 * D_)) / T_LD      # sqrt(g): apex HOP above the launch
+    G = -s_ * s_
+    V_L = Vector(((LAND_XY[0] - P_L.x) / T_LD, (LAND_XY[1] - P_L.y) / T_LD, math.sqrt(2 * HOP * -G)))
+    dtau_ld = tau(LAND_F + 0.5) - tau(LAND_F - 0.5)
+    V_TD = Vector((V_L.x, V_L.y, V_L.z + G * T_LD)) * dtau_ld          # touchdown velocity, m / frame
+    Z_FLOAT = H2 - SUBMERGE
+    B0 = z_td - (wave.surf_z(LAND_F, *LAND_XY) + Z_FLOAT)
+    W_B, TD_B = 2 * math.pi / BOB_P, BOB_TAU
+    print("S9 hop: g %.5f /tau^2, launch v %s, touchdown v %s m/f" % (-G, tuple(round(v, 4) for v in V_L),
+                                                                   tuple(round(v, 4) for v in V_TD)))
+
+    def float_xy(f):
+        t = max(f - LAND_F, 0.0)
+        sl = SLIDE_K * (1 - math.exp(-t / SLIDE_K))
+        return (LAND_XY[0] + V_TD.x * sl, LAND_XY[1] + V_TD.y * sl - DRIFT * t)
+
+    def bob(t):
+        return math.exp(-t / TD_B) * (B0 * math.cos(W_B * t) + ((V_TD.z + B0 / TD_B) / W_B) * math.sin(W_B * t))
+
+    def face_off(f):
+        """Can axis offset in front of the undisturbed face: 28 mm while surfing, easing to 34 mm at the launch."""
+        return 0.028 + 0.006 * smooth(LAUNCH_F - 10, LAUNCH_F, f)
+
+    zs_cache = {}
+
+    def float_z(f):
+        k_ = round(f * 4) / 4
+        if k_ not in zs_cache:
+            x_, y_ = float_xy(k_)
+            zs_cache[k_] = wave.surf_z(k_, x_, y_)
+        return zs_cache[k_]
+
+    def can_center(f):
+        if f <= LAUNCH_F:
+            x, z = surf_xz(f)
+            q = wave.face_q(f, x, z) + face_off(f)    # riding IN the face: back third + base in the liquid
+            return Vector((x, wave.shift(f) - q, z))
+        if f <= LAND_F:
+            t = tau(f)
+            return P_L + V_L * t + Vector((0, 0, 0.5 * G * t * t))
+        x_, y_ = float_xy(f)
+        return Vector((x_, y_, float_z(f) + Z_FLOAT + bob(f - LAND_F)))
+
+    # ---------------------------------------------------------- camera path (24 mm)
+    # phase 4b: the camera rides with the can at ~0.40 m (was ~0.7 m: the can filled 20 % of the frame height,
+    # now ~35 %), ahead of it on its line and a little below the lip, then climbs with the burst, follows the
+    # hop down and settles low over the drink, ~0.43 m from the floating can (lens 24 mm kept)
+    # round 2 (critic: "f1046 the can is a vertical smear, its top cut off"): while surfing the camera IS the can's
+    # position + a smoothly keyed offset (it used to interpolate absolute positions keyed at 990/1020/1042/1050, so
+    # the can's climb through the lip f1037-1050 ran away from the camera); world keys only after the launch
+    def surf_off(f):
+        ks = CAM_SURF
+        if f <= ks[0][0]:
+            return Vector(ks[0][1])
+        for (fa, oa), (fb, ob) in zip(ks[:-1], ks[1:]):
+            if f <= fb:
+                u = smooth(fa, fb, f)
+                return Vector(oa) * (1 - u) + Vector(ob) * u
+        return Vector(ks[-1][1])
+
+    CAM_KEYS = [(f_, can_center(f_) + surf_off(f_)) for f_ in (LAUNCH_F - 6, LAUNCH_F)]
+    CAM_KEYS += [(f_, Vector(p_)) for f_, p_ in CAM_POST]
 
     def cam_path(f):
         ks = CAM_KEYS
-        if f <= ks[0][0]:
-            return ks[0][1].copy()
+        if f <= LAUNCH_F:
+            return can_center(f) + surf_off(f)
         for i in range(len(ks) - 1):
             fa, pa = ks[i]; fb, pb = ks[i + 1]
             if f <= fb:
@@ -485,43 +804,6 @@ def build(ctx):
                 return 0.5 * ((2 * pa) + (-p0 + pb) * u + (2 * p0 - 5 * pa + 4 * pb - p3) * u2
                               + (-p0 + 3 * pa - 3 * pb + p3) * u3)
         return ks[-1][1].copy()
-
-    # ---------------------------------------------------------- can: surf -> launch -> slow-mo arc
-    def tau(f):
-        """Speed ramp after launch: full speed for the burst, easing into ~0.42x slow-mo."""
-        t = f - LAUNCH_F
-        if t <= 0:
-            return t
-        k = 22.0
-        return 0.42 * t + (1 - 0.42) * k * (1 - math.exp(-t / k))
-
-    def surf_xz(f):
-        """The can rides along the face toward camera-right, climbing toward the lip."""
-        u = (f - s) / (LAUNCH_F - s)
-        x = -0.78 + 0.70 * (0.6 * u + 0.4 * u * u)
-        z = 0.13 + 0.10 * smooth(0, 0.8, u) + 0.28 * smooth(0.78, 1.0, u)   # low in the barrel, then up through the lip
-        return x, z
-
-    xL, zL = surf_xz(LAUNCH_F)
-    qL = wave.face_q(LAUNCH_F, xL, zL)
-    P_L = Vector((xL, wave.shift(LAUNCH_F) - qL - 0.034, zL))
-    V_L = Vector((0.0030, -0.0020, 0.0165))
-    G = -0.00022
-
-    def face_off(f):
-        """Can axis offset in front of the undisturbed face: 28 mm while surfing (radius 26.5 mm: the back
-        skims the surface and the displaced collar / bow wave wrap it, the base digs in; the old 34 mm left
-        it hovering 8 mm off the face, deeper hides it behind the face for this side-on camera), easing to
-        the old 34 mm over the last 10 frames so the launch point / post-launch arc are unchanged."""
-        return 0.028 + 0.006 * smooth(LAUNCH_F - 10, LAUNCH_F, f)
-
-    def can_center(f):
-        if f <= LAUNCH_F:
-            x, z = surf_xz(f)
-            q = wave.face_q(f, x, z) + face_off(f)    # riding IN the face: back third + base in the liquid
-            return Vector((x, wave.shift(f) - q, z))
-        t = tau(f)
-        return P_L + V_L * t + Vector((0, 0, 0.5 * G * t * t))
 
     def cam_az(f):
         d = cam_path(f) - can_center(f)
@@ -537,11 +819,18 @@ def build(ctx):
             R = Matrix.Rotation(rz, 4, "Z")
             T = Matrix.Rotation(lean_y, 4, "Y") @ Matrix.Rotation(lean_x, 4, "X")
             return T @ R
-        t = min(1.0, tau(f) / tau(1165))
-        lean_x = math.radians(-14) * (1 - smooth(0, 1, t)) + math.radians(2.5 * math.sin(f / 13))
-        lean_y = math.radians(10) * (1 - smooth(0, 1, t))
-        spin = -2 * math.pi * (1 - smooth(0, 0.55, t))                  # one turn in the burst, then logo-on
-        rz = CAN_ROT_Z + az + math.radians(-28) * (1 - smooth(0, 1, t)) + spin
+        if f <= LAND_F:
+            t = min(1.0, tau(f) / tau(LAND_F - 4))
+            lean_x = math.radians(-14) * (1 - smooth(0, 1, t))
+            lean_y = math.radians(10) * (1 - smooth(0, 1, t))
+            spin = -2 * math.pi * (1 - smooth(0, 0.8, t))                # one turn in the burst, then logo-on
+            rz = CAN_ROT_Z + az + math.radians(-28) * (1 - smooth(0, 1, t)) + spin
+        else:                                                            # touchdown rock, then the swell's sway
+            t = f - LAND_F
+            dmp = math.exp(-t / 11.0)
+            lean_x = math.radians(8.0 * dmp * math.sin(2 * math.pi * t / 24) + 1.2 * math.sin(t / 15) * (1 - dmp))
+            lean_y = math.radians(-5.0 * dmp * math.sin(2 * math.pi * t / 24 + 0.9) + 0.9 * math.sin(t / 19 + 1) * (1 - dmp))
+            rz = CAN_ROT_Z + az + math.radians(5.0) * (1 - math.exp(-t / 25.0))
         T = Matrix.Rotation(lean_y, 4, "Y") @ Matrix.Rotation(lean_x, 4, "X")
         return T @ Matrix.Rotation(rz, 4, "Z")
 
@@ -555,11 +844,11 @@ def build(ctx):
         return c, a.normalized(), (v.normalized() if v.length > 1e-7 else Vector((1, 0, 0)))
 
     wave.can_pose = can_pose
-    # ---------------------------------------------------------- camera: 24 mm fly-through
-    cam, aim = lib.camera_rig(ctx, lens=24.0, fstop=4.0)
+    wave.land_f = LAND_F
+    # ---------------------------------------------------------- camera: 24 mm
+    # f/5.6 (was f/4): at 0.4 m a 24 mm f/4 holds ~7 cm of depth; the bed around the floating can stays readable
+    cam, aim = lib.camera_rig(ctx, lens=24.0, fstop=CAM_FSTOP)
     cam.data.clip_start = 0.01
-    rj = random.Random(4)
-    jit = [Vector((rj.uniform(-1, 1), rj.uniform(-1, 1), rj.uniform(-1, 1))) for _ in range(600)]
 
     # aim smoothing: lagged follow of the can (operator), whip-in from above at the head
     AIM = {}
@@ -567,21 +856,34 @@ def build(ctx):
     f2 = s * 2
     while f2 <= e * 2 + 2:
         f = f2 / 2
-        tgt = can_center(f) + Vector((0, 0, 0.03 if f < LAUNCH_F else 0.0))
+        tgt = can_center(f) + Vector((0, 0, 0.02 if f < LAUNCH_F else 0.0))
         if f < LAUNCH_F:          # frame the wave too: look a bit above / behind the can (the curl)
-            tgt = tgt + Vector((-0.10, 0.05, 0.10)) * (1 - smooth(1025, LAUNCH_F, f))
+            # round 2: lead the follow by its own lag (~3.5 frames for the 2-pole filter) through the climb to the
+            # lip (f1036-1050: ~3 cm / frame up), so the can stays centred instead of leaving at the frame top
+            ld = AIM_LEAD * smooth(1030, 1040, f)
+            tgt = can_center(f + ld) + Vector((0, 0, 0.02))
+            tgt = tgt + Vector((-0.05, 0.03, 0.06)) * (1 - smooth(1025, LAUNCH_F, f))
+        else:                     # flight: look ahead on the hop (the lagged follow left the can at the frame top
+            # on the launch); settled: the can in the lower middle, the sea and the set above it
+            tgt = can_center(f + 3.0 * (1 - smooth(LAND_F - 12, LAND_F, f)))
+            tgt = tgt + Vector((0, 0, AIM_UP)) * smooth(LAND_F - 10, LAND_F + 20, f)
         a1 = a1 + (tgt - a1) * 0.22
         a2 = a2 + (a1 - a2) * 0.22
         AIM[f2] = a2.copy()
         f2 += 1
 
+    def shake(f, amp, seed):
+        return Vector((math.sin(f * 1.9 + seed) + 0.5 * math.sin(f * 4.3 + 2 * seed),
+                       math.sin(f * 2.3 + 1.7 * seed) + 0.5 * math.sin(f * 3.7 + seed),
+                       math.sin(f * 1.6 + 2.3 * seed) + 0.5 * math.sin(f * 5.1 + 0.3 * seed))) * (amp / 1.5)
+
     def cam_loc(f):
         c = cam_path(f)
         t = f - LAUNCH_F
-        if 0 <= t < 4:                                            # 3-frame burst shake
-            c = c + jit[int(f * 2) % 600] * 0.006 * (1 - t / 4)
-        if 1060 <= f < 1125:                                      # buffeting in the spray
-            c = c + jit[int(f * 2 + 300) % 600] * 0.0015
+        if 0 <= t < 5:                                            # short burst kick (smooth, no per-sample jitter
+            c = c + shake(f, 0.0025, 1.0) * math.sin(math.pi * t / 5)   #  -> no smear under motion blur)
+        if 1056 <= f < 1125:                                      # buffeting in the spray
+            c = c + shake(f, 0.0010, 3.0) * smooth(1056, 1062, f) * (1 - smooth(1112, 1125, f))
         return c
 
     def aim_loc(f):
@@ -647,6 +949,19 @@ def build(ctx):
         return tw * _ss(0.63, 0.55, sx) * _ss(0.41, 0.49, sy)
 
     wave.calm_mask = calm_mask
+
+    def focus_mask(f, X, Yw, Z):
+        """Round 2: crest / lip / streak foam fades with its circle of confusion (|1 - focus / depth|): the foam
+        far beyond the riding can was rendered as large white smoke clouds; whitewater on the collapse is kept."""
+        if f > LAUNCH_F + 40:
+            return None
+        c = cam_loc(f); fw = (aim_loc(f) - c).normalized()
+        fd = max((can_center(f) - c).dot(fw), 0.05)
+        zf = np.maximum((X - c.x) * fw.x + (Yw - c.y) * fw.y + (Z - c.z) * fw.z, 1e-3)
+        coc = np.abs(1.0 - fd / zf)
+        return 1.0 - FOCUS_FADE[2] * _ss(FOCUS_FADE[0], FOCUS_FADE[1], coc)
+
+    wave.focus_mask = focus_mask
 
     # shape keys: every frame while the can carves the face and tears the lip (contact features move
     # ~12 mm / frame), every 2nd frame once the can has left (the wake / hole only fade, slowly)
@@ -730,7 +1045,7 @@ def build(ctx):
             i2 = (i + 1) % NA
             FF.append((j * NA + i, j * NA + i2, (j + 1) * NA + i2, (j + 1) * NA + i))
     film = s08.animated_mesh("FX_S9_CanFilm", FF, list(range(s - 1, LAUNCH_F + 8)), film_verts,
-                             LS.mat_film("MAT_S9_CanFilm", frames=(s, LAUNCH_F + 10)))
+                             LS.mat_film("MAT_S9_CanFilm", frames=(s, LAUNCH_F + 10), glow=0.4))
     fu = []
     for v in VR:
         for i in range(NA):
@@ -744,7 +1059,11 @@ def build(ctx):
     rnd = random.Random(99)
     # clear, lightly tinted drink drops (water-drop optics + amber volume absorption): colour from the path
     # length (1-3 mm drops pale gold and see-through, cm-size fragments / the tail saturated orange)
-    jdrop = LS.mat_drop("MAT_S9_Drops", density=40.0)
+    # round 2: density 40 -> DROP_DENSITY (small drops clear gold with a specular dot, not orange lentils)
+    jdrop = LS.mat_drop("MAT_S9_Drops", density=DROP_DENSITY, emit_strength=0.04, tint=(1.0, 0.94, 0.82))
+    for nd in jdrop.node_tree.nodes:             # shot-local instance: the straight-through pass after the first
+        if nd.bl_idname == "ShaderNodeBsdfTransparent":       # interface is a pale gold wash (was 1.0, 0.80, 0.52:
+            nd.inputs["Color"].default_value = (1.0, 0.90, 0.70, 1)   # brown chips against the taupe set)
     drops = []
 
     def keep(d, near_can=0.0):
@@ -757,9 +1076,10 @@ def build(ctx):
         tries += 1
         a = rnd.uniform(0, 2 * math.pi); r = abs(rnd.gauss(0, 0.05))
         p = P_L + Vector((r * math.cos(a), -0.02, 0.02 + r * math.sin(a) * 0.6))
-        d = Vector((rnd.gauss(0.35, 0.45), -abs(rnd.gauss(0.45, 0.35)), abs(rnd.gauss(1.0, 0.35)))).normalized()
+        # phase 4b: thrown up / sideways / back off the lip (was mostly toward the camera, across the logo)
+        d = Vector((rnd.gauss(0.30, 0.55), rnd.gauss(0.05, 0.35), abs(rnd.gauss(1.0, 0.35)))).normalized()
         spd = rnd.uniform(0.005, 0.034) * (0.6 + 0.4 * rnd.random())
-        dr = dict(p=tuple(p), v=tuple(d * spd), t0=LAUNCH_F + rnd.uniform(-1.5, 3.0), life=200,
+        dr = dict(p=tuple(p), v=tuple(d * spd), t0=LAUNCH_F + rnd.uniform(-0.5, 3.0), life=65,   # 4b: gone by the settle
                   r=rnd.uniform(0.0006, 0.0030) ** 1.0 * (1.0 if rnd.random() < 0.8 else 2.4))
         if keep(dr, near_can=0.12):
             drops.append(dr); n_ok += 1
@@ -773,85 +1093,119 @@ def build(ctx):
                           r=rnd.uniform(0.0007, 0.0028)))
     # (2) spindrift off the lip along the crest (continuous)
     for i in range(380):
-        f0 = rnd.uniform(1020, 1185)
+        f0 = rnd.uniform(1020, 1110)                       # phase 4b: none drifting through the settled frames
         lips = wave.lip_points(f0)
         lips = [p for p in lips if abs(p[0]) < 1.6]
         if not lips:
             continue
         x, y, z = lips[rnd.randrange(len(lips))]
         v = Vector((rnd.gauss(0, 0.001), -rnd.uniform(0.002, 0.007), rnd.uniform(0.002, 0.009)))
-        drops.append(dict(p=(x, y, z), v=tuple(v), t0=f0, life=120, r=rnd.uniform(0.0008, 0.004), calm=True))
+        drops.append(dict(p=(x, y, z), v=tuple(v), t0=f0, life=70, r=rnd.uniform(0.0008, 0.004), calm=True))
     # (3) big foreground drops that the camera flies through (placed along the camera path; re-drawn if
     # they would cross the claim box)
     n_ok, tries = 0, 0
     while n_ok < 70 and tries < 2000:
         tries += 1
-        f0 = rnd.uniform(1052, 1125)
+        f0 = rnd.uniform(1052, 1092)                       # phase 4b: gone before the touchdown
         c_ = cam_path(f0 + 4) + Vector((rnd.gauss(-0.05, 0.08), rnd.uniform(0.06, 0.30), rnd.gauss(0.05, 0.08)))
         dr = dict(p=tuple(c_), v=(rnd.gauss(0, 0.001), rnd.gauss(-0.002, 0.001), rnd.uniform(-0.001, 0.003)),
-                  t0=f0, life=60, r=rnd.uniform(0.0015, 0.004))
+                  t0=f0, life=30, r=rnd.uniform(0.0015, 0.004))
         if keep(dr):
             drops.append(dr); n_ok += 1
     print("S9 foreground drops kept %d of %d" % (n_ok, tries))
 
 
     # liquid tail torn off behind the can at the launch (tapered tube along the recent path)
-    def tail_verts(f):
-        n_r, n_s = 28, 12
+    # round 2 (critic: "one flat opaque olive leaf", f1060-1070): the rings used tdir.orthogonal(), whose axis
+    # flips as the path turns -> twisted, flattened quads; now parallel-transported frames (round, 16 sides), a
+    # thinner rope (9 mm root) that necks into beads, a clear amber drink (density 34 -> 10), gone at +20 where it
+    # breaks into droplets (TAIL_BEADS, added to the fine spray)
+    TN_R, TN_S = 32, 16
+
+    def tail_spine(f):
         age = f - LAUNCH_F
-        L = min(1.0, max(0.0, age / 6.0)) * (1 - smooth(LAUNCH_F + 22, LAUNCH_F + 34, f))
+        L = min(1.0, max(0.0, age / 5.0)) * (1 - smooth(LAUNCH_F + TAIL_END - 6, LAUNCH_F + TAIL_END, f))
         pts = []
-        for k in range(n_r):
-            u = k / (n_r - 1)
-            ff = f - u * 9.0 * max(L, 0.02)
-            c = can_center(max(ff, LAUNCH_F - 2)) - (can_rot_m(ff).to_3x3() @ MID) * 0.85
-            pts.append(c)
+        for k in range(TN_R):
+            u = k / (TN_R - 1)
+            ff = f - u * 8.0 * max(L, 0.02)
+            pts.append(can_center(max(ff, LAUNCH_F - 2)) - (can_rot_m(ff).to_3x3() @ MID) * 0.85)
+        return pts, L
+
+    def tail_rad(u, f, L):
+        neck = 0.5 + 0.5 * math.cos(u * 22.0 - f * 0.6)                     # beads forming along the rope
+        brk = smooth(LAUNCH_F + TAIL_END - 10, LAUNCH_F + TAIL_END, f)       # pinches off into the droplets
+        r = (0.009 * (1 - u) ** 0.8 + 0.0015) * max(L, 0.001)
+        return r * (1.0 - (0.35 + 0.55 * brk) * (1 - neck))
+
+    def tail_verts(f):
+        pts, L = tail_spine(f)
         V = []
-        for k in range(n_r):
-            u = k / (n_r - 1)
-            p = pts[k]
-            tdir = (pts[min(k + 1, n_r - 1)] - pts[max(k - 1, 0)])
+        a = None
+        for k in range(TN_R):
+            u = k / (TN_R - 1)
+            tdir = pts[min(k + 1, TN_R - 1)] - pts[max(k - 1, 0)]
             tdir = tdir.normalized() if tdir.length > 1e-7 else Vector((0, 0, 1))
-            a = tdir.orthogonal().normalized(); b = tdir.cross(a).normalized()
-            rad = (0.016 * (1 - u) ** 0.7 + 0.002) * max(L, 0.001)
-            rad *= 1.0 + 0.35 * math.sin(u * 17 + f * 0.5)          # necking / beads
-            for j in range(n_s):
-                ang = 2 * math.pi * j / n_s
-                V.append(tuple(p + (a * math.cos(ang) + b * math.sin(ang)) * rad))
+            if a is None:
+                a = tdir.cross(Vector((0.0, 0.0, 1.0)) if abs(tdir.z) < 0.9 else Vector((1.0, 0.0, 0.0))).normalized()
+            else:                                                            # parallel transport: no twist
+                a = (a - tdir * a.dot(tdir)); a = a.normalized() if a.length > 1e-7 else tdir.orthogonal().normalized()
+            b = tdir.cross(a).normalized()
+            rad = tail_rad(u, f, L)
+            for j in range(TN_S):
+                ang = 2 * math.pi * j / TN_S
+                V.append(tuple(pts[k] + (a * math.cos(ang) + b * math.sin(ang)) * rad))
         return np.array(V)
 
-    n_r, n_s = 28, 12
     TF = []
-    for k in range(n_r - 1):
-        for j in range(n_s):
-            j2 = (j + 1) % n_s
-            TF.append((k * n_s + j, k * n_s + j2, (k + 1) * n_s + j2, (k + 1) * n_s + j))
-    tail = s08.animated_mesh("FX_S9_Tail", TF, [LAUNCH_F + 0.5 * i for i in range(0, 70)], tail_verts,
-                             LS.mat_drop("MAT_S9_Tail", density=34.0, tint=(1.0, 0.84, 0.60), emit_strength=0.03))
+    for k in range(TN_R - 1):
+        for j in range(TN_S):
+            j2 = (j + 1) % TN_S
+            TF.append((k * TN_S + j, k * TN_S + j2, (k + 1) * TN_S + j2, (k + 1) * TN_S + j))
+    tail = s08.animated_mesh("FX_S9_Tail", TF, [LAUNCH_F + 0.5 * i for i in range(0, 2 * TAIL_END + 4)], tail_verts,
+                             LS.mat_drop("MAT_S9_Tail", density=TAIL_DENSITY, tint=(1.0, 0.92, 0.76), emit_strength=0.02))
     tail.visible_shadow = False
-    lib.show_between(tail, LAUNCH_F, LAUNCH_F + 34)
+    lib.show_between(tail, LAUNCH_F, LAUNCH_F + TAIL_END)
+    # the rope's beads fly on as droplets when it pinches off
+    tail_beads = []
+    fb_ = LAUNCH_F + TAIL_END - 2.0
+    pts_b, L_b = tail_spine(fb_)
+    rb = random.Random(77)
+    for k in range(1, TN_R - 1, 2):
+        u = k / (TN_R - 1)
+        vb = (pts_b[max(k - 1, 0)] - pts_b[min(k + 1, TN_R - 1)]) * 0.0
+        ff = fb_ - u * 8.0 * max(L_b, 0.02)
+        vel = (can_center(ff + 0.5) - can_center(ff - 0.5)) * rb.uniform(0.25, 0.45) + vb
+        vel += Vector((rb.gauss(0, 0.0008), rb.gauss(0, 0.0008), rb.gauss(0, 0.0008)))
+        rr = max(tail_rad(u, fb_, L_b), 0.0012) * rb.uniform(0.8, 1.1)
+        tail_beads.append(dict(p=tuple(pts_b[k]), v=tuple(vel), t0=fb_, life=40, r=rr))
 
     # ---------------------------------------------------------- fix 18: breakup + surf spray (new RNG stream)
     r2 = random.Random(1809)
-    sd, sh = [], []                          # small ligament drops, flattened sheet shards
+    sd, sh = list(tail_beads), []            # small ligament drops, flattened sheet shards (+ the tail's beads)
     n_face = Vector((0.0, -0.8, 0.6)).normalized()
     R = lib.CAN_R
     # (4) surf spray off the can: rooster tail from the trailing contact line, sheet peeling off the bow
-    for i in range(1100):
+    # round 2: the rooster tail was thrown along the face normal, i.e. at the riding camera 0.4 m away: ~1100 drops
+    # flew through the near defocus and read as white smoke sheets beside the can (f1040-1054, isolated by hiding
+    # the spray). Now ~1/2 the drops, a little bigger, thrown back along the line and UP the face (n_up), so they
+    # stay near the focus plane as discrete beads
+    n_up = Vector((0.0, -0.30, 0.95)).normalized()
+    for i in range(SURF_SPRAY_N):
         f0 = r2.uniform(s - 3, LAUNCH_F - 1)
         c, a, vd = can_pose(f0)
         p = c - vd * (R + 0.002) + a * r2.uniform(-0.030, 0.015) + n_face * r2.uniform(0.016, 0.026)   # off the collar
-        v = (-vd * r2.uniform(0.003, 0.010) + n_face * r2.uniform(0.002, 0.007)
-             + Vector((0, 0, r2.uniform(0.0, 0.005))) + Vector([r2.gauss(0, 0.0008) for _ in range(3)]))
-        sd.append(dict(p=tuple(p), v=tuple(v), t0=f0, life=r2.uniform(16, 30), r=r2.uniform(0.0008, 0.0032)))
-    for i in range(380):
+        v = (-vd * r2.uniform(0.003, 0.009) + n_up * r2.uniform(0.002, 0.006)
+             + Vector([r2.gauss(0, 0.0006) for _ in range(3)]))
+        sd.append(dict(p=tuple(p), v=tuple(v), t0=f0, life=r2.uniform(12, 24), r=r2.uniform(0.0012, 0.0035)))
+    for i in range(230):                     # round 2: shard counts -40 %, rounder (fl 0.4-0.7 read as lentils)
         f0 = r2.uniform(s - 3, LAUNCH_F - 1)
         c, a, vd = can_pose(f0)
         side = r2.choice((-1.0, 1.0))
         p = c + vd * R * 0.6 + n_face * (R * 0.8 + 0.008) + a * r2.uniform(-0.03, 0.01)
-        v = (vd * r2.uniform(0.001, 0.005) + n_face * r2.uniform(0.003, 0.008) + Vector((0, 0, r2.uniform(0.0, 0.004))))
-        sh.append(dict(p=tuple(p), v=tuple(v), t0=f0, life=r2.uniform(12, 24), r=r2.uniform(0.0018, 0.0042),
-                       fl=r2.uniform(0.22, 0.5), roll=r2.uniform(0, math.pi)))
+        v = (vd * r2.uniform(0.001, 0.004) + n_up * r2.uniform(0.003, 0.007))
+        sh.append(dict(p=tuple(p), v=tuple(v), t0=f0, life=r2.uniform(10, 20), r=r2.uniform(0.0018, 0.0042),
+                       fl=r2.uniform(*SHARD_FL), roll=r2.uniform(0, math.pi)))
     # (5) crest breakup: the pitching lip tears into sheet fragments + ligaments + droplets
     lip_cache = {}
 
@@ -871,12 +1225,12 @@ def build(ctx):
         (x, y, z), (tx, ty, tz) = L_[r2.randrange(len(L_))]
         t_ = Vector((tx, ty, tz))
         v = (t_ * r2.uniform(0.004, 0.012) + Vector((r2.gauss(0, 0.0012), -r2.uniform(0.0, 0.004), r2.uniform(0.002, 0.008))))
-        big = r2.random() < 0.40
+        big = r2.random() < 0.24
         rr = r2.uniform(0.004, 0.010) if big else r2.uniform(0.0012, 0.004)
         # born just OFF the lip (radius + a few mm along the throw), never inside the liquid body
         p = tuple(Vector((x + r2.gauss(0, 0.004), y, z)) + t_ * (rr + 0.004) + Vector((0, -0.002, 0.003)))
         if big:
-            sh.append(dict(p=p, v=tuple(v), t0=f0, life=70, r=rr, fl=r2.uniform(0.15, 0.30), roll=r2.uniform(0, math.pi),
+            sh.append(dict(p=p, v=tuple(v), t0=f0, life=70, r=rr, fl=r2.uniform(*SHARD_FL), roll=r2.uniform(0, math.pi),
                            crest=True))
         else:
             sd.append(dict(p=p, v=tuple(v), t0=f0, life=80, r=rr, crest=True))
@@ -903,22 +1257,42 @@ def build(ctx):
         if not T_:
             continue
         x, y, z = T_[r2.randrange(len(T_))]
-        lig = r2.random() < 0.3
+        lig = r2.random() < 0.18
         rr = r2.uniform(0.0025, 0.006) if lig else r2.uniform(0.0010, 0.0035)
         v = Vector((r2.gauss(0.0015, 0.0015), r2.uniform(0.0, 0.005), r2.uniform(0.004, 0.011)))
         p = (x + r2.gauss(0, 0.003), y + r2.gauss(0, 0.004), z + rr + 0.003)
         if lig:
-            sh.append(dict(p=p, v=tuple(v), t0=f0, life=60, r=rr, fl=r2.uniform(0.2, 0.35), roll=r2.uniform(0, math.pi),
+            sh.append(dict(p=p, v=tuple(v), t0=f0, life=60, r=rr, fl=r2.uniform(*SHARD_FL), roll=r2.uniform(0, math.pi),
                            crest=True))
         else:
             sd.append(dict(p=p, v=tuple(v), t0=f0, life=60, r=rr, crest=True))
     # (6) the lip sheet the can rips open at the launch: flattened fragments thrown with the burst
-    for i in range(240):
+    for i in range(140):
         a_ = r2.uniform(0, 2 * math.pi); rr = abs(r2.gauss(0, 0.035))
         p = P_L + Vector((rr * math.cos(a_), -0.015, 0.01 + rr * math.sin(a_) * 0.6))
         d = Vector((r2.gauss(0.3, 0.5), -abs(r2.gauss(0.35, 0.3)), abs(r2.gauss(0.9, 0.4)))).normalized()
         sh.append(dict(p=tuple(p), v=tuple(d * r2.uniform(0.004, 0.022)), t0=LAUNCH_F + r2.uniform(-1.0, 2.5), life=120,
-                       r=r2.uniform(0.003, 0.008), fl=r2.uniform(0.15, 0.40), roll=r2.uniform(0, math.pi)))
+                       r=r2.uniform(0.003, 0.006), fl=r2.uniform(*SHARD_FL), roll=r2.uniform(0, math.pi)))
+    # (7) phase 4b touchdown: a broken crown torn out of the crater rim + droplets (own object: slow-mo gravity
+    # of the hop, 0.45x g, not the floaty spray constant), each dies when it falls back to the surface
+    crown = []
+    c0 = can_center(LAND_F); zs0 = wave.surf_z(LAND_F, *LAND_XY)
+    G_CR = G * dtau_ld * dtau_ld                                  # m / frame^2 (negative)
+    vh = Vector((V_TD.x, V_TD.y, 0.0))
+    for i in range(CROWN_N):
+        a_ = r2.uniform(0, 2 * math.pi)
+        out = Vector((math.cos(a_), math.sin(a_), 0.0))
+        lead = max(0.0, out.dot(vh.normalized())) if vh.length > 1e-6 else 0.0
+        rr = R + r2.uniform(0.004, 0.016)
+        sheet = r2.random() < 0.30
+        vz = r2.uniform(0.0025, 0.0065) * (0.7 + 0.6 * lead)     # crown 1-4 cm high, back in ~10-25 frames
+        v = out * r2.uniform(0.0015, 0.0055) * (0.7 + 0.8 * lead) + Vector((0, 0, vz)) + vh * 0.25
+        t0 = LAND_F + r2.uniform(-0.5, 3.0) + (0.0 if sheet else r2.uniform(0, 2.0))
+        life = max(3.0, 2.0 * vz / -G_CR)
+        p = Vector((c0.x, c0.y, zs0 + 0.003)) + out * rr
+        rad = r2.uniform(0.0025, 0.0055) if sheet else r2.uniform(0.0007, 0.0024)
+        crown.append(dict(p=tuple(p), v=tuple(v), t0=t0, life=life, r=rad,
+                          fl=(r2.uniform(0.6, 0.9) if sheet else 1.0), roll=r2.uniform(0, math.pi)))
     # drops that fall back INTO the wave die there (inside the dense body they rendered as dark specks)
     def inside_liquid(f, x, y, z):
         """Point-in-liquid test on the profile (vertical ray up: an odd number of surface crossings above
@@ -955,16 +1329,49 @@ def build(ctx):
 
     # keep the BREAK THROUGH claim zone calm (top-left, f1008-1120): drop anything that would cross it
     # (the new spray + the lip spindrift, whose emitters moved with the denser crest columns)
+    # round 2: nothing from the surf / crest drifts through the settled frames (a defocused crest fragment sat on
+    # the ring at f1150): every drop / fragment is dead by LAND_F + 8 (the touchdown crown is its own object)
+    for dl_ in (drops, sd, sh):
+        for d_ in dl_:
+            d_["life"] = min(d_.get("life", 999.0), LAND_F + 8 - d_["t0"])
+    drops = [d_ for d_ in drops if d_["life"] >= 3]
     n0 = len(sd) + len(sh) + len(drops)
     drops = [d for d in drops if not (d.get("calm") and crosses_calm(d))]
-    spray = s08.ballistic_drops("FX_S9_Spray", drops, jdrop, gravity=-0.00020, stretch=0.7, subdiv=2)
+    # round 2: no surf drop passes within NEAR_LENS of the riding camera (0.4 m from the can) before the launch: those
+    # rendered as big smeared white bokeh blisters in the lower right of f1030
+    cam_cache = {}
+
+    def near_lens(d, drag=0.0):
+        p0, v0, t0 = Vector(d["p"]), Vector(d["v"]), d["t0"]
+        f = t0
+        while f <= min(t0 + d.get("life", 999), LAUNCH_F + 4):
+            dt = f - t0
+            k = (1 - math.exp(-drag * dt)) / drag if drag > 0 else dt
+            p = p0 + v0 * k + Vector((0, 0, 0.5 * -0.00020 * dt * dt))
+            fi = int(round(f))
+            if fi not in cam_cache:
+                cam_cache[fi] = cam_loc(fi)
+            if (p - cam_cache[fi]).length < NEAR_LENS:
+                return True
+            f += 1.0
+        return False
+
+    nl0 = len(drops) + len(sd) + len(sh)
+    drops = [d for d in drops if not near_lens(d)]
+    sd = [d for d in sd if not near_lens(d)]
+    sh = [d for d in sh if not near_lens(d, 0.015)]
+    print("S9 near-lens surf drops removed: %d" % (nl0 - len(drops) - len(sd) - len(sh)))
+    spray = s08.ballistic_drops("FX_S9_Spray", drops, jdrop, gravity=-0.00020, stretch=SPRAY_STRETCH[0], subdiv=2)
     sd = [d for d in sd if d["life"] >= 3 and not crosses_calm(d)]                 # (life < 3: died in the liquid
     sh = [d for d in sh if d["life"] >= 3 and not crosses_calm(d, drag=0.015)]     #  at birth, never seen)
     print("S9 fix18 calm-zone + dead-at-birth rejects: %d" % (n0 - len(sd) - len(sh) - len(drops)))
-    spray_s = LS.shard_drops("FX_S9_SprayFine", sd, jdrop, gravity=-0.00020, stretch=0.9, max_stretch=4.0, subdiv=2)
-    shards = LS.shard_drops("FX_S9_Shards", sh, jdrop, gravity=-0.00020, stretch=1.6, max_stretch=5.0, subdiv=2,
-                            drag=0.015)
+    spray_s = LS.shard_drops("FX_S9_SprayFine", sd, jdrop, gravity=-0.00020, stretch=SPRAY_STRETCH[0],
+                             max_stretch=SPRAY_STRETCH[1], subdiv=2)
+    shards = LS.shard_drops("FX_S9_Shards", sh, jdrop, gravity=-0.00020, stretch=SPRAY_STRETCH[0],
+                            max_stretch=SPRAY_STRETCH[1], subdiv=2, drag=0.015)
     print("S9 fix18 drops %d shards %d" % (len(sd), len(sh)))
+    crown_o = LS.shard_drops("FX_S9_Crown", crown, jdrop, gravity=G_CR, stretch=0.45, max_stretch=2.0, subdiv=2)
+    print("S9 touchdown crown drops %d (gravity %.5f m/f^2)" % (len(crown), G_CR))
 
     def in_view(dl, f, drag=0.0):
         n = 0
@@ -1007,18 +1414,51 @@ def build(ctx):
         o.visible_camera = False
         return o
 
+    # round 2: the back rim sits directly behind the crest at lip height (it was high and wide at (-1.2, 2.0, 1.4):
+    # nothing reached the lip); the strip is placed per frame at the mirror angle of the face (below)
     big = [area("LGT_S9_SkyKey", (-1.4, -1.8, 2.6), (-0.3, -0.4, 0.3), 2.5, 70.0, (1.0, 0.93, 0.86)),
-           area("LGT_S9_BackRim", (-1.2, 2.0, 1.4), (0, -0.4, 0.4), 3.0, 140.0, (1.0, 0.62, 0.38)),
-           area("LGT_S9_Strip", (1.9, -0.2, 0.6), (-0.3, -0.4, 0.35), 2.2, 35.0, (1.0, 0.88, 0.78), size_y=0.12),
+           area("LGT_S9_BackRim", BACK_RIM["loc"], BACK_RIM["tgt"], BACK_RIM["size"], BACK_RIM["energy"],
+                BACK_RIM["color"]),
+           area("LGT_S9_Strip", (1.9, -0.2, 0.6), (-0.3, -0.4, 0.35), FACE_STRIP["len"], FACE_STRIP["energy"],
+                (1.0, 0.93, 0.86), size_y=FACE_STRIP["w"]),
            # fix 18: glossy-only keys (the big softboxes stay glossy-invisible): long THIN strips, whose
            # reflections are highlight lines that follow the curvature and break up on the chop (a 6 cm wide
            # key mirrored in the defocused face read as flat white chips)
-           area("LGT_S9_Glint", (-0.5, -1.9, 1.95), (0.0, -0.45, 0.3), 1.8, 50.0, (1.0, 0.95, 0.88), size_y=0.012),
-           # lip glint: sparkle on the torn lip around the can as it bursts out
-           area("LGT_S9_LipGlint", (-1.6, -0.7, 1.7), (-0.375, -0.34, 0.2), 1.2, 40.0, (1.0, 0.95, 0.88),
-                size_y=0.012)]
+           area("LGT_S9_Glint", (-0.5, -1.9, 1.95), (0.0, -0.45, 0.3), 1.8, 50.0, (1.0, 0.95, 0.88), size_y=0.012)]
+    # round 2: the lip glint (a 1.2 m panel mirrored in the torn-lip notch) was the rainbow-fringed "blister dome"
+    # left of the can at f1050-1056: removed
     big[3].visible_diffuse = False
-    big[4].visible_diffuse = False
+    big[2].visible_diffuse = False
+
+    # round 2 (critic: "no long sharp specular along the face, f1000-1046"): one hard strip softbox (4 m x 4 cm)
+    # kept at the mirror angle of the face as seen from the riding camera: a point on the face 8-12 cm above /
+    # beside the can, its normal from the profile; the strip lies along the crest (local X = world X), so its
+    # reflection is one long highlight line along the face that bends with the curl and breaks on the chop
+    def strip_pose(f):
+        fs = min(f, LAUNCH_F + 4.0)
+        c = can_center(fs); cm = cam_path(fs)
+        xs = c.x + FACE_STRIP["dx"]
+        zt = c.z + FACE_STRIP["dz"]
+        q0 = wave.face_q(fs, xs, zt)
+        dq = wave.face_q(fs, xs, zt + 0.01) - wave.face_q(fs, xs, zt - 0.01)
+        nq, nzz = 0.02, -dq                                                     # outward normal in (q, z)
+        ln = math.hypot(nq, nzz); nq, nzz = nq / ln, nzz / ln
+        n = Vector((0.0, -nq, nzz))
+        P = Vector((xs, wave.shift(fs) - q0, zt))
+        d = (P - cm).normalized()
+        r = (d - 2 * d.dot(n) * n).normalized()
+        L = P + r * FACE_STRIP["dist"]
+        zax = (L - P).normalized()
+        xax = Vector((1.0, 0.0, 0.0)) - zax * zax.x; xax.normalize()
+        yax = zax.cross(xax)
+        M = Matrix((xax, yax, zax)).transposed().to_4x4(); M.translation = L
+        return M
+
+    st_o = big[2]
+    for f_ in range(s, e + 1):
+        M = strip_pose(f_)
+        st_o.location = M.translation; st_o.rotation_euler = M.to_euler("XYZ")
+        st_o.keyframe_insert("location", frame=f_); st_o.keyframe_insert("rotation_euler", frame=f_)
 
     # light linking: the studio rig (follows the can) lights only the can -> no softbox reflections
     # floating on the open sea; the big wave lights light only the liquid -> the can keeps its look
@@ -1033,7 +1473,7 @@ def build(ctx):
         if o.type in ("MESH", "CURVE"):
             can_coll.objects.link(o)
     liq_coll = bpy.data.collections.new("LL_S9_Liquid")
-    for o in (wo, spray, tail, spray_s, shards, film):
+    for o in (wo, spray, tail, spray_s, shards, film, crown_o):
         liq_coll.objects.link(o)
     can_coll.objects.link(film)              # the film sits on the can: lit by both rigs
     for l in ctx.lights:
@@ -1045,30 +1485,90 @@ def build(ctx):
     # glint keys are flagged off where their only reflection in frame is a defocused smooth patch of the
     # trough (f1012-1040: white chips right of the can) or where they only make a patch on the lip above
     # the can (lip glint before the launch); fades of 4-8 frames under a moving camera
-    glint_keys = {"LGT_S9_Glint": [(s, 1.0), (1008, 1.0), (1014, 0.0), (1036, 0.0), (1044, 1.0)],
-                  "LGT_S9_LipGlint": [(s, 0.0), (1046, 0.0), (1050, 1.0), (1068, 1.0), (1080, 0.0)]}
+    # phase 4b: the long glint strip stays on through the surf (with the closer camera and the mm capillary bump its
+    # reflection is a broken highlight line along the face, the old defocused white chip is gone)
+    glint_keys = {"LGT_S9_Glint": [(s, 1.0)]}
     for l in big:                            # wave lights only while the wave is in frame
         l.visible_transmission = False
     # phase 4 item 23: a dim twin of the peach-orange back rim reaches the camera THROUGH the liquid (refraction
     # rays only), so the thin lip / spray / tail glow backlit amber; the full-power rim seen through the face
     # blew it out to pink-white under the PBR-Neutral view (tested), so the twin carries P4_S9["backrim_tr"]
     br = big[1]
-    tw = area("LGT_P4_S9_BackTr", tuple(br.location), (0, -0.4, 0.4), 3.0, br.data.energy * P4_S9["backrim_tr"],
-              tuple(br.data.color))
+    tw = area("LGT_P4_S9_BackTr", tuple(br.location), BACK_RIM["tgt"], BACK_RIM["size"],
+              br.data.energy * P4_S9["backrim_tr"], tuple(br.data.color))
     for attr in ("visible_diffuse", "visible_glossy", "visible_volume_scatter"):
         setattr(tw, attr, False)
     thin = bpy.data.collections.new("LL_S9_ThinLiquid")     # round 2: spray / tail / fine spray / shards only
-    for o in (spray, tail, spray_s, shards):                 # (the thick wave body stays deep orange)
+    for o in (spray, tail, spray_s, shards, crown_o):        # (the thick wave body stays deep orange)
         thin.objects.link(o)
     tw.light_linking.receiver_collection = thin
     big.append(tw)
+    # round 2: a small hard key (glossy only, thin liquid only): every drop / bead / tail gets one sharp catch-light
+    sp_ = area("LGT_P4b_S9_DropSpec", DROP_SPEC["loc"], DROP_SPEC["tgt"], DROP_SPEC["size"], DROP_SPEC["energy"],
+               (1.0, 0.96, 0.90))
+    for attr in ("visible_diffuse", "visible_transmission", "visible_volume_scatter"):
+        setattr(sp_, attr, False)
+    sp_.light_linking.receiver_collection = thin
+    big.append(sp_)
     for l in big:
         e0 = l.data.energy
         keys = [(f, e0 * v) for f, v in glint_keys.get(l.name, [(s, 1.0)])]
-        keys += [(1095, keys[-1][1] if l.name != "LGT_S9_Glint" else e0), (1118, 0.0)]
+        # phase 4b: no lights-off at f1095-1118 any more (the camera stays on the drink: the can floats in it)
         for f, v in keys:
             l.data.energy = v; l.data.keyframe_insert("energy", frame=f)
     # phase 4 round 2 (item 23 caustics, gobo fallback): light bounced off the rippling settled sea dances on the
     # can's lower body once it hangs above the calm sea (MNEE / shadow-ray nets: nothing readable at 24 mm)
-    gb = s06.p4_caustic_gobo(ctx, None, [(s, 0.0), (1095, 1.0)], name="LGT_P4_S9_SeaCaustic", **P4_S9["gobo"])
+    gb = s06.p4_caustic_gobo(ctx, None, [(s, 0.0), (LAND_F - 6, 1.0)], name="LGT_P4_S9_SeaCaustic", **P4_S9["gobo"])
     gb.light_linking.receiver_collection = can_coll
+    # phase 4b (critic: "no caustics during the surf"): the key light refracted through the lip / crest above-left
+    # of the riding can lands on its body as a moving amber caustic net (rig space, gobo fallback), surf only
+    gs = s06.p4_caustic_gobo(ctx, None, [(s, 1.0), (LAUNCH_F + 3, 0.0)], name="LGT_P4b_S9_SurfCaustic",
+                             **P4_S9["surf_gobo"])
+    gs.light_linking.receiver_collection = can_coll
+    # round 2 (critic: "no caustic pattern on the set"): the sun's light bounced off the rippling sea plays on the
+    # lower ring as a slow amber net. World-space spot low over the sea in front of the ring; the ring is placed
+    # by the background module from the f1150 camera (screen (0.73, 0.5), 18 m out, centre z 2.4): same solve here
+    if RING_GOBO["energy"] > 0:
+        c_r = cam_loc(1150.0); fw_r = (aim_loc(1150.0) - c_r).normalized()
+        rt_r = fw_r.cross(Vector((0, 0, 1))).normalized()
+        ray_r = fw_r + rt_r * ((0.73 - 0.5) * 2 * tan_h)
+        h_r = Vector((ray_r.x, ray_r.y, 0.0)).normalized()
+        ctr = Vector((c_r.x + h_r.x * 18.0, c_r.y + h_r.y * 18.0, 2.4))
+        g_loc = ctr - h_r * RING_GOBO["back"] + Vector((0, 0, RING_GOBO["z"] - ctr.z))
+        g_tgt = ctr - h_r * 0.4 + Vector((0, 0, RING_GOBO["aim_z"] - ctr.z))
+        gr = s06.p4_caustic_gobo(ctx, None, [(s, 0.0), (RING_GOBO["on"], 1.0)], name="LGT_P4b_S9_RingCaustic",
+                                 loc=(0, 0, 0), tgt=(0, 0, -1), energy=RING_GOBO["energy"], color=RING_GOBO["color"],
+                                 cone_deg=RING_GOBO["cone"], scale=RING_GOBO["scale"], lo=RING_GOBO["lo"],
+                                 hi=RING_GOBO["hi"], width=0.08, rate=RING_GOBO["rate"], glossy=False,
+                                 blend=RING_GOBO["blend"])
+        gr.parent = None
+        if gr in ctx.lights:
+            ctx.lights.remove(gr)
+        gr.location = g_loc
+        gr.rotation_euler = (g_tgt - g_loc).to_track_quat("-Z", "Y").to_euler()
+        print("S9 ring caustic gobo at", tuple(round(v, 2) for v in g_loc), "ring centre", tuple(round(v, 2) for v in ctr))
+
+    # ---------------------------------------------------------- phase 4b: liquid-only studio sources
+    # (b) the studio's big soft back panel mirrored in the settled sea around the floating can (glossy only):
+    #     the surface reads as liquid (sheen, broken by the ripple rings, the can's reflection in it), not paint
+    c50 = cam_path(1150); d50 = can_center(1150) - c50; d50.z = 0.0; d50.normalize()
+    pan = area("LGT_P4b_S9_SeaPanel", tuple(c50 + d50 * P4B["pan_dist"] + Vector((0, 0, P4B["pan_z"]))),
+               tuple(c50 + d50 * P4B["pan_hit"] - Vector((0, 0, c50.z))), P4B["pan_w"], P4B["pan_e"],
+               P4B["pan_col"], size_y=P4B["pan_h"])
+    for attr in ("visible_diffuse", "visible_transmission", "visible_volume_scatter"):
+        setattr(pan, attr, False)
+    pan.light_linking.receiver_collection = liq_coll
+    # (c) a light table under the drink: the studio trick for a "sea" of drink (a shallow tray over a lit floor).
+    #     An emitting plane under the surface (radial falloff, no edges) seen ONLY through the liquid
+    #     (transmission rays; no light sampling): the colour comes from the path length through the drink, so the
+    #     calm sea glows saturated orange, thin sheets amber, the thick wave body deep orange. Replaces most of
+    #     the flat inner-glow emission (the "orange jelly" cue: the same glow everywhere, whatever the depth)
+    und = under_glow(P4B["under_c"], P4B["under_z"], P4B["under_r"], P4B["under_e"], P4B["under_col"])
+    if BACK_GLOW["e"] > 0:
+        bg_ = back_glow(BACK_GLOW["c"], BACK_GLOW["size"], BACK_GLOW["e"], BACK_GLOW["col"])
+    if P4B["key_glossy"]:
+        big[0].visible_glossy = True         # the big key softbox mirrored on the wave face (wet, broken highlight)
+    for l_, ks_ in ((pan, [(s, 0.0), (LAUNCH_F + 20, 0.0), (LAND_F - 10, 1.0)]),):
+        e0 = l_.data.energy
+        for f_, v_ in ks_:
+            l_.data.energy = e0 * v_; l_.data.keyframe_insert("energy", frame=f_)

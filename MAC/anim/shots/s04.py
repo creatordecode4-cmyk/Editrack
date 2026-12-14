@@ -84,14 +84,18 @@ def charge_label(sweeps, base_keys, gain=1.0, color=(1.0, 0.36, 0.11)):
     return m
 
 
-def add_bloom(sc, threshold=1.6, strength=0.9, size=0.55, saturation=1.0, keys=None):
+def add_bloom(sc, threshold=1.6, strength=0.9, size=0.55, saturation=1.0, keys=None, source=None):
     """Compositor bloom so emissive streaks / flashes read as glow (scene-linear, before the view
-    transform). keys: [(frame, strength)] to animate. Blender 5.x compositor node-group API."""
+    transform). keys: [(frame, strength)] to animate. Blender 5.x compositor node-group API.
+    source="emission" (phase 4b): the bloom is computed from the Emission pass only (the charged print) and only
+    its glow is added to the image, so specular highlights (rim, seam) never bloom into a halo round the can."""
     ng = bpy.data.node_groups.new("COMP_Bloom", "CompositorNodeTree")
     ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     rl = ng.nodes.new("CompositorNodeRLayers")
     gl = ng.nodes.new("CompositorNodeGlare")
     out = ng.nodes.new("NodeGroupOutput")
+    if source == "emission":
+        bpy.context.view_layer.use_pass_emit = True
     try:
         gl.inputs["Type"].default_value = "Bloom"
     except Exception:
@@ -104,8 +108,18 @@ def add_bloom(sc, threshold=1.6, strength=0.9, size=0.55, saturation=1.0, keys=N
         for f, v in keys:
             gl.inputs["Strength"].default_value = v
             gl.inputs["Strength"].keyframe_insert("default_value", frame=f)
-    ng.links.new(rl.outputs["Image"], gl.inputs["Image"])
-    ng.links.new(gl.outputs["Image"], out.inputs[0])
+    if source == "emission":
+        ng.links.new(rl.outputs["Emission"], gl.inputs["Image"])
+        mx = ng.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "ADD"
+        ins = {i.identifier: i for i in mx.inputs}
+        res = {o.identifier: o for o in mx.outputs}["Result_Color"]
+        ins["Factor_Float"].default_value = 1.0
+        ng.links.new(rl.outputs["Image"], ins["A_Color"])
+        ng.links.new(gl.outputs["Glare"], ins["B_Color"])
+        ng.links.new(res, out.inputs[0])
+    else:
+        ng.links.new(rl.outputs["Image"], gl.inputs["Image"])
+        ng.links.new(gl.outputs["Image"], out.inputs[0])
     sc.compositing_node_group = ng
     sc.render.use_compositing = True
     sc.render.compositor_device = "CPU"          # no GPU/EGL here: the GPU compositor crashes
@@ -154,8 +168,16 @@ def floor_beads(ctx, n=26, seed=9, rmin=0.0035, rmax=0.016, name="FX_S4_FloorBea
 
 TAB_OPEN = 1.15             # = shots.s03.TAB_OPEN (end pose of shot 3)
 P4_S4 = dict(key=dict(dist=0.62, side=0.85, front=0.55, up=0.40, size=(0.55, 0.70), gain=2.5),
-             rims=dict(dist=0.42, spread=0.75, up=0.35, gain=1.0),
+             rims=dict(dist=0.42, spread=0.55, up=0.10, gain=1.0),     # 4b: spread 0.75 -> 0.55, up 0.35 -> 0.10
              strip=dict(dist=0.34, side=0.9, front=0.35, gain=3.0))
+# phase 4b (peach rim): the two 10 x 50 cm rim strips outlined the whole silhouette evenly and their diffuse share
+# lit the frost / ink edges into a soft peach glow that the bloom then spread into a halo (f355). One small hard
+# specular rim behind camera-right instead (s01.p4b_rim), and the bloom only catches the charged cone lines.
+# r2: 2.5 x 14 cm at 16x (was 3.5 x 26 cm at 12x: still an even full-height band at f335): a short hot source whose
+# mirror image is brightest near the shoulder and breaks up down the curve
+P4B_S4 = dict(rim=dict(keep="LGT_Rim_Orange_R", off="LGT_Rim_Orange_L", shape="RECTANGLE", size=(0.025, 0.14),
+                       radiance=16.0),
+              bloom=dict(threshold=18.0, strength=0.8, size=0.5, source="emission"))   # was 1.0 / 0.6 on the whole image
 
 
 def lid_exclude(x, y):
@@ -165,10 +187,12 @@ def lid_exclude(x, y):
     return abs(x) < 0.0085 and -0.0205 < y < -0.001
 
 
-def cold_can(ctx, density):
-    """The same cold, sweating can as shots 1-3 (frost melted back to the edges in shot 2)."""
+def cold_can(ctx, density, trails=10):
+    """The same cold, sweating can as shots 1-3 (frost melted back to the edges in shot 2).
+    trails: wet run-off trails above big drops (phase 4b: shot 7 passes 0, the 100 mm close-up read them as
+    dark vertical grime streaks over the logo)."""
     s01.world_transmission_taupe()
-    s01.add_condensation(ctx, seed=11, density=density, trails=10, lid_exclude=lid_exclude)
+    s01.add_condensation(ctx, seed=11, density=density, trails=trails, lid_exclude=lid_exclude)
     s01.add_frost_shell(ctx, clear_keys=[(0, 1.35)], haze=0.08)
 
 
@@ -214,7 +238,7 @@ def build(ctx):
         base_keys=[(s, 0.0), (314, 0.0), (334, 0.5), (348, 1.0), (352, 3.0), (e - 1, 12.0)],
         gain=12.0,
     )
-    add_bloom(sc, threshold=18.0, strength=1.0, size=0.6)
+    add_bloom(sc, **P4B_S4["bloom"])                 # 4b: only the charged cone lines bloom (no halo on the edges)
     # keep the charge ramp linear-ish between sweeps
     m = bpy.data.materials["MAT_Label_Print"]
     if m.node_tree.animation_data and m.node_tree.animation_data.action:
@@ -289,4 +313,5 @@ def build(ctx):
     c_ref = face * d1 + Vector((0.0, 0.0, 0.10)); t_ref = Vector((0.0, 0.0, 0.08))
     s01.p4_key(c_ref, t_ref, **P4_S4["key"])
     s01.p4_rims(c_ref, t_ref, **P4_S4["rims"])
+    s01.p4b_rim(**P4B_S4["rim"])                   # phase 4b: one small hard specular rim (camera-right)
     s01.p4_strip(c_ref, t_ref, off=("LGT_Strip_L",), **P4_S4["strip"])

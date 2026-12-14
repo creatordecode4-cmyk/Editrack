@@ -427,8 +427,47 @@ def _cone_shell(name, apex_z, half_angle_deg, zp_max=0.165, segs=96, rings=18):
 # ---------------------------------------------------------------- droplets
 G_EFF = 0.00045          # gravity in the shot's stylised sim clock (m / sim-frame^2), as Phase 2
 P4_S5 = dict(key=dict(dist=0.62, side=0.85, front=0.55, up=0.40, size=(0.55, 0.70), gain=2.5),
-             rims=dict(dist=0.42, spread=0.75, up=0.35, gain=1.0),
-             strip=dict(dist=0.34, side=0.9, front=0.35, gain=3.0))
+             rims=dict(dist=0.42, spread=0.55, up=0.10, gain=1.0),     # 4b: spread 0.75 -> 0.55, up 0.35 -> 0.10
+             # 4b: was side 0.9 front 0.35 gain 3 (broad pale sheen); r1 side 1.0 front 0.1 put the mirror image at the
+             # grazing edge (soft lighter column only); r2: side 0.9 front 0.3, 4 cm wide -> one crisp line on the face
+             strip=dict(dist=0.34, side=0.9, front=0.3, width=0.04, gain=4.5))
+# phase 4b: f380-458 read pale / low-contrast (render tests: the big key's reflection filled the whole can; at 0.3x
+# the metal shows its grey reflected tones). The key keeps lighting the set / floor / vapour as before, the can
+# (body, tab, beads, frost) gets a 0.45x share of it (light-linked twin on the same keyed transform).
+P4B_S5 = dict(rim=dict(keep="LGT_Rim_Orange_R", off="LGT_Rim_Orange_L", shape="RECTANGLE", size=(0.035, 0.26),
+                       radiance=16.0),          # r2: 12 -> 16, the edge faded out after f400
+              can_key=0.45,
+              # r2 (f360-366): the shake / roll / lens punch started inside f360's shutter (linear from the f360 key),
+              # so the last frame before the boom was smeared; rest keys at BOOM - 0.3 hold the frame still until the
+              # hit. Slow-motion hang: a shorter shutter (high-speed camera), back to 180 deg by f380.
+              rest_at=BOOM - 0.3,
+              shutter=[(BOOM, 0.5), (BOOM + 1, 0.25), (BOOM + 8, 0.25), (BOOM + 19, 0.5)])
+
+
+def p4b_can_key(ctx):
+    key = bpy.data.objects.get("LGT_Key_Softbox")
+    if key is None:
+        return None
+    can = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(
+        ("CAN_", "FX_Condensation", "FX_FrostShell", "FX_Opening"))]
+    rc = key.light_linking.receiver_collection
+    if rc is None:
+        rc = bpy.data.collections.new("S5_KeyNoCan"); key.light_linking.receiver_collection = rc
+    for o in can:
+        if rc.objects.get(o.name) is None:
+            rc.objects.link(o)
+        rc.collection_objects[list(rc.objects).index(o)].light_linking.link_state = "EXCLUDE"
+    d2 = key.data.copy(); d2.energy = key.data.energy * P4B_S5["can_key"]
+    tw = bpy.data.objects.new("LGT_Key_Softbox_Can", d2); ctx.sc.collection.objects.link(tw)
+    tw.visible_camera = False
+    c = tw.constraints.new("COPY_TRANSFORMS"); c.target = key
+    cc = bpy.data.collections.new("S5_KeyCanOnly")
+    for o in can:
+        cc.objects.link(o)
+    tw.light_linking.receiver_collection = cc
+    return tw
+
+
 FX_KEY_W = 18.0          # FX key (light-linked to the vapour / shock / drops only), W
 DROP_GLINT_W = 300.0     # drop catch light (light-linked to the droplets only), W
 
@@ -588,9 +627,10 @@ def build(ctx):
     # continuity with shot 4: same opened, sweating can; cone lines white-hot at f360
     s04.cold_can(ctx, density=0.6)                 # (part of it was shaken off by the boom)
     s04.open_can(ctx)
-    s04.charge_label(sweeps=[], base_keys=[(s, 12.0), (BOOM, 30.0), (BOOM + 1, 4.0), (BOOM + 2, 1.2), (BOOM + 10, 0.3), (BOOM + 20, 0.0)],
+    # r2: boom peak 30 -> 18 and the f362 tail 4 -> 1.5: the charged print bloomed into a peach halo over the can
+    s04.charge_label(sweeps=[], base_keys=[(s, 12.0), (BOOM, 18.0), (BOOM + 1, 1.5), (BOOM + 2, 0.8), (BOOM + 10, 0.3), (BOOM + 20, 0.0)],
                      gain=12.0)
-    s04.add_bloom(sc, threshold=18.0, strength=1.0, size=0.6)
+    s04.add_bloom(sc, **s04.P4B_S4["bloom"])      # 4b: only the white-hot cone lines bloom, no halo round the can
 
     # ---- the can: launch on the shared clock, slight spin + tilt building into shot 6's spiral
     can = ctx.can
@@ -611,15 +651,17 @@ def build(ctx):
     c_ref = Vector((0.0, -0.55, 0.10)); t_ref = Vector((0.0, 0.0, 0.07))
     s01.p4_key(c_ref, t_ref, **P4_S5["key"])
     s01.p4_rims(c_ref, t_ref, **P4_S5["rims"])
+    s01.p4b_rim(**P4B_S5["rim"])                   # phase 4b: one small hard specular rim (camera-right)
     s01.p4_strip(c_ref, t_ref, off=("LGT_Strip_L",), **P4_S5["strip"])
     lib.lights_follow(ctx)
+    p4b_can_key(ctx)                               # phase 4b: darker reflected tones on the metal (can-only key share)
 
     # ---- boom flash (bloom does the rest): one frame of light, decaying over three
     fd = bpy.data.lights.new("LGT_S5_Flash", "POINT"); fd.color = (1.0, 0.78, 0.60); fd.shadow_soft_size = 0.05
     fl = bpy.data.objects.new("LGT_S5_Flash", fd); sc.collection.objects.link(fl)
     fl.visible_camera = False; fl.visible_glossy = False; fl.visible_transmission = False   # light, not a glowing ball
     fl.location = (0.0, -0.03, 0.03)
-    for f, w in [(s, 0.0), (BOOM, 14.0), (BOOM + 1, 2.5), (BOOM + 3, 0.3), (BOOM + 6, 0.0)]:
+    for f, w in [(s, 0.0), (BOOM, 14.0), (BOOM + 1, 1.2), (BOOM + 3, 0.3), (BOOM + 6, 0.0)]:   # r2: f362 2.5 -> 1.2 W
         fd.energy = w; fd.keyframe_insert("energy", frame=f)
 
     # ---- FX key: a big soft source from upper front-left, light-linked to the vapour / rings / drops
@@ -772,6 +814,7 @@ def build(ctx):
     punch = {BOOM: 33.6, BOOM + 1: 34.4, BOOM + 2: 34.85}             # lens (mm): the hit pushes the frame
 
     hold = 458                                   # camera crane stops following here
+    base = {}
     for f in range(s, e):
         h = can_height(tau[min(f, hold)])
         hf = h if f <= hold else h + 0.10 * (1 - math.exp(-(f - hold) / 7.0))
@@ -785,23 +828,33 @@ def build(ctx):
             k = _sstep(hold, 474, f) * 0.80
             target = can_height(tau[f]) + lib.CAN_H * 0.3
             aim.location.z += (target - aim.location.z) * k
+        base[f] = (cam.location.copy(), aim.location.copy())
         if f in shake:
             cdx, cdz, adx, adz = shake[f]
             cam.location += Vector((cdx, 0.0, cdz)); aim.location += Vector((adx, 0.0, adz))
         cam.keyframe_insert("location", frame=f); aim.keyframe_insert("location", frame=f)
+    fr = P4B_S5["rest_at"]; k = fr - (BOOM - 1)          # r2: un-shaken path until just before the hit
+    for o, i in ((cam, 0), (aim, 1)):
+        o.location = base[BOOM - 1][i].lerp(base[BOOM][i], k)
+        o.keyframe_insert("location", frame=fr)
     lib.set_interp(cam, "LINEAR"); lib.set_interp(aim, "LINEAR")
     # roll: an empty's Z rotation multiplied AFTER the track-to result (camera-space roll)
     rl = bpy.data.objects.new("CAM_S5_Roll", None); sc.collection.objects.link(rl)
-    for f in (s, BOOM - 1, BOOM, BOOM + 1, BOOM + 2, BOOM + 3, e - 1):
+    for f in (s, BOOM - 1, P4B_S5["rest_at"], BOOM, BOOM + 1, BOOM + 2, BOOM + 3, e - 1):
         rl.rotation_euler = (0.0, 0.0, math.radians(roll.get(f, 0.0)))
         rl.keyframe_insert("rotation_euler", frame=f)
     lib.set_interp(rl, "LINEAR")
     cr = cam.constraints.new("COPY_ROTATION"); cr.target = rl
     cr.mix_mode = "AFTER"; cr.owner_space = "WORLD"; cr.target_space = "WORLD"     # = roll about the view axis
-    for f in (s, BOOM - 1, BOOM, BOOM + 1, BOOM + 2, BOOM + 3, e - 1):
+    for f in (s, BOOM - 1, P4B_S5["rest_at"], BOOM, BOOM + 1, BOOM + 2, BOOM + 3, e - 1):
         cam.data.lens = punch.get(f, 35.0)
         cam.data.keyframe_insert("lens", frame=f)
     lib.set_interp(cam.data, "LINEAR")
+    # r2: shutter keyed on the scene (lib.setup_render's static 0.5 is overridden by the fcurve on frame change)
+    for f, v in P4B_S5["shutter"]:
+        sc.render.motion_blur_shutter = v
+        sc.keyframe_insert('render.motion_blur_shutter', frame=f)
+    lib.set_interp(sc, "LINEAR", path="render.motion_blur_shutter")
     # focus follows the can (not the aim) so the can stays sharp while the frame leads it
     # phase 4 (item 24): on the can's FRONT (label) face, not its axis 26.5 mm behind it (at f/4 and ~0.5 m the
     # axis focus put the print right at the edge of the depth of field)
@@ -811,6 +864,10 @@ def build(ctx):
     # Keyed in the rig's local space (= offset from the can origin): same distance / energy every frame.
     key = bpy.data.objects.get("LGT_Key_Softbox")
     kp = P4_S5["key"]; k_t = Vector((0.0, 0.0, 0.07))
+    # phase 4b: the strip and the kept rim ride with the arc as well (world-fixed, the strip line slid off the
+    # visible face and the rim swung round to the side through f380-458): same camera-relative place every frame
+    strip = bpy.data.objects.get("LGT_Strip_R"); sp = P4_S5["strip"]
+    rim = bpy.data.objects.get(P4B_S5["rim"]["keep"]); rp = P4_S5["rims"]
     for f in range(s, e):
         sc.frame_set(f)
         c = can.matrix_world @ Vector((0.0, 0.0, lib.CAN_H / 2))
@@ -823,7 +880,18 @@ def build(ctx):
             v = (-right * kp["side"] - fwd * kp["front"] + upv * kp["up"]).normalized()
             s01.aim_light(key, k_t + v * kp["dist"], k_t)
             key.keyframe_insert("location", frame=f); key.keyframe_insert("rotation_euler", frame=f)
+            if strip is not None:
+                vs = (right * sp["side"] - fwd * sp["front"]).normalized()
+                strip.location = k_t + vs * sp["dist"]
+                look = k_t - strip.location; look.z = 0.0
+                strip.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
+                strip.keyframe_insert("location", frame=f); strip.keyframe_insert("rotation_euler", frame=f)
+            if rim is not None:
+                vr = (fwd + right * rp["spread"] + upv * rp["up"]).normalized()
+                s01.aim_light(rim, k_t + vr * rp["dist"], k_t)
+                rim.keyframe_insert("location", frame=f); rim.keyframe_insert("rotation_euler", frame=f)
     lib.set_interp(foc, "LINEAR")
-    if key is not None:
-        lib.set_interp(key, "LINEAR")
+    for o in (key, strip, rim):
+        if o is not None:
+            lib.set_interp(o, "LINEAR")
     cam.data.dof.focus_object = foc

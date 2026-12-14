@@ -197,6 +197,44 @@ def p4_strip(cam_loc, tgt, dist=0.34, side=0.9, front=0.35, length=1.1, width=0.
     return o
 
 
+def p4b_rim(keep="LGT_Rim_Orange_R", off="LGT_Rim_Orange_L", shape="DISK", size=(0.07, 0.07), radiance=2.0,
+            other=0.0):
+    """Phase 4b (peach rim): turn the even, sticker-like peach outline into a real rim light. Call AFTER the shot
+    has placed the two rims (p4_rims / s06.p4_rig / s10.p4_rig: their positions are kept).
+
+      * ONE rim (`keep`, behind the can on one side); the other (`off`) is scaled by `other` (0 = switched off),
+        so the edge sits on one side instead of outlining the whole silhouette
+      * a small, hard source (disk ~7 cm instead of a 10 x 50 cm strip): on the cylinder it is seen as a thin
+        specular streak that is brightest where the wall turns toward the light and fades up / down the edge
+        (a tall strip mirrored as an even full-height line)
+      * specular only (visible_diffuse off): no soft peach wash on the diffuse ink / frost / mist, which read as
+        a glow halo; the label print (dielectric ink) and the beads break the line, as on a real can
+      * radiance (W / m^2 of emitter, per W the shot gave the old strip) x `radiance`: the streak is a little
+        hotter than the old outline, the total power far lower.
+    Returns the kept light (or None)."""
+    o = bpy.data.objects.get(keep)
+    if o is not None and o.data.type == "AREA":
+        def area(d):
+            k = 1.0 if d.shape in ("RECTANGLE", "SQUARE") else math.pi / 4
+            return k * d.size * (d.size_y if d.shape in ("RECTANGLE", "ELLIPSE") else d.size)
+        a0 = max(1e-6, area(o.data))
+        o.data.shape = shape
+        o.data.size = size[0]
+        if shape in ("RECTANGLE", "ELLIPSE"):
+            o.data.size_y = size[1]
+        a1 = area(o.data)
+        o.data.energy *= radiance * a1 / a0
+        o.visible_diffuse = False
+        o.visible_volume_scatter = False
+    ol = bpy.data.objects.get(off) if off else None
+    if ol is not None:
+        ol.data.energy *= other
+        if other <= 0.0:
+            ol.hide_render = True
+        ol.visible_diffuse = False
+    return o
+
+
 # ---------------------------------------------------------------- materials
 def mat_water_drop(name="MAT_S1_Water"):
     m = lib.mat_water(name)

@@ -233,6 +233,62 @@ def build(ctx):
     for lo in (mb, key):
         lo.light_linking.receiver_collection = fcol
         lo.visible_glossy = False
+    p4b_neutral_lid()
+
+
+# phase 4b (lid colour only, mist untouched): shot 1 reads the lid as neutral aluminium, shot 3 still washed it
+# peach / pink. Render tests (f225 / f270): the wash is the two peach rims (mirrored by the flat lid at this
+# 17 deg angle) plus the amber and warm back glints. Those three lights now skip the can, lid, tab, rivet, flap,
+# beads and frost (EXCLUDE entries added to the per-light receiver sets that already exclude the fog cards; the
+# rims are can-only, so they are simply off). Nothing else changes: the fog cards, their materials, their two
+# lights and their light linking, the timing, POP_F and the camera are as locked (A2); the floor / set keep
+# every light. The lid then shows the neutral key / top / strip, like shot 1, and the tab its own anodised peach.
+P4B_LID_OFF = ("LGT_S3_Back", "LGT_S3_BackAmber")
+# r2 (lid panel near-clipped at f250-270): per-light test at f270 (crop 220-760 x 180-460, 960 px): the panel's
+# clipped pixels are the key softbox's mirror image (3.3 % clipped with it, 0.25 % without). The key keeps lighting
+# everything else as before; the can / lid / tab get a can-only twin at this fraction of it
+P4B_LID_KEY = 0.7
+
+
+def p4b_neutral_lid():
+    can = [o for o in bpy.data.objects if o.name.startswith(("CAN_", "FX_S3_TabFlex", "FX_S3_Flap",
+                                                                "FX_Condensation", "FX_FrostShell")) and o.type != "EMPTY"]
+    for nm in ("LGT_Rim_Orange_L", "LGT_Rim_Orange_R"):
+        lo = bpy.data.objects.get(nm)
+        if lo is not None:                       # can-only receivers (LL_Can_Only): off = off the can only
+            lo.data.energy = 0.0
+    for nm in P4B_LID_OFF:
+        lo = bpy.data.objects.get(nm)
+        if lo is None:
+            continue
+        rc = lo.light_linking.receiver_collection
+        if rc is None:
+            rc = bpy.data.collections.new("S3_NoCan_" + nm)
+            lo.light_linking.receiver_collection = rc
+        for o in can:
+            if rc.objects.get(o.name) is None:
+                rc.objects.link(o)
+            rc.collection_objects[list(rc.objects).index(o)].light_linking.link_state = "EXCLUDE"
+    key = bpy.data.objects.get("LGT_Key_Softbox")
+    if key is not None and key.light_linking.receiver_collection is not None:
+        rc = key.light_linking.receiver_collection
+        for o in can:
+            if rc.objects.get(o.name) is None:
+                rc.objects.link(o)
+            rc.collection_objects[list(rc.objects).index(o)].light_linking.link_state = "EXCLUDE"
+        d2 = key.data.copy()
+        if d2.animation_data:
+            d2.animation_data_clear()
+        d2.energy = key.data.energy * P4B_LID_KEY
+        tw = bpy.data.objects.new("LGT_Key_Softbox_Can", d2); bpy.context.scene.collection.objects.link(tw)
+        for a in ("visible_camera", "visible_diffuse", "visible_glossy", "visible_transmission",
+                  "visible_volume_scatter"):
+            setattr(tw, a, getattr(key, a))
+        c = tw.constraints.new("COPY_TRANSFORMS"); c.target = key
+        cc = bpy.data.collections.new("S3_KeyCanOnly")
+        for o in can:
+            cc.objects.link(o)
+        tw.light_linking.receiver_collection = cc
 
 
 # stream (rooted column) birth offsets after POP_F: phase 2 started it at +5; +0/+1/+3 root the jet in the opening
