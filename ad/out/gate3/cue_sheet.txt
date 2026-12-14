@@ -1,0 +1,75 @@
+PULSE cue sheet (frame, time, Mixkit id, title, used for)
+f000   0.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f002   0.07s   2574  Software interface start                 light bars switch on
+f030   1.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f042   1.40s    164  Fast sweeping transition                 /cam-pullback-open
+f060   2.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f090   3.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f091   3.03s   3115  Fast transitions swoosh                  pulse-kick sweeps (one type per camera swing)
+f099   3.30s   3005  Explainer video pops whoosh light pop    pop as the camera lands on the new angle
+f102   3.40s   3120  Technology transition slide              light sweep across the touchpad (macro shot)
+f135   4.50s    490  Human single heart beat                  soft heartbeat on every pulse
+f136   4.53s    175  Short transition sweep                   pulse-kick sweeps (one type per camera swing)
+f144   4.80s   2356  Dry pop up notification alert            pop as the camera lands on the new angle
+f180   6.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f181   6.03s    168  Fast air sweep transition                pulse-kick sweeps (one type per camera swing)
+f185   6.17s   2580  Light button                             trigger press
+f186   6.20s   2299  Short bass hit                           haptic thud under each trigger press
+f189   6.30s   2568  Cool interface click tone                second trigger (L2)
+f240   8.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f240   8.00s    498  Deep heartbeat impact                    deep beat on the big moments (colour wave, red set, console, shockwave)
+f240   8.00s   1465  Vacuum swoosh transition                 vacuum pull-in before the colour wave; before the fly-through
+f241   8.03s   2364  Hard pop click                           pop as the colour wave starts; as the red controller lands
+f250   8.33s   2622  In and out zoom sound                    colour wave shimmer; shockwave air
+f264   8.80s   2635  Futuristic cinematic sweep               colour wave sweeps over the controller
+f270   9.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f300  10.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f300  10.00s   2867  Confirmation tone                        confirmation tone: the controller is white
+f330  11.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f331  11.03s   1109  Select click                             face-button clicks
+f360  12.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f361  12.03s   3124  Modern technology select                 face-button clicks
+f390  13.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f391  13.03s    174  Fast sweep transition                    pulse-kick sweeps (one type per camera swing)
+f391  13.03s   2568  Cool interface click tone                face-button clicks
+f402  13.40s   2357  Bubble pop up alert notification         pop as the camera lands on the new angle
+f420  14.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f421  14.03s   1120  Modern click box check                   face-button clicks
+f450  15.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f468  15.60s   1490  Fast whoosh transition                   /cam-whip-spin (out)
+f480  16.00s    166  Fast small sweep transition              /cam-whip-spin seam (low body)
+f480  16.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f480  16.00s    498  Deep heartbeat impact                    deep beat on the big moments (colour wave, red set, console, shockwave)
+f488  16.27s   3114  Fast sci fi transition sweep             /cam-whip-spin (in)
+f503  16.77s   2364  Hard pop click                           pop as the colour wave starts; as the red controller lands
+f504  16.80s   2578  Opening software interface               tone: cosmic red
+f510  17.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f540  18.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f541  18.03s   2580  Light button                             trigger press
+f542  18.07s   2299  Short bass hit                           haptic thud under each trigger press
+f570  19.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f600  20.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f607  20.23s   1465  Vacuum swoosh transition                 vacuum pull-in before the colour wave; before the fly-through
+f620  20.67s   1469  Flying fast swoosh                       /cam-fly-through
+f630  21.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f630  21.00s    498  Deep heartbeat impact                    deep beat on the big moments (colour wave, red set, console, shockwave)
+f631  21.03s    951  Positive notification                    tone: the console appears
+f660  22.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f678  22.60s   3115  Fast transitions swoosh                  controllers fly in (air)
+f688  22.93s   3005  Explainer video pops whoosh light pop    a pop as each controller lands (left, right, centre)
+f690  23.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f700  23.33s   2356  Dry pop up notification alert            a pop as each controller lands (left, right, centre)
+f706  23.53s   2357  Bubble pop up alert notification         a pop as each controller lands (left, right, centre)
+f720  24.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f720  24.00s    498  Deep heartbeat impact                    deep beat on the big moments (colour wave, red set, console, shockwave)
+f721  24.03s   2580  Light button                             trigger press
+f722  24.07s   2299  Short bass hit                           haptic thud under each trigger press
+f724  24.13s   2622  In and out zoom sound                    colour wave shimmer; shockwave air
+f724  24.13s   2626  Futuristic zoom move                     low whoom under the shockwave
+f740  24.67s   2619  UI zoom out                              air settling after the shockwave
+f750  25.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f780  26.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f810  27.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f840  28.00s    490  Human single heart beat                  soft heartbeat on every pulse
+f844  28.13s   2576  Software interface remove                the set powers down
+f870  29.00s    490  Human single heart beat                  soft heartbeat on every pulse

@@ -6,25 +6,38 @@ source files, so the raw files are not in this repository; `sound_mixkit.py` dow
 
 | Mixkit id | Title | Used for |
 |---|---|---|
-| 167 | Long sweeping air swoosh | /cam-pullback-open |
-| 490 | Human single heart beat | heartbeat on every pulse |
-| 498 | Deep heartbeat impact | deep heartbeat on the big beats (colour wave, red set, console) |
-| 781 | Cinematic impact waves | big shockwave at 0:24 |
-| 790 | Cinematic trailer riser | riser into the colour wave; riser into the fly-through |
-| 1117 | Classic click | face-button clicks |
-| 1124 | Plastic bubble click | face-button clicks |
-| 1177 | Deep cinematic wind hum | bed under the whole film |
-| 1468 | Cinematic transition wind swoosh | controllers fly in |
-| 1471 | Cinematic wind swoosh | /cam-arc-dolly; /cam-arc-dolly (red); controllers fly in |
-| 1486 | Cinematic tunnel reverb woosh | /cam-fly-through |
-| 1492 | Cinematic whoosh fast transition | /cam-whip-spin seam |
-| 1493 | Swirling whoosh | /cam-whip-spin |
-| 2299 | Short bass hit | haptic thud on each trigger press |
-| 2589 | Shot light energy flowing | colour wave black -> white |
-| 2599 | Heavy electric shockwave impact | build-up and shockwave at 0:24 |
-| 2600 | Electricity static power up | /cam-glow-morph; sparks on the red trigger press |
-| 2669 | Short sci-fi swell | colour wave shimmer; energy ribbons (red controller, console) |
-| 3108 | Crystal chime | end card |
-| 3115 | Fast transitions swoosh | pulse-kicks (the beat swings the camera to the next angle) |
+| 164 | Fast sweeping transition | /cam-pullback-open |
+| 166 | Fast small sweep transition | /cam-whip-spin seam (low body) |
+| 168 | Fast air sweep transition | pulse-kick sweeps (one type per camera swing) |
+| 174 | Fast sweep transition | pulse-kick sweeps (one type per camera swing) |
+| 175 | Short transition sweep | pulse-kick sweeps (one type per camera swing) |
+| 490 | Human single heart beat | soft heartbeat on every pulse |
+| 498 | Deep heartbeat impact | deep beat on the big moments (colour wave, red set, console, shockwave) |
+| 951 | Positive notification | tone: the console appears |
+| 1109 | Select click | face-button clicks |
+| 1120 | Modern click box check | face-button clicks |
+| 1177 | Deep cinematic wind hum | quiet bed under the whole film |
+| 1465 | Vacuum swoosh transition | vacuum pull-in before the colour wave; before the fly-through |
+| 1469 | Flying fast swoosh | /cam-fly-through |
+| 1490 | Fast whoosh transition | /cam-whip-spin (out) |
+| 2299 | Short bass hit | haptic thud under each trigger press |
+| 2356 | Dry pop up notification alert | a pop as each controller lands (left, right, centre); pop as the camera lands on the new angle |
+| 2357 | Bubble pop up alert notification | a pop as each controller lands (left, right, centre); pop as the camera lands on the new angle |
+| 2364 | Hard pop click | pop as the colour wave starts; as the red controller lands |
+| 2568 | Cool interface click tone | face-button clicks; second trigger (L2) |
+| 2574 | Software interface start | light bars switch on |
+| 2576 | Software interface remove | the set powers down |
+| 2578 | Opening software interface | tone: cosmic red |
+| 2580 | Light button | trigger press |
+| 2619 | UI zoom out | air settling after the shockwave |
+| 2622 | In and out zoom sound | colour wave shimmer; shockwave air |
+| 2626 | Futuristic zoom move | low whoom under the shockwave |
+| 2635 | Futuristic cinematic sweep | colour wave sweeps over the controller |
+| 2867 | Confirmation tone | confirmation tone: the controller is white |
+| 3005 | Explainer video pops whoosh light pop | a pop as each controller lands (left, right, centre); pop as the camera lands on the new angle |
+| 3114 | Fast sci fi transition sweep | /cam-whip-spin (in) |
+| 3115 | Fast transitions swoosh | controllers fly in (air); pulse-kick sweeps (one type per camera swing) |
+| 3120 | Technology transition slide | light sweep across the touchpad (macro shot) |
+| 3124 | Modern technology select | face-button clicks |
 
 File address pattern: `https://assets.mixkit.co/active_storage/sfx/<id>/<id>.wav`
