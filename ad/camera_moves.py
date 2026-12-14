@@ -55,6 +55,17 @@ def mix(A, B, t):
     return {k: (A[k].lerp(B[k], t) if isinstance(A[k], Vector) else lerp(A[k], B[k], t)) for k in A}
 
 
+def mix_orbit(A, B, t):
+    """blend two states along an arc round the product instead of a chord: the view direction slerps and the
+    distance / lens blend geometrically, so a swing between two angles never cuts through the hero and its
+    size on screen changes at an even rate."""
+    st = mix(A, B, t)
+    va, vb = A['pos'] - A['tgt'], B['pos'] - B['tgt']
+    st['pos'] = st['tgt'] + va.normalized().slerp(vb.normalized(), t) * (va.length ** (1 - t) * vb.length ** t)
+    st['lens'] = A['lens'] ** (1 - t) * B['lens'] ** t
+    return st
+
+
 # ----------------------------------------------------------------------------------------------- commands
 def cam_pullback_open(f, a, b, *, bar, centre, az=0.0, el=6.0, d0=0.21, d1=0.64, lens0=100.0, lens1=50.0,
                       tilt0=14.0, fstop=5.6, blur=0.17):

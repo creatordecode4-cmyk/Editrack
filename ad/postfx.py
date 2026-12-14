@@ -1,6 +1,7 @@
 """Finishing pass on the rendered frames with OpenCV (no re-render needed).
 Default: 3D-only, the picture is exactly what Blender rendered; this pass only joins the layers and adds the
 end-card text and the final fade. All transitions (colour wave, whip-spin roll, fly-through, glow-morph) are in-scene.
+A soft lens glow (bloom) on the brightest pixels is on by default; --nobloom turns it off.
 --fx adds the optional 2D edit effects: whip blur + light leak, /cam-punch-cut on hard cuts (zoom, RGB split, flash).
 
   python3 postfx.py [src=anim] [--review] [--fx]   -> out/<src>/post/f_0000.png  (+ out/<src>/review/ with burn-in)
@@ -43,7 +44,7 @@ class Post:
     def __init__(self, src='anim'):
         self.dir = os.path.join(HERE, 'out', src)
         im = cv2.imread(os.path.join(self.dir, 'black', 'f_0000.png')); self.h, self.w = im.shape[:2]; self.k = self.w / 1920.0
-        self._text = None; self.fx = False
+        self._text = None; self.fx = False; self.bloom = True
 
     def load(self, layer, f):
         im = cv2.imread(os.path.join(self.dir, layer, 'f_%04d.png' % f))
@@ -54,8 +55,7 @@ class Post:
         with open(os.path.join(self.dir, layer, 'f_%04d.json' % f)) as fh: return json.load(fh)
 
     def base(self, f):
-        la, lb = an.LAYERS['black']; wa, wb = an.LAYERS['white']
-        return self.load('black' if f < lb else 'white' if f < wb else 'red', f)
+        return self.load('black' if f < an.LAYERS['black'][1] else 'red', f)
 
     # ---- /cam-whip-spin + /cam-light-leak
     def whip(self, im, f):
@@ -120,8 +120,16 @@ class Post:
         im = im * (1 - slot[..., None] * a2 * 0.55) + np.float32([1.0, 0.72, 0.55]) * slot[..., None] * a2 * 0.55
         return im
 
+    # ---- lens glow
+    def glow(self, im):
+        """bloom: only what is already near white glows (light bar, VFX, arch). Two radii, screen-blended."""
+        mx = im.max(axis=2, keepdims=True); hi = im * np.clip((mx - 0.62) / 0.30, 0, 1) ** 1.5
+        g1 = cv2.GaussianBlur(hi, (0, 0), 9 * self.k + 0.6); g2 = cv2.GaussianBlur(hi, (0, 0), 34 * self.k + 1.0)
+        return screen(im, np.clip(0.28 * g1 + 0.42 * g2, 0, 1))
+
     def frame(self, f):
         im = self.base(f)
+        if self.bloom: im = self.glow(im)
         if self.fx:                                          # 2D edit effects are optional: the film is 3D-first, every transition happens in-scene
             im = self.whip(im, f); im = self.punch(im, f)
         im = self.endcard(im, f)
@@ -143,7 +151,7 @@ def burn(im, f):
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else 'anim'
     review = '--review' in sys.argv
-    P = Post(src); P.fx = '--fx' in sys.argv; out = os.path.join(P.dir, 'post'); os.makedirs(out, exist_ok=True)
+    P = Post(src); P.fx = '--fx' in sys.argv; P.bloom = '--nobloom' not in sys.argv; out = os.path.join(P.dir, 'post'); os.makedirs(out, exist_ok=True)
     rev = os.path.join(P.dir, 'review'); os.makedirs(rev, exist_ok=True)
     for f in range(an.NF):
         im = P.frame(f)

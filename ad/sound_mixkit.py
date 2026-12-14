@@ -9,7 +9,7 @@ the trigger presses, each whoosh is lined up so that its loudest point lands on 
 import os, sys, math, subprocess, json, wave
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import animate as an
+import animate as an, vfx
 
 SR = 48000; N = int(SR * an.NF / an.FPS)
 CACHE = os.path.join(HERE, 'cache', 'mixkit'); os.makedirs(CACHE, exist_ok=True)
@@ -74,8 +74,8 @@ for k, f in enumerate((330, 360, 390, 420)):
 
 # ---- camera moves: the loudest point of each whoosh sits on the fastest frame of the move
 place(167, 40, 0.34, -0.1, fout=1.2, what='/cam-pullback-open')
-for c in an.CUTS:
-    place(3115, c, 0.38, 0.35 if c % 2 else -0.35, what='pulse-cuts')
+for c in an.KICKS:                                                   # the swing is fastest one frame after the beat
+    place(3115, c + 1, 0.40, 0.35 if c % 2 else -0.35, what='pulse-kicks (the beat swings the camera to the next angle)')
 place(790, 240, 0.62, what='riser into the colour wave')
 place(2589, an.WAVE[0] + 2, 0.52, sync='onset', t0=0.9, t1=4.4, fout=1.4, what='colour wave black -> white')
 place(2669, an.WAVE[0] + 10, 0.20, 0.2, fout=0.8, what='colour wave shimmer')
@@ -83,6 +83,9 @@ place(1471, 330, 0.14, -0.3, what='/cam-arc-dolly')
 place(1493, 480, 1.0, what='/cam-whip-spin')
 place(1492, 480, 0.52, 0.2, what='/cam-whip-spin seam')
 place(1471, 540, 0.12, 0.3, what='/cam-arc-dolly (red)')
+place(2669, vfx.RIBBON[1]['a'] + 4, 0.16, -0.2, fout=0.8, what='energy ribbons (red controller, console)')
+place(2600, 541, 0.15, 0.1, t1=1.2, fout=0.5, what='sparks on the red trigger press')
+place(2669, vfx.RIBBON[2]['a'] + 4, 0.16, 0.2, fout=0.8, what='energy ribbons (red controller, console)')
 place(790, 610, 0.55, what='riser into the fly-through')
 place(1486, 612, 0.66, fout=2.0, t1=5.0, what='/cam-fly-through')
 place(1468, 668, 0.30, -0.5, what='controllers fly in')

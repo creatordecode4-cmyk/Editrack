@@ -32,7 +32,7 @@ for i in range(1, an.NF - 1):
 say('glitch detector: %s' % (glitch or 'no frames flagged'))
 med = float(np.median(d1)); cuts = [i + 1 for i, d in enumerate(d1) if d > 8 * med]
 say('median frame difference %.2f; frames with a difference > 8x median: %s' % (med, cuts))
-say('planned hard cuts: %s (+ whip seam 480; the black -> white change at 240-300 is in-scene, not a cut)' % an.CUTS)
+say('planned hard cuts: %s. Expected large differences: whip seam 480, pulse-kicks %s (fast camera swings), shockwave 720' % (an.CUTS or 'none', an.KICKS))
 
 # optical flow
 def flow_series(a, b):
@@ -48,7 +48,8 @@ def flow_series(a, b):
     return out
 
 say('\noptical flow (median px/frame over textured pixels, 480x270) per transition; J = > 2x both neighbours and > 1 px')
-windows = [('/cam-pullback-open', 0, 90), ('colour wave + /cam-arc-dolly', 236, 390), ('/cam-cutaway ease-out', 391, 450),
+windows = [('/cam-pullback-open', 0, 84), ('pulse-kick 90', 82, 104), ('pulse-kick 135', 127, 149), ('pulse-kick 180', 172, 194),
+           ('colour wave + /cam-arc-dolly', 236, 382), ('pulse-kick 390', 380, 408), ('/cam-cutaway ease-out', 406, 450),
            ('/cam-whip-spin', 446, 514), ('/cam-fly-through', 566, 634), ('/cam-tilt-orbit', 630, 780), ('/cam-glow-morph', 776, 880)]
 for name, a, b in windows:
     s = flow_series(a, min(b, an.NF - 1)); jolts = []
@@ -57,7 +58,7 @@ for name, a, b in windows:
         if any(abs(f + 1 - c) <= 1 for c in an.CUTS + [480]): continue
         if s[i] > 1.0 and s[i] > 2 * s[i - 1] and s[i] > 2 * s[i + 1]: jolts.append(f)
     pk = int(np.argmax(s))
-    say('%-24s f%d-%d  peak %.2f px at f%d  mean %.2f  jolts: %s' % (name, a, b, s[pk], a + pk, float(np.mean(s)), jolts or 'none'))
+    say('%-28s f%d-%d  peak %.2f px at f%d (= %.0f px/frame, %.0f px streak at 1080p)  mean %.2f  jolts: %s' % (name, a, b, s[pk], a + pk, s[pk] * 4, s[pk] * 2, float(np.mean(s)), jolts or 'none'))
     say('   ' + ' '.join('%.1f' % v for v in s[::3]))
 
 # pulse sync on the raw layer frames, per shot: framing changes the patch's base level, so one number per
@@ -82,7 +83,7 @@ for a, b, cmd in an.PLAN:
 if allr: say('  median r over shots = %.2f' % float(np.median(allr)))
 
 # contact sheets at 10 fps
-for name, a, b in [('01_open', 0, 96), ('02_multi_angle_cuts', 84, 192), ('03_colour_wave', 234, 312), ('04_arc_cutaway', 300, 456), ('05_whip_spin', 444, 516),
+for name, a, b in [('01_open', 0, 96), ('02_multi_angle_kicks', 84, 192), ('03_colour_wave', 234, 312), ('04_arc_kick_cutaway', 372, 456), ('05_whip_spin', 444, 516),
                    ('06_fly_through', 564, 636), ('07_tilt_orbit', 630, 786), ('08_glow_morph', 774, 900)]:
     fr = list(range(a, min(b, an.NF), 3))
     sheet.sheet(os.path.join(QC, 'sheet_%s.png' % name), [files[f] for f in fr], cols=8, w=320, labels=['f%d  %.2fs' % (f, f / 30.0) for f in fr])

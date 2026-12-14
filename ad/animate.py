@@ -1,8 +1,8 @@
-"""PULSE timeline: one master pulse(frame) drives light-bar emission, floor ripples, trigger depth, camera push and fog.
+"""PULSE timeline: one master pulse(frame) drives light-bar emission, floor ripples, trigger depth, camera push, fog and VFX.
 
-Three render layers (each its own Blender scene, built by build(layer)):
-  black  frames   0-389   Midnight Black hero; at 240 a colour wave from the light bar turns it White in-scene (no matte, no cut)
-  white  frames 390-479   White hero: cutaway + whip-spin out
+Two render layers (each its own Blender scene, built by build(layer)):
+  black  frames   0-479   Midnight Black hero; at 240 a colour wave from the light bar turns it White in-scene (no matte, no cut),
+                          and the same controller carries the white shots up to the whip-spin seam
   red    frames 480-899   Cosmic Red hero, fly-through, console + line-up, glow-morph plate
 SHOTS is the transition plan: retime a move by editing its a / b.
 """
@@ -10,12 +10,12 @@ import bpy, os, sys, math, warnings
 warnings.filterwarnings('ignore', category=DeprecationWarning)
 from mathutils import Vector, Matrix, Euler, Quaternion
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import build_scene as bs, build_console as bk, build_controller as bc, materials as mt, camera_moves as cm
+import build_scene as bs, build_console as bk, build_controller as bc, materials as mt, camera_moves as cm, vfx
 from camera_moves import s5, lerp, clamp01
 
 FPS, NF = 30, 900
-LAYERS = {'black': (0, 390), 'white': (390, 480), 'red': (480, 900)}           # [a, b)
-HERO = {'black': 'black', 'white': 'white', 'red': 'red'}
+LAYERS = {'black': (0, 480), 'red': (480, 900)}                                 # [a, b)
+HERO = {'black': 'black', 'red': 'red'}
 H = Vector((0, 0, 0.095))                       # hero float position
 CONSOLE = Vector((0, 2.70, 0))
 C7 = Vector((0, 2.22, 0.19))                    # line-up centre (camera target in shot 7)
@@ -89,11 +89,9 @@ def ctrl(cw, f):
         t = s5((f - 612) / 92.0)
         loc = H.lerp(slot, t) + Vector((0, 0, 0.10 * math.sin(math.pi * t))) + bob * (1 - 0.6 * run * (1 - back))
         return loc, tilt, 3.0 * (1 - run) + dr, yaw + dy
-    if f < LAYERS[cw][1] + 2:                          # hero phase in its own layer
-        if cw == 'black':                              # tips forward to show its top edge and R2, straightens while the wave turns it white
-            tip = 28.0 * s5((f - 146) / 50.0) * (1 - s5((f - 240) / 70.0))
-            return H + bob, 64.0 + tip, 3.0 + dr, lerp(HERO_YAW['black'], HERO_YAW['white'], s5((f - 240) / 100.0)) + dy
-        return H + bob, 64.0, 3.0 + dr, HERO_YAW[cw] + dy
+    if cw == 'black' and f < LAYERS['black'][1] + 2:   # hero phase: tips forward to show its top edge and R2, straightens while the wave turns it white
+        tip = 28.0 * s5((f - 146) / 50.0) * (1 - s5((f - 240) / 70.0))
+        return H + bob, 64.0 + tip, 3.0 + dr, lerp(HERO_YAW['black'], HERO_YAW['white'], s5((f - 240) / 100.0)) + dy
     a0, start = (634, Vector((-1.15, 1.55, 0.40))) if cw == 'black' else (646, Vector((0.25, 0.75, 1.05)))
     u = s5((f - a0) / 66.0)                            # /cam-tilt-orbit stagger: arrive tilted (rotX -22, rotY 18), settle flat
     return start.lerp(slot, u) + bob * u, 62.0 - 22.0 * (1 - u), dr, syaw + (18.0 if cw == 'black' else -18.0) * (1 - u) + dy * u
@@ -116,7 +114,6 @@ def parts(cw, f):
     d = dict(R2=0.0, L2=0.0, cross=0.0, circle=0.0, triangle=0.0, square=0.0, stickL=(0.0, 0.0), stickR=(0.0, 0.0))
     if cw == 'black':
         d['R2'] = press(f, 184); d['L2'] = 0.45 * press(f, 188)
-    if cw == 'white' or (cw == 'black' and f < 392):
         d['cross'] = press(f, 330, 3, 5, 8) + press(f, 390, 3, 6, 8); d['circle'] = press(f, 360, 3, 5, 8) + press(f, 420, 3, 6, 8)
         k = s5((f - 392) / 14.0) * (1 - s5((f - 432) / 16.0)); a = 2 * math.pi * (f - 392) / 44.0
         d['stickR'] = (11.0 * k * math.cos(a), 11.0 * k * math.sin(a))
@@ -129,7 +126,7 @@ def parts(cw, f):
 
 # ---------------------------------------------------------------------------------------------- transition plan
 def _hero_end_white(f=449):
-    return cm.cam_cutaway(f, 390, 450, detail=P('white', 'face', f), centre=P('white', 'centre', f), az0=-20, az1=-4, el0=24, el1=9, d=0.86, zoom=2.0, lens=70)
+    return cm.cam_cutaway(f, 390, 450, detail=P('black', 'face', f), centre=P('black', 'centre', f), az0=-20, az1=-4, el0=24, el1=9, d=0.86, zoom=2.0, lens=70)
 
 
 def _red_hero(f):
@@ -144,19 +141,20 @@ SHOTS = [
     # layer, a, b, command, cut-in?, blend-in frames, fn
     dict(layer='black', a=0, b=90, cmd='/cam-pullback-open', cut=True, fn=lambda f: cm.cam_pullback_open(
         f, 0, 90, bar=P('black', 'bars', f), centre=P('black', 'centre', f), az=-6, el=7, d0=0.25, d1=0.64, lens0=100, lens1=50, tilt0=14, fstop=5.6)),
-    dict(layer='black', a=90, b=135, cmd='/cam-multi-angle A (macro touchpad) + /cam-punch-cut', cut=True, fn=lambda f: cm.cam_angle(
+    dict(layer='black', a=90, b=135, cmd='/cam-multi-angle A (macro touchpad), pulse-kick in', cut=False, kick=6.0, fn=lambda f: cm.cam_angle(
         f, 90, 135, tgt=P('black', 'pad', f), az=-22, el=30, d=0.30, lens=100, push=0.07, fstop=8.0,
         focus0=P('black', 'padL', f), focus1=P('black', 'padR', f))),
-    dict(layer='black', a=135, b=180, cmd='/cam-multi-angle B (front 1.6x) + /cam-punch-cut', cut=True, fn=lambda f: cm.cam_angle(
+    dict(layer='black', a=135, b=180, cmd='/cam-multi-angle B (front 1.6x), pulse-kick in', cut=False, kick=-6.0, fn=lambda f: cm.cam_angle(
         f, 135, 180, tgt=P('black', 'centre', f), az=0, el=9, d=0.40, lens=50, push=0.06, fstop=4.0)),
-    dict(layer='black', a=180, b=240, cmd='/cam-multi-angle C (wide, other side) + /cam-punch-cut', cut=True, fn=lambda f: cm.cam_angle(
+    dict(layer='black', a=180, b=240, cmd='/cam-multi-angle C (wide, other side), pulse-kick in', cut=False, kick=8.0, fn=lambda f: cm.cam_angle(
         f, 180, 240, tgt=P('black', 'centre', f), tgt1=P('black', 'centre', f).lerp(P('black', 'barR', f), 0.5), az=34, el=44, d=0.47, lens=50, push=0.10, daz=-8, fstop=4.0)),
     dict(layer='black', a=240, b=390, cmd='/cam-arc-dolly over the colour wave (black -> white, in-scene)', cut=False, blend=14, fn=lambda f: cm.cam_arc_dolly(
         f, 240, 390, tgt=P('black', 'centre', f), az0=26, az1=64, el=44, el1=9, d=0.42, d1=0.60, lens=50, pullback=0.09, bob=0.004, fstop=4.0)),
-    dict(layer='white', a=390, b=450, cmd='/cam-cutaway + /cam-punch-cut', cut=True, fn=lambda f: _hero_end_white(f)),
-    dict(layer='white', a=450, b=480, cmd='/cam-whip-spin (out) + /cam-light-leak', cut=False, fn=lambda f: cm.cam_whip_spin(
+    dict(layer='black', a=390, b=450, cmd='/cam-cutaway, pulse-kick in', cut=False, kick=-8.0, win=(6, 14),     # an 84 degree swing: give it 20 frames
+          fn=lambda f: _hero_end_white(f)),
+    dict(layer='black', a=450, b=480, cmd='/cam-whip-spin (out)', cut=False, fn=lambda f: cm.cam_whip_spin(
         f, 450, 510, out=_hero_end_white(f), inn=_red_hero(510), side='out')),
-    dict(layer='red', a=480, b=510, cmd='/cam-whip-spin (in) + /cam-light-leak', cut=False, fn=lambda f: cm.cam_whip_spin(
+    dict(layer='red', a=480, b=510, cmd='/cam-whip-spin (in)', cut=False, fn=lambda f: cm.cam_whip_spin(
         f, 450, 510, out=_hero_end_white(449), inn=_red_hero(f), side='in')),
     dict(layer='red', a=510, b=570, cmd='/cam-arc-dolly (low-angle hero)', cut=False, fn=_red_hero),
     dict(layer='red', a=570, b=630, cmd='/cam-fly-through', cut=False, blend=10, fn=lambda f: cm.cam_fly_through(
@@ -167,40 +165,69 @@ SHOTS = [
 ]
 PLAN = [   # the transition report: (start, end, command)
     (0, 90, '/cam-pullback-open'),
-    (90, 135, '/cam-multi-angle A: macro touchpad  (pulse-cut in)'),
-    (135, 180, '/cam-multi-angle B: front 1.6x  (pulse-cut in)'),
-    (180, 240, '/cam-multi-angle C: wide, other side, R2 press  (pulse-cut in)'),
+    (90, 135, '/cam-multi-angle A: macro touchpad  (pulse-kick in)'),
+    (135, 180, '/cam-multi-angle B: front 1.6x  (pulse-kick in)'),
+    (180, 240, '/cam-multi-angle C: wide, other side, R2 press  (pulse-kick in)'),
     (240, 390, '/cam-arc-dolly + in-scene colour wave from the light bar  black -> white (244-302)'),
-    (390, 450, '/cam-cutaway  (pulse-cut in)'),
+    (390, 450, '/cam-cutaway  (pulse-kick in)'),
     (450, 510, '/cam-whip-spin  white -> cosmic red, 180 deg roll through the pillar streaks'),
     (510, 570, '/cam-arc-dolly  low-angle hero'),
     (570, 630, '/cam-fly-through  over the red controller into the pulse arch'),
     (630, 780, '/cam-tilt-orbit'),
     (780, 900, '/cam-glow-morph  -> end card'),
 ]
-CUTS = [90, 135, 180, 390]                              # hard cuts (the optional --fx pass adds /cam-punch-cut and /cam-light-leak)
+CUTS = []                                               # no hard cuts left: every angle change is a camera move
+KICKS = [90, 135, 180, 390]                             # pulse-kicks: the beat throws the camera to the next angle (real move, real motion blur)
+KICK = (4, 10)                                          # frames before / after the beat that a kick takes
+SHAKE = {184: 0.22, 240: 0.30, 540: 0.25, 720: 0.60}    # degrees: trigger thuds and shockwaves rattle the camera
 WAVE = (244, 302); WHIP = (450, 510); MORPH = (780, 900)
+
+
+def _win(sh):
+    return sh.get('win', KICK) if sh.get('kick') else (sh.get('blend', 0), sh.get('blend', 0))
+
+
+def _join(prev, cur, f):
+    """the join between two shots. blend: cross-blend over +-w frames with smootherstep.
+    kick: the camera swings from one angle to the next along an arc round the product, launched just before
+    the beat, fastest on it, eased out after it, with a roll that leans into the swing and comes back."""
+    pre, post = _win(cur); u = (f - (cur['a'] - pre)) / float(pre + post)
+    if cur.get('kick'):
+        st = cm.mix_orbit(prev['fn'](f), cur['fn'](f), s5(clamp01(u) ** 0.75))
+        st['roll'] += cur['kick'] * math.sin(math.pi * clamp01(u)) ** 2
+        return st
+    return cm.mix(prev['fn'](f), cur['fn'](f), s5(u))
 
 
 def cam_state(f, layer, force=None):
     sh = [s for s in SHOTS if s['layer'] == layer]
     i = max(0, max([k for k, s in enumerate(sh) if s['a'] <= f] or [0])) if force is None else force
-    st = sh[i]['fn'](f)
-    w = sh[i].get('blend', 0)
-    if w and i > 0 and f < sh[i]['a'] + w:
-        st = cm.mix(sh[i - 1]['fn'](f), st, s5((f - (sh[i]['a'] - w)) / (2.0 * w)))
-    if i + 1 < len(sh):
-        w = sh[i + 1].get('blend', 0)
-        if w and f >= sh[i + 1]['a'] - w:
-            st = cm.mix(st, sh[i + 1]['fn'](f), s5((f - (sh[i + 1]['a'] - w)) / (2.0 * w)))
+    if i > 0 and sum(_win(sh[i])) and f < sh[i]['a'] + _win(sh[i])[1]:
+        st = _join(sh[i - 1], sh[i], f)
+    elif i + 1 < len(sh) and sum(_win(sh[i + 1])) and f >= sh[i + 1]['a'] - _win(sh[i + 1])[0]:
+        st = _join(sh[i], sh[i + 1], f)
+    else:
+        st = sh[i]['fn'](f)
     # every pulse pushes the camera in a touch
     st['pos'] = st['tgt'] + (st['pos'] - st['tgt']) * (1 - 0.014 * soft_pulse(f))
     return st
 
 
+def shake(f):
+    """decaying camera rattle after a thud / shockwave (degrees about the camera's x and y)."""
+    x = y = 0.0
+    for b, amp in SHAKE.items():
+        t = (f - b) / float(FPS)
+        if 0 < t < 1.0:
+            env = amp * min(1.0, t / 0.04) * math.exp(-t / 0.16)
+            x += env * math.sin(2 * math.pi * 8.0 * t); y += 0.8 * env * math.sin(2 * math.pi * 6.5 * t + 1.1)
+    return x, y
+
+
 def cam_quat(st, f):
     q = (st['tgt'] - st['pos']).to_track_quat('-Z', 'Y')
-    hx, hy = math.radians(1.0 * math.sin(f / 23.0)), math.radians(1.3 * math.cos(f / 29.0))      # handheld drift, 1-1.5 deg
+    sx, sy = shake(f)
+    hx, hy = math.radians(1.0 * math.sin(f / 23.0) + sx), math.radians(1.3 * math.cos(f / 29.0) + sy)      # handheld drift, 1-1.5 deg
     return q @ Euler((hx, hy, math.radians(st['roll'] + 0.3 * math.sin(f / 37.0))), 'XYZ').to_quaternion()
 
 
@@ -211,12 +238,12 @@ BLEED = (454, 479)                                      # white set: lights and 
 
 
 def cut_dip(f):
-    """pulse-cut, the in-scene version of /cam-punch-cut: the set lights fall in the 3 frames before a hard cut,
-    only the light bar keeps glowing, and the heartbeat on the cut relights the new angle."""
+    """pulse-kick lighting: the set lights sink as the camera launches and the heartbeat relights the new angle,
+    so the swing reads as one beat. Milder than a blackout: the product stays readable through the move."""
     d = 1.0
-    for c in CUTS:
-        if c - 4 <= f < c: d = min(d, 1 - 0.88 * s5((f - (c - 4)) / 3.0))
-        elif c <= f < c + 3: d = min(d, 0.12 + 0.88 * s5((f - c + 1) / 3.0))
+    for c in KICKS:
+        if c - 5 <= f < c: d = min(d, 1 - 0.55 * s5((f - (c - 5)) / 4.0))
+        elif c <= f < c + 4: d = min(d, 0.45 + 0.55 * s5((f - c + 1) / 4.0))
     return d
 
 
@@ -225,8 +252,9 @@ def bg_look(f, layer):
     past = [b for b in BEATS if b <= f]; b = past[-1] if past else 0; age = (f - b) / float(FPS)
     amp = 2.4 * BEAT_AMP.get(b, 1.0) ** 0.5 * math.exp(-age / 0.45)
     base = 1.0; mixv = 0.0; ca, cb = BG_BLUE, BG_BLUE
-    if layer == 'black': base = s5((f - 20) / 70.0); amp *= s5((f - 20) / 50.0)
-    if layer == 'white': cb = BG_RED; mixv = s5((f - BLEED[0]) / float(BLEED[1] - BLEED[0]))
+    if layer == 'black':
+        base = s5((f - 20) / 70.0); amp *= s5((f - 20) / 50.0)
+        cb = BG_RED; mixv = s5((f - BLEED[0]) / float(BLEED[1] - BLEED[0]))
     if layer == 'red': ca, cb = BG_RED, BG_BLUE; mixv = s5((f - 590) / 70.0)
     fade = 1 - 0.8 * s5((f - 800) / 50.0)
     return dict(BASE=BG_GAIN * base * cut_dip(f) * fade, AMP=BG_GAIN * amp * fade, WAVE=-0.08 + 1.9 * age, MIX=mixv, COLA=ca, COLB=cb)
@@ -252,7 +280,7 @@ def look(f, layer):
     for n in ('key', 'fill', 'top'): L['H_' + n] = (t[n] * hero, None)
     rim = t['rim'] * hero * (1 + 0.35 * p)
     rcl, rcr = ((1.0, 0.16, 0.12), bs.MAGENTA) if cw == 'red' else (bs.BLUE_L, bs.BLUE_L)
-    if layer == 'white':                                 # the red set bleeds in before the whip: rims and backdrop turn first
+    if layer == 'black':                                 # the red set bleeds in before the whip: rims and backdrop turn first
         bl = s5((f - BLEED[0]) / float(BLEED[1] - BLEED[0]))
         rcl = tuple(Vector(rcl).lerp(Vector((1.0, 0.16, 0.12)), bl)); rcr = tuple(Vector(rcr).lerp(Vector(bs.MAGENTA), bl))
         back_col = back_col.lerp(Vector((0.75, 0.05, 0.16)), bl); back = lerp(back, bs.TUNE['red']['back'], bl)
@@ -378,6 +406,7 @@ def build(layer, res=(640, 360), samples=24):
     if layer == 'black': S['xf'] = mt.make_xf(S['ctrl']['black'], 'black', 'white', LOCAL['bars'])
     cam = bs.camera('CAM', (0, -0.6, 0.15), H, 50, 4.0); cam.rotation_mode = 'QUATERNION'; sc.camera = cam; S['cam'] = cam
     if layer == 'red': S['plate'].parent = cam
+    S['vfx'] = vfx.build(layer, [cam_state(f, 'red')['pos'].copy() for f in range(576, 634)] if layer == 'red' else None)
     return S
 
 
@@ -412,6 +441,7 @@ def bake(S, a, b):
                 o = O['btn_' + k]; o.location.z = o['z0'] - 0.0013 * min(d[k], 1.0); o.keyframe_insert('location', frame=f)
             for k in ('stickL', 'stickR'):
                 O[k].rotation_euler = (math.radians(d[k][0]), math.radians(d[k][1]), 0); O[k].keyframe_insert('rotation_euler', frame=f)
+        vfx.bake(S['vfx'], f)
         if 'dust' in S:
             S['dust'].location = (0.02 * math.sin(f / 60.0), 0, 0.0005 * (f - 480)); S['dust'].keyframe_insert('location', frame=f)
 
@@ -461,6 +491,7 @@ def apply(S, f):
         m.node_tree.nodes['XF_GLOW'].outputs[0].default_value = 14.0 * math.sin(math.pi * clamp01(u)) ** 0.6
     (r, centre) = lk['rings']
     for i, (age, amp) in enumerate(r): bs.set_ring(i, age, amp, *centre)
+    vfx.apply(S['vfx'], f)
     meta = dict(frame=f, pulse=lk['pulse'])
     from bpy_extras.object_utils import world_to_camera_view
     bpy.context.view_layer.update()
