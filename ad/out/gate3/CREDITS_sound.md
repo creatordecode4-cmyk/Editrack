@@ -22,9 +22,9 @@ source files, so the raw files are not in this repository; `sound_mixkit.py` dow
 | 2299 | Short bass hit | haptic thud on each trigger press |
 | 2589 | Shot light energy flowing | colour wave black -> white |
 | 2599 | Heavy electric shockwave impact | build-up and shockwave at 0:24 |
-| 2600 | Electricity static power up | /cam-glow-morph |
-| 2669 | Short sci-fi swell | colour wave shimmer |
+| 2600 | Electricity static power up | /cam-glow-morph; sparks on the red trigger press |
+| 2669 | Short sci-fi swell | colour wave shimmer; energy ribbons (red controller, console) |
 | 3108 | Crystal chime | end card |
-| 3115 | Fast transitions swoosh | pulse-cuts |
+| 3115 | Fast transitions swoosh | pulse-kicks (the beat swings the camera to the next angle) |
 
 File address pattern: `https://assets.mixkit.co/active_storage/sfx/<id>/<id>.wav`
