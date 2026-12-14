@@ -40,3 +40,4 @@ On every beat a bright front runs round the pillar ring from the arch outwards (
 
 In-scene VFX (shock rings, energy ribbons, sparks, warp streaks): off (switch `animate.VFX`). Lens glow: off. 2D edit effects: off.
 The finishing pass only joins the two layers and adds the final fade; `postfx.py` has `--bloom`, `--text` and `--fx` to turn the optional parts on.
+Sound: none. The film is silent on request (`assemble.py --sound` muxes the earlier Mixkit mix).

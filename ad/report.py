@@ -40,6 +40,7 @@ L += ['', '## Pulse', '',
       '- Ending, f%d-%d: slow push in on the line-up. From f%d the set goes dark and only the light bars keep beating; last heartbeat at f870, then the fade. No text and no end card.' % (an.MORPH[0], an.MORPH[1], an.END_DIM[0]), '',
       '## Effects and finishing', '',
       'In-scene VFX (shock rings, energy ribbons, sparks, warp streaks): %s. Lens glow: off. 2D edit effects: off.' % ('on' if an.VFX else 'off (switch `animate.VFX`)'),
-      'The finishing pass only joins the two layers and adds the final fade; `postfx.py` has `--bloom`, `--text` and `--fx` to turn the optional parts on.', '']
+      'The finishing pass only joins the two layers and adds the final fade; `postfx.py` has `--bloom`, `--text` and `--fx` to turn the optional parts on.',
+      'Sound: none. The film is silent on request (`assemble.py --sound` muxes the earlier Mixkit mix).', '']
 open(os.path.join(out_dir, 'transition_report.md'), 'w').write('\n'.join(L))
 print('wrote', os.path.join(out_dir, 'transition_report.md'))
