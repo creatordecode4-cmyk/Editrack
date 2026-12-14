@@ -178,6 +178,7 @@ PLAN = [   # the transition report: (start, end, command)
 ]
 CUTS = []                                               # no hard cuts left: every angle change is a camera move
 VFX = False                                             # in-scene VFX (shock rings, ribbons, sparks, warp streaks): off, on request
+LENS_K = float(os.environ.get('PULSE_LENS_K', 1.0))     # < 1 widens every shot: used for the native 9:16 render of the line-up
 PLATE = False                                           # glow-morph plate + end card: off, the film ends on the line-up
 KICKS = [90, 135, 180, 390]                             # pulse-kicks: the beat throws the camera to the next angle (real move, real motion blur)
 KICK = (5, 26)                                          # frames before / after the beat: quick launch, long ease-out into the new shot
@@ -462,7 +463,7 @@ def apply(S, f):
     """set the frame: transforms come from the baked keys, everything else is set here from look(f)."""
     sc = S['scene']; layer = S['layer']; sc.frame_set(f)
     st = cam_state(f, layer); cam = S['cam']; cd = cam.data
-    cd.lens = st['lens']; cd.dof.aperture_fstop = st['fstop']
+    cd.lens = st['lens'] * LENS_K; cd.dof.aperture_fstop = st['fstop']
     view = (st['tgt'] - st['pos']).normalized(); sd = max(0.02, (st['focus'] - st['pos']).dot(view))
     if st['coc'] > 1e-5:                                  # deliberate defocus: shift the focal plane (thin lens)
         fmm = st['lens']; inv = 1.0 / (sd * 1000.0) - st['coc'] * st['fstop'] / (fmm * fmm); sd = 1.0 / max(inv, 1e-5) / 1000.0
