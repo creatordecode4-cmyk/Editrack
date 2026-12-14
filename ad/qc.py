@@ -48,9 +48,9 @@ def flow_series(a, b):
     return out
 
 say('\noptical flow (median px/frame over textured pixels, 480x270) per transition; J = > 2x both neighbours and > 1 px')
-windows = [('/cam-pullback-open', 0, 84), ('pulse-kick 90', 82, 104), ('pulse-kick 135', 127, 149), ('pulse-kick 180', 172, 194),
-           ('colour wave + /cam-arc-dolly', 236, 382), ('pulse-kick 390', 380, 408), ('/cam-cutaway ease-out', 406, 450),
-           ('/cam-whip-spin', 446, 514), ('/cam-fly-through', 566, 634), ('/cam-tilt-orbit', 630, 780), ('/cam-glow-morph', 776, 880)]
+windows = [('/cam-pullback-open', 0, 84), ('pulse-kick 90', 82, 120), ('pulse-kick 135', 127, 165), ('pulse-kick 180', 172, 210),
+           ('colour wave + /cam-arc-dolly', 236, 382), ('pulse-kick 390', 380, 424), ('/cam-cutaway ease-out', 420, 450),
+           ('/cam-whip-spin', 446, 514), ('/cam-fly-through', 566, 634), ('/cam-tilt-orbit', 630, 780), ('/cam-push-in (ending)', 776, 880)]
 for name, a, b in windows:
     s = flow_series(a, min(b, an.NF - 1)); jolts = []
     for i in range(1, len(s) - 1):
@@ -84,7 +84,7 @@ if allr: say('  median r over shots = %.2f' % float(np.median(allr)))
 
 # contact sheets at 10 fps
 for name, a, b in [('01_open', 0, 96), ('02_multi_angle_kicks', 84, 192), ('03_colour_wave', 234, 312), ('04_arc_kick_cutaway', 372, 456), ('05_whip_spin', 444, 516),
-                   ('06_fly_through', 564, 636), ('07_tilt_orbit', 630, 786), ('08_glow_morph', 774, 900)]:
+                   ('06_fly_through', 564, 636), ('07_tilt_orbit', 630, 786), ('08_ending', 774, 900)]:
     fr = list(range(a, min(b, an.NF), 3))
     sheet.sheet(os.path.join(QC, 'sheet_%s.png' % name), [files[f] for f in fr], cols=8, w=320, labels=['f%d  %.2fs' % (f, f / 30.0) for f in fr])
 open(os.path.join(QC, 'qc_report.txt'), 'w').write('\n'.join(rep))
