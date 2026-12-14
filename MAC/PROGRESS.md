@@ -127,3 +127,27 @@ Creative pass (3 creative directors, 2 judges, build + independent critic + fix)
   - Cost 3.5-8 s/frame at 480x270, 8 spp. s04 still builds.
   - Board: renders/phase3/boards/BOARD_s03_old_step2_A_A2.png.
   - Waiting for the client: accept A2 as is, or one more round to make it bigger. Phase 4 still waits for the client's OK.
+- Client said "Thik hai woi karo": shot 3 is locked as option A2 (as is), and Phase 4 starts.
+
+### Fix Phase 4 — lighting and camera  🔄 in progress
+Items 23-25 of the fix prompt, plus the notes left over from Phase 3.
+- Lens finishing in post (`anim/assemble_final.py`, applied before the MG text): 2% film grain, soft vignette, subtle lateral chromatic aberration at the edges.
+- Shots 1-5:
+  - Light check: softbox key upper-left, peach-orange rim from behind, strip highlight on the can.
+  - Real focal lengths: shot 4 goes from 70 mm to 85 mm.
+  - DOF limited so the product stays sharp.
+  - Shot 3 mist (A2) is locked.
+- Shots 6-9:
+  - Caustics through the liquid and ice (Cycles shadow caustics, with a lighter fallback if too slow).
+  - Orange rim reads on the liquid.
+  - Remove the excessive blur in shot 8.
+  - Fix the shader-closure warning in shot 9.
+- Shots 10-13:
+  - Same light check.
+  - Remove the background blur in shot 12.
+  - Shot 13 goes from 135 mm to 100 mm, keeping the can size.
+  - Stronger contact reflection in shot 10.
+  - Beads in shot 11 should not break up the logo.
+- Motion blur stays tied to a 180-degree shutter (0.5 frame), as now.
+- Process for each group: fix, an independent critic, one refix if needed, then one final score of all 13 shots. Before/after boards go in renders/phase4/boards/.
+
