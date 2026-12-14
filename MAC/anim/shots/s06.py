@@ -689,7 +689,287 @@ def build_helix_sheet(ctx, s, e, can_root):
     return hroot, main, sec
 
 
+# =============================================================== phase 4 (items 23/24): studio rig + caustics
+# Shared by shots 6-9 (s07/s08/s09 import these). All placements are in RIG_Lights space (lib.lights_follow):
+# origin = the can base, the camera looks along +Y (the rig turns with the camera in shots 6, 8, 9).
+#
+# Caustics, measured (phase 4): Cycles MNEE shadow caustics (Light.cycles.is_caustics_light, Object.cycles.
+# is_caustics_caster / is_caustics_receiver) only fire in this build when scene caustics_refractive is ON
+# (lib.setup_render turns it off), need the caster opaque to shadow rays, and ignore bump / volume: on the s06
+# helix (thin, nearly flat drink sheet a few cm off a mostly-dielectric label) they gave only a faint tinted
+# fill inside the ribbon's shadow at 1.76x the frame cost (480x270 8 spp f560: 5.4 -> 9.5 s), and nothing
+# readable on the s08 C pool (grazing lens at liquid level). Fallback used instead (cheap, sharp, moves with
+# the liquid): the casters' SHADOW-RAY transparency carries a caustic pattern (bright focus lines up to ~3x,
+# darker cells ~0.5x, mean ~1x the tint) in the caster's own coordinates, so every light that passes through
+# the liquid / ice projects a moving caustic net onto the receivers (label, floor, citrus) with the real light's
+# direction and softness. A small hard "fresnel spot" per shot makes those nets crisp where a studio would.
+P4_TGT = Vector((0.0, 0.0, lib.CAN_H / 2))
+
+
+def _rig_light(ctx, name, kind, loc, tgt=P4_TGT, energy=1.0, color=(1, 1, 1), size=(0.1, 0.1)):
+    ld = bpy.data.lights.new(name, kind); ld.energy = energy; ld.color = color
+    if kind == "AREA":
+        ld.shape = "RECTANGLE"; ld.size, ld.size_y = size
+    elif kind == "SPOT":
+        ld.shadow_soft_size = size[0]; ld.spot_size = math.radians(40.0); ld.spot_blend = 0.6
+    o = bpy.data.objects.new(name, ld); ctx.sc.collection.objects.link(o)
+    o.parent = ctx.rig; o.matrix_parent_inverse.identity()
+    o.location = Vector(loc)
+    o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    o.visible_camera = False
+    ctx.lights.append(o)
+    return o
+
+
+def p4_rig(ctx, key_gain=1.0, rim_gain=1.0, strip_gain=1.0, tgt=P4_TGT, key_up=0.75, rim_up=0.45, rim_spread=0.55):
+    """Item 23 in rig space (same geometry as the shots 1-5 phase 4 rig, s01.p4_*): the base key becomes a LARGE
+    75 x 95 cm softbox above camera-left (~35 deg off the lens axis); the two peach-orange rims go BEHIND the can,
+    one each side; ONE long vertical strip camera-right (the cool left strip is switched off). Power is rescaled by
+    the distance change only (same irradiance), then by the per-shot gain. Call after lib.lights_follow."""
+    tgt = Vector(tgt)
+
+    def place(name, v, dist, gain):
+        o = bpy.data.objects.get(name)
+        if o is None:
+            return None
+        d0 = (o.location - tgt).length
+        loc = tgt + v.normalized() * dist
+        o.location = loc
+        o.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler()
+        o.data.energy *= gain * (dist / max(d0, 1e-4)) ** 2
+        return o
+
+    k = place("LGT_Key_Softbox", Vector((-0.85, -0.55, key_up)), 0.62, key_gain)
+    if k is not None:
+        k.data.shape = "RECTANGLE"; k.data.size, k.data.size_y = 0.75, 0.95
+    for nm, sg in (("LGT_Rim_Orange_L", -1.0), ("LGT_Rim_Orange_R", 1.0)):
+        place(nm, Vector((sg * rim_spread, 1.0, rim_up)), 0.42, rim_gain)
+    st = bpy.data.objects.get("LGT_Strip_R")
+    if st is not None:
+        d0 = (st.location - tgt).length
+        loc = tgt + Vector((0.9, -0.35, 0.0)).normalized() * 0.34
+        st.location = loc
+        look = tgt - loc; look.z = 0.0
+        st.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()      # local Y (length) = world up
+        st.data.size, st.data.size_y = 0.03, 1.1
+        st.data.energy *= strip_gain * (0.34 / max(d0, 1e-4)) ** 2
+    sl = bpy.data.objects.get("LGT_Strip_L")
+    if sl is not None:
+        sl.data.energy = 0.0; sl.hide_render = True
+    return k
+
+
+def p4_back_light(ctx, loc=(0.0, 0.55, 0.10), size=(0.45, 0.40), energy=12.0, color=(1.0, 0.42, 0.10), tgt=P4_TGT,
+                  name="LGT_P4_BackAmber", receivers=None):
+    """Item 23: peach-orange back light BEHIND the liquid (rig space): seen by transmission rays only through the
+    drink (camera -> liquid -> this panel = backlit amber), lights the liquid's far side; never seen directly.
+    receivers: objects it is linked to (light linking: the drink only, so ice / beads do not light up as
+    glowing panes in front of it)."""
+    o = _rig_light(ctx, name, "AREA", loc, tgt, energy, color, size)
+    o.visible_transmission = True
+    o.visible_glossy = False
+    if receivers:
+        co = bpy.data.collections.new("LL_" + name)
+        for r in receivers:
+            if r is not None:
+                co.objects.link(r)
+        o.light_linking.receiver_collection = co
+    return o
+
+
+def p4_caustic_spot(ctx, loc, energy=6.0, radius=0.004, color=(1.0, 0.93, 0.84), tgt=P4_TGT, glossy=False,
+                    name="LGT_P4_CausticSpot", cone_deg=40.0, receivers=None):
+    """Small hard fresnel spot (rig space) whose light passes through the liquid / ice: crisp caustic nets and a
+    hard tinted shadow on the receivers. Flagged off the glossy (no extra hot point on the polished can) and,
+    with `receivers`, light-linked to them only (it does not light the drink / fruit, it only crosses them)."""
+    o = _rig_light(ctx, name, "SPOT", loc, tgt, energy, color, (radius, radius))
+    o.data.spot_size = math.radians(cone_deg)
+    o.visible_glossy = glossy
+    o.visible_transmission = False
+    if receivers:
+        co = bpy.data.collections.new("LL_" + name)
+        for r in receivers:
+            if r is not None:
+                co.objects.link(r)
+        o.light_linking.receiver_collection = co
+    return o
+
+
+def caustic_pattern(nt, vec, scale=330.0, w=None, lo=0.45, hi=3.0, width=0.10, second=0.55):
+    """Shader-node caustic net: two layers of Voronoi distance-to-edge (thin bright focus lines on dark cells),
+    returns the multiplier socket (lo .. hi, mean ~1)."""
+    N = nt.nodes; L = nt.links.new
+    acc = None
+    for k, (sc_, off) in enumerate(((scale, (0.0, 0.0, 0.0)), (scale * 1.73, (0.37, 0.11, 0.53)))):
+        mp = N.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = off
+        mp.inputs["Scale"].default_value = (sc_, sc_, sc_)
+        L(vec, mp.inputs["Vector"])
+        vo = N.new("ShaderNodeTexVoronoi"); vo.voronoi_dimensions = "4D" if w is not None else "3D"
+        vo.feature = "DISTANCE_TO_EDGE"; vo.inputs["Scale"].default_value = 1.0
+        vo.inputs["Randomness"].default_value = 0.9
+        L(mp.outputs["Vector"], vo.inputs["Vector"])
+        if w is not None:
+            L(w, vo.inputs["W"])
+        mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.clamp = True
+        mr.inputs["From Min"].default_value = width; mr.inputs["From Max"].default_value = 0.0
+        mr.inputs["To Min"].default_value = 0.0; mr.inputs["To Max"].default_value = 1.0 if k == 0 else second
+        L(vo.outputs["Distance"], mr.inputs["Value"])
+        if acc is None:
+            acc = mr.outputs["Result"]
+        else:
+            ad = N.new("ShaderNodeMath"); ad.operation = "ADD"; ad.use_clamp = True
+            L(acc, ad.inputs[0]); L(mr.outputs["Result"], ad.inputs[1]); acc = ad.outputs[0]
+    out = N.new("ShaderNodeMapRange"); out.clamp = False
+    out.inputs["From Min"].default_value = 0.0; out.inputs["From Max"].default_value = 1.0
+    out.inputs["To Min"].default_value = lo; out.inputs["To Max"].default_value = hi
+    L(acc, out.inputs["Value"])
+    return out.outputs["Result"]
+
+
+def caustic_shadow(mat, tint, vec_fn, extra=None, first_only=False, **kw):
+    """Shadow rays through `mat` get Transparent(tint x caustic pattern) (see the phase 4 note above).
+    Re-uses an existing 'Is Shadow Ray -> Transparent' mix when the material has one, else inserts one at the
+    output. vec_fn(nt) -> vector socket for the pattern; extra(nt, mult) -> optional extra multiplier socket.
+    first_only: the pattern acts on the first transparent hit of a shadow ray only (later hits = plain tint), so a
+    thick multi-faced caster (ice) does not compound the gain into a blown-out interior."""
+    nt = mat.node_tree; N = nt.nodes; L = nt.links.new
+    tr = None
+    for n in N:
+        if n.bl_idname == "ShaderNodeMixShader" and n.inputs[0].is_linked:
+            lk = n.inputs[0].links[0]
+            if lk.from_node.bl_idname == "ShaderNodeLightPath" and lk.from_socket.name == "Is Shadow Ray" \
+                    and n.inputs[2].is_linked and n.inputs[2].links[0].from_node.bl_idname == "ShaderNodeBsdfTransparent":
+                tr = n.inputs[2].links[0].from_node
+                break
+    if tr is None:
+        out = [n for n in N if n.bl_idname == "ShaderNodeOutputMaterial"][0]
+        src = out.inputs["Surface"].links[0].from_socket
+        lp = N.new("ShaderNodeLightPath"); tr = N.new("ShaderNodeBsdfTransparent")
+        mx = N.new("ShaderNodeMixShader")
+        L(lp.outputs["Is Shadow Ray"], mx.inputs[0]); L(src, mx.inputs[1]); L(tr.outputs[0], mx.inputs[2])
+        L(mx.outputs[0], out.inputs["Surface"])
+    mult = caustic_pattern(nt, vec_fn(nt), **kw)
+    if extra is not None:
+        mult = extra(nt, mult)
+    if first_only:
+        lp2 = N.new("ShaderNodeLightPath")
+        gt = N.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.5
+        L(lp2.outputs["Transparent Depth"], gt.inputs[0])
+        a = N.new("ShaderNodeMath"); a.operation = "SUBTRACT"; a.inputs[0].default_value = 1.0
+        L(mult, a.inputs[1])
+        b = N.new("ShaderNodeMath"); b.operation = "MULTIPLY_ADD"
+        L(a.outputs[0], b.inputs[0]); L(gt.outputs[0], b.inputs[1]); L(mult, b.inputs[2])
+        mult = b.outputs[0]
+    cm = N.new("ShaderNodeVectorMath"); cm.operation = "SCALE"
+    cm.inputs[0].default_value = tuple(tint)
+    L(mult, cm.inputs["Scale"])
+    L(cm.outputs[0], tr.inputs["Color"])
+    return tr
+
+
+def caustics_shadow_on(objs):
+    for o in objs:
+        if o is not None:
+            o.visible_shadow = True
+
+
+def p4_caustic_gobo(ctx, receivers, keys, loc, tgt, energy, color, cone_deg, scale, lo, hi, width, rate,
+                    glossy=True, blend=0.35, name="LGT_P4_CausticGobo"):
+    """Caustic gobo (light-node fallback): a small hard spot whose emission is a moving caustic net (direction / z
+    -> caustic_pattern, W driven by time), light-linked to `receivers`. Models light refracted / reflected by
+    moving liquid onto a nearby surface. keys: [(frame, energy factor)] (CONSTANT)."""
+    from fx import liquid_surf as LS
+    o = p4_caustic_spot(ctx, loc, energy=energy, radius=0.002, color=color, tgt=tgt, name=name,
+                        cone_deg=cone_deg, receivers=receivers, glossy=glossy)
+    o.data.spot_blend = blend
+    o.data.use_nodes = True
+    nt = o.data.node_tree; N = nt.nodes; L = nt.links.new
+    em = [n for n in N if n.bl_idname == "ShaderNodeEmission"][0]
+    tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); L(tc.outputs["Normal"], sp.inputs[0])
+    dx = N.new("ShaderNodeMath"); dx.operation = "DIVIDE"; L(sp.outputs[0], dx.inputs[0]); L(sp.outputs[2], dx.inputs[1])
+    dy = N.new("ShaderNodeMath"); dy.operation = "DIVIDE"; L(sp.outputs[1], dy.inputs[0]); L(sp.outputs[2], dy.inputs[1])
+    cv = N.new("ShaderNodeCombineXYZ"); L(dx.outputs[0], cv.inputs[0]); L(dy.outputs[0], cv.inputs[1])
+    w = LS._time_value(nt, keys[0][0], keys[-1][0], rate)
+    L(caustic_pattern(nt, cv.outputs[0], scale=scale, w=w, lo=lo, hi=hi, width=width), em.inputs["Strength"])
+    for f, v in keys:
+        o.data.energy = energy * v; o.data.keyframe_insert("energy", frame=f)
+    lib.set_interp(o.data, "CONSTANT")
+    return o
+
+
+def p4_clear_beads(clear=0.65, name="FX_Condensation_MAT"):
+    """Phase 4: under the big softbox key the condensation beads (true IOR-1.33 glass) refract the dark
+    underside of the studio onto the label and read as dark grime specks. Shot-local fix (shots 6-8): blend the
+    glass with a clear water skin (straight-through Transparent core + Fresnel-weighted sharp glossy = a clear
+    drop with a catch-light): the beads keep a little lensing and their highlights, never a dark core."""
+    m = bpy.data.materials.get(name)
+    if m is None or m.get("p4_clear"):
+        return m
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    out = [n for n in N if n.bl_idname == "ShaderNodeOutputMaterial"][0]
+    src = out.inputs["Surface"].links[0].from_socket
+    fr = N.new("ShaderNodeFresnel"); fr.inputs["IOR"].default_value = 1.333
+    tr = N.new("ShaderNodeBsdfTransparent")
+    gl = N.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.02
+    skin = N.new("ShaderNodeMixShader"); L(fr.outputs[0], skin.inputs[0])
+    L(tr.outputs[0], skin.inputs[1]); L(gl.outputs[0], skin.inputs[2])
+    mx = N.new("ShaderNodeMixShader"); mx.inputs[0].default_value = clear
+    L(src, mx.inputs[1]); L(skin.outputs[0], mx.inputs[2])
+    L(mx.outputs[0], out.inputs["Surface"])
+    m["p4_clear"] = True
+    return m
+
+
 # =============================================================== shot 6
+# phase 4 (item 23) tuning for this shot: gains on top of LIGHT_GAIN, rig-space positions (camera along +Y)
+P4_S6 = dict(key=2.5, rim=1.0, strip=1.0, beads_clear=0.65,
+             back=dict(loc=(0.0, 0.55, 0.12), size=(0.50, 0.45), energy=0.4),
+             spot=dict(loc=(-0.47, -0.13, 0.30), energy=4.0, radius=0.003, cone_deg=15.0),
+             caus=dict(lo=0.85, hi=2.5))
+
+
+def p4_lighting_s6(ctx):
+    """Big key softbox upper-left, peach rims behind, one strip camera-right, an amber back panel the helix is
+    seen against (backlit drink), and a small hard spot from upper-left-front whose light crosses the front of
+    the helix onto the label (caustic net + tinted shadow)."""
+    p4_rig(ctx, key_gain=P4_S6["key"], rim_gain=P4_S6["rim"], strip_gain=P4_S6["strip"])
+    p4_caustic_spot(ctx, receivers=[ctx.body], **P4_S6["spot"])
+
+
+def p4_back_s6(ctx):
+    rc = [o for o in bpy.data.objects if o.name.startswith(("FX_S6_Helix", "FX_S6_SheetSpray")) and o.type == "MESH"]
+    p4_back_light(ctx, receivers=rc, **P4_S6["back"])
+
+
+def p4_caustics_s6(ctx, s, e):
+    """Caustic transmission on the drink sheet's shadow rays: a net advected along the ribbon (its own 'lc'
+    coordinates, same flow as the bubbles) + focus lines under the bulbous rims."""
+    from fx import liquid_surf as LS
+    m = bpy.data.materials.get("MAT_S6_Sheet")
+    if m is None:
+        return
+
+    def vec(nt):
+        N = nt.nodes; L = nt.links.new
+        at = N.new("ShaderNodeAttribute"); at.attribute_type = "GEOMETRY"; at.attribute_name = "lc"
+        return at.outputs["Vector"]
+
+    def extra(nt, mult):
+        N = nt.nodes; L = nt.links.new
+        at = N.new("ShaderNodeAttribute"); at.attribute_type = "GEOMETRY"; at.attribute_name = "lc"
+        sp = N.new("ShaderNodeSeparateXYZ"); L(at.outputs["Vector"], sp.inputs[0])
+        ab = N.new("ShaderNodeMath"); ab.operation = "ABSOLUTE"; L(sp.outputs[2], ab.inputs[0])
+        rim = N.new("ShaderNodeMapRange"); rim.interpolation_type = "SMOOTHSTEP"
+        rim.inputs["From Min"].default_value = 0.62; rim.inputs["From Max"].default_value = 0.92
+        rim.inputs["To Min"].default_value = 0.85; rim.inputs["To Max"].default_value = 1.9
+        L(ab.outputs[0], rim.inputs["Value"])
+        mu = N.new("ShaderNodeMath"); mu.operation = "MULTIPLY"
+        L(mult, mu.inputs[0]); L(rim.outputs["Result"], mu.inputs[1])
+        return mu.outputs[0]
+    w = LS._time_value(m.node_tree, s, e, 0.04)
+    caustic_shadow(m, (1.0, 0.70, 0.40), vec, extra=extra, scale=260.0, w=w, width=0.13, **P4_S6["caus"])
+
+
 def can_center_path(f, s):
     """World position of the can's base (origin). Rises in from below, decelerates into float."""
     t = f - s
@@ -706,6 +986,7 @@ def build(ctx):
 
     # continuity: the same opened, sweating can as shots 3-5 (part of the sweat shaken off)
     s04.cold_can(ctx, density=0.45)
+    p4_clear_beads(P4_S6["beads_clear"])
     s04.open_can(ctx)
     fr = bpy.data.objects.get("FX_FrostShell")          # the boom shook the frost bloom off: beads only,
     if fr:                                              # and the peach MAC logo reads clean while tilted
@@ -752,6 +1033,7 @@ def build(ctx):
     for f in range(s, e + 1, 2):                   # light rig turns with the camera
         ctx.rig.rotation_euler = (0, 0, az_of(min(f, e - 1))); ctx.rig.keyframe_insert("rotation_euler", frame=f)
     lib.set_interp(ctx.rig, "LINEAR")
+    p4_lighting_s6(ctx)
 
     # ---- camera keys
     for f in range(s, e + 1):
@@ -770,6 +1052,8 @@ def build(ctx):
 
     # ---- liquid helix (fix item 15: viscous sheet with rims, ligaments, spray, bubbles)
     build_helix_sheet(ctx, s, e, can)
+    p4_caustics_s6(ctx, s, e)
+    p4_back_s6(ctx)
 
     # ---- floating ice, citrus, droplets (world space around the hang point, slow drift + turn)
     C0 = Vector((0, 0, Z0 + lib.CAN_H / 2))

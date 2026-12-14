@@ -20,7 +20,7 @@ from mathutils import Vector
 
 import lib
 from fx import neon_tube
-from shots.s10 import POD_H, add_film_solidify, build_podium, can_condensation, closing_look
+from shots.s10 import POD_H, add_film_solidify, build_podium, can_condensation, closing_look, p4_rig, wet_read
 
 SHOT = dict(id=12)
 
@@ -273,3 +273,20 @@ def build(ctx):
     cam.data.shift_y = 0.0
     cam.data.dof.focus_object = None
     cam.data.dof.focus_distance = _env("MAC_S12_FOCUS", 1.40)
+    # Phase 4 item 25 (client: remove the background blur): the remaining softness was the lens itself. At 85 mm,
+    # f/22 focused at 1.40 m the far limit of acceptable sharpness is ~1.6 m, so the letters (3.2 m) still blurred
+    # ~4 px at 960 and the cove wall (~4 m) ~6 px; no f-stop holds the can front (1.27 m) AND the wall to 1 px
+    # (f/32 would still leave the wall ~5 px, and diffraction would soften the can). Nothing else blurs the
+    # plate: no volume / haze, no compositor, the letters / reveals / world glow are sharp-edged or smooth by
+    # design. So the packshot is rendered the way a real one is delivered: FOCUS-STACKED, i.e. no lens blur,
+    # everything from the can to the wall in focus (MAC_S12_DOF=1 restores the single-focus f/22 lens).
+    cam.data.dof.use_dof = bool(_env("MAC_S12_DOF", 0))
+
+    # ---- phase 4 (item 23): big soft key upper-left, peach rims behind (and in the water on the can), one long
+    # strip camera-right; the wet top reads deeper (shared with shot 10)
+    p4_rig(ctx, (0.0, -1.30, POD_H + 0.070), (0.0, 0.0, POD_H + 0.067), **P4_S12,
+           rim_extra=[o for o in bpy.data.objects if o.name.startswith("FX_S12_Cond")])
+    wet_read()
+
+
+P4_S12 = dict(key=dict(gain=1.0, can_gain=1.0), rims=dict(), strip=dict(side=0.9, front=0.6))

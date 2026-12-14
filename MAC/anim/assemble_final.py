@@ -10,6 +10,9 @@ Missing frames hold the previous frame of the same shot (15 fps pass), else a ne
 The debug overlay is drawn ONLY with --preview; the clean files carry nothing but the picture and the MG copy.
 --grade (default ON) / --no-grade: natural filmic finishing grade (grade_frame) applied to the RGB picture BEFORE
 the MG layer, so the MG text colours are never touched.
+--lens (default ON) / --no-lens: real-camera lens finishing (lens_frame, LENS dict: lateral chromatic aberration,
+natural vignette, 2 % luma film grain seeded by frame number) at output resolution, after the grade and before the
+MG layer, so the text stays clean and sharp.
 """
 import argparse
 import os
@@ -96,6 +99,118 @@ def grade_frame(rgb, g=GRADE):
 
 def grade_image(im):
     return Image.fromarray(grade_frame(np.asarray(im.convert("RGB"))))
+
+
+# ------------------------------------------------------------------ lens finishing (picture only, after grade, before MG)
+# Real-camera finishing at the OUTPUT resolution (so grain and fringes have the same pixel size in 16:9 and 9:16).
+# All sizes are given "at 1080p" and scale with the short side (u = min(W, H) / 1080).
+#   1. lateral chromatic aberration: R magnified, B minified about the centre; R-B separation grows as (r/rc)^ca_pow,
+#      ca_px at the far corner (rc = centre-to-corner radius), ~0.06 px at the edge of the middle third -> no fringes there
+#   2. natural vignette: cos^4-style falloff g = 1/(1+a r^2)^2, (1 - vig) at the far corners; smooth, no ring
+#   3. film grain: monochrome (luma) gaussian grain, softened by a ~grain_soft px blur (correlation ~1.3 px), reseeded
+#      every frame (seed + frame -> repeatable), std grain_std of full scale in the mid-tones, weighted by
+#      (4 y (1-y))^grain_pow so deep shadows and highlights get less.
+LENS = dict(ca_px=0.8, ca_pow=2.0,                 # R-B separation in px at the far corners (1080p), radial profile
+            vig=0.12,                              # 12 % darker in the far corners
+            grain_std=0.020, grain_soft=0.65,      # 2 % std in the mid-tones; blur sigma in px (1080p)
+            grain_pow=0.6, seed=1337)
+_LENS_CACHE = {}
+_LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
+
+
+def _lens_geom(W, H, L):
+    key = (W, H, L["ca_px"], L["ca_pow"], L["vig"])
+    g = _LENS_CACHE.get(key)
+    if g is not None:
+        return g
+    u = min(W, H) / 1080.0
+    cx, cy = (W - 1) / 2.0, (H - 1) / 2.0
+    xx = (np.arange(W, dtype=np.float32) - cx)[None, :]
+    yy = (np.arange(H, dtype=np.float32) - cy)[:, None]
+    rc = np.sqrt(cx * cx + cy * cy)
+    rn = np.sqrt(xx * xx + yy * yy) / rc                                # 0 centre .. 1 far corner
+    # each of R and B moves half the R-B separation radially: |d| = 0.5 ca_px u rn^ca_pow (R out, B in, G fixed).
+    # Output R at p samples the source at p - d (toward the centre, = magnified), B at p + d.
+    dmag = 0.5 * L["ca_px"] * u * rn ** (L["ca_pow"] - 1.0) / rc        # |d| per unit of radius
+    wx = np.ascontiguousarray(dmag * np.abs(xx), np.float32)             # |dx|, |dy| <= ~0.5 px -> 2-tap linear
+    wy = np.ascontiguousarray(dmag * np.abs(yy), np.float32)
+    a = (1.0 - L["vig"]) ** -0.5 - 1.0                                   # g(rn=1) = 1 - vig
+    vig = (1.0 / (1.0 + a * rn * rn) ** 2).astype(np.float32)
+    g = dict(u=u, wx=wx, wy=wy, mx=int(np.ceil(cx)), my=int(np.ceil(cy)), vig=vig)
+    _LENS_CACHE[key] = g
+    return g
+
+
+def _ca_channel(c, g, inward):
+    """Radial sub-pixel resample of one channel (2-tap linear interpolation along x, then y).
+    inward=True samples toward the centre (channel magnified), False away from it (minified)."""
+    c = np.ascontiguousarray(c)
+    wx, wy, m, n = g["wx"], g["wy"], g["mx"], g["my"]
+    o = c.copy()                                                         # x pass (columns)
+    if inward:   # left half samples the +1 neighbour, right half the -1 neighbour
+        o[:, :m] += wx[:, :m] * (c[:, 1:m + 1] - c[:, :m])
+        o[:, m:] += wx[:, m:] * (c[:, m - 1:-1] - c[:, m:])
+    else:
+        o[:, 1:m] += wx[:, 1:m] * (c[:, :m - 1] - c[:, 1:m])
+        o[:, m:-1] += wx[:, m:-1] * (c[:, m + 1:] - c[:, m:-1])
+    c, o = o, o.copy()                                                   # y pass (rows)
+    if inward:
+        o[:n] += wy[:n] * (c[1:n + 1] - c[:n])
+        o[n:] += wy[n:] * (c[n - 1:-1] - c[n:])
+    else:
+        o[1:n] += wy[1:n] * (c[:n - 1] - c[1:n])
+        o[n:-1] += wy[n:-1] * (c[n + 1:] - c[n:-1])
+    return o
+
+
+def _soft_noise(rng, H, W, sigma):
+    """Unit-std, near-gaussian grain: two uniform byte fields summed (triangular), then a separable 3-tap blur
+    (kernel variance 2k = sigma^2 -> ~1.3 px correlation at sigma 0.65). Much faster than standard_normal."""
+    n = np.frombuffer(rng.bytes(H * W), np.uint8).reshape(H, W).astype(np.float32)
+    n += np.frombuffer(rng.bytes(H * W), np.uint8).reshape(H, W)
+    n -= 255.0
+    k = min(0.33, 0.5 * sigma * sigma)
+    for ax in (0, 1):
+        s = np.moveaxis(n, ax, 0)
+        o = s * (1 - 2 * k)
+        o[1:] += k * s[:-1]
+        o[:-1] += k * s[1:]
+        o[0] += k * s[0]
+        o[-1] += k * s[-1]
+        n = np.moveaxis(o, 0, ax)
+    # var(triangular sum) = 2 (256^2 - 1) / 12; each blur pass scales the variance by (1-2k)^2 + 2k^2
+    return n * np.float32(1.0 / (np.sqrt(2 * (256 ** 2 - 1) / 12.0) * ((1 - 2 * k) ** 2 + 2 * k * k)))
+
+
+def lens_frame(rgb, f, L=LENS):
+    """rgb: HxWx3 uint8 at output resolution, f: frame number (grain seed) -> uint8, same shape."""
+    H, W = rgb.shape[:2]
+    g = _lens_geom(W, H, L)
+    x = rgb.astype(np.float32)
+    x *= np.float32(1.0 / 255.0)
+    if L["ca_px"] > 0:
+        x[..., 0] = _ca_channel(x[..., 0], g, inward=True)                # R magnified (fringe outward)
+        x[..., 2] = _ca_channel(x[..., 2], g, inward=False)               # B minified
+    if L["vig"] > 0:
+        x *= g["vig"][..., None]
+    if L["grain_std"] > 0:
+        n = _soft_noise(np.random.default_rng(L["seed"] + int(f)), H, W, L["grain_soft"] * g["u"])
+        y = x @ _LUMA
+        w = y * (1.0 - y)
+        w *= 4.0
+        np.clip(w, 0.0, 1.0, out=w)
+        w **= L["grain_pow"]
+        w *= n
+        w *= L["grain_std"]
+        x += w[..., None]                                                # mono (luma) grain, same on R, G, B
+    x *= 255.0
+    x += 0.5
+    np.clip(x, 0.0, 255.0, out=x)
+    return x.astype(np.uint8)
+
+
+def lens_image(im, f, L=LENS):
+    return Image.fromarray(lens_frame(np.asarray(im.convert("RGB")), f, L))
 
 
 def shot_of(f):
@@ -224,6 +339,9 @@ def main():
     ap.add_argument("--range", nargs=2, type=int, default=[0, NF])
     ap.add_argument("--grade", action=argparse.BooleanOptionalAction, default=True,
                     help="natural filmic finishing grade before the MG layer (default on; --no-grade = raw renders)")
+    ap.add_argument("--lens", action=argparse.BooleanOptionalAction, default=True,
+                    help="lens finishing after the grade, before the MG layer: chromatic aberration, vignette, "
+                         "2%% film grain (default on; --no-lens = off)")
     a = ap.parse_args()
     vertical = a.aspect == "9x16"
     W, H = (1080, 1920) if vertical else (1920, 1080)
@@ -271,6 +389,8 @@ def main():
         if a.grade:                                         # pointwise: grade at source res (cheaper), before MG
             src = grade_image(src)
         im = src.resize((W, H), Image.LANCZOS) if src.size != (W, H) else src
+        if a.lens:                                          # at output res (grain/CA pixel size), before MG text
+            im = lens_image(im, f)
         im = mg.draw(im, f)
         if a.preview:
             im = debug_overlay(im, f, vertical)
@@ -279,7 +399,8 @@ def main():
             print(f"  f{f}", flush=True)
     p.stdin.close()
     p.wait()
-    print(f"WROTE {out}  (source {fr}, missing {missing}, grade {'on' if a.grade else 'off'})")
+    print(f"WROTE {out}  (source {fr}, missing {missing}, grade {'on' if a.grade else 'off'}, "
+          f"lens {'on' if a.lens else 'off'})")
 
 
 if __name__ == "__main__":

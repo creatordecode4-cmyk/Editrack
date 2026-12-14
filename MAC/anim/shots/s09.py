@@ -54,7 +54,7 @@ from mathutils import Euler, Matrix, Vector
 
 import lib
 from fx import liquid_surf as LS
-from shots import s01, s04, s08
+from shots import s01, s04, s06, s08
 from shots.s08 import bake, smooth
 
 SHOT = dict(id=9)
@@ -399,11 +399,51 @@ def mat_wave():
     Absorption 8 -> 14 with less green absorbed (orange, not tomato red): the thick body goes deep orange
     with soft internal depth, the thin lip glows amber; inner glow 0.12 (the old value, constant: the
     settled sea at the end keeps the old vivid orange). Sharper skin (roughness 0.012), stronger bump."""
-    return LS.mat_drink_wave("MAT_S9_Wave", frames=(990, 1200), haze=((0.30, 0.19, 0.145), 3.0, 11.0),
-                             tint=(1.0, 0.78, 0.42), pale=(1.0, 0.62, 0.28),
-                             absorb=(1.0, 0.84, 0.20), absorb_density=14.0, scatter_density=0.0,
-                             emit=(1.0, 0.62, 0.14), emit_strength=0.12,
-                             rough=0.012, bump_strength=0.8, bump_dist=0.004, lace=True)
+    m = LS.mat_drink_wave("MAT_S9_Wave", frames=(990, 1200), haze=((0.30, 0.19, 0.145), 3.0, 11.0),
+                          tint=(1.0, 0.78, 0.42), pale=(1.0, 0.62, 0.28),
+                          absorb=(1.0, 0.84, 0.20), absorb_density=14.0, scatter_density=0.0,
+                          emit=(1.0, 0.62, 0.14), emit_strength=0.12,
+                          rough=0.012, bump_strength=0.8, bump_dist=0.004, lace=True)
+    _slim_deep_clone(m)
+    return m
+
+
+def _slim_deep_clone(m):
+    """Phase 4: 'Maximum number of closures exceeded: 68 > 64' came from this material (3 Principled BSDFs + 2
+    emissions; Cycles reserves the closures of every Principled lobe). The third Principled is only the cheap
+    clone used for deep transmission bounces / shadow rays / glossy-seen liquid: a plain clear Principled
+    (transmission 1, constant tint / roughness / IOR + the 0.12 inner glow). It becomes the equivalent
+    Glass BSDF + Emission (same microfacet dielectric with Fresnel; same glow) -> well under the limit, the
+    camera-seen shader (liquid + lacy foam) is untouched."""
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    for b in list(N):
+        if b.bl_idname != "ShaderNodeBsdfPrincipled":
+            continue
+        tw = b.inputs["Transmission Weight"]
+        if tw.is_linked or tw.default_value < 0.999 or b.inputs["Base Color"].is_linked or b.inputs["Normal"].is_linked:
+            continue
+        g = N.new("ShaderNodeBsdfGlass"); g.distribution = "MULTI_GGX"
+        g.inputs["Color"].default_value = b.inputs["Base Color"].default_value
+        g.inputs["Roughness"].default_value = b.inputs["Roughness"].default_value
+        g.inputs["IOR"].default_value = b.inputs["IOR"].default_value
+        em = N.new("ShaderNodeEmission")
+        em.inputs["Color"].default_value = b.inputs["Emission Color"].default_value
+        es = b.inputs["Emission Strength"]
+        if es.is_linked:
+            L(es.links[0].from_socket, em.inputs["Strength"])
+        else:
+            em.inputs["Strength"].default_value = es.default_value
+        ad = N.new("ShaderNodeAddShader"); L(g.outputs[0], ad.inputs[0]); L(em.outputs[0], ad.inputs[1])
+        for lk in list(b.outputs[0].links):
+            L(ad.outputs[0], lk.to_socket)
+        N.remove(b)
+
+
+P4_S9 = dict(key=2.0, rim=0.6, strip=1.0, backrim_tr=0.6,
+             # item 23 caustics, gobo fallback: light bounced off the rippling settled sea dancing on the can's
+             # lower body (rig space: can base origin, camera along -Y); on f1095 -> end
+             gobo=dict(loc=(0.06, -0.30, -0.05), tgt=(0.0, 0.0, 0.035), energy=3.0, color=(1.0, 0.70, 0.40),
+                       cone_deg=16.0, scale=40.0, lo=0.3, hi=2.8, width=0.07, rate=0.05))
 
 
 # ------------------------------------------------------------------ build
@@ -646,6 +686,9 @@ def build(ctx):
     lib.lights_follow(ctx)
     # the studio rig keeps its look relative to the camera (it was built for a camera at -Y)
     bake(ctx.rig, "rotation_euler", lambda f: (0.0, 0.0, cam_az(f)), s, e)
+    # phase 4 item 23: the studio rig (can only, turns with the camera) gets the shots 6-8 layout: large softbox
+    # key upper-left, peach rims behind, one long strip camera-right (shots.s06.p4_rig)
+    s06.p4_rig(ctx, key_gain=P4_S9["key"], rim_gain=P4_S9["rim"], strip_gain=P4_S9["strip"])
     card = bpy.data.objects.get("SET_Card_Overhead")
     if card:
         card.hide_render = True              # its reflection would sit in the open sea
@@ -1006,8 +1049,26 @@ def build(ctx):
                   "LGT_S9_LipGlint": [(s, 0.0), (1046, 0.0), (1050, 1.0), (1068, 1.0), (1080, 0.0)]}
     for l in big:                            # wave lights only while the wave is in frame
         l.visible_transmission = False
+    # phase 4 item 23: a dim twin of the peach-orange back rim reaches the camera THROUGH the liquid (refraction
+    # rays only), so the thin lip / spray / tail glow backlit amber; the full-power rim seen through the face
+    # blew it out to pink-white under the PBR-Neutral view (tested), so the twin carries P4_S9["backrim_tr"]
+    br = big[1]
+    tw = area("LGT_P4_S9_BackTr", tuple(br.location), (0, -0.4, 0.4), 3.0, br.data.energy * P4_S9["backrim_tr"],
+              tuple(br.data.color))
+    for attr in ("visible_diffuse", "visible_glossy", "visible_volume_scatter"):
+        setattr(tw, attr, False)
+    thin = bpy.data.collections.new("LL_S9_ThinLiquid")     # round 2: spray / tail / fine spray / shards only
+    for o in (spray, tail, spray_s, shards):                 # (the thick wave body stays deep orange)
+        thin.objects.link(o)
+    tw.light_linking.receiver_collection = thin
+    big.append(tw)
+    for l in big:
         e0 = l.data.energy
         keys = [(f, e0 * v) for f, v in glint_keys.get(l.name, [(s, 1.0)])]
         keys += [(1095, keys[-1][1] if l.name != "LGT_S9_Glint" else e0), (1118, 0.0)]
         for f, v in keys:
             l.data.energy = v; l.data.keyframe_insert("energy", frame=f)
+    # phase 4 round 2 (item 23 caustics, gobo fallback): light bounced off the rippling settled sea dances on the
+    # can's lower body once it hangs above the calm sea (MNEE / shadow-ray nets: nothing readable at 24 mm)
+    gb = s06.p4_caustic_gobo(ctx, None, [(s, 0.0), (1095, 1.0)], name="LGT_P4_S9_SeaCaustic", **P4_S9["gobo"])
+    gb.light_linking.receiver_collection = can_coll

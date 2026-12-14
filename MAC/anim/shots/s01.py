@@ -110,6 +110,93 @@ def world_glow(center=(0.56, 0.34), spread=1.0):
     mp.inputs["Location"].default_value = (-center[0] * sx, -center[1] * sy, 0.0)
 
 
+# ---------------------------------------------------------------- phase 4 studio rig (item 23), shots 1-5 only
+def cam_basis(cam_loc, tgt):
+    """(fwd, right, up) of a camera at cam_loc looking at tgt (world, up = +Z)."""
+    fwd = (Vector(tgt) - Vector(cam_loc)).normalized()
+    right = fwd.cross(Vector((0, 0, 1))).normalized()
+    return fwd, right, right.cross(fwd)
+
+
+def aim_light(o, loc, tgt):
+    o.location = Vector(loc)
+    o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    return o
+
+
+def p4_key(cam_loc, tgt, dist=0.62, side=0.85, front=0.55, up=0.75, size=(0.75, 0.95), gain=1.0, name="LGT_Key_Softbox"):
+    """Phase 4: the base key becomes a LARGE softbox upper-left of the camera (camera-relative, aimed at tgt).
+
+    The base rig's key is a 0.28 x 0.40 m box 90 deg off a front camera; a real product key is a big
+    (75 x 95 cm) box above camera-left, ~35 deg off the lens axis, so the can reads one broad soft gradient
+    (bright upper-left, rolling into shade toward camera-right). Area-light power sets the irradiance (P / pi d^2),
+    so the power is rescaled by the distance change only: same exposure, softer and bigger."""
+    o = bpy.data.objects.get(name)
+    if o is None:
+        return None
+    fwd, right, upv = cam_basis(cam_loc, tgt)
+    d0 = (o.matrix_world.translation - Vector(tgt)).length
+    v = (-right * side - fwd * front + upv * up).normalized()
+    aim_light(o, Vector(tgt) + v * dist, tgt)
+    o.data.shape = "RECTANGLE"; o.data.size, o.data.size_y = size
+    o.data.energy *= gain * (dist / max(d0, 1e-4)) ** 2
+    return o
+
+
+def p4_rims(cam_loc, tgt, dist=0.42, spread=0.55, up=0.45, gain=1.0, names=("LGT_Rim_Orange_L", "LGT_Rim_Orange_R")):
+    """Phase 4: the two peach-orange rim strips go BEHIND the can relative to this shot's camera (they are
+    world-fixed for a front camera in the base rig), one each side, grazing the silhouette edges."""
+    fwd, right, upv = cam_basis(cam_loc, tgt)
+    out = []
+    for nm, sgn in zip(names, (-1.0, 1.0)):
+        o = bpy.data.objects.get(nm)
+        if o is None:
+            continue
+        d0 = (o.matrix_world.translation - Vector(tgt)).length
+        v = (fwd * 1.0 + right * sgn * spread + upv * up).normalized()
+        aim_light(o, Vector(tgt) + v * dist, tgt)
+        o.data.energy *= gain * (dist / max(d0, 1e-4)) ** 2
+        out.append(o)
+    return out
+
+
+def p4_strip(cam_loc, tgt, dist=0.34, side=0.9, front=0.35, length=1.1, width=0.03, gain=1.0,
+             name="LGT_Strip_R", off=None, up=0.0, horizontal=False):
+    """Phase 4: ONE long strip light camera-right (vertical, can-only) -> one crisp, full-height highlight line
+    down the can body. The other base strip (LGT_Strip_L, cool) is switched off so there is one line, not two."""
+    fwd, right, upv = cam_basis(cam_loc, tgt)
+    o = bpy.data.objects.get(name)
+    if o is None:
+        return None
+    d0 = (o.matrix_world.translation - Vector(tgt)).length
+    v = (right * side - fwd * front + upv * up).normalized()
+    loc = Vector(tgt) + v * dist
+    o.location = loc
+    if horizontal:
+        # overhead strip across the frame (long axis = camera right), facing the target: a top-down view
+        # sees it as one long arc along the near double seam
+        look = Vector(tgt) - loc
+        q = look.to_track_quat("-Z", "Y")
+        ly = q @ Vector((0, 1, 0)); lx = q @ Vector((1, 0, 0))
+        import math as _m
+        ang = _m.atan2(-lx.dot(right), ly.dot(right))          # spin about the view axis: local Y -> right
+        from mathutils import Matrix
+        o.rotation_euler = (q.to_matrix() @ Matrix.Rotation(ang, 3, "Z")).to_euler()
+    else:
+        # vertical strip: long axis (local Y) along world Z, facing the can
+        look = Vector(tgt) - loc; look.z = 0.0
+        o.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()     # local Y (length) = world up
+    o.data.size, o.data.size_y = width, length
+    o.data.energy *= gain * (dist / max(d0, 1e-4)) ** 2
+    if off:
+        for nm in off:
+            ol = bpy.data.objects.get(nm)
+            if ol is not None:
+                ol.data.energy = 0.0
+                ol.hide_render = True
+    return o
+
+
 # ---------------------------------------------------------------- materials
 def mat_water_drop(name="MAT_S1_Water"):
     m = lib.mat_water(name)
@@ -505,9 +592,25 @@ def add_fog_cards(ctx, radii, center_deg, arc_deg, z0, z1, alpha_keys, drift, na
 
 # ---------------------------------------------------------------- shot 1
 IMPACT_F = 56
+FALL_DECAL_SHADE = 0.25   # phase 4: decal penumbra while falling (the real shadow does most of it)
 DROP_R = 0.0021
 IMPACT_LOCAL = (-0.0045, -0.0105)
 CAM_EL, CAM_DIST, AIM_DZ = 31.0, 0.135, 0.0050
+
+
+def p4_lighting_s1(ctx, cam_loc, tgt):
+    """Phase 4 item 23 for the top-down lid macro (shot-local). The flat lid mirrors whatever hangs behind the
+    can ~31 deg up (the old rims washed it pink), so: the big key softbox goes upper-left of camera, the peach
+    rims go behind the can LOW (grazing the far double seam: an edge, not a pink lid), and one long strip
+    light camera-right draws a single crisp line along the near rim."""
+    p4_key(cam_loc, tgt, **P4_S1["key"])
+    p4_rims(cam_loc, tgt, **P4_S1["rims"])
+    p4_strip(cam_loc, tgt, off=("LGT_Strip_L",), **P4_S1["strip"])
+
+
+P4_S1 = dict(key=dict(dist=0.62, side=0.85, front=0.55, up=0.75, gain=2.2),
+             rims=dict(dist=0.42, spread=0.6, up=0.35, gain=1.3),
+             strip=dict(dist=0.30, side=0.0, front=1.0, up=0.55, horizontal=True, gain=1.0))
 
 
 def _crown_mesh(r, n=64, rows=7, spikes=13, seed=3):
@@ -568,7 +671,11 @@ def build(ctx):
         return abs(x) < 0.0095 and -0.0075 < y < 0.0195           # tab + rivet footprint
 
     # ---- camera: 100 mm macro, locked, ~31 deg above the lid, looking at the impact point
-    cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=8.0)
+    # phase 4 (item 24): f/11 (was f/8). The rig sits 0.135 m from the lid with a 100 mm field of view; a
+    # real 100 mm macro framing the same 49 mm field is ~0.24 m away and at f/8 holds ~1.5 mm of depth,
+    # Cycles' thin lens at this distance only ~0.9 mm. f/11 here ~ 1.2 mm: the impact zone, the rivet and
+    # the tab's near edge hold together; the far rim and the near seam still fall off like a real macro.
+    cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=11.0)
     az = math.radians(-20.0)                                       # from world -Y toward -X (logo side)
     el = math.radians(CAM_EL); dist = CAM_DIST
     dvec = Vector((math.sin(az), -math.cos(az), 0)) * math.cos(el) + Vector((0, 0, math.sin(el)))
@@ -583,6 +690,7 @@ def build(ctx):
     for f, p in ((s, f_tab), (24, f_tab), (44, f_imp), (e - 1, f_imp)):
         foc.location = p; foc.keyframe_insert("location", frame=f)
     add_glint_light(ctx, "LGT_S1_Glint", P_w + Vector((-0.13, -0.06, 0.17)), P_w, energy=1.2, size=0.03)
+    p4_lighting_s1(ctx, cam.location.copy(), to_world(ctx, (0, 0, LID_Z)))
 
     # ---- macro water look shared with shot 2: lens beads with the softbox 'window' over the lens
     face = Vector((dvec.x, dvec.y, 0.0)).normalized()
@@ -699,7 +807,7 @@ def build(ctx):
         dec.location = (ix - lw.x * off, iy - lw.y * off, LID_Z + 0.00002)
         dec.scale = (R_, R_, 1.0)
         dec.keyframe_insert("location", frame=f); dec.keyframe_insert("scale", frame=f)
-        shade = 0.5 * (r * 1.1 / R_) ** 2
+        shade = 0.5 * (r * 1.1 / R_) ** 2 * FALL_DECAL_SHADE     # phase 4: the drop now casts its real shadow
         gain = 0.42 / (1.0 + ((h - r) / (1.2 * r)) ** 2) * min(1.0, r * 2.2 / R_)
         key_socket(Ncore, f, 0.38); key_socket(Ngain, f, gain); key_socket(Nsh, f, shade)
         key_socket(Ncy, f, 0.10)
@@ -749,3 +857,10 @@ def build(ctx):
     lib.show_between(rip, 62, 83)
     for o in [drop, crown, rip] + sats:
         o.visible_shadow = False
+    # phase 4 (item 23, caustics): while it falls the drop casts its REAL shadow from the softboxes (a free
+    # drop over a lid: soft penumbra that tightens as it lands); the focused caustic core stays the decal
+    # above (Cycles MNEE was tested: on this metallic lid it gives the shadow but no visible caustic, and
+    # on the sessile drop it turned the lid seen through the water black). Off from the contact frame on.
+    for f, v in ((s, True), (IMPACT_F - 1, True), (IMPACT_F, False)):
+        drop.visible_shadow = v; drop.keyframe_insert("visible_shadow", frame=f)
+    lib.set_interp(drop, "CONSTANT", "visible_shadow")

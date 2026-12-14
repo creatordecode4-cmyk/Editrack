@@ -153,6 +153,9 @@ def floor_beads(ctx, n=26, seed=9, rmin=0.0035, rmax=0.016, name="FX_S4_FloorBea
 
 
 TAB_OPEN = 1.15             # = shots.s03.TAB_OPEN (end pose of shot 3)
+P4_S4 = dict(key=dict(dist=0.62, side=0.85, front=0.55, up=0.40, size=(0.55, 0.70), gain=2.5),
+             rims=dict(dist=0.42, spread=0.75, up=0.35, gain=1.0),
+             strip=dict(dist=0.34, side=0.9, front=0.35, gain=3.0))
 
 
 def lid_exclude(x, y):
@@ -246,23 +249,44 @@ def build(ctx):
             o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
         lib.set_interp(o, "LINEAR")
 
-    # ---- camera: 70 mm, low, fast push-in (accelerating), tight on the apex at the cut
-    cam, aim = lib.camera_rig(ctx, lens=70.0, fstop=5.6)
+    # ---- camera: 85 mm (phase 4, was 70 mm), low, fast push-in (accelerating), tight on the apex at the cut.
+    # Same framing as the 70 mm move: every camera-to-aim offset (distance, height above/below the aim,
+    # rumble jitter) is scaled by 85/70, so the can fills the frame by the same amount and is seen from the
+    # same angle; the longer lens only flattens the perspective a little and narrows the background.
+    LENS = 85.0
+    K = LENS / 70.0
+    cam, aim = lib.camera_rig(ctx, lens=LENS, fstop=8.0)
     cam.data.clip_start = 0.01
+    # focus on the printed FRONT of the can (the aim sits on the axis, 26.5 mm behind the label: at the
+    # end of the push-in that put the logo outside the depth of field). f/8: ~7 mm DOF at the 0.32 m close
+    # end, so the logo / cone apex stay sharp while the set 2.3 m behind still falls far out of focus.
+    foc = bpy.data.objects.new("CAM_S4_Focus", None); sc.collection.objects.link(foc)
+    cam.data.dof.focus_object = foc
     rnd = random.Random(8)
     az = math.radians(-6.0)                       # straight onto the logo
-    d0, d1 = 0.78, 0.262
+    d0, d1 = 0.78 * K, 0.262 * K
+    face = Vector((math.sin(az), -math.cos(az), 0.0))
     for f in range(s, e):
         t = (f - s) / (e - 1 - s)
         u = t ** 2.4 * 0.92 + 0.08 * t           # ease-in: slow creep, then rush in
         if f >= e - 3:                           # tiny settle in the last frames
             u = 1.0 - 0.004 * (e - 1 - f)
         dist = d0 + (d1 - d0) * u
-        zc = 0.045 + 0.052 * u                   # low angle rising toward the apex height
+        zc = 0.045 + 0.052 * u                   # low angle rising toward the apex height (70 mm values)
         za = 0.068 + 0.046 * u                   # aim moves from can centre up to the cone apex
-        jit = 0.00025 * t ** 3                   # the rumble reaches the camera
-        cam.location = Vector((math.sin(az) * dist, -math.cos(az) * dist, zc)) + Vector(
+        zc = za + (zc - za) * K                  # same view angle from the 85 mm distance
+        jit = 0.00025 * t ** 3 * K               # the rumble reaches the camera (same angular size)
+        cam.location = face * dist + Vector((0.0, 0.0, zc)) + Vector(
             (rnd.uniform(-jit, jit), 0, rnd.uniform(-jit, jit)))
         aim.location = (0.0, 0.0, za)
+        foc.location = face * (lib.CAN_R + 0.0005) + Vector((0.0, 0.0, za))
         cam.keyframe_insert("location", frame=f); aim.keyframe_insert("location", frame=f)
-    lib.set_interp(cam, "LINEAR"); lib.set_interp(aim, "LINEAR")
+        foc.keyframe_insert("location", frame=f)
+    lib.set_interp(cam, "LINEAR"); lib.set_interp(aim, "LINEAR"); lib.set_interp(foc, "LINEAR")
+
+    # ---- phase 4 lighting (item 23), shot-local: big key softbox upper-left of the lens, the two peach rims
+    # behind the can (edge separation against the set), ONE long vertical strip camera-right
+    c_ref = face * d1 + Vector((0.0, 0.0, 0.10)); t_ref = Vector((0.0, 0.0, 0.08))
+    s01.p4_key(c_ref, t_ref, **P4_S4["key"])
+    s01.p4_rims(c_ref, t_ref, **P4_S4["rims"])
+    s01.p4_strip(c_ref, t_ref, off=("LGT_Strip_L",), **P4_S4["strip"])

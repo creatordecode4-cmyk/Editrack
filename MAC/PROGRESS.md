@@ -129,7 +129,7 @@ Creative pass (3 creative directors, 2 judges, build + independent critic + fix)
   - Waiting for the client: accept A2 as is, or one more round to make it bigger. Phase 4 still waits for the client's OK.
 - Client said "Thik hai woi karo": shot 3 is locked as option A2 (as is), and Phase 4 starts.
 
-### Fix Phase 4 — lighting and camera  🔄 in progress
+### Fix Phase 4 — lighting and camera  ✅ done, waiting for the client's OK
 Items 23-25 of the fix prompt, plus the notes left over from Phase 3.
 - Lens finishing in post (`anim/assemble_final.py`, applied before the MG text): 2% film grain, soft vignette, subtle lateral chromatic aberration at the edges.
 - Shots 1-5:
@@ -150,4 +150,34 @@ Items 23-25 of the fix prompt, plus the notes left over from Phase 3.
   - Beads in shot 11 should not break up the logo.
 - Motion blur stays tied to a 180-degree shutter (0.5 frame), as now.
 - Process for each group: fix, an independent critic, one refix if needed, then one final score of all 13 shots. Before/after boards go in renders/phase4/boards/.
+
+**Result (independent final score, photoreal / lighting / camera out of 10):**
+
+| Shot | Score | Better than before? | Note |
+|---|---|---|---|
+| 1 | 7.5 / 7.5 / 8 | yes | Best shot. Lid reads as real aluminium. Caustic is a texture fallback. |
+| 2 | 7 / 7 / 7.5 | yes | Beads excellent; right side near white at f120/f165. |
+| 3 | 6 / 6 / 7 | locked | A2 unchanged; lid still peach, so it no longer matches shot 1. |
+| 4 | 6.5 / 6.5 / 7 | yes | Real 85 mm. Peach glow halo at f355. |
+| 5 | 5.5 / 6 / 6.5 | small | Can pale at f380-458, soft at f360-366; vapour still like cotton. |
+| 6 | 6.5 / 7 / 7 | yes | Logo readable, helix amber; caustic only a soft wash. |
+| 7 | 6 / 6.5 / 7 | no | Dark streaks and specks on the logo (condensation beads shade dark). Must fix. |
+| 8 | 6 / 6.5 / 7 | yes | Item 25 done on the product; liquid sheet in mini-shot C (f870-890) still smeared. |
+| 9 | 4.5 / 5 / 5.5 | no | Almost unchanged. Wave looks like orange jelly. Weakest shot. |
+| 10 | 6.5 / 6.5 / 7 | yes | Neutral metal; podium reflection blotchy. |
+| 11 | 7 / 7 / 7.5 | yes | Metal and beads convincing. |
+| 12 | 6.5 / 7 / 8 | yes | Item 25 done: background blur removed, MAC set letters crisp. |
+| 13 | 7 / 7 / 7.5 | yes | Real 100 mm, can on the right third, left half clean for the CTA. |
+
+- Lens finishing: OK. Vignette 12% at the corners, 0.8 px chromatic aberration at the corners, 2% luma grain that changes every frame. Text stays clean. Costs about 0.09 s per frame. Switch off with `--no-lens`. Grain is strong on the flat packshot (shots 12-13); 1.5% is an option there.
+- Encoding: grain raises the bitrate (CRF 17 is about 57 Mbit/s). Plan CRF 19-20 for delivery.
+- Focal lengths are now real on every shot; motion blur is a true 180° shutter.
+- Caustics (item 23): Cycles MNEE was too slow or noisy, so only fallbacks are in (texture decal in shot 1, soft wash in shots 6, 7 and 9). The client will barely see them.
+- Render cost: same as before (0.95x to 1.05x).
+- Still open before the final render:
+  - shot 7 streaks on the logo;
+  - shot 9 wave;
+  - the shot 1 / shot 3 lid colour jump;
+  - the peach rim reads like an outline or glow on shots 4, 5, 7, 10, 11 and 13;
+  - the smeared liquid in shot 8, mini-shot C.
 

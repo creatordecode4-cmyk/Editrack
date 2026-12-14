@@ -426,6 +426,9 @@ def _cone_shell(name, apex_z, half_angle_deg, zp_max=0.165, segs=96, rings=18):
 
 # ---------------------------------------------------------------- droplets
 G_EFF = 0.00045          # gravity in the shot's stylised sim clock (m / sim-frame^2), as Phase 2
+P4_S5 = dict(key=dict(dist=0.62, side=0.85, front=0.55, up=0.40, size=(0.55, 0.70), gain=2.5),
+             rims=dict(dist=0.42, spread=0.75, up=0.35, gain=1.0),
+             strip=dict(dist=0.34, side=0.9, front=0.35, gain=3.0))
 FX_KEY_W = 18.0          # FX key (light-linked to the vapour / shock / drops only), W
 DROP_GLINT_W = 300.0     # drop catch light (light-linked to the droplets only), W
 
@@ -603,6 +606,12 @@ def build(ctx):
             can.rotation_euler = (math.radians(0.9), math.radians(-0.6), CAN_ROT_Z)
         can.keyframe_insert("location", frame=f); can.keyframe_insert("rotation_euler", frame=f)
     lib.set_interp(can, "LINEAR")
+    # phase 4 lighting (item 23), shot-local, placed for the camera's mean position (az 0, low) before the rig
+    # starts following the can: big key softbox upper-left of the lens, peach rims behind the can, ONE long strip
+    c_ref = Vector((0.0, -0.55, 0.10)); t_ref = Vector((0.0, 0.0, 0.07))
+    s01.p4_key(c_ref, t_ref, **P4_S5["key"])
+    s01.p4_rims(c_ref, t_ref, **P4_S5["rims"])
+    s01.p4_strip(c_ref, t_ref, off=("LGT_Strip_L",), **P4_S5["strip"])
     lib.lights_follow(ctx)
 
     # ---- boom flash (bloom does the rest): one frame of light, decaying over three
@@ -794,6 +803,27 @@ def build(ctx):
         cam.data.keyframe_insert("lens", frame=f)
     lib.set_interp(cam.data, "LINEAR")
     # focus follows the can (not the aim) so the can stays sharp while the frame leads it
+    # phase 4 (item 24): on the can's FRONT (label) face, not its axis 26.5 mm behind it (at f/4 and ~0.5 m the
+    # axis focus put the print right at the edge of the depth of field)
     foc = bpy.data.objects.new("CAM_S5_Focus", None); sc.collection.objects.link(foc)
-    foc.parent = can; foc.location = (0, 0, lib.CAN_H / 2)
+    # phase 4 refix: the key softbox rides with the camera's ~30 deg bullet-time arc (the rig only copies the
+    # can's LOCATION, so a world-fixed key drifted from upper-left-front at f361 to a left back-light by f440+).
+    # Keyed in the rig's local space (= offset from the can origin): same distance / energy every frame.
+    key = bpy.data.objects.get("LGT_Key_Softbox")
+    kp = P4_S5["key"]; k_t = Vector((0.0, 0.0, 0.07))
+    for f in range(s, e):
+        sc.frame_set(f)
+        c = can.matrix_world @ Vector((0.0, 0.0, lib.CAN_H / 2))
+        toward = cam.matrix_world.translation - c; toward.z = 0.0
+        foc.location = c + toward.normalized() * (lib.CAN_R + 0.0005)
+        foc.keyframe_insert("location", frame=f)
+        if key is not None:
+            org = can.matrix_world.translation
+            fwd, right, upv = s01.cam_basis(cam.matrix_world.translation - org, k_t)
+            v = (-right * kp["side"] - fwd * kp["front"] + upv * kp["up"]).normalized()
+            s01.aim_light(key, k_t + v * kp["dist"], k_t)
+            key.keyframe_insert("location", frame=f); key.keyframe_insert("rotation_euler", frame=f)
+    lib.set_interp(foc, "LINEAR")
+    if key is not None:
+        lib.set_interp(key, "LINEAR")
     cam.data.dof.focus_object = foc

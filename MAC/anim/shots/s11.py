@@ -25,7 +25,8 @@ import bpy
 
 import lib
 from fx import can_beads, print_lens, strip_sweep
-from shots.s10 import POD_H, add_film_solidify, build_podium, closing_look
+from shots.s01 import LOGO_DEG
+from shots.s10 import POD_H, add_film_solidify, build_podium, closing_look, focus_front, p4_rig, wet_read
 
 SHOT = dict(id=11)
 
@@ -48,6 +49,38 @@ def _facing(can, cam, f):
     x = [fc for fc in cx if fc.array_index == 0][0].evaluate(f)
     y = [fc for fc in cx if fc.array_index == 1][0].evaluate(f)
     return math.degrees(math.atan2(x, -y)) - math.degrees(rz)
+
+
+FSTOP = 5.6                    # phase 4: 100 mm at 0.86-1.22 m; f/4 left the label edges ~1.5 px soft at 960
+LOGO_OFF = 0.0                 # zone centre offset from the logo art centre (s01.LOGO_DEG)
+# key carries more of the exposure here: with both fixed base strips off (the sweep is the strip), the label
+# would otherwise drop well below the approved silver
+P4_S11 = dict(key=dict(gain=1.1, can_gain=5.0, front=0.5), rims=dict(gain=1.0, spread=0.8), fill=1.0)
+# the fixed camera-right strip (same placement as shot 12) takes over from the sweep as it fades out, so the shot
+# ends on the strip line shot 12 opens with (no strip-less, dull tail and no exposure jump at the s11 -> s12 cut)
+P4_S11_STRIP = dict(side=0.9, front=0.6, gain=0.8)
+LOGO_HALF = 30.0               # half width (deg) of the MAC / ENERGY art column
+LOGO_Z = (0.022, 0.112)        # its height band on the label (CAN_Root z)
+LOGO_KEEP = {"big": 0.25, "mid": 0.35, "small": 0.25, "tiny": 0.20}
+LOGO_SHRINK = {"big": 0.55, "mid": 0.6, "small": 0.75, "tiny": 1.0}
+
+
+def _shrink_on_logo(groups, logo_deg):
+    """Scale down the beads that sit inside the logo zone (smaller lenses = less refraction break-up)."""
+    n = 0
+    for cname, drops in groups.items():
+        k = LOGO_SHRINK.get(cname, 1.0)
+        if k >= 1.0:
+            continue
+        for d in drops:
+            x, y, z = d["p"]
+            deg = math.degrees(math.atan2(x, -y))
+            dd = (deg - logo_deg + 180.0) % 360.0 - 180.0
+            if abs(dd) < LOGO_HALF and LOGO_Z[0] < z < LOGO_Z[1]:
+                for key_ in ("rx", "ryu", "ryd", "h", "sink"):
+                    d[key_] *= k
+                n += 1
+    print(f"[s11] beads shrunk on the logo: {n}")
 
 
 def build(ctx):
@@ -79,7 +112,7 @@ def build(ctx):
     # ---- camera: 100 mm, slow orbit arc (-8 -> +8 deg) with a gentle rise AND a slow push-in.
     # Opens a clear size step wider than shot 10's tight end frame (no jump cut: can ~55% of frame
     # height, podium in), ends tight on the logo (~80%) so shot 12's wide packshot cuts cleanly.
-    cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=4.0)
+    cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=FSTOP)
     cam.data.clip_start = 0.05
     for f, az, D, cz, az_ in ((s, -8.0, 1.22, POD_H + 0.050, POD_H + 0.058),
                               (e - 1, 8.0, 0.86, POD_H + 0.085, POD_H + 0.072)):
@@ -139,9 +172,14 @@ def build(ctx):
         corridors.append((deg, 0.0022, zb - 0.0025, zb + ln, 0.00016))   # = trail half-width + margin
     # logo zone (faces the camera at the first and last frame): sub-pixel beads thinned there so they do not
     # break the MAC letters into white dots at 480 px; the big / mid drops stay (they read as water)
-    logo = (_facing(can, cam, s), 34.0, can_beads.BODY_Z[0], can_beads.BODY_Z[1],
-            {"small": 0.35, "tiny": 0.25, "mid": 0.8})
+    # Phase 4 (f1570 note: beads still broke the MAC letters up): the zone is centred on the logo ART
+    # (s01.LOGO_DEG, -6 deg, not the label azimuth that faces the camera) and the big / mid drops are thinned
+    # there too; every bead that survives inside the letters' band is scaled down (LOGO_SHRINK) so the glyph
+    # edges stay continuous. The can still reads wet (the drops beside / between the letters are untouched).
+    logo_deg = LOGO_DEG + LOGO_OFF
+    logo = (logo_deg, LOGO_HALF, LOGO_Z[0], LOGO_Z[1], LOGO_KEEP)
     groups = can_beads.scatter(ctx, seed=31, corridors=corridors, thin=[logo])
+    _shrink_on_logo(groups, logo_deg)
     for k, (deg, hw, z0, z1, _) in enumerate(corridors):       # beads pushed aside along every run path
         can_beads.line_corridor(ctx, groups, deg, z0 + 0.003, z1, hw, seed=40 + k)
     for i, (deg, zb, ln) in enumerate(old):
@@ -176,3 +214,16 @@ def build(ctx):
     pm = bpy.data.materials.get("MAT_Podium_Stone")
     if pm is not None:
         strip_sweep.add_strip(pm, grp, core=7.0, sheen=0.6, ior=1.5)
+
+    # ---- phase 4 (items 23-24): big soft key upper-left + peach rims behind (also in the water on the can); the
+    # moving strip above is the shot's one long strip while it runs (cool base strip off), and the fixed
+    # camera-right strip only fades in as the sweep fades out. Focus on the label face.
+    cam_ref, tgt = (0.0, -1.04, POD_H + 0.067), (0.0, 0.0, POD_H + 0.066)
+    rig = p4_rig(ctx, cam_ref, tgt, **P4_S11, strip=P4_S11_STRIP, strip_off=("LGT_Strip_L",),
+                 rim_extra=[o for o in bpy.data.objects if o.name.startswith(("FX_S11_Bead", "FX_S11_Drip"))])
+    # hand-over: the static strip is dark while the sweep runs, then ramps up exactly as the sweep fades (f1-14..f1)
+    st = rig["strip"].data; e_full = st.energy
+    for f, v in ((s, 0.0), (f1 - 14, 0.0), (f1, e_full)):
+        st.energy = v; st.keyframe_insert("energy", frame=f)      # Bezier ease, like the sweep's own fade
+    focus_front(ctx, cam, cam_ref, POD_H + 0.066)
+    wet_read()

@@ -243,6 +243,119 @@ def add_light_sweep(ctx, f0, f1, a0, a1, radius=0.34, z=None, energy=22.0, color
     return piv, lo
 
 
+# ---------------------------------------------------------------- phase 4 studio rig (item 23/24), shots 10-13
+# Same recipe as shots 1-5 (s01.p4_*), kept local so the closing shots do not depend on another group's edits:
+# the base rig's small side key becomes a LARGE softbox above camera-left, the two peach-orange rim strips sit
+# BEHIND the can relative to this shot's camera, and ONE long white strip (camera-right, can-only) draws a single
+# crisp highlight line down the aluminium (the cool LGT_Strip_L is switched off: one line, not two).
+def _cam_basis(cam_loc, tgt):
+    fwd = (Vector(tgt) - Vector(cam_loc)).normalized()
+    right = fwd.cross(Vector((0, 0, 1))).normalized()
+    return fwd, right, right.cross(fwd)
+
+
+def _aim_light(o, loc, tgt):
+    o.location = Vector(loc)
+    o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+
+
+def _rescale(o, tgt, dist, gain):
+    """Area-light irradiance ~ P / d^2: keep the exposure the base rig had at its old distance (x gain)."""
+    d0 = (o.matrix_world.translation - Vector(tgt)).length
+    o.data.energy *= gain * (dist / max(d0, 1e-4)) ** 2
+
+
+P4_DEFAULT = dict(key=dict(dist=0.65, side=1.0, front=0.40, up=0.45, size=(0.75, 0.95), gain=1.0),
+                  rims=dict(dist=0.42, spread=1.0, up=0.35, gain=1.2),
+                  strip=dict(dist=0.34, side=0.9, front=0.35, length=1.1, width=0.025, gain=1.6))
+
+
+def p4_rig(ctx, cam_loc, tgt, key=None, rims=None, strip=None, strip_off=("LGT_Strip_L",), rim_extra=(), fill=0.75):
+    """Camera-relative phase-4 rig. key/rims/strip = dicts (P4_DEFAULT keys) or False to leave that light alone;
+    strip=False with strip_off=('LGT_Strip_L', 'LGT_Strip_R') leaves only a shot's own (moving) strip.
+    rim_extra: objects added to the rims' receiver set (e.g. water on the can, so the rim glints in it).
+    fill: scale of the base rig's top softbox + cool fill, so the big key models the can (one bright side, a
+    shade valley, the strip line) instead of everything being lifted evenly."""
+    tgt = Vector(tgt); cam_loc = Vector(cam_loc)
+    fwd, right, upv = _cam_basis(cam_loc, tgt)
+    out = {}
+    if key is not False:
+        k = dict(P4_DEFAULT["key"], **(key or {}))
+        o = bpy.data.objects["LGT_Key_Softbox"]
+        _rescale(o, tgt, k["dist"], k["gain"])
+        _aim_light(o, tgt + (-right * k["side"] - fwd * k["front"] + upv * k["up"]).normalized() * k["dist"], tgt)
+        o.data.shape = "RECTANGLE"; o.data.size, o.data.size_y = k["size"]
+        out["key"] = o
+        if k.get("can_gain"):
+            # the same softbox, flagged: an extra can-only share of it (light-linked like the base rims / strips)
+            # so the metal gets its exposure without over-lighting the podium and the set (a real flag / scrim)
+            d2 = o.data.copy(); d2.energy = o.data.energy * k["can_gain"]
+            o2 = bpy.data.objects.new("LGT_Key_Softbox_Can", d2); ctx.sc.collection.objects.link(o2)
+            o2.matrix_world = o.matrix_world.copy(); o2.visible_camera = False
+            o2.light_linking.receiver_collection = bpy.data.objects["LGT_Rim_Orange_L"].light_linking.receiver_collection
+            out["key_can"] = o2
+    if rims is not False:
+        r = dict(P4_DEFAULT["rims"], **(rims or {}))
+        for nm, sgn in (("LGT_Rim_Orange_L", -1.0), ("LGT_Rim_Orange_R", 1.0)):
+            o = bpy.data.objects[nm]
+            _rescale(o, tgt, r["dist"], r["gain"])
+            _aim_light(o, tgt + (fwd + right * sgn * r["spread"] + upv * r["up"]).normalized() * r["dist"], tgt)
+            out[nm] = o
+        col = bpy.data.objects["LGT_Rim_Orange_L"].light_linking.receiver_collection
+        for ob in rim_extra:
+            if ob is not None and col is not None and ob.name not in col.objects:
+                col.objects.link(ob)
+    if strip is not False:
+        s_ = dict(P4_DEFAULT["strip"], **(strip or {}))
+        o = bpy.data.objects["LGT_Strip_R"]
+        _rescale(o, tgt, s_["dist"], s_["gain"])
+        loc = tgt + (right * s_["side"] - fwd * s_["front"]).normalized() * s_["dist"]
+        o.location = loc
+        look = tgt - loc; look.z = 0.0
+        o.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()      # long axis (local Y) = world up
+        o.data.size, o.data.size_y = s_["width"], s_["length"]
+        out["strip"] = o
+    for nm in ("LGT_Top_Softbox", "LGT_Fill_Cool"):
+        o = bpy.data.objects.get(nm)
+        if o is not None:
+            o.data.energy *= fill
+    for nm in strip_off:
+        o = bpy.data.objects.get(nm)
+        if o is not None:
+            o.data.energy = 0.0; o.hide_render = True
+    return out
+
+
+def focus_front(ctx, cam, cam_ref, z, k=0.55, name="CAM_Focus"):
+    """Item 24: focus on the can's FRONT face, not its axis. A static focus target k*R in front of the can axis
+    toward the camera (cam_ref = a representative camera position): the visible half-cylinder then spans
+    -k*R .. +(1-k)*R around the focal plane, which halves the worst blur on the label versus focusing the axis."""
+    d = Vector((cam_ref[0], cam_ref[1], 0.0)).normalized()
+    foc = bpy.data.objects.new(name, None); ctx.sc.collection.objects.link(foc)
+    foc.location = d * (k * lib.CAN_R) + Vector((0, 0, z))
+    cam.data.dof.focus_object = foc
+    return foc
+
+
+def wet_read(under=0.42, near=(0.85, 0.40), near_r=(0.026, 0.060)):
+    """Shot 10 note (f1300): the contact reflection on the wet top read weak. Deeper stone under the standing water
+    (wet_stone darkens it by 0.18 -> `under`) and a stronger mirror term next to the can (wet film 'near' lift
+    0.55/0.22 -> `near`, out to near_r[1]) so the can base mirrors crisply over a darker wet ground, like a real
+    puddle at grazing incidence (water Fresnel at 85 deg is already ~0.6). Tweaks the two podium materials in
+    place (all closing shots share the podium)."""
+    st = bpy.data.materials.get("MAT_Podium_Stone")
+    if st is not None:
+        for n in st.node_tree.nodes:
+            if n.bl_idname == "ShaderNodeMath" and n.operation == "MULTIPLY" and abs(n.inputs[1].default_value - 0.18) < 1e-6:
+                n.inputs[1].default_value = under
+    fm = bpy.data.materials.get("MAT_Podium_Film")
+    if fm is not None:
+        for n in fm.node_tree.nodes:
+            if n.bl_idname == "ShaderNodeMapRange" and abs(n.inputs["To Min"].default_value - 0.55) < 1e-6:
+                n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = near_r
+                n.inputs["To Min"].default_value, n.inputs["To Max"].default_value = near
+
+
 # ---------------------------------------------------------------- shot 10
 def build(ctx):
     s, e, _ = lib.SHOT_TABLE[10]
@@ -399,3 +512,16 @@ def build(ctx):
     add_light_sweep(ctx, IMPACT_F + 18, e - 25, -125, 125, energy=12.0,
                     receivers=[ctx.body])
     add_glint_light(ctx, "LGT_S10_Glint", (-0.16, -0.22, POD_H + 0.20), (0, 0, POD_H + 0.06), energy=1.0, size=0.03)
+
+    # ---- phase 4 (items 23-24): big soft key upper-left, peach rims behind (also caught by the water on the can),
+    # one long strip camera-right; focus on the label (not the can axis); a deeper, crisper wet top (f1300 note)
+    cam_ref, tgt = (0.02, -0.90, cz), (0.0, 0.0, POD_H + 0.072)
+    p4_rig(ctx, cam_ref, tgt, **P4_S10, rim_extra=[o for o in bpy.data.objects if o.name.startswith("FX_S10_Wet")])
+    cam.data.dof.aperture_fstop = P4_S10_FSTOP
+    focus_front(ctx, cam, cam_ref, POD_H + 0.072)
+    wet_read(**P4_S10_WET)
+
+
+P4_S10 = dict(key=dict(), rims=dict(gain=0.85, spread=0.6), strip=dict(side=0.9, front=0.6))
+P4_S10_FSTOP = 5.6        # 85 mm at 0.77-0.98 m: f/4 left the label edge ~1.3 px soft at 960; f/5.6 keeps it < 1 px
+P4_S10_WET = dict(under=0.60, near=(0.95, 0.55), near_r=(0.026, 0.090))

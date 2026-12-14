@@ -7,6 +7,7 @@ Helpers (condensation, frost shell, fog sheets) live in shots/s01.py; the phase-
 (translucent-ink print + varnish, water-lens beads with softbox window, trail films, finer rime) lives in
 fx/print_lens.py.
 """
+import bpy
 from mathutils import Vector
 
 import lib
@@ -15,6 +16,11 @@ from shots.s01 import (LOGO_DEG, add_condensation, add_fog_cards, add_frost_shel
                        key_socket, ldir, to_world, world_glow, world_transmission_taupe)
 
 SHOT = dict(id=2)
+MACRO_F = 16.0
+MACRO_KEY, KEY_RAMP = 0.25, (160, 192)    # key softbox: fraction of power in the macro, dimmer ride frames
+P4_S2 = dict(key=dict(dist=0.62, side=0.85, front=0.55, up=0.40, size=(0.55, 0.70), gain=2.5),
+             rims=dict(dist=0.42, spread=0.75, up=0.35, gain=1.0),
+             strip=dict(dist=0.34, side=0.9, front=0.35, gain=3.0))
 
 
 def build(ctx):
@@ -99,19 +105,46 @@ def build(ctx):
     face.z = 0.0; face.normalize()
     side = Vector((-face.y, face.x, 0.0))                     # screen-right-ish tangent
 
+    # phase 4 (item 24): focus rides ON the printed label (it was the aim point, which eases back to 14.5 mm
+    # inside the can for the wide end: the MAC mark sat at the edge of the depth of field there)
+    foc = bpy.data.objects.new("CAM_S2_Focus", None); sc.collection.objects.link(foc)
+    cam.data.dof.focus_object = foc
+
     def place(f, cam_r, cam_z, aim_r, aim_z, lat=0.0, fstop=None):
         cam.location = face * cam_r + side * lat + Vector((0, 0, cam_z))
         aim.location = face * aim_r + side * lat * 0.4 + Vector((0, 0, aim_z))
+        foc.location = face * (R + 0.0004) + side * lat * 0.4 + Vector((0, 0, aim_z))
         cam.keyframe_insert("location", frame=f); aim.keyframe_insert("location", frame=f)
+        foc.keyframe_insert("location", frame=f)
         if fstop:
             cam.data.dof.aperture_fstop = fstop
             cam.data.dof.keyframe_insert("aperture_fstop", frame=f)
 
     R = lib.CAN_R
-    place(s, 0.112, 0.024, R, 0.028, lat=0.003, fstop=8.0)    # macro: base text + frost + beads
-    place(s + 66, 0.112, 0.060, R, 0.064, lat=0.001)           # gliding up through the letters
+    # phase 4: macro at f/16 (was f/8). The rig is 86 mm off the label with a 100 mm field of view (31 mm
+    # field); a real 100 mm macro framing that field (~1.2x) works ~0.18 m out and at f/8 holds ~0.8 mm of
+    # depth, Cycles' thin lens at 86 mm only ~0.35 mm (the M's left stroke went soft). Blender f/16 ~ that
+    # real f/8 depth: the letter edges in the centre band of the frame stay crisp, the cylinder still rolls
+    # out of focus toward the frame edges. Wide end unchanged (f/9: the set behind stays soft).
+    place(s, 0.112, 0.024, R, 0.028, lat=0.003, fstop=MACRO_F)    # macro: base text + frost + beads
+    place(s + 66, 0.112, 0.060, R, 0.064, lat=0.001, fstop=MACRO_F)   # gliding up through the letters
     place(last - 8, 0.60, 0.079, 0.012, 0.0795, lat=0.0, fstop=9.0)   # eased back: whole logo reads
     place(last, 0.615, 0.0792, 0.012, 0.0797, lat=0.0, fstop=9.0)
+
+    # ---- phase 4 lighting (item 23): big key softbox upper-left, peach rims behind, ONE long strip
+    from shots.s01 import p4_key, p4_rims, p4_strip
+    c_end = face * 0.615 + Vector((0, 0, 0.0792)); t_end = Vector((0, 0, 0.0797))
+    key = p4_key(c_end, t_end, **P4_S2["key"])
+    # the key is placed (and radiance-matched to the approved base key) for the WIDE end. In the macro the lens is
+    # 86 mm off the label and sees the softbox's own mirror image filling the metal: at full power the print and
+    # the grey body wash out to white. So the key rides a dimmer with the pull-back (a gaffer's fader on a
+    # continuous move): MACRO_KEY of its power through the macro, full power once the whole can reads.
+    if key is not None:
+        e_wide = key.data.energy
+        for f, k in ((s, MACRO_KEY), (KEY_RAMP[0], MACRO_KEY), (KEY_RAMP[1], 1.0), (last, 1.0)):
+            key.data.energy = e_wide * k; key.data.keyframe_insert("energy", frame=f)
+    p4_rims(c_end, t_end, **P4_S2["rims"])
+    p4_strip(c_end, t_end, off=("LGT_Strip_L",), **P4_S2["strip"])
 
     # catch-lights for the beads / frost glints, slightly above camera-left
     tgt = Vector((0, 0, 0.07))

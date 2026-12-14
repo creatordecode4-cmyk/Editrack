@@ -58,6 +58,20 @@ CAN_ROT_Z = -0.14
 # phase 3 (fix item 17: every mini-shot readable): stopped-down lenses (was f/8, 4, 6.3, 5.6, 4.5)
 # and short whips that never empty the frame (was 0.11 / 0.20 / 0.21 / 0.50 / 0.40 m of aim travel)
 FSTOP = (16.0, 8.0, 16.0, 8.0, 11.0, 8.0)                # A, B, C, D, E (macro), E (pulled back)
+# phase 4 (items 24 / 25): real-lens stops f/8-f/11 on every set-up (subject sharp: the soft look was mostly the
+# cold-can frost haze, now hidden as in shots 6/7), D on a real 100 mm (was 70 mm, distance scaled -> same
+# framing), and the f980 beat becomes a real CUT to set-up G (high-angle 100 mm look-down over the brushed-metal
+# floor disc + the splat, then the whip-tilt into shot 9): the floor swatch switch now lands on a cut.
+# A stays f/16: at 0.24 m on 100 mm, f/11 holds ~3.6 mm of depth and the curving label left of the logo goes soft
+FSTOP = (16.0, 11.0, 11.0, 11.0, 16.0, 8.0, 11.0)        # A, B, C, D, E (macro), E (pulled back), G
+# phase 4 refix: E macro f/11 -> f/16 (0.26 m on 100 mm: ~6.5 mm total depth, bead + label under it both sharp)
+E_LOCK = 940                                             # E macro: the camera tracks the sliding bead until here,
+E_ZL = 0.010                                             # then holds still (aim E_ZL) through the hang until the
+                                                         # pull-back: no camera move under the 180-deg shutter at
+                                                         # f940-950 (the old eased 22 mm descent smeared the label)
+D_LENS = 100.0                                           # D: was 70 mm (orbit distance x D_LENS / 70)
+G_EL, G_DIST0, G_DIST1, G_AZ_OFF = 50.0, 0.74, 0.70, 6.0  # G: elevation (deg), push-in (m), azimuth offset vs E
+WHIP_G = 0.050                                           # G: accelerating tilt-down over its last frames (m)
 WHIP_A, WHIP_B, WHIP_C, WHIP_D, WHIP_E = 0.030, 0.035, 0.06, 0.09, 0.040
 E_PULL0, E_PULL1 = DETACH_F - 2, 971                    # E pull-back window (settles ~10 f before the hit,
                                                          # so the last part of the fall reads in a still frame)
@@ -69,6 +83,7 @@ E_HOVER = 0.030                                          # can hover height in E
 E_WHIP_EL = 4.0                                          # extra elevation on the whip-out (deg)
 C_FOCUS_FWD = 0.025                                      # C: focus offset toward the lens (m)
 E_Z0, E_Z1 = 0.028, 0.006                                # E macro aim height above the can base: slide -> hang
+                                                         # (phase 4 refix: the hang aim is E_ZL, E_Z1 kept for reference)
 E_FALL_FR = 29.0                                         # detach -> floor hit (frames): lands at ~f981, one
                                                          # frame AFTER the bg's floor-swatch switch on beat 980
 E_WIDE_Z, E_EL1 = 0.044, 22.0                            # wide framing: aim height, elevation (deg)
@@ -444,8 +459,13 @@ def build(ctx):
     starts = [CUT_A, CUT_B, CUT_C, CUT_D, CUT_E]
 
     # continuity: the same opened, sweating can (cold, beaded)
-    s04.cold_can(ctx, density=0.6)
+    s04.cold_can(ctx, density=P4_S8["beads"])          # phase 4 refix: 0.6 -> 0.35 + clear water skin (without
+    from shots import s06 as _s06                       # the frost haze the glass beads read as dark grime)
+    _s06.p4_clear_beads(P4_S8["beads_clear"])
     s04.open_can(ctx)
+    fr = bpy.data.objects.get("FX_FrostShell")         # phase 4 item 25: the frost haze was the main blur on
+    if fr:                                              # the label (shots 6/7 already hide it); beads stay
+        fr.hide_render = True
     # light look: widen + lift the screen-space taupe glow so no mini-shot falls to the dark edge
     # (same treatment as shots 2 and 10-13)
     s01.world_glow(center=(0.5, 0.60), spread=1.5)
@@ -733,7 +753,7 @@ def build(ctx):
     E_PATH = {}
     f2 = CUT_E * 2
     while f2 <= e * 2 + 2:
-        E_PATH[f2] = HOVER.z + E_Z0 + (E_Z1 - E_Z0) * smooth(CUT_E + 1, DETACH_F - 2, f2 / 2)
+        E_PATH[f2] = HOVER.z + E_Z0 + (E_ZL - E_Z0) * smooth(CUT_E + 1, E_LOCK, f2 / 2)
         f2 += 1
 
     # ---------------------------------------------------------- camera: five set-ups (per-frame bake)
@@ -778,15 +798,15 @@ def build(ctx):
             u = t / (CUT_E - CUT_D)
             az = -18.0 + 8.0 * u
             tgt = Vector((0, 0, 0.060))
-            c = orbit(tgt, az, 11.0, 0.50 - 0.07 * u)
+            c = orbit(tgt, az, 11.0, (0.50 - 0.07 * u) * D_LENS / 70.0)
             for fb, amp in ((CUT_D, 0.004), (RING2_F, 0.0025)):
                 tt = f - fb
                 if 0 <= tt < 4:                                     # 3-frame impact shake
                     c = c + jitter(f, amp * (1 - tt / 4))
             # whip-out right
             w = smooth(CUT_E - 3, CUT_E, f)
-            a = tgt + right_of(az) * WHIP_D * w * w
-            return c, a, 70.0, FSTOP[3], az
+            a = tgt + right_of(az) * WHIP_D * (D_LENS / 70.0) * w * w
+            return c, a, D_LENS, FSTOP[3], az
         # E: drip macro on the hovering can's lower half (bead slides + hangs), then -- phase 3 --
         # a motion-control PULL-BACK on the detach beat instead of chasing the drop: the camera
         # dollies out E_DIST0 -> E_DIST1 (0.26 -> 0.82 m, 100 mm throughout) and cranes up to E_EL1
@@ -797,27 +817,42 @@ def build(ctx):
         # every corner of the frame on the bg's 0.55 m floor disc from f980 (no dark band beyond it).
         # The can stays right of centre (left half calm for the claim-2 text, f924-978).
         # On WHIP_F a short accelerating crane-up + tilt-down hands over to shot 9 (can stays in frame).
-        t = f - CUT_E
-        az = LOGO_AZ + 34.0 - 4.0 * (t / (e - CUT_E))
+        if f >= WHIP_F:
+            return g_cam(f)
+        # phase 4 refix: azimuth held still through the macro (the old -4 deg drift ran from CUT_E); it now
+        # starts with the pull-back
+        az = LOGO_AZ + 34.0 - 4.0 * (max(0.0, f - E_PULL0) / (e - CUT_E))
         p = smooth(E_PULL0, E_PULL1, f)                        # pull-back progress 0..1
-        bw = bead_world(min(f, DETACH_F - 0.01))
+        bw = bead_world(min(f, E_LOCK, DETACH_F - 0.01))   # x/y held from E_LOCK (bead moves under the chime)
         zs = E_PATH[round(f * 2)] * (1 - p) + E_WIDE_Z * p
         tgt = Vector((bw.x * 0.5, bw.y * 0.5, zs))
         dist = E_DIST0 + (E_DIST1 - E_DIST0) * p
         el = -1.5 + (E_EL1 + 1.5) * p
-        w = (f - WHIP_F + 0.5) / (e - WHIP_F) if f >= WHIP_F else 0.0
-        el += E_WHIP_EL * w ** 2.0                             # whip: fast crane-up orbit (can stays put)
         c = orbit(tgt, az, el, dist)
         lens = 100.0 + (E_LENS1 - 100.0) * p
         a = tgt - right_of(az) * (0.080 * dist * 100.0 / lens)  # can sits right of centre at any distance
-        a += Vector((0, 0, -WHIP_E * w ** 2.0))                 # + an accelerating tilt-down
         fst = FSTOP[4] + (FSTOP[5] - FSTOP[4]) * p             # ~constant on-screen DOF while pulling out
         return c, a, lens, fst, az
 
-    bake(cam, "location", lambda f: shot_cam(f)[0], s, e, cuts)
-    bake(aim, "location", lambda f: shot_cam(f)[1], s, e, cuts)
-    bake(cam.data, "lens", lambda f: shot_cam(f)[2], s, e, cuts)
-    bake(cam.data, "dof.aperture_fstop", lambda f: shot_cam(f)[3], s, e, cuts)
+    def g_cam(f):
+        """G (phase 4): f980-989, a real cut on the whip beat. High-angle 100 mm look-down across the can onto the
+        brushed-metal disc and the splat (lands ~f981 = just after the cut); last 4 frames: accelerating tilt-down
+        (aim drops WHIP_G) -> shot 9 whips in from above."""
+        t = f - WHIP_F
+        az = LOGO_AZ + 34.0 - 4.0 * ((WHIP_F - CUT_E) / (e - CUT_E)) + G_AZ_OFF
+        sp = fall_loc(HIT_F)
+        tgt = Vector((sp.x * 0.45, sp.y * 0.45, E_HOVER + 0.030))
+        u = t / (e - WHIP_F)
+        c = orbit(tgt, az, G_EL + 2.0 * u, G_DIST0 + (G_DIST1 - G_DIST0) * u)
+        w = smooth(e - 4, e + 1, f)
+        a = tgt + Vector((0, 0, -WHIP_G * w * w))
+        return c, a, 100.0, FSTOP[6], az
+
+    cam_cuts = cuts + [WHIP_F]                     # camera-only cut on the whip beat (can / drip run through)
+    bake(cam, "location", lambda f: shot_cam(f)[0], s, e, cam_cuts)
+    bake(aim, "location", lambda f: shot_cam(f)[1], s, e, cam_cuts)
+    bake(cam.data, "lens", lambda f: shot_cam(f)[2], s, e, cam_cuts)
+    bake(cam.data, "dof.aperture_fstop", lambda f: shot_cam(f)[3], s, e, cam_cuts)
 
     # DOF: focus on the subject, not the whip offset
     foc = bpy.data.objects.new("CAM_S8_Focus", None); sc.collection.objects.link(foc)
@@ -835,16 +870,24 @@ def build(ctx):
             return Vector((0, 0, 0.022)) + (c - Vector((0, 0, 0.022))).normalized() * (lib.CAN_R + C_FOCUS_FWD)
         if k == 3:
             return Vector((0, 0, 0.06))
+        if f < 944:                                             # phase 4 refix: the label surface under the
+            p_, _, n_ = bead_state(f)                           # sliding bead (was the bead centre, ~1 mm proud)
+            M = Matrix.Translation(can_loc(f)) @ Euler(can_rot(f)).to_matrix().to_4x4()
+            return M @ (p_ - n_ * drop_r * 0.25)
         if f < DETACH_F:
             return bead_world(f)
+        if f >= WHIP_F:                                         # G: between the can's foot and the splat
+            sp = fall_loc(HIT_F)
+            return Vector((sp.x * 0.55, sp.y * 0.55, E_HOVER * 0.5))
         return fall_loc(min(f, HIT_F))
 
-    bake(foc, "location", focus_loc, s, e, cuts)
+    bake(foc, "location", focus_loc, s, e, cam_cuts)
     cam.data.dof.focus_object = foc
 
     # ---------------------------------------------------------- lights turn with each set-up
     lib.lights_follow(ctx)
-    bake(ctx.rig, "rotation_euler", lambda f: (0.0, 0.0, math.radians(shot_cam(f)[4])), s, e, cuts)
+    bake(ctx.rig, "rotation_euler", lambda f: (0.0, 0.0, math.radians(shot_cam(f)[4])), s, e, cam_cuts)
+    p4_lighting_s8(ctx, pool)
     gl = s01.add_glint_light(ctx, "LGT_S8_Glint", (0.22, -0.30, 0.28), (0, 0, 0.06), energy=1.6, size=0.04)
     gl.parent = ctx.rig; gl.matrix_parent_inverse.identity()
     # E: small key just above/right of the lens -> crisp catch-light in the sliding bead
@@ -853,3 +896,25 @@ def build(ctx):
     for f, v in ((s, 0.0), (CUT_E, 0.8), (e, 0.8)):
         g2.data.energy = v; g2.data.keyframe_insert("energy", frame=f)
     lib.set_interp(g2.data, "CONSTANT")
+
+
+# =================================================================== phase 4 (items 23 / 24)
+P4_S8 = dict(key=2.0, rim=1.0, strip=1.0, beads=0.35, beads_clear=0.65,
+             # amber panel low behind the wave (rig space, camera along +Y): seen THROUGH the crest only
+             back=dict(loc=(0.0, 0.60, 0.03), size=(0.70, 0.10), energy=2.0))
+
+
+def p4_lighting_s8(ctx, pool):
+    """Same item-23 rig as shots 6/7 (s06.p4_rig: big softbox key upper-left, peach rims behind, one long strip
+    camera-right), plus, for C, an amber back panel the wave crest is seen against (backlit drink)."""
+    from shots import s06
+    s06.p4_rig(ctx, key_gain=P4_S8["key"], rim_gain=P4_S8["rim"], strip_gain=P4_S8["strip"])
+    bl = s06.p4_back_light(ctx, receivers=[pool], name="LGT_P4_BackAmber_S8", **P4_S8["back"])
+    for f, v in ((lib.SHOT_TABLE[8][0], 0.0), (CUT_C, P4_S8["back"]["energy"]), (CUT_D, 0.0)):
+        bl.data.energy = v; bl.data.keyframe_insert("energy", frame=f)
+    lib.set_interp(bl.data, "CONSTANT")
+    # C caustics: NOT kept. Round 1: MNEE and a shadow-ray caustic net on the pool -> nothing readable through
+    # the 3 cm deep, density-14 drink (2.5x cost). Round 2, light-node caustic gobo (moving Voronoi net):
+    # linked to the floor -> invisible (the pool covers the floor in every C frame); linked to the can, glossy ->
+    # one broad amber sheen streak on the metal; diffuse only -> soft stain-like blotches on the label (the thin
+    # focus lines do not survive OIDN at 8-24 spp). None read as caustics, so C keeps its phase 3 light.

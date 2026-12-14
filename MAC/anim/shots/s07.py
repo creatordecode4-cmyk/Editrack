@@ -75,7 +75,8 @@ def build(ctx):
     tau = make_tau(s, e)
     ti = tau[IMP]
 
-    s04.cold_can(ctx, density=0.45)
+    s04.cold_can(ctx, density=P4_S7["beads"])   # phase 4: 0.45 -> 0.25 (under the big key the beads read as dark specks)
+    s06.p4_clear_beads(P4_S7["beads_clear"])
     s04.open_can(ctx)
     fr = bpy.data.objects.get("FX_FrostShell")
     if fr:
@@ -99,6 +100,7 @@ def build(ctx):
     lib.set_interp(can, "LINEAR")
     lib.lights_follow(ctx)
     s01.scale_lights(ctx, s06.LIGHT_GAIN * 0.85)     # 100 mm close-up: keep the pearl body grey, not blown white
+    p4_lighting_s7(ctx)
 
     sc.frame_set(IMP)
     hit_w = base0 + lean.to_3x3() @ (n_loc * lib.CAN_R + Vector((0, 0, HIT_Z)))
@@ -333,9 +335,11 @@ def build(ctx):
         lib.set_interp(o, "LINEAR")
 
     # ---- glint light for the ice facets (rig space = camera-relative)
-    gl = s01.add_glint_light(ctx, "LGT_S7_Glint", (0.30, -0.25, 0.28), (0, 0, 0.09), energy=2.2, size=0.035)
+    gl = s01.add_glint_light(ctx, "LGT_S7_Glint", (0.30, -0.25, 0.28), (0, 0, 0.09), energy=P4_S7["glint"], size=0.035)
     s06.child(gl, ctx.rig)
     s06.add_refraction_env(ctx)
+
+    p4_caustics_s7(ctx, mats)
 
     # ---- camera: 100 mm, f/8, slow push-in + drift right with the burst; focus on the hit
     cam, aim = lib.camera_rig(ctx, lens=100.0, fstop=8.0)
@@ -361,6 +365,42 @@ def build(ctx):
 
 def random_axis(rnd):
     return s06.random_axis(rnd)
+
+
+# ---------------------------------------------------------------- phase 4 (items 23 / 24), see s06 phase 4 note
+# rig space = world here (the rig follows the can, camera at ~-Y). The ice is on the can's camera-right flank.
+P4_S7 = dict(key=2.0, rim=0.5, strip=1.6, rim_spread=0.8, beads=0.25, beads_clear=0.65,
+             glint=1.0,     # was 2.2: on top of the phase 4 rig it filled the hero cube milky-white (tested, f690)
+             back=dict(loc=(0.0, 0.55, 0.10), size=(0.45, 0.40), energy=1.0),
+             # ice caustics (item 23): a hard spot from front-right whose light crosses the flying shards before it
+             # lands on the can (light-linked to the body only). The body is pearl METAL (no diffuse response), so
+             # the spot is glossy-visible: its broad sheen right of centre carries the shards' caustic nets/shadows
+             spot=dict(loc=(0.36, -0.03, 0.13), tgt=(0.023, -0.023, 0.10), energy=12.0, radius=0.002, cone_deg=20.0,
+                       glossy=True),
+             caus=dict(lo=0.6, hi=3.0, scale=520.0, width=0.10))
+
+
+def p4_lighting_s7(ctx):
+    s06.p4_rig(ctx, key_gain=P4_S7["key"], rim_gain=P4_S7["rim"], strip_gain=P4_S7["strip"],
+               rim_spread=P4_S7["rim_spread"])
+
+
+def p4_caustics_s7(ctx, mats):
+    """Amber back panel behind the helix (backlit drink) + ice caustics on the SHARDS only: their shadow rays
+    carry a caustic net (object coords -> it tumbles with each shard; first transparent hit only, so a thick
+    shard does not compound the gain) and the caustic spot throws those nets + the shards' hard shadows across
+    the label. The intact hero cube (same material) keeps visible_shadow off, so it stays clear."""
+    liq = [o for o in bpy.data.objects if o.name in ("FX_S6_Helix", "FX_S6_Helix2")]
+    s06.p4_back_light(ctx, receivers=liq, **P4_S7["back"])
+
+    def vec(nt):
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        return tc.outputs["Object"]
+    s06.caustic_shadow(mats["shard"], (1.0, 1.0, 1.0), vec, first_only=True, **P4_S7["caus"])
+    s06.caustics_shadow_on([o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("FX_S7_Shard")
+                            and not o.name.endswith(("_Core", "_Air", "_Crack"))
+                            and o.active_material == mats["shard"]])     # chips: plain glass would cast black
+    s06.p4_caustic_spot(ctx, receivers=[ctx.body], name="LGT_P4_S7_IceSpot", **P4_S7["spot"])
 
 
 def animatic_rnd():
