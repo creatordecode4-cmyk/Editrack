@@ -48,7 +48,7 @@ def area(name, loc, target, size, power, col=COOL, cam_vis=False, spread=None):
     return o
 
 
-def build_floor(size=14.0):
+def build_floor(size=22.0):
     me = bpy.data.meshes.new('floor')
     s = size / 2; me.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [(0, 1, 2, 3)]); me.update()
     o = bpy.data.objects.new('FLOOR', me); bpy.context.scene.collection.objects.link(o)
@@ -64,6 +64,79 @@ def build_fog(size=(7.0, 9.0, 2.6), density=0.022):
     o.visible_shadow = False
     return o
 
+
+
+# ---------------------------------------------------------------------------------------------- background set
+BG_CENTRE = (0.0, 1.2)              # the pillar ring is centred between the hero and the console
+ARCH = dict(loc=(0.0, 3.75, 0.0), r=0.86)
+
+
+def bg_material():
+    """emissive set pieces. Each object carries custom properties read by Attribute nodes:
+      bg_a 0..1 = where it sits in the chase (0 = centre back, 1 = behind the camera), bg_k = its own gain, bg_w = white accent.
+    Value nodes: BG_BASE (idle level), BG_AMP + BG_WAVE (a bright front that runs through bg_a on every beat),
+    BG_MIX (0..1 colour sweep from BG_COLA to BG_COLB, the back of the set changes first)."""
+    if 'MAT_bg' in mt._M: return mt._M['MAT_bg']
+    m = bpy.data.materials.new('MAT_bg'); m.use_nodes = True; nt = m.node_tree
+    for n in list(nt.nodes): nt.nodes.remove(n)
+    N = lambda typ, **kw: mt._n(nt, typ, (0, 0), **kw)
+    V = {}
+    for k, v in dict(BASE=1.0, AMP=0.0, WAVE=-1.0, MIX=0.0).items():
+        n = N('ShaderNodeValue'); n.name = n.label = 'BG_' + k; n.outputs[0].default_value = v; V[k] = n.outputs[0]
+    C = {}
+    for k, v in dict(COLA=(0.02, 0.13, 1.0), COLB=(1.0, 0.03, 0.14)).items():
+        n = N('ShaderNodeRGB'); n.name = n.label = 'BG_' + k; n.outputs[0].default_value = (*v, 1); C[k] = n.outputs[0]
+
+    def A(name):
+        n = N('ShaderNodeAttribute'); n.attribute_type = 'OBJECT'; n.attribute_name = name; return n.outputs['Fac']
+
+    def M(op, a, b=None):
+        n = N('ShaderNodeMath', operation=op)
+        for i, x in enumerate((a, b)):
+            if x is None: continue
+            if isinstance(x, (int, float)): n.inputs[i].default_value = x
+            else: nt.links.new(x, n.inputs[i])
+        return n.outputs[0]
+    a, k, w = A('bg_a'), A('bg_k'), A('bg_w')
+    d = M('DIVIDE', M('SUBTRACT', a, V['WAVE']), 0.15)
+    front = M('POWER', 2.718, M('MULTIPLY', M('MULTIPLY', d, d), -1.0))
+    strength = M('MULTIPLY', k, M('ADD', V['BASE'], M('MULTIPLY', V['AMP'], front)))
+    mixf = N('ShaderNodeClamp'); nt.links.new(M('SUBTRACT', M('MULTIPLY', V['MIX'], 1.7), M('MULTIPLY', a, 0.7)), mixf.inputs['Value'])
+    col = N('ShaderNodeMix', data_type='RGBA'); nt.links.new(mixf.outputs[0], col.inputs[0]); nt.links.new(C['COLA'], col.inputs[6]); nt.links.new(C['COLB'], col.inputs[7])
+    acc = N('ShaderNodeMix', data_type='RGBA'); nt.links.new(w, acc.inputs[0]); nt.links.new(col.outputs[2], acc.inputs[6]); acc.inputs[7].default_value = (0.72, 0.84, 1.0, 1)
+    em = N('ShaderNodeEmission'); nt.links.new(acc.outputs[2], em.inputs['Color']); nt.links.new(strength, em.inputs['Strength'])
+    out = N('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs['Surface'])
+    mt._M['MAT_bg'] = m; return m
+
+
+def build_background(n=44, seed=11):
+    """ring of thin light pillars around the whole set + a half ring ("pulse arch") standing on the floor behind
+    the hero and the console; the mirror floor completes it to a full ring that ripples with every beat.
+    Camera and glossy rays only: the set dresses the frame and the reflections, it does not relight the product."""
+    import random
+    rnd = random.Random(seed); mat = bg_material(); objs = []
+
+    def finish(o, a, k, w):
+        o['bg_a'] = float(a); o['bg_k'] = float(k); o['bg_w'] = float(w)
+        o.data.materials.append(mat)
+        o.visible_diffuse = False; o.visible_volume_scatter = False; o.visible_shadow = False; o.visible_transmission = False
+        objs.append(o)
+    for i in range(n):
+        th = 2 * math.pi * (i + rnd.uniform(-0.32, 0.32)) / n
+        r = rnd.uniform(4.7, 6.4); h = rnd.uniform(1.3, 3.8); wdt = rnd.uniform(0.016, 0.036)
+        off = (th - math.pi / 2 + math.pi) % (2 * math.pi) - math.pi
+        if abs(off) < 0.25: th = math.pi / 2 + math.copysign(0.25 + abs(off) * 0.6, off if off else 1)   # keep the arch clear: nothing right behind it
+        x, y = BG_CENTRE[0] + r * math.cos(th), BG_CENTRE[1] + r * math.sin(th)
+        z0 = rnd.choice((0.0, 0.0, 0.0, rnd.uniform(0.3, 1.2)))                       # most stand on the floor, some hang
+        bpy.ops.mesh.primitive_cube_add(size=1.0); o = bpy.context.active_object; o.name = 'BG_pillar_%02d' % i
+        o.scale = (wdt, wdt, h); o.location = (x, y, z0 + h / 2); o.rotation_euler = (0, 0, th)
+        da = abs((math.degrees(th) - 90.0 + 180.0) % 360.0 - 180.0) / 180.0       # 0 = centre back (+Y), 1 = behind the camera
+        finish(o, da, rnd.uniform(0.4, 1.1), 0.6 if i % 9 == 4 else 0.0)
+    for j, (dr, minor, k) in enumerate(((0.0, 0.0075, 1.7), (0.13, 0.003, 0.8))):       # the arch: a bold ring and a hairline outside it
+        bpy.ops.mesh.primitive_torus_add(major_radius=ARCH['r'] + dr, minor_radius=minor, major_segments=160, minor_segments=8)
+        o = bpy.context.active_object; o.name = 'BG_arch_%d' % j; o.location = ARCH['loc']; o.rotation_euler = (math.radians(90), 0, 0)
+        finish(o, 0.0, k, 0.35)
+    return objs
 
 def place_controller(cw, loc=(0, 0, 0.19), tilt=68.0, yaw=0.0, roll=0.0):
     O = bc.build_controller('DS_' + cw)

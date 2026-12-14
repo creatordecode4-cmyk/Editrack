@@ -103,14 +103,16 @@ def cam_cutaway(f, a, b, *, detail, centre, az0, az1, el0, el1, d, zoom=1.8, len
     return st
 
 
-def cam_whip_spin(f, a, b, *, out, inn, pan=22.0, side=None):
-    """/cam-whip-spin: roll 0 -> 90 deg with s5 plus a whip pan; the scene changes at u = 0.5,
-    the incoming scene rolls in from -90 deg. out / inn are the states either side."""
+def cam_whip_spin(f, a, b, *, out, inn, pan=22.0, spin=180.0, side=None):
+    """/cam-whip-spin: one continuous roll through the seam plus a whip pan; the scene changes at u = 0.5.
+    The outgoing set rolls 0 -> spin, the incoming one arrives from -spin: at the seam they are 180 deg apart,
+    so every straight thing in frame (the light pillars) streaks along the same line on both sides, and the
+    pan sign flips with it so the streaks also travel the same way. out / inn are the states either side."""
     u = (f - a) / (b - a); s = s5(u)
     if (u < 0.5 and side is None) or side == 'out':      # side keeps one scene on its own formula past the seam (motion blur)
-        st = dict(out); roll = 90.0 * s; ang = pan * 2 * s
+        st = dict(out); roll = spin * s; ang = pan * 2 * s
     else:
-        st = dict(inn); roll = -90.0 * (1 - s); ang = -pan * 2 * (1 - s)
+        st = dict(inn); roll = -spin * (1 - s); ang = pan * 2 * (1 - s)
     v = st['tgt'] - st['pos']; c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
     st['tgt'] = st['pos'] + Vector((v.x * c - v.y * sn, v.x * sn + v.y * c, v.z))
     st['roll'] = st['roll'] + roll

@@ -167,14 +167,14 @@ SHOTS = [
 ]
 PLAN = [   # the transition report: (start, end, command)
     (0, 90, '/cam-pullback-open'),
-    (90, 135, '/cam-multi-angle A: macro touchpad'),
-    (135, 180, '/cam-multi-angle B: front 1.6x'),
-    (180, 240, '/cam-multi-angle C: wide, other side, R2 press'),
+    (90, 135, '/cam-multi-angle A: macro touchpad  (pulse-cut in)'),
+    (135, 180, '/cam-multi-angle B: front 1.6x  (pulse-cut in)'),
+    (180, 240, '/cam-multi-angle C: wide, other side, R2 press  (pulse-cut in)'),
     (240, 390, '/cam-arc-dolly + in-scene colour wave from the light bar  black -> white (244-302)'),
-    (390, 450, '/cam-cutaway'),
-    (450, 510, '/cam-whip-spin  white -> cosmic red'),
+    (390, 450, '/cam-cutaway  (pulse-cut in)'),
+    (450, 510, '/cam-whip-spin  white -> cosmic red, 180 deg roll through the pillar streaks'),
     (510, 570, '/cam-arc-dolly  low-angle hero'),
-    (570, 630, '/cam-fly-through'),
+    (570, 630, '/cam-fly-through  over the red controller into the pulse arch'),
     (630, 780, '/cam-tilt-orbit'),
     (780, 900, '/cam-glow-morph  -> end card'),
 ]
@@ -205,6 +205,33 @@ def cam_quat(st, f):
 
 
 # ---------------------------------------------------------------------------------------------- lights / look per frame
+BG_BLUE, BG_RED = (0.02, 0.13, 1.0), (1.0, 0.03, 0.14)
+BG_GAIN = 1.9
+BLEED = (454, 479)                                      # white set: lights and pillars turn red before the whip seam
+
+
+def cut_dip(f):
+    """pulse-cut, the in-scene version of /cam-punch-cut: the set lights fall in the 3 frames before a hard cut,
+    only the light bar keeps glowing, and the heartbeat on the cut relights the new angle."""
+    d = 1.0
+    for c in CUTS:
+        if c - 4 <= f < c: d = min(d, 1 - 0.88 * s5((f - (c - 4)) / 3.0))
+        elif c <= f < c + 3: d = min(d, 0.12 + 0.88 * s5((f - c + 1) / 3.0))
+    return d
+
+
+def bg_look(f, layer):
+    """the background set: idle level, the bright front that runs round the pillar ring on every beat, colour sweep."""
+    past = [b for b in BEATS if b <= f]; b = past[-1] if past else 0; age = (f - b) / float(FPS)
+    amp = 2.4 * BEAT_AMP.get(b, 1.0) ** 0.5 * math.exp(-age / 0.45)
+    base = 1.0; mixv = 0.0; ca, cb = BG_BLUE, BG_BLUE
+    if layer == 'black': base = s5((f - 20) / 70.0); amp *= s5((f - 20) / 50.0)
+    if layer == 'white': cb = BG_RED; mixv = s5((f - BLEED[0]) / float(BLEED[1] - BLEED[0]))
+    if layer == 'red': ca, cb = BG_RED, BG_BLUE; mixv = s5((f - 590) / 70.0)
+    fade = 1 - 0.8 * s5((f - 800) / 50.0)
+    return dict(BASE=BG_GAIN * base * cut_dip(f) * fade, AMP=BG_GAIN * amp * fade, WAVE=-0.08 + 1.9 * age, MIX=mixv, COLA=ca, COLB=cb)
+
+
 def look(f, layer):
     """everything that is not a transform: light energies and colours, emission, fog, rings."""
     p, sp = pulse(f), soft_pulse(f)
@@ -220,10 +247,16 @@ def look(f, layer):
         hero = 1 - s5((f - 592) / 50.0); cons = s5((f - 540) / 80.0); lineup = s5((f - 626) / 60.0)
         k = s5((f - 596) / 64.0); back_col = back_col.lerp(Vector((0.10, 0.30, 1.0)), k); back = lerp(back, 3.4, k)
     fade = 1 - 0.75 * s5((f - 800) / 50.0)               # the world dims as the plate takes over
+    dip = cut_dip(f); hero *= dip; back *= dip
     L = {}
     for n in ('key', 'fill', 'top'): L['H_' + n] = (t[n] * hero, None)
     rim = t['rim'] * hero * (1 + 0.35 * p)
-    L['H_rimL'] = (rim, (1.0, 0.16, 0.12) if cw == 'red' else bs.BLUE_L); L['H_rimR'] = (rim, bs.MAGENTA if cw == 'red' else bs.BLUE_L)
+    rcl, rcr = ((1.0, 0.16, 0.12), bs.MAGENTA) if cw == 'red' else (bs.BLUE_L, bs.BLUE_L)
+    if layer == 'white':                                 # the red set bleeds in before the whip: rims and backdrop turn first
+        bl = s5((f - BLEED[0]) / float(BLEED[1] - BLEED[0]))
+        rcl = tuple(Vector(rcl).lerp(Vector((1.0, 0.16, 0.12)), bl)); rcr = tuple(Vector(rcr).lerp(Vector(bs.MAGENTA), bl))
+        back_col = back_col.lerp(Vector((0.75, 0.05, 0.16)), bl); back = lerp(back, bs.TUNE['red']['back'], bl)
+    L['H_rimL'] = (rim, rcl); L['H_rimR'] = (rim, rcr)
     tw = 0.13 * hero * (1 + 0.6 * p); L['H_rimL_floor'] = (tw, L['H_rimL'][1]); L['H_rimR_floor'] = (tw, L['H_rimR'][1])
     tc = bs.TUNE['console']
     for n in ('key', 'fill', 'top', 'rimL', 'rimR'):
@@ -233,7 +266,7 @@ def look(f, layer):
     L['backdrop'] = (back * (0.85 + 0.5 * p) * fade, tuple(back_col))
     fog = 0.022 * (1 + 0.22 * sp) * lerp(1.0, 0.42, s5((f - 700) / 80.0))    # fog lifts in shot 7
     return dict(lights=L, top_x=top_x, bar=bar_base + 1.25 * p, lamp=0.05 * (0.4 + 1.1 * p) * (hero if layer != 'red' else 1), fog=fog,
-                rings=rings(f), pulse=p)
+                rings=rings(f), pulse=p, bg=bg_look(f, layer))
 
 
 # ---------------------------------------------------------------------------------------------- build
@@ -293,7 +326,7 @@ def build(layer, res=(640, 360), samples=24):
     sc.frame_start, sc.frame_end = 0, NF - 1
     sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5          # 180 degree shutter
     S = dict(scene=sc, layer=layer, ctrl={}, L={})
-    bs.build_floor(); S['fog'] = bs.build_fog()
+    bs.build_floor(); S['fog'] = bs.build_fog(); S['bg'] = bs.build_background()
     for cw in (('black', 'white', 'red') if layer == 'red' else (layer,)):
         O = bs.place_controller(cw, loc=H); S['ctrl'][cw] = O
         for k in ('btn_cross', 'btn_circle', 'btn_triangle', 'btn_square'): O[k]['z0'] = O[k].location.z
@@ -337,11 +370,11 @@ def build(layer, res=(640, 360), samples=24):
         S['twin']('C_rimL', (0.133, 1.71)); S['twin']('C_rimR', (0.133, 1.71))
         S['L']['lineup'] = bs.area('LGT_Lineup', (-0.45, 1.25, 0.95), (0, 2.0, 0.12), (0.9, 0.5), 0, bs.COOL)
         S['L']['lineup_black'] = bs.area('LGT_LineupBlack', (-0.75, 1.75, 0.55), SLOT['black'][0], (0.35, 0.35), 0, bs.COOL)
-        S['dust'] = _dust()
         bpy.ops.mesh.primitive_plane_add(size=6.0); pl = bpy.context.active_object; pl.name = 'PLATE'
         pl.data.materials.append(_plate_material())
         pl.visible_shadow = pl.visible_diffuse = pl.visible_glossy = pl.visible_volume_scatter = False
         S['plate'] = pl
+    S['dust'] = _dust()
     if layer == 'black': S['xf'] = mt.make_xf(S['ctrl']['black'], 'black', 'white', LOCAL['bars'])
     cam = bs.camera('CAM', (0, -0.6, 0.15), H, 50, 4.0); cam.rotation_mode = 'QUATERNION'; sc.camera = cam; S['cam'] = cam
     if layer == 'red': S['plate'].parent = cam
@@ -417,8 +450,11 @@ def apply(S, f):
         for lo in O['lamps']: lo.hide_render = hide
     if 'console' in S:
         bpy.data.materials['MAT_ps_led'].node_tree.nodes['PULSE'].outputs[0].default_value = 0.5 + 0.9 * lk['pulse']
-        S['dust'].hide_render = f > 640
     bpy.data.materials['MAT_fog'].node_tree.nodes['FOG_DENSITY'].outputs[0].default_value = lk['fog']
+    S['dust'].hide_render = layer == 'red' and f > 640
+    bgn = bpy.data.materials['MAT_bg'].node_tree.nodes
+    for k in ('BASE', 'AMP', 'WAVE', 'MIX'): bgn['BG_' + k].outputs[0].default_value = lk['bg'][k]
+    for k in ('COLA', 'COLB'): bgn['BG_' + k].outputs[0].default_value = (*lk['bg'][k], 1)
     for m in S.get('xf', []):                              # the colour wave: front spreads from the light bar, glowing edge
         u = (f - WAVE[0]) / float(WAVE[1] - WAVE[0])
         m.node_tree.nodes['XF_FRONT'].outputs[0].default_value = lerp(-0.02, 0.16, 0.5 * (clamp01(u) + s5(u)))
