@@ -174,8 +174,8 @@ export const Reveal: React.FC<SP> = ({len, c}) => {
   const tQ = c('q2', 170);
   const toCode = smoother(clamp01((f - tCode + 6) / 20));
   const nodes = [
-    {x: 260, y: 230, label: 'Claude', icon: 'sparkle', t: tA},
-    {x: 260, y: 470, label: 'Anti-Gravity', icon: 'bolt', t: tB},
+    {x: 200, y: 230, label: 'Claude', icon: 'sparkle', t: tA},
+    {x: 200, y: 470, label: 'Anti-Gravity', icon: 'bolt', t: tB},
   ];
   const fw = [
     {x: 820, y: 230, label: 'Hyperframes', t: tH},
@@ -188,7 +188,7 @@ export const Reveal: React.FC<SP> = ({len, c}) => {
           {nodes.map((n, i) =>
             fw.map((w, j) => {
               const p = clamp01((f - Math.max(n.t, w.t) - 4) / 14);
-              const x1 = n.x + 330, y1 = n.y + 50, x2 = w.x, y2 = w.y + 50;
+              const x1 = n.x + 390, y1 = n.y + 50, x2 = w.x, y2 = w.y + 50;
               const len2 = Math.hypot(x2 - x1, y2 - y1) + 80;
               return (
                 <path key={`${i}${j}`} d={`M${x1},${y1} C${x1 + 120},${y1} ${x2 - 120},${y2} ${x2},${y2}`} fill="none" stroke={C.blue} strokeWidth={3} strokeDasharray="10 10" strokeDashoffset={len2 * (1 - p)} opacity={p * 0.8} strokeLinecap="round" />
@@ -198,10 +198,10 @@ export const Reveal: React.FC<SP> = ({len, c}) => {
         </svg>
         {nodes.map((n) => (
           <Appear key={n.label} at={n.t} from="left" style={{position: 'absolute', left: n.x, top: n.y}}>
-            <Glass style={{width: 330, height: 100, display: 'flex'}}>
+            <Glass style={{width: 390, height: 100, display: 'flex'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: 18, padding: '0 22px', height: 100}}>
                 <IconBubble name={n.icon} size={60} tone="warm" />
-                <span style={{fontFamily: F.sans, fontWeight: 700, fontSize: 36, color: C.accent, letterSpacing: '-0.02em'}}>{n.label}</span>
+                <span style={{fontFamily: F.sans, fontWeight: 700, fontSize: 36, color: C.accent, letterSpacing: '-0.02em', whiteSpace: 'nowrap'}}>{n.label}</span>
               </div>
             </Glass>
           </Appear>

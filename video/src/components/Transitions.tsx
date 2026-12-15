@@ -2,8 +2,8 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {clamp01, smoother, easeInOutCubic, easeOutCubic, C} from '../theme';
 
-export type TKind = 'whip' | 'push' | 'orbit' | 'glow' | 'leak' | 'scale' | 'morph' | 'circle' | 'cut';
-export const TDUR: Record<TKind, number> = {whip: 16, push: 20, orbit: 22, glow: 18, leak: 24, scale: 16, morph: 22, circle: 26, cut: 8};
+export type TKind = 'whip' | 'push' | 'orbit' | 'glow' | 'leak' | 'scale' | 'morph' | 'circle' | 'star' | 'pan' | 'fly' | 'cut';
+export const TDUR: Record<TKind, number> = {whip: 16, push: 20, orbit: 22, glow: 18, leak: 24, scale: 16, morph: 22, circle: 26, star: 28, pan: 18, fly: 22, cut: 8};
 
 type Style = React.CSSProperties;
 
@@ -31,6 +31,16 @@ const exitStyle = (k: TKind, p: number): Style => {
         clipPath: `inset(${30 * s}% ${34 * s}% ${30 * s}% ${34 * s}% round ${28 + 20 * s}px)`,
         transform: `scale(${1 - 0.1 * s})`, opacity: 1 - clamp01((p - 0.6) / 0.35),
       };
+    case 'star':
+      return {transform: `scale(${1 + 0.12 * s})`, filter: `brightness(${1 + 0.5 * s})`};
+    case 'pan': {
+      const e = p * p;
+      return {transform: `translateX(${-1500 * e}px) scale(${1 + 0.2 * e})`, filter: `blur(${Math.min(40, 90 * e)}px)`, opacity: p < 0.5 ? 1 : 0};
+    }
+    case 'fly': {
+      const e = p * p;
+      return {transform: `scale(${1 + 1.4 * e})`, filter: `blur(${18 * e}px)`, opacity: 1 - clamp01((p - 0.3) / 0.5)};
+    }
     case 'cut':
       return {opacity: 1 - clamp01(p * 2), filter: `blur(${10 * p}px)`};
     default:
@@ -65,6 +75,26 @@ const enterStyle = (k: TKind, p: number): Style => {
       };
     case 'circle':
       return {clipPath: `circle(${Math.max(0.01, 120 * easeInOutCubic(p))}% at 50% 45%)`};
+    case 'star': {
+      // four-point star matte grown from the centre
+      const R = 160 * easeInOutCubic(p);
+      const pts: string[] = [];
+      for (let i = 0; i <= 64; i++) {
+        const t = (i / 64) * Math.PI * 2;
+        const r = R / Math.pow(Math.pow(Math.abs(Math.cos(t)), 0.5) + Math.pow(Math.abs(Math.sin(t)), 0.5), 2);
+        pts.push(`${50 + r * Math.cos(t) * 0.5625}% ${45 + r * Math.sin(t)}%`);
+      }
+      return {clipPath: p >= 1 ? undefined : `polygon(${pts.join(',')})`};
+    }
+    case 'pan': {
+      const e = (1 - p) * (1 - p);
+      return {transform: `translateX(${1500 * e}px) scale(${1 + 0.2 * e})`, filter: `blur(${Math.min(40, 90 * e)}px)`, opacity: p < 0.5 ? 0 : 1};
+    }
+    case 'fly':
+      return {
+        transform: `perspective(1400px) translateY(${140 * (1 - s)}px) translateZ(${-900 * (1 - s)}px) rotateX(${32 * (1 - s)}deg)`,
+        opacity: clamp01((p - 0.2) / 0.4),
+      };
     case 'cut':
       return {opacity: clamp01((p - 0.3) * 2), filter: `blur(${10 * (1 - p)}px)`};
     default:
@@ -114,7 +144,20 @@ export const TransitionOverlay: React.FC<{kind: TKind; at: number}> = ({kind, at
       </AbsoluteFill>
     );
   }
-  if (kind === 'whip' || kind === 'scale') {
+  if (kind === 'star') {
+    const sz = 40 + 1900 * easeInOutCubic(p);
+    return (
+      <AbsoluteFill style={{pointerEvents: 'none', alignItems: 'center', justifyContent: 'center', mixBlendMode: 'screen'}}>
+        <svg width={sz} height={sz} viewBox="-1 -1 2 2" style={{position: 'absolute', left: 960 - sz / 2, top: 486 - sz / 2, filter: 'blur(10px)', opacity: env}}>
+          <path d="M0,-1 C0.08,-0.08 0.08,-0.08 1,0 C0.08,0.08 0.08,0.08 0,1 C-0.08,0.08 -0.08,0.08 -1,0 C-0.08,-0.08 -0.08,-0.08 0,-1Z" fill="none" stroke="rgba(255,176,154,0.95)" strokeWidth={0.04} />
+        </svg>
+      </AbsoluteFill>
+    );
+  }
+  if (kind === 'pan') {
+    return <AbsoluteFill style={{pointerEvents: 'none', background: `linear-gradient(90deg, transparent, rgba(255,240,230,${0.4 * env}), transparent)`}} />;
+  }
+  if (kind === 'whip' || kind === 'scale' || kind === 'fly') {
     return <AbsoluteFill style={{pointerEvents: 'none', background: `rgba(255,246,240,${0.35 * env})`}} />;
   }
   return null;

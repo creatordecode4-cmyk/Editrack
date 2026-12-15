@@ -7,6 +7,7 @@ import {Hook, Problem, Tools, Question} from './scenes/scenesA';
 import {Myth, Reveal, Website} from './scenes/scenesB';
 import {Export, Frames, Free, Warning} from './scenes/scenesC';
 import {StyleSkill, Hire, StyleDoc, References} from './scenes/scenesD';
+import {Teaser, Proof, Giveaway} from './scenes/scenesE';
 import cueData from './data/cues.json';
 
 export const TOTAL = 5082; // 169.4 s @ 30 fps
@@ -22,8 +23,11 @@ const SCENES: SceneDef[] = [
   {id: 'hook', start: '@0', comp: Hook, bg: 'silk'},
   {id: 'problem', start: 'claude_pro_scene', comp: Problem, enter: 'whip', bg: 'aura'},
   {id: 'tools', start: 'tools_scene', comp: Tools, enter: 'cut', bg: 'aura'},
-  {id: 'question', start: 'q1_scene', comp: Question, props: {line1: 'toh AI', line2: 'exactly edit kaise karta hai?', icon: 'video'}, enter: 'push', bg: 'rose'},
-  {id: 'myth', start: 'myth_scene', comp: Myth, enter: 'cut', bg: 'peach'},
+  {id: 'teaser', start: 'teaser_scene', comp: Teaser, enter: 'star', bg: 'rose'},
+  {id: 'proof', start: 'proof_scene', comp: Proof, enter: 'pan', bg: 'peach'},
+  {id: 'giveaway', start: 'giveaway_scene', comp: Giveaway, enter: 'cut', bg: 'blush'},
+  {id: 'question', start: 'q1_scene', comp: Question, props: {line1: 'AI exactly', line2: 'video edit kaise karta hai?', icon: 'video'}, enter: 'push', bg: 'silk'},
+  {id: 'myth', start: 'myth_scene', comp: Myth, enter: 'fly', bg: 'peach'},
   {id: 'reveal', start: 'reveal_scene', comp: Reveal, enter: 'orbit', bg: 'reeded'},
   {id: 'website', start: 'website_scene', comp: Website, enter: 'glow', bg: 'blush'},
   {id: 'export', start: 'export_scene', comp: Export, enter: 'cut', bg: 'blush'},

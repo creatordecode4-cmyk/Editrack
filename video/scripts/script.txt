@@ -1,0 +1,58 @@
+# Roman-Hinglish caption script, one line per Whisper (English-mode) segment, in order.
+# Markup: *kw* keyword · _serif_ · !neg! · word@cue · #scene_cue (applies to next word) · | caption break
+00| Many are saying ki aap *Claude*@claude1 ko use karke videos edit@edit karo,
+01| but nobody@nobody tells you ki *Claude* se video editing karne ke liye
+02| #claude_pro_scene aapko *Claude*~*Pro*@pro ka subscription lena hoga,
+03| aur uske baad bhi baar-baar aapki *limits*@limits hit hoti rahengi.
+04| #tools_scene And top of that, AI images@images, videos and sound generate karne ke liye
+05| aapko *Higgsfield*@higgsfield, *ElevenLabs*@elevenlabs and *OpenArt*@openart jaise AI tools ka subscription@subscription2 lena hoga.
+06| #teaser_scene But _what~if_@whatif I tell you ki aap Google *Anti-Gravity*@antigravity0 ko use karke
+07| *Claude~Code*@claudecode level ki editing kar sakte ho,
+08| and aapko koi !paid!@paid subscription lene ki zarurat nahi hai.
+09| And honestly@honestly0, AI editing ab itni better ho gayi hai
+10| ki meri last *5*@five videos actually AI se hi edit hui hain,
+11| #proof_scene and unhi videos ko edit karne mein humein *one-third*@third time laga,
+12| and editing ki *quality*@quality bhi improve hui hai.
+13| Isiliye is video mein main aapko sikhaunga@teach
+14| ki aap Google *Anti-Gravity* ko use karke
+15| completely *free*@free0 of cost AI editing kaise kar sakte ho.
+16| #giveaway_scene And aap sabki aur help karne ke liye, *3*@lucky lucky subscribers ko
+17| main *Google~AI~Pro*@aipro ka one month subscription completely *free* of cost dunga.
+18| Isko jeetne ke liye bas mujhe comment@comment1 karke batao
+19| ki aap kya karte ho and AI editing kyun seekhna chahte ho.
+20| Toh abhi jaake comment@comment2 section mein batao.
+21| #q1_scene So sabse pehle samjho ki AI _exactly_@q video editing karta kaise hai?
+22| #myth_scene Honestly, jab mujhe pehli baar pata chala ki aap *Claude*@claude3 and *Anti-Gravity*@antigravity1 ko use karke AI editing kar sakte ho,
+23| I thought ki ye AI tools hamare laptop@laptop pe Adobe *Premiere~Pro*@premiere and *DaVinci~Resolve*@davinci
+24| jaise softwares ko manually use karke editing karte honge,
+25| but I was completely !wrong!@wrong.
+26| In fact, AI se editing karne ke liye aapko apne laptop pe koi editing software download@download karne ki
+27| zarurat bhi nahi hai.
+28| #reveal_scene *Claude*@claude4 and *Anti-Gravity*@antigravity2 basically *Hyperframes*@hyperframes1 and *Remotion*@remotion1 jaise video editing frameworks ko use karke
+29| coding@coding1 karke editing karte hain.
+30| But coding karne se _exactly_@q2 edits kaise create ho rahe hain?
+31| #website_scene Well, jab bhi aap koi website@website open karte ho, especially jinmein scroll@scroll animation ho, toh aapko different
+32| visuals and animations dikhte hain,
+33| and ye visuals bhi obviously coding@coding2 karke hi bante hain.
+34| #export_scene Same way mein AI tools *Hyperframes* and *Remotion* ko use karke AI videos ke upar code se animations@animations banate hain,
+35| and usko *MP4*@mp4 video format mein export karte hain.
+36| #frames_scene Which means behind the scenes *Claude* and *Anti-Gravity* coding karke
+37| individual frames@frames1 generate kar rahe hain, and un sabhi frames ko merge@merge karke
+38| hamari final@final video create kar rahe hain. #free_scene And the best@best part is ki aap
+39| *Remotion*@remotion3, *Hyperframes*@hyperframes3 and Google *Anti-Gravity*@antigravity3 completely *free*@free1 of cost use kar sakte ho,
+40| matlab poori AI editing ab aap *free*@free2 mein kar sakte ho.
+41| #warning_scene But honestly, it is not actually as easy@easy as it sounds.
+42| Agar aap simply *Anti-Gravity* ya even *Claude* mein video upload@upload kar doge and simply type@type karoge,
+43| _"please~edit~this~video~for~me"_, then aapko jo video edit karke milegi,
+44| woh bahut zyada !bekaar!@bekaar quality ki hogi. #skill_scene Agar aapko genuinely professional@professional and visually engaging video editing chahiye,
+45| toh aapko sabse pehle *Anti-Gravity* ko train@train karna hoga apne style pe,
+46| and iske liye hum log _build~the~style~skill_@skill ka use karenge.
+47| #hire_scene Dekho, jab bhi hum kisi video editor ko hire@hire karte hain, hum unhe straight@straight up ek video edit karne ko nahi bolte.
+48| Hum sabse pehle unhe samjhate@samjhate hain ki hamari video editing style kaisi honi chahiye,
+49| and hum kuch references@references1 bhi share karte hain on the kind of editing we want.
+50| And exactly same@same cheez humein AI ke saath bhi karni hogi.
+51| #styledoc_scene Humein AI ko samjhana hoga ki hamara video editing style@style3 kaisa hai,
+52| preferences@preferences kya hain, fonts@fonts kaise hone chahiye, and colors@colors kaise hone chahiye.
+53| #refs_scene And apna video editing style figure out karne ke liye
+54| aap *YouTube*@youtube and Instagram pe bahut saari videos ko dekho,
+55| and aisi videos ko identify@identify karo.

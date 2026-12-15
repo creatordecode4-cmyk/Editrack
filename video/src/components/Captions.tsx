@@ -12,7 +12,7 @@ const GROUPS = captions as Group[];
 const WordView: React.FC<{word: Word; fps: number; f: number; newest: boolean; size: number; dark: boolean}> = ({word, fps, f, newest, size, dark}) => {
   const at = Math.round(word.s * fps) - 2;
   const p = spring({frame: f - at, fps, config: {damping: 14, mass: 0.6, stiffness: 170}});
-  if (f < at) return <span style={{opacity: 0, marginRight: size * 0.26}}>{word.w}</span>;
+  if (f < at) return null;
   const heat = clamp01(1 - (f - at - 4) / 10); // glow cools after the word lands
   const isKey = word.k === 1;
   const isSerif = word.k === 2;
@@ -59,6 +59,7 @@ export const Captions: React.FC<{darkFrom?: number; darkTo?: number}> = ({darkFr
   g.words.forEach((w, i) => {
     if (f >= Math.round(w.s * fps) - 2) newestI = i;
   });
+  if (newestI < 0) return null;
   const y = g.pos === 'mid' ? 640 : 846;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', opacity: 1 - out, filter: out > 0 ? `blur(${out * 8}px)` : undefined}}>
