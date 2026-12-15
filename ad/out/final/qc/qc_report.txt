@@ -1,0 +1,41 @@
+frames: 900 expected, 0 missing
+black frames (mean < 1/255): [894, 895, 896, 897, 898, 899]   (the fade ends at frame 899 by design)
+glitch detector: no frames flagged
+median frame difference 4.28; frames with a difference > 8x median: [610, 611, 612]
+planned hard cuts: none. Expected large differences: whip seam 480, pulse-kicks [90, 135, 180, 390] (fast camera swings), shockwave 720
+
+optical flow (median px/frame over textured pixels, 480x270) per transition; J = > 2x both neighbours and > 1 px
+/cam-pullback-open           f0-84  peak 11.95 px at f0 (= 48 px/frame, 24 px streak at 1080p)  mean 2.39  jolts: [9]
+   12.0 0.9 0.9 2.6 1.6 1.2 0.7 2.1 2.9 3.6 3.4 4.2 4.6 4.6 4.3 3.8 3.4 3.0 2.7 2.5 1.8 1.7 1.6 1.4 1.1 0.8 0.6 0.4
+pulse-kick 90                f82-120  peak 10.66 px at f90 (= 43 px/frame, 21 px streak at 1080p)  mean 4.46  jolts: none
+   0.3 0.8 6.1 9.2 8.7 9.0 7.7 5.8 3.6 2.0 1.0 0.8 0.9
+pulse-kick 135               f127-165  peak 16.39 px at f134 (= 66 px/frame, 33 px streak at 1080p)  mean 4.03  jolts: none
+   1.2 1.9 14.9 12.8 8.0 4.8 3.0 1.9 1.1 0.7 0.5 0.4 0.4
+pulse-kick 180               f172-210  peak 3.62 px at f177 (= 14 px/frame, 7 px streak at 1080p)  mean 1.41  jolts: none
+   0.3 1.1 3.4 2.1 1.8 1.8 1.7 1.2 1.0 0.9 0.8 0.8 0.8
+colour wave + /cam-arc-dolly f236-382  peak 4.36 px at f367 (= 17 px/frame, 9 px streak at 1080p)  mean 1.36  jolts: none
+   0.6 0.8 1.0 0.7 0.5 0.6 0.7 0.7 0.8 0.8 0.5 0.6 1.9 1.3 1.5 1.1 1.0 1.0 1.1 1.0 0.9 1.0 2.5 1.9 2.4 2.5 1.5 1.1 1.2 1.0 0.9 1.0 1.6 3.2 3.6 2.7 1.2 1.1 1.1 0.9 0.8 0.9 1.7 3.0 3.0 3.2 0.6 0.3 0.3
+pulse-kick 390               f380-424  peak 5.69 px at f393 (= 23 px/frame, 11 px streak at 1080p)  mean 2.36  jolts: none
+   0.3 0.3 2.4 5.4 5.6 3.7 3.1 1.4 1.8 1.7 1.7 1.6 1.8 2.0 2.6
+/cam-cutaway ease-out        f420-450  peak 2.70 px at f421 (= 11 px/frame, 5 px streak at 1080p)  mean 1.38  jolts: none
+   2.7 2.4 2.1 1.9 1.6 1.1 0.8 0.7 0.6 0.6
+/cam-whip-spin               f446-514  peak 14.26 px at f466 (= 57 px/frame, 29 px streak at 1080p)  mean 5.15  jolts: none
+   0.6 0.9 1.1 3.0 5.8 8.6 12.0 13.7 12.0 8.3 1.4 1.0 6.2 9.5 10.6 7.3 5.4 3.6 2.3 1.1 0.4 0.4 0.6
+/cam-fly-through             f566-634  peak 11.88 px at f622 (= 48 px/frame, 24 px streak at 1080p)  mean 3.47  jolts: none
+   0.3 0.6 0.4 0.4 0.3 0.4 0.5 0.7 1.0 1.6 2.0 2.8 5.6 8.6 3.7 5.6 4.8 7.4 10.3 11.8 5.8 2.8 2.4
+/cam-tilt-orbit              f630-780  peak 2.86 px at f685 (= 11 px/frame, 6 px streak at 1080p)  mean 1.26  jolts: none
+   2.4 2.4 2.4 2.2 2.2 2.2 2.2 2.1 2.0 1.9 2.4 2.2 2.0 1.9 1.7 1.8 1.7 1.7 2.5 1.9 2.1 1.8 1.1 1.1 1.0 0.9 0.7 0.7 0.6 0.6 1.4 0.7 0.7 0.7 0.7 0.6 0.6 0.5 0.5 0.5 0.8 0.5 0.5 0.5 0.5 0.5 0.6 0.6 0.6 0.6
+/cam-push-in (ending)        f776-880  peak 1.00 px at f810 (= 4 px/frame, 2 px streak at 1080p)  mean 0.54  jolts: none
+   0.6 0.7 0.8 0.7 0.6 0.7 0.7 0.6 0.6 0.5 0.5 0.5 0.6 0.5 0.3 0.2 0.3 0.3 0.3 0.3 0.3 0.5 0.6 0.5 0.5 0.6 0.6 0.6 0.6 0.6 0.5 0.6 0.6 0.5 0.5
+
+pulse sync per shot (light-bar patch brightness vs pulse(f)); beats at [0, 30, 60, 90, 135, 180, 240, 270] ...
+  f  0- 90  n= 90  r =  0.81   /cam-pullback-open
+  f 90-135  n= 45  r =  0.86   /cam-multi-angle A: macro touchpad
+  f135-180  n= 45  r =  0.88   /cam-multi-angle B: front 1.6x
+  f180-240  n= 60  r =  0.85   /cam-multi-angle C: wide, other side, R2 press
+  f240-390  n= 83  r =  0.91   /cam-arc-dolly + in-scene colour wave from the light bar
+  f390-450  n= 60  r =  0.93   /cam-cutaway
+  f450-510  n= 45  r =  0.68   /cam-whip-spin
+  f510-570  n= 60  r =  0.40   /cam-arc-dolly
+  f570-630  n= 40  r =  0.71   /cam-fly-through
+  median r over shots = 0.85
