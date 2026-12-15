@@ -19,6 +19,7 @@ def s5(u):
 
 W, H = 1080, 1920
 argv = sys.argv[1:]; SWITCH = 607; DISSOLVE = 4; RNG = (0, 900)
+FLOOR_DIM = (0.70, 0.88)                          # vertical render: darken from 70 % of the height down, by up to 88 %
 CW_MIN, CW_MAX, CW_BARS = 9 / 16.0 * 9 / 16.0, 0.50, 0.66   # crop width as a fraction of the 16:9 frame width
 if '--switch' in argv: i = argv.index('--switch'); SWITCH = int(argv[i + 1]); del argv[i:i + 2]
 if '--range' in argv: i = argv.index('--range'); RNG = (int(argv[i + 1]), int(argv[i + 2])); del argv[i:i + 3]
@@ -77,7 +78,9 @@ def crop_frame(im, x, wf):
 def native_frame(f):
     im = cv2.imread(os.path.join(DV, 'f_%04d.png' % f))
     if im is None: raise FileNotFoundError('vertical frame %d is missing' % f)
-    return sharpen(up(im))
+    y = np.arange(H, dtype=np.float32) / H; g = np.clip((y - FLOOR_DIM[0]) / (1.0 - FLOOR_DIM[0]), 0, 1)
+    g = 1.0 - FLOOR_DIM[1] * g * g * (3 - 2 * g)      # the near floor catches hard highlights on every beat: fall off to dark
+    return np.clip(sharpen(up(im)).astype(np.float32) * g[:, None, None], 0, 255).astype(np.uint8)
 
 
 def main():
