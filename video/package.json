@@ -1,0 +1,22 @@
+{
+  "name": "ai-editing-saas-motion",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Main ../out/final_raw.mp4 --codec=h264 --crf=18 --x264-preset=veryfast --audio-bitrate=256k --concurrency=4 && echo done",
+    "still": "remotion still src/index.ts Main"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/sora": "^5.3.1",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/media-utils": "^4.0.550",
+    "@types/react": "^19.3.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "typescript": "^7.0.2"
+  }
+}
