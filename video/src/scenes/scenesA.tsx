@@ -223,7 +223,7 @@ export const Tools: React.FC<SP> = ({len, c}) => {
 /* ---------- S4 QUESTION: "AI exactly video editing karta kaise hai?" ---------- */
 export const Question: React.FC<SP & {line1: string; line2: string; icon?: string}> = ({len, c, line1, line2, icon = 'sparkle'}) => {
   const f = useCurrentFrame();
-  const t0 = c('q', 2);
+  const t0 = Math.min(c('q', 2), c('q1_scene', 0) + 6);
   return (
     <Camera dur={len} to={1.08}>
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingBottom: 300}}>

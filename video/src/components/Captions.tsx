@@ -60,9 +60,11 @@ export const Captions: React.FC<{darkFrom?: number; darkTo?: number}> = ({darkFr
     if (f >= Math.round(w.s * fps) - 2) newestI = i;
   });
   if (newestI < 0) return null;
+  const firstAt = Math.round(g.words[0].s * fps) - 2;
+  const pillIn = clamp01((f - firstAt + 1) / 4);
   const y = g.pos === 'mid' ? 640 : 846;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', opacity: 1 - out, filter: out > 0 ? `blur(${out * 8}px)` : undefined}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', opacity: (1 - out) * pillIn, filter: out > 0 ? `blur(${out * 8}px)` : undefined}}>
       <div
         style={{
           maxWidth: 1480, textAlign: 'center', lineHeight: 1.22, padding: '18px 34px',
