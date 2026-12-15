@@ -26,3 +26,19 @@
 | 16 | [Contra – Cinematic typography short (vertical)](https://contra.com/p/oWcMvW6W-cinematic-vertical-edit-with-typographic-emphasis) | 9:16 type emphasis | high-retention cuts on words | word-level emphasis |
 | 17 | [open-design – Bold Type Morph Reel prompt](https://open-design.ai/prompts/bold-type-morph-reel-video-prompt/) | single word fills the frame | type morph | glow-morph transition |
 | 18 | saas-motion skill, Style A/E (studied reels) | glass prompt pill, centre-box UI | scale-through, container morph, ring/circle reveal | prompt pill, cursor click, progress bar |
+
+## Cinematic pass (round 2): what was learned and applied
+Pinterest search is still not reachable from this session, so these come from a web search for
+cinematic UI / SaaS motion technique write-ups:
+- Shallow-focus macro shots of UI at a steep angle, where only a line or two stays sharp:
+  https://www.ui-skills.com/skills/1weiho/cinematic-shot. Applied as the first "macro" shot of every
+  scene (1.3–1.45×, rotateY ±12–16°), with background depth-of-field blur.
+- The camera drifts slowly toward the next action (same source). Applied as a 6 % dolly inside each
+  shot, with the tilt relaxing toward front-on.
+- Subtle blur on zooms and UI moves, because "without blur, the motion felt abrupt":
+  https://playplay.com/glossary/motion-blur. Applied as a 180° shutter, 6-sample motion blur on
+  every transition and punch-in.
+- One job per animation (anchor image / flow line / mock screen / payoff number):
+  https://advids.co/blog/30-best-saas-motion-graphic-video-examples-to-inspire-creativity
+- SaaS promo portfolios used for the general feel: https://www.behance.net/timeframe_motion and
+  https://dribbble.com/services/230343-Saas-Product-Promo-Video

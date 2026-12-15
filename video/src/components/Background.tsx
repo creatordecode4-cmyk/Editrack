@@ -22,8 +22,21 @@ const BgLayer: React.FC<{seg: BgSeg; first: boolean; last: boolean}> = ({seg, fi
   );
 };
 
-export const Background: React.FC<{segs: BgSeg[]}> = ({segs}) => (
+type Cam = {s: number; fx: number; fy: number; ry: number};
+
+/** Background follows the shot camera at ~17 % (parallax) and goes soft on close shots (depth of field). */
+export const Background: React.FC<{segs: BgSeg[]; cam?: (f: number) => Cam}> = ({segs, cam}) => {
+  const f = useCurrentFrame();
+  const c = cam ? cam(f) : {s: 1, fx: 960, fy: 430, ry: 0};
+  const k = Math.max(0, c.s - 1);
+  const dof = k * 7;
+  const camStyle: React.CSSProperties = {
+    transform: `scale(${1 + 0.17 * k + 0.02}) translate(${(960 - c.fx) * 0.1 * k - c.ry * 1.5}px, ${(430 - c.fy) * 0.1 * k}px)`,
+    filter: dof > 0.3 ? `blur(${dof.toFixed(2)}px)` : undefined,
+  };
+  return (
   <AbsoluteFill style={{background: '#F6E6D7'}}>
+    <AbsoluteFill style={camStyle}>
     {segs.map((seg, i) => {
       const start = i === 0 ? seg.from : seg.from - XF;
       const end = i === segs.length - 1 ? seg.to : segs[i + 1].from;
@@ -33,7 +46,9 @@ export const Background: React.FC<{segs: BgSeg[]}> = ({segs}) => (
         </Sequence>
       );
     })}
+    </AbsoluteFill>
     {/* soft light vignette for text legibility */}
     <AbsoluteFill style={{background: 'radial-gradient(70% 70% at 50% 45%, rgba(255,250,246,0.18), rgba(255,250,246,0) 60%, rgba(60,20,20,0.10) 100%)'}} />
   </AbsoluteFill>
-);
+  );
+};

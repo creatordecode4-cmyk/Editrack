@@ -3,7 +3,7 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {clamp01, smoother, easeInOutCubic, easeOutCubic, C} from '../theme';
 
 export type TKind = 'whip' | 'push' | 'orbit' | 'glow' | 'leak' | 'scale' | 'morph' | 'circle' | 'star' | 'pan' | 'fly' | 'cut';
-export const TDUR: Record<TKind, number> = {whip: 16, push: 20, orbit: 22, glow: 18, leak: 24, scale: 16, morph: 22, circle: 26, star: 28, pan: 18, fly: 22, cut: 8};
+export const TDUR: Record<TKind, number> = {whip: 16, push: 20, orbit: 22, glow: 18, leak: 24, scale: 16, morph: 22, circle: 26, star: 28, pan: 18, fly: 22, cut: 4};
 
 type Style = React.CSSProperties;
 
@@ -41,8 +41,8 @@ const exitStyle = (k: TKind, p: number): Style => {
       const e = p * p;
       return {transform: `scale(${1 + 1.4 * e})`, filter: `blur(${18 * e}px)`, opacity: 1 - clamp01((p - 0.3) / 0.5)};
     }
-    case 'cut':
-      return {opacity: 1 - clamp01(p * 2), filter: `blur(${10 * p}px)`};
+    case 'cut': // hard punch-cut (zoom/RGB/flash FX live in ShotCam)
+      return {opacity: p < 0.5 ? 1 : 0};
     default:
       return {};
   }
@@ -96,7 +96,7 @@ const enterStyle = (k: TKind, p: number): Style => {
         opacity: clamp01((p - 0.2) / 0.4),
       };
     case 'cut':
-      return {opacity: clamp01((p - 0.3) * 2), filter: `blur(${10 * (1 - p)}px)`};
+      return {opacity: p < 0.5 ? 0 : 1};
     default:
       return {};
   }
@@ -124,6 +124,15 @@ export const TransitionOverlay: React.FC<{kind: TKind; at: number}> = ({kind, at
   const p = (f - (at - D / 2)) / D;
   if (p < 0 || p > 1) return null;
   const env = Math.sin(Math.PI * p);
+  if (kind === 'whip' || kind === 'fly' || kind === 'orbit') {
+    const x = (kind === 'orbit' ? 110 : -50) + (kind === 'orbit' ? -150 : 150) * p;
+    return (
+      <AbsoluteFill style={{mixBlendMode: 'screen', pointerEvents: 'none'}}>
+        <div style={{position: 'absolute', left: `${x}%`, top: '-20%', width: '55%', height: '140%', background: `radial-gradient(closest-side, rgba(255,150,90,${0.55 * env}), rgba(255,120,150,${0.25 * env}) 55%, transparent 75%)`, filter: 'blur(50px)', transform: 'rotate(14deg)'}} />
+        {kind !== 'orbit' && <AbsoluteFill style={{background: `rgba(255,246,240,${0.25 * env})`}} />}
+      </AbsoluteFill>
+    );
+  }
   if (kind === 'leak') {
     const x = -40 + 160 * p;
     return (
@@ -148,6 +157,7 @@ export const TransitionOverlay: React.FC<{kind: TKind; at: number}> = ({kind, at
     const sz = 40 + 1900 * easeInOutCubic(p);
     return (
       <AbsoluteFill style={{pointerEvents: 'none', alignItems: 'center', justifyContent: 'center', mixBlendMode: 'screen'}}>
+        <div style={{position: 'absolute', left: '20%', top: '5%', width: '60%', height: '90%', background: `radial-gradient(closest-side, rgba(255,190,150,${0.6 * env}), transparent 70%)`, filter: 'blur(40px)'}} />
         <svg width={sz} height={sz} viewBox="-1 -1 2 2" style={{position: 'absolute', left: 960 - sz / 2, top: 486 - sz / 2, filter: 'blur(10px)', opacity: env}}>
           <path d="M0,-1 C0.08,-0.08 0.08,-0.08 1,0 C0.08,0.08 0.08,0.08 0,1 C-0.08,0.08 -0.08,0.08 -1,0 C-0.08,-0.08 -0.08,-0.08 0,-1Z" fill="none" stroke="rgba(255,176,154,0.95)" strokeWidth={0.04} />
         </svg>
@@ -157,7 +167,7 @@ export const TransitionOverlay: React.FC<{kind: TKind; at: number}> = ({kind, at
   if (kind === 'pan') {
     return <AbsoluteFill style={{pointerEvents: 'none', background: `linear-gradient(90deg, transparent, rgba(255,240,230,${0.4 * env}), transparent)`}} />;
   }
-  if (kind === 'whip' || kind === 'scale' || kind === 'fly') {
+  if (kind === 'scale') {
     return <AbsoluteFill style={{pointerEvents: 'none', background: `rgba(255,246,240,${0.35 * env})`}} />;
   }
   return null;
