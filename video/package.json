@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Main ../out/final_raw.mp4 --codec=h264 --crf=18 --x264-preset=veryfast --audio-bitrate=256k --concurrency=4 && echo done",
+    "render": "remotion render src/index.ts Main ../out/final_raw.mp4 --codec=h264 --crf=18 --x264-preset=veryfast --audio-bitrate=256k --concurrency=2 --offthreadvideo-cache-size-in-bytes=400000000 && echo done",
     "still": "remotion still src/index.ts Main"
   },
   "dependencies": {

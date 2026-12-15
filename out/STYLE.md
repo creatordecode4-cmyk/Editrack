@@ -76,18 +76,21 @@ Stagger children 3–5 f. Nothing linear. Foreground moves ~5× background.
 5. **Pixelate / scramble**: "frames", "MP4", "coding" moments.
 One animation type per line; keywords always bigger + glow + accent.
 
-## 9. Transitions (camera-transitions) — each used ONCE, always on a sentence break
-| # | Transition | Where |
+## 9. Transitions (camera-transitions) — each special move used ONCE, always on a sentence break
+| # | Transition | Where (time) |
 |---|---|---|
-| T1 | **Whip-spin** (Z-rotate 0→180° + motion blur) | Hook → Problem (Pro subscription) |
-| T2 | **Push-window** (camera pushes into a glass window until it fills) | Problem → "How does AI edit?" |
-| T3 | **Tilt-orbit** (3D rotateY orbit around card stack) | Laptop-software myth → Reveal (coding) |
-| T4 | **Glow morph** (keyword glow blooms and morphs into next card) | Reveal → Hyperframes/Remotion explain |
-| T5 | **Light-leak mix** (peach/orange leak sweeps, cross-mix) | Frames merge → FREE |
-| T6 | **Scale-through zoom** | FREE → Warning (dark beat) |
-| T7 | **Container morph** (warning card morphs into skill doc) | Warning → Style skill |
-| T8 | **Circle reveal** (signature orb grows as mask) | Style skill → References |
-Inside a beat: hard cuts on sentence breaks + in-shot moves; no transition repeats.
+| T1 | **Whip-spin** (roll + motion blur + flash) | Hook → Problem / Claude Pro (0:04.7) |
+| T2 | **Star-matte reveal** (4-point star grows, glowing rim) | Tools → "what if I tell you" (0:17.3) |
+| T3 | **Whip-pan** (1500 px slide, streak blur) | Teaser → Proof: 1/3 time (0:30.9) |
+| T4 | **Push-window** (push in, next scene opens from a window) | Giveaway → "AI exactly kaise edit karta hai?" (0:57.9) |
+| T5 | **Fly-through** (camera passes through, next scene rises from depth) | Question → Laptop myth (1:02.1) |
+| T6 | **Tilt-orbit** (rotateY orbit) | Myth → Reveal: Hyperframes/Remotion (1:20.3) |
+| T7 | **Glow morph** (bloom + blur) | Reveal → Website scroll (1:29.1) |
+| T8 | **Light-leak** (peach/orange leak sweep) | Frames merge → FREE (1:54.7) |
+| T9 | **Scale-through zoom** | FREE → Warning, dark beat (2:01.8) |
+| T10 | **Container morph** (clip-inset card morph) | Warning → Style skill (2:14.8) |
+| T11 | **Circle reveal** (glowing ring mask) | Style doc → References (2:42.9) |
+Six other boundaries are soft blur-cuts (8 frames) inside the same beat family (Problem→Tools, Proof→Giveaway, Website→Export→Frames, Skill→Hire→Style doc) — under the "≤ 1 hard cut in 3" budget.
 
 ## 10. Signature element — "the Sora orb"
 A glossy glass orb (white→peach→terracotta→rose, specular highlight, 90–180 px) that appears in every beat: it is the cursor, the progress playhead, the frame-merge point, the mask of the last transition, and it pulses on every keyword. Plus a small 4-point orange sparkle ✦ that rides the newest keyword.
@@ -112,13 +115,13 @@ A glossy glass orb (white→peach→terracotta→rose, specular highlight, 90–
 Emission-only plane, looping 4D noise + domain warp → 5-stop colour ramp; rendered 480×270, 150 f (5 s seamless loop), then ffmpeg gblur σ14 + bicubic upscale to 1920×1080 + 3 % film grain.
 | BG | Look (ref) | Beats |
 |---|---|---|
-| `rose` | dusty-rose swirls + cream (ref 1) | Hook, Free |
-| `peach` | cream centre, peach vignette (ref 2) | Problem, Myth, code explain |
-| `blush` | peach diagonal with white corner glows (ref 3) | Reveal, Frames, Style skill, References |
+| `rose` | dusty-rose swirls + cream (ref 1) | Teaser, References |
+| `peach` | cream centre, peach vignette (ref 2) | Proof, Myth |
+| `blush` | peach diagonal with white corner glows (ref 3) | Giveaway, Website, Export, Frames |
 | `dusk` | maroon → rose (dark version of ref 1) | Warning only |
-| `silk` | 3D satin fabric waves, cream/rose (Pinterest "silk wave" trend), sine-wave vertex animation, DoF | Hook, Free |
+| `silk` | 3D satin fabric waves, cream/rose (Pinterest "silk wave" trend), sine-wave vertex animation, DoF | Hook, Question, FREE |
 | `reeded` | fluted / reeded glass over moving colour blobs (Pinterest "reeded glass" trend) | Reveal, Style skill |
-| `aura` | grainy aura gradient: 4 soft glows drifting on loops + 10 % grain (Pinterest "aura gradient" trend) | Problem/Tools, Hire/Style doc |
+| `aura` | grainy aura gradient: 4 soft glows drifting on loops + grain (Pinterest "aura gradient" trend) | Problem, Tools, Hire, Style doc |
 
 Note: Pinterest itself could not be opened from this session (search request refused, pin images blocked), so these three are built from well-known Pinterest background trends, not from specific pins.
 
