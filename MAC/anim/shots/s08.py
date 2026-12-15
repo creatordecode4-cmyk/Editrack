@@ -897,7 +897,8 @@ def build(ctx):
     for f, v in ((s, 0.0), (CUT_E, 0.8), (e, 0.8)):
         g2.data.energy = v; g2.data.keyframe_insert("energy", frame=f)
     lib.set_interp(g2.data, "CONSTANT")
-    p4c_neutral_lid(ctx)                                 # phase 4c: lid / tab continuity with shots 1 and 3
+    lid = p4c_neutral_lid(ctx)                           # phase 4c: lid / tab continuity with shots 1 and 3
+    p4d_real_opening(ctx, lid)                           # phase 4d: a real opening (recess, rim, drink) in close-up B
 
 
 # =================================================================== phase 4 (items 23 / 24)
@@ -975,3 +976,136 @@ def p4c_neutral_lid(ctx):
                     nc.objects.link(ob)
         o.light_linking.receiver_collection = nc
     return lid
+
+
+
+# ---------------------------------------------------------------- phase 4d: a real opening in mini-shot B
+# Reviewer (phase 4c final score): in the B close-up (f839-866) the opened drinking hole was FX_Opening, a flat dark
+# n-gon laid on the lid, so it read as paint / a sticker. Shot-local fix: cut the tear-drop out of the split lid
+# (CAN_Lid_S8, an open skin over the hollow body shell), add a rim tube on the cut edge, a lacquered inner wall, the
+# scored panel hanging down inside the can (end pose of shot 3's flap, 1.45 rad), and a glossy dark-amber drink
+# surface ~13 mm under the lid that catches the key. Other shots keep s04.open_can's FX_Opening unchanged.
+P4D_OPEN = dict(scale=0.985, cut=0.985, rim_r=0.00036, drink_dz=0.011, flap_a=1.45,
+                inner_w=0.03, inner_r=0.003)   # inner light: W, radius (lights the drink, flap and inner wall only)
+
+
+def _in_poly(x, y, poly):
+    c = False; n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]; x2, y2 = poly[(i + 1) % n]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def p4d_real_opening(ctx, lid):
+    import numpy as np
+    from shots import s01, s03
+    if lid is None:
+        return
+    P = P4D_OPEN
+    raw = s03._teardrop(n=96)
+    td = [(x * P["scale"], y) for x, y in raw]
+    tcut = [(x * P["cut"], y) for x, y in raw]
+    lz = s01.LID_Z
+    alu = bpy.data.materials["MAT_Alu_Lid"]
+
+    # 1) cut the opening out of the lid skin with an exact boolean (clean edge, no jagged face teeth)
+    nn = len(tcut)
+    CV = [(x, y, lz - 0.006) for x, y in tcut] + [(x, y, lz + 0.004) for x, y in tcut]
+    CF = [tuple(range(nn - 1, -1, -1)), tuple(range(nn, 2 * nn))]
+    CF += [(i, (i + 1) % nn, nn + (i + 1) % nn, nn + i) for i in range(nn)]
+    cme = bpy.data.meshes.new("FX_S8_Cutter"); cme.from_pydata(CV, [], CF); cme.update()
+    bm = bmesh.new(); bm.from_mesh(cme); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)   # outward normals
+    bm.to_mesh(cme); bm.free()
+    cutter = bpy.data.objects.new("FX_S8_Cutter", cme); ctx.sc.collection.objects.link(cutter)
+    cutter.parent = lid.parent; cutter.matrix_parent_inverse.identity(); cutter.location = (0, 0, 0)
+    bpy.context.view_layer.update()
+    bo = lid.modifiers.new("open", "BOOLEAN"); bo.operation = "DIFFERENCE"; bo.solver = "EXACT"
+    bo.object = cutter; bo.use_self = False; bo.use_hole_tolerant = True
+    dg = bpy.context.evaluated_depsgraph_get()
+    newme = bpy.data.meshes.new_from_object(lid.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    lid.modifiers.remove(bo); lid.data = newme
+    bpy.data.objects.remove(cutter, do_unlink=True)
+    old = bpy.data.objects.get("FX_Opening")
+    if old is not None:
+        bpy.data.objects.remove(old, do_unlink=True)
+
+    def mk(name, me):
+        o = s01.new_obj(ctx, name, me); s01.parent_to_can(ctx, o)
+        for col in lid.users_collection:              # same light-linking receiver sets as the lid
+            if col.objects.get(o.name) is None:
+                col.objects.link(o)
+        return o
+
+    # 2) rim: a rolled tube on the cut edge (a separate skirt strip was tried and read as bright 'teeth' -> dropped)
+    n = len(td)
+    cu = bpy.data.curves.new("FX_S8_OpenRim", "CURVE"); cu.dimensions = "3D"
+    sp = cu.splines.new("POLY"); sp.points.add(n - 1)
+    for i, (x, y) in enumerate(td):
+        sp.points[i].co = (x, y, lz - 0.00012, 1)
+    sp.use_cyclic_u = True
+    cu.bevel_depth = P["rim_r"]; cu.bevel_resolution = 4; cu.use_fill_caps = False
+    rim = mk("FX_S8_OpenRim", cu); rim.location = (0, 0, 0)
+    rim.data.materials.append(alu)
+
+    # 3) the scored panel, pushed down into the can on its hinge (shot 3 end pose)
+    fme, floc = s03._flat_poly("FX_S8_Flap", s03._teardrop(), lz - 0.0004, pivot_y=-0.0026)
+    flap = mk("FX_S8_Flap", fme); flap.location = floc
+    flap.rotation_euler = (P["flap_a"], 0, 0)
+    md = flap.modifiers.new("thick", "SOLIDIFY"); md.thickness = 0.00028
+    lib.link(flap, alu)
+
+    # 4) drink surface inside the can: dark amber, glossy, faint fizz ripple so the key breaks into a soft streak
+    m, b = lib._principled("MAT_S8_DrinkTop")
+    b.inputs["Base Color"].default_value = (0.035, 0.009, 0.0012, 1)
+    b.inputs["Roughness"].default_value = 0.07
+    b.inputs["Specular IOR Level"].default_value = 0.55
+    b.inputs["Subsurface Weight"].default_value = 0.0
+    nt = m.node_tree
+    tex = nt.nodes.new("ShaderNodeTexNoise"); tex.inputs["Scale"].default_value = 900.0
+    tex.inputs["Detail"].default_value = 2.0
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.06
+    bump.inputs["Distance"].default_value = 0.0002
+    nt.links.new(tex.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    bpy.ops.mesh.primitive_circle_add(vertices=96, radius=lib.CAN_R - 0.0012, fill_type="NGON",
+                                      location=(0, 0, 0))
+    dk = bpy.context.active_object; dk.name = "FX_S8_DrinkTop"
+    for c in list(dk.users_collection):
+        c.objects.unlink(dk)
+    for c in lid.users_collection:
+        c.objects.link(dk)
+    dk.parent = lid.parent; dk.location = (0, 0, lz - P["drink_dz"])
+    lib.link(dk, m)
+
+    # 4b) inner liner: lacquered inside wall (a tapered tube just under the lid) so the hole shows a clean inner wall
+    #     instead of the body shell's back faces (the neck/chime folds read as bright 'teeth' through the opening)
+    lm, lb = lib._principled("MAT_S8_InnerWall")
+    lb.inputs["Base Color"].default_value = (0.30, 0.29, 0.28, 1); lb.inputs["Metallic"].default_value = 1.0
+    lb.inputs["Roughness"].default_value = 0.5
+    seg = 96; LV = []; LF = []
+    for i in range(seg):
+        a = 2 * math.pi * i / seg
+        LV.append((0.0200 * math.cos(a), 0.0200 * math.sin(a), lz - 0.0005))
+        LV.append((0.0216 * math.cos(a), 0.0216 * math.sin(a), lz - P["drink_dz"] - 0.002))
+    for i in range(seg):
+        a, b = 2 * i, 2 * ((i + 1) % seg)
+        LF.append((a, a + 1, b + 1, b))
+    lnr = mk("FX_S8_InnerWall", s01.mesh_from_arrays("FX_S8_InnerWall", np.array(LV), np.array(LF)))
+    lnr.location = (0, 0, 0); lib.link(lnr, lm)
+    for poly in lnr.data.polygons:
+        poly.use_smooth = True
+    dk.scale = (0.0212 / (lib.CAN_R - 0.0012),) * 2 + (1.0,)
+
+    # 5) a small warm light inside the can (under the lid, above the drink), linked to the inside parts only:
+    #    the drink shows one soft amber-white glint, the hanging panel and the inner wall read as metal -> depth
+    inside = bpy.data.collections.new("S8_OpenInside")
+    for o in (dk, flap, lnr):
+        inside.objects.link(o)
+    ld = bpy.data.lights.new("LGT_S8_Inside", "POINT"); ld.energy = P["inner_w"]
+    ld.shadow_soft_size = P["inner_r"]; ld.color = (1.0, 0.86, 0.70)
+    li = bpy.data.objects.new("LGT_S8_Inside", ld); ctx.sc.collection.objects.link(li)
+    li.parent = ctx.can; li.location = (0.004, -0.016, lz - 0.0045)
+    li.visible_camera = False
+    li.light_linking.receiver_collection = inside
+    return rim
