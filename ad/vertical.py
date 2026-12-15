@@ -19,7 +19,7 @@ def s5(u):
 
 W, H = 1080, 1920
 argv = sys.argv[1:]; SWITCH = 607; DISSOLVE = 4; RNG = (0, 900)
-CW_MIN, CW_MAX = 9 / 16.0 * 9 / 16.0, 0.50      # crop width as a fraction of the 16:9 frame width
+CW_MIN, CW_MAX, CW_BARS = 9 / 16.0 * 9 / 16.0, 0.50, 0.66   # crop width as a fraction of the 16:9 frame width
 if '--switch' in argv: i = argv.index('--switch'); SWITCH = int(argv[i + 1]); del argv[i:i + 2]
 if '--range' in argv: i = argv.index('--range'); RNG = (int(argv[i + 1]), int(argv[i + 2])); del argv[i:i + 3]
 src = argv[0] if argv else 'final_frames'; vsrc = argv[1] if len(argv) > 1 else 'final_vert'
@@ -44,7 +44,8 @@ def track(n):
             m = json.load(open(p)); c, r = m.get('bars'), m.get('barR')
             if c and r and c[2] > 0 and -0.2 < c[0] < 1.2:
                 x = float(c[0]); gap = 2.0 * abs(r[0] - c[0])          # distance between the two light bars
-                w = float(np.clip(1.15 * gap / 0.37, CW_MIN, CW_MAX))  # controller width is about gap / 0.37
+                w = min(1.15 * gap / 0.37, CW_MAX)                      # controller width is about gap / 0.37
+                w = float(np.clip(max(w, 1.10 * gap), CW_MIN, CW_BARS))    # close-ups: never crop the light bars away
         xs.append(x); ws.append(w)
     return smooth(xs, 14), smooth(ws, 9)
 
