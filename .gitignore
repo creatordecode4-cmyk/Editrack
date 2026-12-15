@@ -1,3 +1,4 @@
 blender/render/
 video/node_modules/
 __pycache__/
+out/final_raw.mp4
