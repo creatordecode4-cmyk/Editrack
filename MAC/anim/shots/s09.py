@@ -140,6 +140,34 @@ Phase 4d (reviewer: "f1000-1010 the can's lower body looks bent / crumpled", "pi
   - pinkish zig-zag glints f1000-1010 = the face strip (FX_P4c_S9_FaceStrip, isolated by hiding it) mirrored in the
     rippled face: FACE_STRIP mesh_keys 0.2 of its strength f990-1014, back to full by f1032 (the long face highlight
     the critic asked for stays through the climb).
+
+Phase 4e (reviewer: "f1042-1044 the can is seen through a big blurry lip sheet and reads split, white blob left of it",
+"f1044 -> 1045 the composition jumps"):
+  - root cause 1 (split can): over the can's column the lip is a hook (barrel) that hardly changes f1040-1050: tip
+    ~(q 0.52, z 0.40), underside / roof at z ~0.40, inner face below. The can rode the INNER face of the barrel and the
+    riding camera, 0.34 m in front at can height, rose past the tip: f1042-1044.5 every line of sight to the can's
+    upper half ran through the throwing lip ~15-20 cm in front of the lens (defocused, refracting) -> split can.
+  - root cause 2 (jump): can_center took Wave.face_q at the can height; once that height passed the barrel roof
+    (z > ~0.41) the inner-face crossing no longer exists and face_q returned the OUTER lip surface: q 0.35 -> 0.51
+    between f1044.5 and f1045, a 17 cm teleport toward the camera (2nd difference 0.21 m / frame^2, ~25x the ride);
+    the camera, rigidly attached, jumped with it. Plus a smaller velocity kink at the launch (pre: face speed; post:
+    the launch velocity).
+  - fix (CLIMB_EXIT, _hermite): the can rides the face as before until CLIMB_EXIT[0] (f1035), then leaves it on one
+    C1 cubic path (wave frame q / z through the waypoints, x on a single span): out through the barrel mouth below the
+    tip, up in front of the lip tip (the lip passes BEHIND the can, nothing between it and the lens) and onto the lip at
+    the unchanged launch point P_L, arriving with the launch velocity V_L * tau'(0+) (no kink). The launch, hop,
+    landing and float are untouched. The camera keeps riding with the can (+ CAM_SURF offset); a small linear
+    correction over f1044-1050 matches its velocity to the post-launch spline (CAM_KEYS unchanged, so the camera
+    after the launch is the phase 4d one).
+  - the BREAK THROUGH claim-zone test of the RNG-drawn launch burst / foreground drops (keep()) runs on the phase 4d
+    reference path (ride / cam_path_ref / AIM_REF): the same random draws are kept, so the spray after the launch is
+    the same drops as before (only the can-attached surf spray moves with the can). The calm-zone / near-lens
+    filters remove what the new OR the reference camera would show crossing the claim box / passing the lens.
+  - white blob left of the can (f1036-1045): the milky lip-underside aeration (Wave.foam "over", A = 0.3 x over) on
+    the barrel's roof / inner wall, seen from the low riding camera through the barrel mouth (isolated in test builds:
+    gone with only "over" = 0; unchanged with the face streaks, lights, cards, spray and every FX object hidden).
+    BARREL_CLEAR takes it off the profile points > 1-3 cm past the lip tip (underside, roof, inner wall) f1031-1058
+    (smoothstep in / out); the lip tip, the falling curtain, the crest foam and everything from f1058 on are untouched.
 """
 import math
 import random
@@ -225,6 +253,15 @@ FILM_SURF = (0.55, 0.5)         # phase 4d: drink film on the surfing can: heigh
 # phase 4d: surf caustic net (LGT_P4b_S9_SurfCaustic) energy factor keys, linear: its bright wavy cells on the lower
 # third read as dents / crumples in the aluminium at f1000-1030 (isolated by hiding it); full again for the climb
 SURF_CAUSTIC = [(990, 0.25), (1034, 0.25), (1046, 1.0)]
+# phase 4e: the climb leaves the face at CLIMB_EXIT[0] and goes round the lip tip to the launch point:
+# [(frame, q = distance toward the camera in the wave frame (m), centre height z (m))] waypoints, C1 cubic through
+# them (out through the barrel mouth under the tip, up in front of it, onto the lip at P_L with the launch velocity)
+# phase 4e: the lip-underside aeration (Wave.foam "over") is taken off the barrel's inside (profile points > 1-3 cm past
+# the lip tip: underside, roof, inner wall) while the can climbs in front of the barrel mouth: seen from the low riding
+# camera through the mouth it was the white blob left of the can (f1036-1045; isolated: gone with only "over" = 0,
+# unchanged with the face streaks, every light, card, spray and FX object hidden). (in from, full, out from, off) frames
+BARREL_CLEAR = (1031.0, 1036.0, 1050.0, 1058.0)
+CLIMB_EXIT = (1035.0, [(1040.5, 0.45, 0.255), (1043.5, 0.57, 0.30), (1046.5, 0.585, 0.42)])
 Y0, VW = 0.0, 0.0015            # wave frame: world y = Y0 - VW*(f-990) - q   (q: toward the camera)
 
 # ------------------------------------------------------------------ wave profile (q, z), back -> front
@@ -305,6 +342,23 @@ def extend_front(P):
     return np.concatenate([P, Pe], axis=-2)
 
 
+def _hermite(keys):
+    """Phase 4e: piecewise cubic Hermite through keys [(frame, Vector, tangent per frame or None)]; a None tangent
+    is the non-uniform Catmull-Rom one (C1 everywhere)."""
+    T = []
+    for i, (f, p, v) in enumerate(keys):
+        T.append(v if v is not None else (keys[i + 1][1] - keys[i - 1][1]) / (keys[i + 1][0] - keys[i - 1][0]))
+
+    def fn(f):
+        for i in range(len(keys) - 1):
+            fa, pa, _ = keys[i]; fb, pb, _ = keys[i + 1]
+            if f <= fb or i == len(keys) - 2:
+                h = fb - fa; u = min(max((f - fa) / h, 0.0), 1.0); u2, u3 = u * u, u * u * u
+                return (pa * (2 * u3 - 3 * u2 + 1) + T[i] * ((u3 - 2 * u2 + u) * h) + pb * (3 * u2 - 2 * u3)
+                        + T[i + 1] * ((u3 - u2) * h))
+    return fn
+
+
 def _ss(a, b, x):
     """Vectorised smoothstep (a > b allowed: falling edge)."""
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
@@ -383,6 +437,9 @@ class Wave:
         thrown = _ss(0.80, 0.93, h_t) * _ss(1030.0, 1046.0, fc)
         rag = 0.25 + 0.75 * _ss(0.35, 0.65, 0.5 + 0.5 * np.sin(x * 53 + ph[11]) * np.sin(x * 17 - 0.02 * f + ph[12]))
         tip = np.exp(-((s - s_t) / LIP_FOAM[2]) ** 2) * br * thrown * rag * LIP_FOAM[1]
+        if BARREL_CLEAR[0] < f < BARREL_CLEAR[3]:                              # phase 4e: no milk inside the barrel
+            wb = smooth(BARREL_CLEAR[0], BARREL_CLEAR[1], f) * (1.0 - smooth(BARREL_CLEAR[2], BARREL_CLEAR[3], f))
+            over = over * (1.0 - wb * _ss(0.01, 0.03, s - s_t))               # past the tip: underside, roof, wall
         drift = 0.012 * f
         st = (0.5 + 0.22 * np.sin(x * 61 + ph[3]) + 0.18 * np.sin(x * 143 + drift + ph[4])
               + 0.20 * np.sin(x * 23 - 0.6 * drift + ph[5]))
@@ -1087,13 +1144,37 @@ def build(ctx):
         w_ = 1.0 - smooth(SURF_LIFT[2], SURF_LIFT[3], f)
         return SURF_LIFT[0] * w_, SURF_LIFT[1] * w_
 
+    def ride(f):
+        """Riding IN the face (base + collar in the liquid); phase 4e: only up to CLIMB_EXIT[0] (above the barrel roof
+        face_q jumps to the outer lip surface) - kept as the phase 4d reference path."""
+        x, z = surf_xz(f)
+        dz_, dq_ = surf_lift(f)
+        z += dz_
+        q = wave.face_q(f, x, z) + face_off(f) + dq_
+        return Vector((x, wave.shift(f) - q, z))
+
+    # phase 4e: exit route f CLIMB_EXIT[0] -> LAUNCH_F in the wave frame (x, q, z), C1 at both ends
+    def to_wq(p, f):
+        return Vector((p.x, wave.shift(f) - p.y, p.z))
+
+    FX0, EXW = CLIMB_EXIT
+    ex_a = to_wq(ride(FX0), FX0)
+    ex_va = (to_wq(ride(FX0 + 0.01), FX0 + 0.01) - to_wq(ride(FX0 - 0.01), FX0 - 0.01)) / 0.02
+    V_L0 = V_L * (tau(LAUNCH_F + 1e-3) / 1e-3)                            # m / frame leaving the lip
+    ex_e = to_wq(P_L, LAUNCH_F)
+    ex_ve = Vector((V_L0.x, -VW - V_L0.y, V_L0.z))
+    EX_X = _hermite([(FX0, Vector((ex_a.x, 0, 0)), Vector((ex_va.x, 0, 0))),
+                     (LAUNCH_F, Vector((ex_e.x, 0, 0)), Vector((ex_ve.x, 0, 0)))])
+    EX_QZ = _hermite([(FX0, Vector((0, ex_a.y, ex_a.z)), Vector((0, ex_va.y, ex_va.z)))]
+                     + [(f_, Vector((0, q_, z_)), None) for f_, q_, z_ in EXW]
+                     + [(LAUNCH_F, Vector((0, ex_e.y, ex_e.z)), Vector((0, ex_ve.y, ex_ve.z)))])
+
     def can_center(f):
         if f <= LAUNCH_F:
-            x, z = surf_xz(f)
-            dz_, dq_ = surf_lift(f)
-            z += dz_
-            q = wave.face_q(f, x, z) + face_off(f) + dq_    # riding IN the face: base + collar in the liquid
-            return Vector((x, wave.shift(f) - q, z))
+            if f < FX0:
+                return ride(f)
+            w_ = EX_QZ(f)
+            return Vector((EX_X(f).x, wave.shift(f) - w_.y, w_.z))
         if f <= LAND_F:
             t = tau(f)
             return P_L + V_L * t + Vector((0, 0, 0.5 * G * t * t))
@@ -1117,13 +1198,21 @@ def build(ctx):
                 return Vector(oa) * (1 - u) + Vector(ob) * u
         return Vector(ks[-1][1])
 
-    CAM_KEYS = [(f_, can_center(f_) + surf_off(f_)) for f_ in (LAUNCH_F - 6, LAUNCH_F)]
+    # phase 4e: the f1044 key (it only shapes the post-launch spline's tangent) stays the phase 4d one
+    CAM_KEYS = [(LAUNCH_F - 6, ride(LAUNCH_F - 6) + surf_off(LAUNCH_F - 6)),
+                (LAUNCH_F, can_center(LAUNCH_F) + surf_off(LAUNCH_F))]
     CAM_KEYS += [(f_, Vector(p_)) for f_, p_ in CAM_POST]
 
-    def cam_path(f):
+    # phase 4e: velocity mismatch at the launch (riding: can + offset; after: the spline's tangent), taken out linearly
+    # over the last 6 riding frames -> the camera path is C1 through the launch (it had a kink there)
+    CAM_DV = 0.5 * (CAM_KEYS[2][1] - CAM_KEYS[0][1]) / (CAM_KEYS[2][0] - CAM_KEYS[1][0]) - V_L0
+
+    def cam_path(f, ref=False):
         ks = CAM_KEYS
         if f <= LAUNCH_F:
-            return can_center(f) + surf_off(f)
+            if ref:                                                     # phase 4d reference (claim-zone RNG tests)
+                return ride(f) + surf_off(f)
+            return can_center(f) + surf_off(f) + CAM_DV * ((f - LAUNCH_F) * smooth(LAUNCH_F - 6, LAUNCH_F, f))
         for i in range(len(ks) - 1):
             fa, pa = ks[i]; fb, pb = ks[i + 1]
             if f <= fb:
@@ -1180,41 +1269,48 @@ def build(ctx):
     cam.data.clip_start = 0.01
 
     # aim smoothing: lagged follow of the can (operator), whip-in from above at the head
-    AIM = {}
-    a1 = a2 = can_center(s)
-    f2 = s * 2
-    while f2 <= e * 2 + 2:
-        f = f2 / 2
-        tgt = can_center(f) + Vector((0, 0, 0.02 if f < LAUNCH_F else 0.0))
-        if f < LAUNCH_F:          # frame the wave too: look a bit above / behind the can (the curl)
-            # round 2: lead the follow by its own lag (~3.5 frames for the 2-pole filter) through the climb to the
-            # lip (f1036-1050: ~3 cm / frame up), so the can stays centred instead of leaving at the frame top
-            ld = AIM_LEAD * smooth(1030, 1040, f)
-            tgt = can_center(f + ld) + Vector((0, 0, 0.02))
-            tgt = tgt + Vector((-0.05, 0.03, 0.06)) * (1 - smooth(1025, LAUNCH_F, f))
-        else:                     # flight: look ahead on the hop (the lagged follow left the can at the frame top
-            # on the launch); settled: the can in the lower middle, the sea and the set above it
-            tgt = can_center(f + 3.0 * (1 - smooth(LAND_F - 12, LAND_F, f)))
-            # phase 4c (f1120 was smeared frame-wide: the aim followed the plunge and bob, a fast tilt under the
-            # 180-degree shutter): the operator settles on the float line before the touchdown, the can drops into
-            # the frame and bobs in it
-            w_ = smooth(LAND_F - AIM_SETTLE[0], LAND_F - AIM_SETTLE[1], f)
-            if w_ > 0:
-                x_, y_ = float_xy(f)
-                tgt = tgt * (1 - w_) + Vector((x_, y_, float_z(f) + Z_FLOAT)) * w_
-            tgt = tgt + Vector((0, 0, AIM_UP)) * smooth(LAND_F - 10, LAND_F + 20, f)
-        a1 = a1 + (tgt - a1) * 0.22
-        a2 = a2 + (a1 - a2) * 0.22
-        AIM[f2] = a2.copy()
-        f2 += 1
+    def aim_table(cc):
+        """Phase 4e: the lagged aim follow as a function of the can path (cc), so the phase 4d reference table can be
+        built as well (claim-zone RNG tests)."""
+        AIM = {}
+        a1 = a2 = cc(s)
+        f2 = s * 2
+        while f2 <= e * 2 + 2:
+            f = f2 / 2
+            tgt = cc(f) + Vector((0, 0, 0.02 if f < LAUNCH_F else 0.0))
+            if f < LAUNCH_F:          # frame the wave too: look a bit above / behind the can (the curl)
+                # round 2: lead the follow by its own lag (~3.5 frames for the 2-pole filter) through the climb to the
+                # lip (f1036-1050: ~3 cm / frame up), so the can stays centred instead of leaving at the frame top
+                ld = AIM_LEAD * smooth(1030, 1040, f)
+                tgt = cc(f + ld) + Vector((0, 0, 0.02))
+                tgt = tgt + Vector((-0.05, 0.03, 0.06)) * (1 - smooth(1025, LAUNCH_F, f))
+            else:                     # flight: look ahead on the hop (the lagged follow left the can at the frame top
+                # on the launch); settled: the can in the lower middle, the sea and the set above it
+                tgt = cc(f + 3.0 * (1 - smooth(LAND_F - 12, LAND_F, f)))
+                # phase 4c (f1120 was smeared frame-wide: the aim followed the plunge and bob, a fast tilt under the
+                # 180-degree shutter): the operator settles on the float line before the touchdown, the can drops into
+                # the frame and bobs in it
+                w_ = smooth(LAND_F - AIM_SETTLE[0], LAND_F - AIM_SETTLE[1], f)
+                if w_ > 0:
+                    x_, y_ = float_xy(f)
+                    tgt = tgt * (1 - w_) + Vector((x_, y_, float_z(f) + Z_FLOAT)) * w_
+                tgt = tgt + Vector((0, 0, AIM_UP)) * smooth(LAND_F - 10, LAND_F + 20, f)
+            a1 = a1 + (tgt - a1) * 0.22
+            a2 = a2 + (a1 - a2) * 0.22
+            AIM[f2] = a2.copy()
+            f2 += 1
+        return AIM
+
+    AIM = aim_table(can_center)
+    AIM_REF = aim_table(lambda f: ride(f) if f <= LAUNCH_F else can_center(f))
 
     def shake(f, amp, seed):
         return Vector((math.sin(f * 1.9 + seed) + 0.5 * math.sin(f * 4.3 + 2 * seed),
                        math.sin(f * 2.3 + 1.7 * seed) + 0.5 * math.sin(f * 3.7 + seed),
                        math.sin(f * 1.6 + 2.3 * seed) + 0.5 * math.sin(f * 5.1 + 0.3 * seed))) * (amp / 1.5)
 
-    def cam_loc(f):
-        c = cam_path(f)
+    def cam_loc(f, ref=False):
+        c = cam_path(f, ref)
         t = f - LAUNCH_F
         if 0 <= t < 5:                                            # short burst kick (smooth, no per-sample jitter
             c = c + shake(f, 0.0025, 1.0) * math.sin(math.pi * t / 5)   #  -> no smear under motion blur)
@@ -1222,8 +1318,8 @@ def build(ctx):
             c = c + shake(f, 0.0010, 3.0) * smooth(1056, 1062, f) * (1 - smooth(1100, 1110, f))
         return c
 
-    def aim_loc(f):
-        a = AIM[round(max(f, s) * 2)].copy()
+    def aim_loc(f, ref=False):
+        a = (AIM_REF if ref else AIM)[round(max(f, s) * 2)].copy()
         if f < s + 5:                                             # whip-in from above (continues shot 8's tilt)
             a += Vector((0, 0, 0.9 * math.exp(-(f - s) / 1.1)))
         return a
@@ -1237,9 +1333,9 @@ def build(ctx):
     # ---------------------------------------------------------- screen-space claim zone (BREAK THROUGH)
     sw = cam.data.sensor_width; tan_h = 0.5 * sw / cam.data.lens; tan_v = tan_h * 9.0 / 16.0
 
-    def to_screen(p, f):
+    def to_screen(p, f, ref=False):
         """Window coords (x right, y up, 0..1) of world point p at frame f, analytic (track-to rig)."""
-        c = cam_loc(f); fw = (aim_loc(f) - c).normalized()
+        c = cam_loc(f, ref); fw = (aim_loc(f, ref) - c).normalized()
         rt = fw.cross(Vector((0, 0, 1))).normalized(); up = rt.cross(fw)
         d = Vector(p) - c; zf = d.dot(fw)
         if zf <= 1e-4:
@@ -1248,7 +1344,7 @@ def build(ctx):
 
     can_scr = {}
 
-    def crosses_calm(d, drag=0.0, box=(0.0, 0.57, 0.47, 1.0), frames=(1006, 1122), near_can=0.0):
+    def crosses_calm(d, drag=0.0, box=(0.0, 0.57, 0.47, 1.0), frames=(1006, 1122), near_can=0.0, ref=False):
         """True if drop d enters the claim box. near_can > 0: a drop still within that screen radius
         (width units, aspect-corrected) of the can does not count - the can itself flies through the
         box's right edge at the launch, so the burst may hug it but must not spread into the box."""
@@ -1258,13 +1354,13 @@ def build(ctx):
             dt = f - t0
             k = (1 - math.exp(-drag * dt)) / drag if drag > 0 else dt
             p = p0 + v0 * k + Vector((0, 0, 0.5 * -0.00020 * dt * dt))
-            sxy = to_screen(p, f)
+            sxy = to_screen(p, f, ref)
             if sxy and box[0] <= sxy[0] <= box[1] and box[2] <= sxy[1] <= box[3]:
                 if near_can <= 0:
                     return True
-                if f not in can_scr:
-                    can_scr[f] = to_screen(can_center(f), f)
-                cs = can_scr[f]
+                if (f, ref) not in can_scr:
+                    can_scr[(f, ref)] = to_screen(ride(f) if ref and f <= LAUNCH_F else can_center(f), f, ref)
+                cs = can_scr[(f, ref)]
                 if cs is None or math.hypot(sxy[0] - cs[0], (sxy[1] - cs[1]) * 9.0 / 16.0) > near_can:
                     return True
             f += 2.0
@@ -1417,7 +1513,8 @@ def build(ctx):
     drops = []
 
     def keep(d, near_can=0.0):
-        return not crosses_calm(d, near_can=near_can)
+        # phase 4e: on the phase 4d reference path -> the same random draws are kept (RNG stream unchanged)
+        return not crosses_calm(d, near_can=near_can, ref=True)
 
     # (1) launch burst: from the lip around the exit point, up + toward the camera; drops that would cross
     # the BREAK THROUGH claim box are re-drawn (the burst opens toward screen-right / down instead)
@@ -1705,7 +1802,10 @@ def build(ctx):
             d_["life"] = min(d_.get("life", 999.0), LAND_F + 8 - d_["t0"])
     drops = [d_ for d_ in drops if d_["life"] >= 3]
     n0 = len(sd) + len(sh) + len(drops)
-    drops = [d for d in drops if not (d.get("calm") and crosses_calm(d))]
+    # phase 4e: the calm-zone / near-lens filters drop what crosses / nears the new camera OR the phase 4d one: nothing
+    # that phase 4d removed comes back (the spray after the launch stays the phase 4d spray minus the few drops that
+    # would cross the claim box / pass the lens in the new climb framing)
+    drops = [d for d in drops if not (d.get("calm") and (crosses_calm(d) or crosses_calm(d, ref=True)))]
     # round 2: no surf drop passes within NEAR_LENS of the riding camera (0.4 m from the can) before the launch: those
     # rendered as big smeared white bokeh blisters in the lower right of f1030
     cam_cache = {}
@@ -1719,8 +1819,8 @@ def build(ctx):
             p = p0 + v0 * k + Vector((0, 0, 0.5 * -0.00020 * dt * dt))
             fi = int(round(f))
             if fi not in cam_cache:
-                cam_cache[fi] = cam_loc(fi)
-            if (p - cam_cache[fi]).length < NEAR_LENS:
+                cam_cache[fi] = (cam_loc(fi), cam_loc(fi, True))
+            if min((p - cam_cache[fi][0]).length, (p - cam_cache[fi][1]).length) < NEAR_LENS:
                 return True
             f += 1.0
         return False
@@ -1731,8 +1831,9 @@ def build(ctx):
     sh = [d for d in sh if not near_lens(d, 0.015)]
     print("S9 near-lens surf drops removed: %d" % (nl0 - len(drops) - len(sd) - len(sh)))
     spray = s08.ballistic_drops("FX_S9_Spray", drops, jdrop, gravity=-0.00020, stretch=SPRAY_STRETCH[0], subdiv=2)
-    sd = [d for d in sd if d["life"] >= 3 and not crosses_calm(d)]                 # (life < 3: died in the liquid
-    sh = [d for d in sh if d["life"] >= 3 and not crosses_calm(d, drag=0.015)]     #  at birth, never seen)
+    sd = [d for d in sd if d["life"] >= 3 and not (crosses_calm(d) or crosses_calm(d, ref=True))]  # (life < 3: died
+    sh = [d for d in sh if d["life"] >= 3                                                           #  in the liquid
+          and not (crosses_calm(d, drag=0.015) or crosses_calm(d, drag=0.015, ref=True))]           #  at birth)
     print("S9 fix18 calm-zone + dead-at-birth rejects: %d" % (n0 - len(sd) - len(sh) - len(drops)))
     spray_s = LS.shard_drops("FX_S9_SprayFine", sd, jdrop, gravity=-0.00020, stretch=SPRAY_STRETCH[0],
                              max_stretch=SPRAY_STRETCH[1], subdiv=2)

@@ -233,3 +233,14 @@ Open items:
 5. s05 f361: one blown flash frame (works as a boom flash; client decision).
 
 Boards: renders/phase4c/boards/.
+
+### Phase 4 fix round 3 (option A): done, ready for Phase 5
+
+| Shot | Fix | Check |
+|---|---|---|
+| s08 B close-up (f839-866) | Opening is now real: boolean cut in the split lid, rolled rim tube, lacquered inner wall, dark-amber drink surface, small inside light linked to the inside parts only | Other mini-shots unchanged (mean diff 0.1-1.1/255); board renders/phase4d/boards/BOARD_s08_opening.png |
+| s09 surf f995-1042 | SURF_LIFT (can rides 7 cm higher / 2 cm out), softer caustic, thinner can film, face strip eased: can no longer looks bent through refraction | f1150/f1190 pixel-identical; board BOARD_s09_can.png |
+| s09 climb f1035-1050 (found in this round, pre-existing) | Can teleported 17 cm toward camera at f1044->1045 (face crossing switched to the outer lip) and was seen split through the out-of-focus lip at f1042-1044, plus a white aeration blob. New C1 CLIMB_EXIT path out of the barrel mouth onto the unchanged launch point, smooth camera into f1050, BARREL_CLEAR removes the lip-underside aeration | Independent critic rendered EVERY frame 990-1199: no pops (only the intended whip-in at f991-995), max can accel 21 -> 3.9 cm/f^2, f990-1030 and f1118-1199 unchanged, cost 1.0x; board renders/phase4e/boards/BOARD_s09_climb.png, preview renders/phase4e/s09/preview_1030_1060_old_vs_new.mp4 |
+
+Known minor items (not blocking): faint pale streak left of the can at f1045; can glides 9-15 cm in front of the barrel at f1040-1046 (not visible from this camera); spray at f1056-1080 partly flake-like; s05 f361 one-frame boom flash (client decision).
+Lesson: sampled boards missed a pop; Phase 6 QC will do an every-frame diff sweep of all 1800 frames.
