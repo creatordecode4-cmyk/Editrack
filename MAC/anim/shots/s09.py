@@ -123,6 +123,23 @@ Phase 4c round 2 (critic 5.8/10; each cause isolated by hiding single objects in
     and 0.30 -> 0.45 (rust-brown body, olive can base); the can stops its plunge within ~2 frames (PLUNGE); meniscus collar 6 -> 8.5 mm (MENISCUS). Settle reflector / ripple strips ramp in after the touchdown
     (LAND_F+2 .. +10: at f1110 the half-lit strips were a pale blurred patch). Spray buffeting ends by f1110 (the can
     smeared at f1116-1123). Surfing-can contact foam x 0.3 (SURF_COLLAR_FOAM: a milky lower third at f1030).
+
+Phase 4d (reviewer: "f1000-1010 the can's lower body looks bent / crumpled", "pinkish zig-zag glints on the face"):
+  - bent can: early in the ride the can sat on the face's gentle toe with its lower half ~10 cm deep in the drink (surf
+    depth print f995: base gap -0.103 m) and the riding camera saw it THROUGH the refracting face - the broken-straw kink
+    (traced: lines of sight from the camera to the can's silhouette ran through the liquid up to ~42 % of the can height
+    at f1000, 20 % at f1030). SURF_LIFT: the can rides 7 cm higher and 2 cm further out of the face at the start, eased
+    out over f995-1042 (smoothstep, so no pop; the climb to the lip f1037-1050, the launch, hop, landing and float are
+    unchanged); the camera rides with it (same framing on the can). Base gap -0.027 m through the ride, seen-through
+    ~12-15 % (only the base, in the collar).
+  - the drink film on the can (FX_S9_CanFilm) then stood above the real water line as a pale blotchy lace band round the
+    base (isolated by hiding it): FILM_SURF scales its height (x 0.55) and its lace foam (x 0.5).
+  - the surf caustic net (LGT_P4b_S9_SurfCaustic, 10 W) drew bright wavy cells over the lower third / the "M" that read
+    as dents in the aluminium (isolated by hiding it, f1000 / f1030 at 960x540): SURF_CAUSTIC keeps it at 0.25 through
+    the ride, ramping (linear) to full for the climb f1034-1046; the launch frames and the step off at f1053 unchanged.
+  - pinkish zig-zag glints f1000-1010 = the face strip (FX_P4c_S9_FaceStrip, isolated by hiding it) mirrored in the
+    rippled face: FACE_STRIP mesh_keys 0.2 of its strength f990-1014, back to full by f1032 (the long face highlight
+    the critic asked for stays through the climb).
 """
 import math
 import random
@@ -200,6 +217,14 @@ CAM_POST = [(1068, (0.19, -0.97, 0.56)), (1086, (0.20, -1.00, 0.50)), (1102, (0.
             (1118, (0.10, -1.02, 0.20)), (1135, (0.07, -1.03, 0.165)), (1150, (0.06, -1.04, 0.16)),
             (1200, (0.03, -1.08, 0.21))]
 CAN_ROT_Z = -0.14
+# phase 4d: extra centre height (m), extra offset out of the face (m) while surfing, eased out smoothly from frame a to b
+# (0 well before the climb to the lip / the launch): the lower half no longer sits deep in the face's toe and is no
+# longer seen bent through the refracting drink (f1000-1030)
+SURF_LIFT = (0.07, 0.020, 995.0, 1042.0)
+FILM_SURF = (0.55, 0.5)         # phase 4d: drink film on the surfing can: height, lace foam (x; 1, 1 = phase 4c)
+# phase 4d: surf caustic net (LGT_P4b_S9_SurfCaustic) energy factor keys, linear: its bright wavy cells on the lower
+# third read as dents / crumples in the aluminium at f1000-1030 (isolated by hiding it); full again for the climb
+SURF_CAUSTIC = [(990, 0.25), (1034, 0.25), (1046, 1.0)]
 Y0, VW = 0.0, 0.0015            # wave frame: world y = Y0 - VW*(f-990) - q   (q: toward the camera)
 
 # ------------------------------------------------------------------ wave profile (q, z), back -> front
@@ -653,7 +678,9 @@ FACE_STRIP = dict(len=4.0, w=0.04, energy=45.0, dist=1.7, dx=-0.12, dz=0.05,
                   # r2: 0.08 m / 40 -> 0.30 m / 10, broken along its length (one thin line mirrored in the rippled face
                   # = a neon zig-zag scribble, f1000); off through the launch (0.12 drew the zig-zag at f1046-1056)
                   mesh_len=1.8, mesh_w=0.30, mesh_e=10.0, mesh_break=7.0,
-                  mesh_keys=[(990, 1.0), (1040, 1.0), (1046, 0.0), (1080, 0.0)])
+                  # phase 4d: 0.2 f990-1014 (at full strength its broken glints on the rippled toe were pinkish zig-zag
+                  # strokes beside the can, f1000-1010), full again from f1032 (phase 4c: 1.0 from f990)
+                  mesh_keys=[(990, 0.2), (1014, 0.2), (1032, 1.0), (1040, 1.0), (1046, 0.0), (1080, 0.0)])
 BACK_RIM = dict(loc=(-0.45, 1.5, 0.62), tgt=(-0.45, -0.3, 0.50), size=1.2, energy=140.0, color=(1.0, 0.66, 0.40))
 P4_S9 = dict(key=2.0, rim=0.3, strip=1.0, backrim_tr=1.0,
              # item 23 caustics, gobo fallback: light bounced off the rippling settled sea dancing on the can's
@@ -1055,10 +1082,17 @@ def build(ctx):
             zs_cache[k_] = wave.surf_z(k_, x_, y_)
         return zs_cache[k_]
 
+    def surf_lift(f):
+        """Phase 4d: (extra height, extra offset out of the face) while surfing, 0 from SURF_LIFT[3] on."""
+        w_ = 1.0 - smooth(SURF_LIFT[2], SURF_LIFT[3], f)
+        return SURF_LIFT[0] * w_, SURF_LIFT[1] * w_
+
     def can_center(f):
         if f <= LAUNCH_F:
             x, z = surf_xz(f)
-            q = wave.face_q(f, x, z) + face_off(f)    # riding IN the face: back third + base in the liquid
+            dz_, dq_ = surf_lift(f)
+            z += dz_
+            q = wave.face_q(f, x, z) + face_off(f) + dq_    # riding IN the face: base + collar in the liquid
             return Vector((x, wave.shift(f) - q, z))
         if f <= LAND_F:
             t = tau(f)
@@ -1335,7 +1369,7 @@ def build(ctx):
                 hw = (0.016 + 0.032 * face_side ** 1.5 + 0.012 * max(0.0, dr.dot(el)) ** 2
                       + 0.0035 * math.sin(5 * phi + 0.55 * f + film_ph[0]) + 0.0025 * math.sin(11 * phi - 0.9 * f + film_ph[1])
                       + 0.0015 * math.sin(23 * phi + 1.3 * f + film_ph[2]))
-                hw = max(hw, 0.006) * drain
+                hw = max(hw * FILM_SURF[0], 0.006) * drain            # phase 4d: x 0.55 (the can rides higher)
                 z0 = 0.004 * drain
                 rf = RF + 0.0035 * (1.0 - v) ** 2 * drain               # the liquid is thicker at the base
                 V.append(tuple(base + a * (z0 + v * max(hw - z0, 0.0)) + dr * rf))
@@ -1348,6 +1382,16 @@ def build(ctx):
             FF.append((j * NA + i, j * NA + i2, (j + 1) * NA + i2, (j + 1) * NA + i))
     film = s08.animated_mesh("FX_S9_CanFilm", FF, list(range(s - 1, LAUNCH_F + 8)), film_verts,
                              LS.mat_film("MAT_S9_CanFilm", frames=(s, LAUNCH_F + 10), glow=0.4))
+    # phase 4d: shot-local scale on the film's lace foam (the Mix with the foam Diffuse): x FILM_SURF[1]
+    fnt = film.active_material.node_tree
+    n_ff = 0
+    for nd in list(fnt.nodes):
+        if (nd.bl_idname == "ShaderNodeMixShader" and nd.inputs[0].is_linked and nd.inputs[2].is_linked
+                and nd.inputs[2].links[0].from_node.bl_idname == "ShaderNodeBsdfDiffuse"):
+            mf = fnt.nodes.new("ShaderNodeMath"); mf.operation = "MULTIPLY"; mf.inputs[1].default_value = FILM_SURF[1]
+            fnt.links.new(nd.inputs[0].links[0].from_socket, mf.inputs[0]); fnt.links.new(mf.outputs[0], nd.inputs[0])
+            n_ff += 1
+    print("S9 film foam scaled x%.2f on %d mix node(s)" % (FILM_SURF[1], n_ff))
     fu = []
     for v in VR:
         for i in range(NA):
@@ -1916,8 +1960,15 @@ def build(ctx):
     gb.light_linking.receiver_collection = can_coll
     # phase 4b (critic: "no caustics during the surf"): the key light refracted through the lip / crest above-left
     # of the riding can lands on its body as a moving amber caustic net (rig space, gobo fallback), surf only
-    gs = s06.p4_caustic_gobo(ctx, None, [(s, 1.0), (LAUNCH_F + 3, 0.0)], name="LGT_P4b_S9_SurfCaustic",
-                             **P4_S9["surf_gobo"])
+    # phase 4d: SURF_CAUSTIC ramps it (linear) from 0.25 through the ride to full for the climb / launch; the step to 0 at
+    # LAUNCH_F + 3 is kept (phase 4c: 1.0 f990-1052)
+    gs = s06.p4_caustic_gobo(ctx, None, SURF_CAUSTIC + [(LAUNCH_F + 2, 1.0), (LAUNCH_F + 3, 0.0)],
+                             name="LGT_P4b_S9_SurfCaustic", **P4_S9["surf_gobo"])
+    lib.set_interp(gs.data, "LINEAR", "energy")
+    for fc_ in lib._fcurves(gs.data.animation_data.action):
+        for kp_ in fc_.keyframe_points:
+            if fc_.data_path == "energy" and kp_.co[0] >= LAUNCH_F + 2 - 1e-3:
+                kp_.interpolation = "CONSTANT"
     gs.light_linking.receiver_collection = can_coll
     # round 2 (critic: "no caustic pattern on the set"): the sun's light bounced off the rippling sea plays on the
     # lower ring as a slow amber net. World-space spot low over the sea in front of the ring; the ring is placed
