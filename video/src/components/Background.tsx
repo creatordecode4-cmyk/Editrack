@@ -1,11 +1,12 @@
 import React from 'react';
 import {AbsoluteFill, Loop, OffthreadVideo, Sequence, staticFile, useCurrentFrame, interpolate} from 'remotion';
 
-export type BgSeg = {from: number; to: number; name: 'rose' | 'peach' | 'blush' | 'dusk'};
+export type BgName = 'rose' | 'peach' | 'blush' | 'dusk' | 'silk' | 'reeded' | 'aura';
+export type BgSeg = {from: number; to: number; name: BgName};
+const SRC_FRAMES: Record<BgName, number> = {rose: 150, peach: 150, blush: 150, dusk: 150, silk: 120, reeded: 120, aura: 120};
 
 const XF = 18; // crossfade frames
 const RATE = 0.6;
-const LOOP = Math.round(150 / RATE);
 
 const BgLayer: React.FC<{seg: BgSeg; first: boolean; last: boolean}> = ({seg, first, last}) => {
   const f = useCurrentFrame(); // local to sequence
@@ -14,7 +15,7 @@ const BgLayer: React.FC<{seg: BgSeg; first: boolean; last: boolean}> = ({seg, fi
   const s = interpolate(f, [0, len], [1.08, 1.02]);
   return (
     <AbsoluteFill style={{opacity: op, transform: `scale(${s})`}}>
-      <Loop durationInFrames={LOOP}>
+      <Loop durationInFrames={Math.round(SRC_FRAMES[seg.name] / RATE)}>
         <OffthreadVideo src={staticFile(`bg/${seg.name}.mp4`)} muted playbackRate={RATE} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
       </Loop>
     </AbsoluteFill>

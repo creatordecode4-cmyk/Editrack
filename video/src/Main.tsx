@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
-import {Background, BgSeg} from './components/Background';
+import {Background, BgSeg, BgName} from './components/Background';
 import {Captions} from './components/Captions';
 import {SceneWrap, TransitionOverlay, TDUR, TKind} from './components/Transitions';
 import {Hook, Problem, Tools, Question} from './scenes/scenesA';
@@ -15,24 +15,24 @@ const CUES = cueData as Record<string, number>; // seconds
 
 const cueF = (name: string) => (CUES[name] !== undefined ? Math.round(CUES[name] * FPS) : undefined);
 
-type SceneDef = {id: string; start: string; comp: React.FC<any>; props?: any; enter?: TKind; bg: BgSeg['name']};
+type SceneDef = {id: string; start: string; comp: React.FC<any>; props?: any; enter?: TKind; bg: BgName};
 
 // scene starts are named cues (word starts, seconds) — see scripts/align.py
 const SCENES: SceneDef[] = [
-  {id: 'hook', start: '@0', comp: Hook, bg: 'rose'},
-  {id: 'problem', start: 'claude_pro_scene', comp: Problem, enter: 'whip', bg: 'peach'},
-  {id: 'tools', start: 'tools_scene', comp: Tools, enter: 'cut', bg: 'peach'},
-  {id: 'question', start: 'q1_scene', comp: Question, props: {line1: 'toh AI', line2: 'exactly edit kaise karta hai?', icon: 'video'}, enter: 'push', bg: 'blush'},
+  {id: 'hook', start: '@0', comp: Hook, bg: 'silk'},
+  {id: 'problem', start: 'claude_pro_scene', comp: Problem, enter: 'whip', bg: 'aura'},
+  {id: 'tools', start: 'tools_scene', comp: Tools, enter: 'cut', bg: 'aura'},
+  {id: 'question', start: 'q1_scene', comp: Question, props: {line1: 'toh AI', line2: 'exactly edit kaise karta hai?', icon: 'video'}, enter: 'push', bg: 'rose'},
   {id: 'myth', start: 'myth_scene', comp: Myth, enter: 'cut', bg: 'peach'},
-  {id: 'reveal', start: 'reveal_scene', comp: Reveal, enter: 'orbit', bg: 'blush'},
-  {id: 'website', start: 'website_scene', comp: Website, enter: 'glow', bg: 'peach'},
-  {id: 'export', start: 'export_scene', comp: Export, enter: 'cut', bg: 'peach'},
+  {id: 'reveal', start: 'reveal_scene', comp: Reveal, enter: 'orbit', bg: 'reeded'},
+  {id: 'website', start: 'website_scene', comp: Website, enter: 'glow', bg: 'blush'},
+  {id: 'export', start: 'export_scene', comp: Export, enter: 'cut', bg: 'blush'},
   {id: 'frames', start: 'frames_scene', comp: Frames, enter: 'cut', bg: 'blush'},
-  {id: 'free', start: 'free_scene', comp: Free, enter: 'leak', bg: 'rose'},
+  {id: 'free', start: 'free_scene', comp: Free, enter: 'leak', bg: 'silk'},
   {id: 'warning', start: 'warning_scene', comp: Warning, enter: 'scale', bg: 'dusk'},
-  {id: 'skill', start: 'skill_scene', comp: StyleSkill, enter: 'morph', bg: 'blush'},
-  {id: 'hire', start: 'hire_scene', comp: Hire, enter: 'cut', bg: 'peach'},
-  {id: 'styledoc', start: 'styledoc_scene', comp: StyleDoc, enter: 'cut', bg: 'blush'},
+  {id: 'skill', start: 'skill_scene', comp: StyleSkill, enter: 'morph', bg: 'reeded'},
+  {id: 'hire', start: 'hire_scene', comp: Hire, enter: 'cut', bg: 'aura'},
+  {id: 'styledoc', start: 'styledoc_scene', comp: StyleDoc, enter: 'cut', bg: 'aura'},
   {id: 'refs', start: 'refs_scene', comp: References, enter: 'circle', bg: 'rose'},
 ];
 

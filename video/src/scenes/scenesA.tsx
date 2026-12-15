@@ -104,8 +104,8 @@ export const Problem: React.FC<SP> = ({len, c}) => {
               <Icon name="sparkle" size={24} color="#fff" /> REQUIRED PLAN
             </Pill>
             <div style={{marginTop: 30, display: 'flex', alignItems: 'baseline', gap: 18}}>
-              <Glow size={110} color={C.ink} glow={0}>Claude</Glow>
-              <Glow size={110} glow={clamp01(1 - (f - tPro) / 20) + 0.4}>Pro</Glow>
+              <Glow size={88} color={C.ink} glow={0}>Claude</Glow>
+              <Glow size={88} glow={clamp01(1 - (f - tPro) / 20) + 0.4}>Pro</Glow>
             </div>
             <div style={{marginTop: 26, display: 'flex', alignItems: 'baseline', gap: 10, fontFamily: F.sans}}>
               <span style={{fontSize: 92, fontWeight: 700, color: C.ink, fontVariantNumeric: 'tabular-nums'}}>${Math.round(20 * easeOutExpo(clamp01((f - tPro) / 24)))}</span>

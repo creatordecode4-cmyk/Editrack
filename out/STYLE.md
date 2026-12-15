@@ -116,6 +116,11 @@ Emission-only plane, looping 4D noise + domain warp → 5-stop colour ramp; rend
 | `peach` | cream centre, peach vignette (ref 2) | Problem, Myth, code explain |
 | `blush` | peach diagonal with white corner glows (ref 3) | Reveal, Frames, Style skill, References |
 | `dusk` | maroon → rose (dark version of ref 1) | Warning only |
+| `silk` | 3D satin fabric waves, cream/rose (Pinterest "silk wave" trend), sine-wave vertex animation, DoF | Hook, Free |
+| `reeded` | fluted / reeded glass over moving colour blobs (Pinterest "reeded glass" trend) | Reveal, Style skill |
+| `aura` | grainy aura gradient: 4 soft glows drifting on loops + 10 % grain (Pinterest "aura gradient" trend) | Problem/Tools, Hire/Style doc |
+
+Note: Pinterest itself could not be opened from this session (search request refused, pin images blocked), so these three are built from well-known Pinterest background trends, not from specific pins.
 
 ## 13. QA rules
 3×3 grid overlay check on 6 stills; no text in safe-zone margins; contrast ≥ 4.5:1 for ink on glass; caption word timing ±1 frame vs Whisper; export H.264 CRF 18, `-preset veryfast`, AAC 256 k, original voice only.
