@@ -117,7 +117,7 @@ export const Finish: React.FC<{total: number}> = ({total}) => {
   const bar = 138 * (1 - open) + 138 * close; // 2.39:1 bars at the very start and end
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.32}}>
+      <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.2}}>
         <Loop durationInFrames={60}>
           <OffthreadVideo src={staticFile('fx/grain.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </Loop>
