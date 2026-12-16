@@ -1,0 +1,36 @@
+SOUND MAP v1 - Controller ad (30 s, 9:16)  |  Brief: premium ad-style SFX. No music, no voice-over in the file.
+=========================================================================================================
+Music: none yet (the video arrived silent and the brief asked for SFX).
+
+Story beats and what plays
+  0.0-2.0   dark reveal   : low room-tone bed fades in, a glass glint on the blue rim light, a wind swell
+                            builds out of the dark -> HIT 1 at 2.00 (space impact + glossy glass hit)
+  2.9-6.1   close-ups     : 3 whooshes only on the 3 real camera moves (push-in 3.03, pull-back 4.55,
+                            whip 6.03); two quiet tactile clicks on the close-ups (precision, not UI beeps)
+  7.5-9.4   BLACK->WHITE  : tension swell + "light energy flowing" while the white paints across
+                            -> HIT 2 at 9.35 + clean glass shine
+  10.5-14   white world   : light pillars power up (2.0 s, soft), whip 13.0, ring sweep 13.8 (panned L->R)
+  15.3-17   WHITE->RED    : trailer riser-hit as it tips into the red world (15.72), red streaks fly past
+                            (panned R->L) -> HIT 3 at 16.45, water drop on the floor ripple at 16.95
+  18-22     console stage : drift 18.1, big blur pull-out 20.37, neon lines fall, a drop at the centre
+                            ripple + low console hum
+  22.4-23.3 the landing   : red (22.55, right), black (22.85, left), white drops from the top
+                            -> HIT 4 HERO at 23.05 (cinematic impact waves + deep heartbeat), big ripple 23.30
+  24.5-29   hero hold     : the floor rings pulse ~once a second -> 5 single water drops, each a little softer
+  29.05     fade to black : closing low boom, the bed fades out with the picture
+
+Premium = restraint
+  - 43 cues in 30 s, but only 4 deep hits; 14 whooshes, each on a real camera move.
+  - No UI bleeps, no sci-fi beeps; tactile clicks are real mechanical sounds, kept quiet.
+  - Every sound starts on its real attack (sync on the hit, not on the file start).
+  - One shared dark hall (1.4 s decay) so every sound sits on the same stage.
+  - Water drops and glints are single takes sliced from real recordings, each used once.
+  - No Mixkit file used twice; nothing named magic / fairy / game / cartoon / sparkle / glitter.
+
+Level
+  - Master: -15.3 LUFS integrated, -1.2 dBTP (AAC 320k), LRA 6.2 LU.
+    -15 instead of -14 keeps the punch of the 4 hits; Instagram/YouTube normalise loudness anyway.
+  - Bed about 13 LU under the mix: you feel the room, you don't hear a hum.
+  - Limiter: max 2.7 dB, only on the 4 big hits.
+
+When music is added later: duck the bed out, keep the 4 hits and the water drops, cut whooshes to ~8.

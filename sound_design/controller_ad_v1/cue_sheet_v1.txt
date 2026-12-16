@@ -1,0 +1,44 @@
+time_s	stem	source	mixkit_title	peak_dBFS_pre_bus	align	pan	what_on_screen
+  0.00	bed	mixkit-1177	Deep cinematic wind hum	-26.0	on		BED: deep cinematic room tone (whole ad)
+  0.18	ui	mixkit-2834#take4	Dropping ice into a glass (single take)	-29.8	hit	0.0	blue rim light glints in the dark
+  1.40	whoosh	mixkit-2604	Deep air woosh	-26.0	pk		slow pull-out reveals the controller
+  2.00	accent	mixkit-1170	Cinematic wind swell	-23.1	pk		RISER: wind swell builds out of the dark into the reveal
+  2.00	hits	mixkit-774	Space impact	-19.0	hit		HIT 1: full black controller revealed (space impact)
+  2.02	accent	mixkit-677	Cinematic glass hit suspense	-23.0	hit		glossy shine on the reveal (glass hit)
+  3.03	whoosh	mixkit-1492	Cinematic whoosh fast transition	-19.0	pk		WHOOSH: fast push-in to the touchpad
+  3.14	ui	mixkit-2857	Gear fast lock tap	-27.9	hit		TACTILE: precision click as the camera lands on the close-up
+  4.55	whoosh	mixkit-1468	Cinematic transition wind swoosh	-19.0	pk		WHOOSH: snap pull-back to the front view
+  4.62	ui	mixkit-2580	Light button	-28.7	hit		TACTILE: soft button click on the front view
+  6.03	whoosh	mixkit-2627	Fast swipe zoom	-19.0	pk		WHOOSH: whip to the tilted dark angle
+  6.08	hits	mixkit-2151	Soft quick punch	-25.0	hit		low body thud under the whip
+  9.00	accent	mixkit-1445	Cinematic static slow swell	-29.0	pk		tension swell before the transform
+  9.05	accent	mixkit-2589	Shot light energy flowing	-21.5	pk		ENERGY: white light flows across the shell
+  9.35	hits	mixkit-2908	Movie trailer epic impact	-20.0	hit		HIT 2: controller is fully WHITE
+  9.37	ui	mixkit-2834#take5	Dropping ice into a glass (single take)	-25.7	hit	0.0	clean glass shine on the white finish
+ 10.55	accent	mixkit-2602	Electronics power up	-29.0	hit		pillars of light power up behind
+ 13.00	whoosh	mixkit-1481	Cinematic swoosh	-19.0	pk		WHOOSH: whip around to the front
+ 13.80	whoosh	mixkit-2632	Whoosh wind sweep	-27.0	pk	-0.4>+0.4	light rings sweep around
+ 15.72	whoosh	mixkit-2919	Movie trailer whoosh hit	-19.0	pk		RISER-HIT: controller tips over into the red world
+ 15.90	whoosh	mixkit-1474	Transition windy swoosh	-24.0	pk	+0.5>-0.5	red light streaks fly past
+ 16.45	hits	mixkit-2909	Cool impact movie trailer	-20.0	hit		HIT 3: RED controller swings in and settles
+ 16.95	ui	mixkit-2399#take139	Heavy rain drops (single take)	-28.6	hit	0.0	WATER: ripple on the floor under the red controller
+ 18.10	whoosh	mixkit-2605	Quick air woosh	-24.0	pk		camera drifts back, red rings appear
+ 20.37	whoosh	mixkit-1486	Cinematic tunnel reverb woosh	-20.0	pk		WHOOSH: blur pull-out to the console stage
+ 20.60	whoosh	mixkit-1467	Cinematic laser swoosh	-26.0	pk		neon lines fall around the console
+ 20.95	ui	mixkit-2399#take95	Heavy rain drops (single take)	-24.0	hit	0.0	WATER: drop at the centre, rings spread
+ 20.97	accent	mixkit-2297	Bass rumble hum	-30.4	on		console presence: low hum under the stage
+ 22.45	whoosh	mixkit-3115	Fast transitions swoosh	-22.0	pk	0.4	red controller flies in from the bottom right
+ 22.55	hits	mixkit-558	Tribal dry drum	-23.0	hit	0.4	red lands (soft thump)
+ 22.57	ui	mixkit-2399#take124	Heavy rain drops (single take)	-26.3	hit	0.4	WATER: ripple under the red one
+ 22.80	whoosh	mixkit-168	Fast air sweep transition	-24.0	pk	-0.5	black controller slides in from the left
+ 22.85	hits	mixkit-2112	Hitting soccer ball	-25.0	hit	-0.5	black lands (soft thump)
+ 22.95	whoosh	mixkit-2625	Fast air zoom	-21.0	pk		white controller drops from the top
+ 23.05	hits	mixkit-781	Cinematic impact waves	-19.0	hit		HIT 4: white lands in front of the console - HERO
+ 23.07	hits	mixkit-498	Deep heartbeat impact	-21.0	hit		deep heartbeat under the hero landing
+ 23.30	ui	mixkit-2399#take74	Heavy rain drops (single take)	-24.1	hit	0.0	WATER: big ripple from the hero landing
+ 24.47	ui	mixkit-2399#take61	Heavy rain drops (single take)	-26.2	hit	0.0	WATER: ring pulse 1
+ 25.53	ui	mixkit-2399#take151	Heavy rain drops (single take)	-28.5	hit	0.0	WATER: ring pulse 2
+ 26.50	ui	mixkit-2399#take108	Heavy rain drops (single take)	-27.8	hit	0.0	WATER: ring pulse 3
+ 27.53	ui	mixkit-2399#take157	Heavy rain drops (single take)	-30.3	hit	0.0	WATER: ring pulse 4
+ 28.43	ui	mixkit-2399#take21	Heavy rain drops (single take)	-30.3	hit	0.0	WATER: ring pulse 5
+ 29.05	hits	mixkit-2901	Epic movie impact	-25.0	hit		closing low boom as the picture fades to black

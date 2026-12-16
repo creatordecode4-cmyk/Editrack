@@ -1,0 +1,40 @@
+Mixkit sources - Controller ad (30 s) sound design v1
+Licence: Mixkit Free Sound Effects Licence (free for commercial use, no attribution needed).
+Raw Mixkit files are NOT included in this pack; download them from the links below.
+Glass and water-drop recordings are sliced into single takes; every take is used once.
+
+id	title	category	used_at_s	page	file
+168	Fast air sweep transition	swoosh	22.80	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/168/168.wav
+498	Deep heartbeat impact	hit	23.07	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/498/498.wav
+558	Tribal dry drum	tap	22.55	https://mixkit.co/free-sound-effects/tap/	https://assets.mixkit.co/active_storage/sfx/558/558.wav
+677	Cinematic glass hit suspense	hit	2.02	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/677/677.wav
+774	Space impact	impact	2.00	https://mixkit.co/free-sound-effects/impact/	https://assets.mixkit.co/active_storage/sfx/774/774.wav
+781	Cinematic impact waves	impact	23.05	https://mixkit.co/free-sound-effects/impact/	https://assets.mixkit.co/active_storage/sfx/781/781.wav
+1170	Cinematic wind swell	swell	2.00	https://mixkit.co/free-sound-effects/swell/	https://assets.mixkit.co/active_storage/sfx/1170/1170.wav
+1177	Deep cinematic wind hum	wind	0.00	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/1177/1177.wav
+1445	Cinematic static slow swell	swell	9.00	https://mixkit.co/free-sound-effects/swell/	https://assets.mixkit.co/active_storage/sfx/1445/1445.wav
+1467	Cinematic laser swoosh	swoosh	20.60	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/1467/1467.wav
+1468	Cinematic transition wind swoosh	swoosh	4.55	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/1468/1468.wav
+1474	Transition windy swoosh	swoosh	15.90	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/1474/1474.wav
+1481	Cinematic swoosh	swoosh	13.00	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/1481/1481.wav
+1486	Cinematic tunnel reverb woosh	swoosh	20.37	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/1486/1486.wav
+1492	Cinematic whoosh fast transition	transition	3.03	https://mixkit.co/free-sound-effects/transition/	https://assets.mixkit.co/active_storage/sfx/1492/1492.wav
+2112	Hitting soccer ball	hit	22.85	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/2112/2112.wav
+2151	Soft quick punch	hit	6.08	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/2151/2151.wav
+2297	Bass rumble hum	transition	20.97	https://mixkit.co/free-sound-effects/transition/	https://assets.mixkit.co/active_storage/sfx/2297/2297.wav
+2399	Heavy rain drops	drop	9 single takes 16.95-28.43	https://mixkit.co/free-sound-effects/drop/	https://assets.mixkit.co/active_storage/sfx/2399/2399.wav
+2580	Light button	mouse	4.62	https://mixkit.co/free-sound-effects/mouse/	https://assets.mixkit.co/active_storage/sfx/2580/2580.wav
+2589	Shot light energy flowing	impact	9.05	https://mixkit.co/free-sound-effects/impact/	https://assets.mixkit.co/active_storage/sfx/2589/2589.wav
+2602	Electronics power up	technology	10.55	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2602/2602.wav
+2604	Deep air woosh	wind	1.40	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/2604/2604.wav
+2605	Quick air woosh	wind	18.10	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/2605/2605.wav
+2625	Fast air zoom	wind	22.95	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/2625/2625.wav
+2627	Fast swipe zoom	zoom	6.03	https://mixkit.co/free-sound-effects/zoom/	https://assets.mixkit.co/active_storage/sfx/2627/2627.wav
+2632	Whoosh wind sweep	wind	13.80	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/2632/2632.wav
+2834	Dropping ice into a glass	glass	2 single takes 0.18-9.37	https://mixkit.co/free-sound-effects/glass/	https://assets.mixkit.co/active_storage/sfx/2834/2834.wav
+2857	Gear fast lock tap	click	3.14	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/2857/2857.wav
+2901	Epic movie impact	impact	29.05	https://mixkit.co/free-sound-effects/impact/	https://assets.mixkit.co/active_storage/sfx/2901/2901.wav
+2908	Movie trailer epic impact	impact	9.35	https://mixkit.co/free-sound-effects/impact/	https://assets.mixkit.co/active_storage/sfx/2908/2908.wav
+2909	Cool impact movie trailer	transition	16.45	https://mixkit.co/free-sound-effects/transition/	https://assets.mixkit.co/active_storage/sfx/2909/2909.wav
+2919	Movie trailer whoosh hit	transition	15.72	https://mixkit.co/free-sound-effects/transition/	https://assets.mixkit.co/active_storage/sfx/2919/2919.wav
+3115	Fast transitions swoosh	swoosh	22.45	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/3115/3115.wav
