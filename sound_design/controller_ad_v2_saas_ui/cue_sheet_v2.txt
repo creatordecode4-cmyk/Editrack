@@ -1,0 +1,48 @@
+time_s	stem	source	mixkit_title	peak_dBFS_pre_bus	align	pan	what_on_screen
+  0.00	bed	mixkit-1177	Deep cinematic wind hum	-29.0	on		BED: deep room tone (whole ad)
+  0.18	ui	mixkit-172#take6	Sweeping glass debris (single take)	-31.7	hit	0.0	blue rim light glint
+  0.55	ui	mixkit-2574	Software interface start	-26.9	hit		UI BOOT: software start as the first light rises
+  1.40	whoosh	mixkit-2619	UI zoom out	-23.0	pk		UI ZOOM OUT: camera pulls back to reveal
+  2.00	ui	mixkit-3005	Explainer video pops whoosh light pop	-22.0	hit		REVEAL: pop + light whoosh as the controller is shown
+  2.02	hits	mixkit-2151	Soft quick punch	-28.0	hit		soft sub thump under the reveal
+  2.10	accent	mixkit-2867	Confirmation tone	-26.9	hit		CONFIRM tone: product on screen
+  3.03	whoosh	mixkit-2617	UI zoom in	-24.0	pk		UI ZOOM IN: push to the touchpad
+  3.15	ui	mixkit-1120	Modern click box check	-28.7	hit		CLICK: touchpad close-up lands
+  4.55	whoosh	mixkit-2620	User interface zoom out	-21.0	pk		UI ZOOM OUT: snap pull-back
+  4.64	ui	mixkit-2577	Interface device click	-30.0	hit		CLICK: front view locks
+  6.03	whoosh	mixkit-2627	Fast swipe zoom	-21.0	pk		UI SWIPE: whip to the tilted angle
+  6.12	ui	mixkit-3124	Modern technology select	-29.5	hit		SELECT: new angle settles
+  8.40	accent	mixkit-2529	Sci fi loading operative system	-25.3	hit		LOADING: light starts painting the shell
+  9.02	whoosh	mixkit-2621	Ui zoom in, long sound	-26.0	pk		UI zoom-in swell into the change
+  9.35	ui	mixkit-2356	Dry pop up notification alert	-25.0	hit		POP: controller is WHITE
+  9.36	accent	mixkit-2520	High tech bleep confirmation	-28.9	hit		APPLIED: high-tech confirmation
+  9.37	hits	mixkit-2299	Short bass hit	-29.0	hit		soft sub under the change
+ 10.55	accent	mixkit-2602	Electronics power up	-31.7	hit		light pillars power up
+ 13.00	whoosh	mixkit-1533	Futuristic slide	-21.0	pk		UI SLIDE: whip around to the front
+ 13.80	whoosh	mixkit-2626	Futuristic zoom move	-28.0	pk	-0.4>+0.4	rings sweep around
+ 15.72	whoosh	mixkit-2636	Futuristic metal transition sweep	-22.0	pk		UI SWEEP: tips over into the red theme
+ 15.90	whoosh	mixkit-3120	Technology transition slide	-25.0	pk	+0.5>-0.5	red light streaks slide past
+ 16.45	ui	mixkit-2365	Electric pop	-23.0	hit		POP: RED controller lands
+ 16.47	accent	mixkit-2519	High tech notification bleep	-26.8	hit		THEME SWITCHED notification
+ 16.48	hits	mixkit-2112	Hitting soccer ball	-28.0	hit		soft thump under the red
+ 16.95	ui	mixkit-902	Water sci fi bleep	-26.3	hit		WATER BLIP: ripple on the floor
+ 18.10	whoosh	mixkit-2605	Quick air woosh	-25.0	pk		drift back, red rings appear
+ 20.37	whoosh	mixkit-2616	Interface classic zoom	-23.0	pk		UI ZOOM OUT: pull back to the console stage
+ 20.60	whoosh	mixkit-2622	In and out zoom sound	-27.0	pk		neon lines drop in
+ 20.95	ui	mixkit-1317	Water bubble	-27.9	hit		WATER: drop at the centre ripple
+ 21.00	accent	mixkit-3180	Machine activation short	-30.5	hit		console powers on
+ 22.45	whoosh	mixkit-1491	Arrow whoosh	-24.0	pk	0.4	red flies in from the bottom right
+ 22.55	ui	mixkit-2357	Bubble pop up alert notification	-24.0	hit	0.4	POP: red lands
+ 22.80	whoosh	mixkit-168	Fast air sweep transition	-26.0	pk	-0.5	black slides in from the left
+ 22.86	ui	mixkit-2358	Long pop	-27.8	hit	-0.5	POP: black lands
+ 22.95	whoosh	mixkit-2625	Fast air zoom	-24.0	pk		white drops from the top
+ 23.05	ui	mixkit-2364	Hard pop click	-20.7	hit		HERO: white lands (hard pop)
+ 23.06	hits	mixkit-558	Tribal dry drum	-23.0	hit		HERO: soft drum sub under the landing
+ 23.10	accent	mixkit-2870	Correct answer tone	-23.7	hit		HERO: success tone - lineup complete
+ 23.30	ui	mixkit-2925	Soap bubble sound	-25.7	hit		WATER: bubble on the big ripple
+ 24.47	ui	mixkit-172#take11	Sweeping glass debris (single take)	-26.2	hit	0.0	PULSE: ring pulse 1 (soft glass blip)
+ 25.53	ui	mixkit-172#take12	Sweeping glass debris (single take)	-28.9	hit	0.0	PULSE: ring pulse 2 (soft glass blip)
+ 26.50	ui	mixkit-172#take20	Sweeping glass debris (single take)	-27.8	hit	0.0	PULSE: ring pulse 3 (soft glass blip)
+ 27.53	ui	mixkit-2834#take3	Dropping ice into a glass (single take)	-30.6	hit	0.0	PULSE: ring pulse 4 (soft glass blip)
+ 28.43	ui	mixkit-172#take2	Sweeping glass debris (single take)	-29.9	hit	0.0	PULSE: ring pulse 5 (soft glass blip)
+ 29.05	ui	mixkit-2576	Software interface remove	-23.8	hit		APP CLOSES: fade to black

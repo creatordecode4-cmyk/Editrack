@@ -1,0 +1,48 @@
+Mixkit sources - Controller ad (30 s) sound design v2 (SaaS motion UI)
+Licence: Mixkit Free Sound Effects Licence (free for commercial use, no attribution needed).
+Raw Mixkit files are NOT included in this pack; download them from the links below.
+
+id	title	category	used_at_s	page	file
+168	Fast air sweep transition	swoosh	22.80	https://mixkit.co/free-sound-effects/swoosh/	https://assets.mixkit.co/active_storage/sfx/168/168.wav
+172	Sweeping glass debris	glass	5 single takes 0.18-28.43	https://mixkit.co/free-sound-effects/glass/	https://assets.mixkit.co/active_storage/sfx/172/172.wav
+558	Tribal dry drum	tap	23.06	https://mixkit.co/free-sound-effects/tap/	https://assets.mixkit.co/active_storage/sfx/558/558.wav
+902	Water sci fi bleep	click	16.95	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/902/902.wav
+1120	Modern click box check	click	3.15	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/1120/1120.wav
+1177	Deep cinematic wind hum	wind	0.00	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/1177/1177.wav
+1317	Water bubble	glass	20.95	https://mixkit.co/free-sound-effects/glass/	https://assets.mixkit.co/active_storage/sfx/1317/1317.wav
+1491	Arrow whoosh	whoosh	22.45	https://mixkit.co/free-sound-effects/whoosh/	https://assets.mixkit.co/active_storage/sfx/1491/1491.wav
+1533	Futuristic slide	slide	13.00	https://mixkit.co/free-sound-effects/slide/	https://assets.mixkit.co/active_storage/sfx/1533/1533.wav
+2112	Hitting soccer ball	hit	16.48	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/2112/2112.wav
+2151	Soft quick punch	hit	2.02	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/2151/2151.wav
+2299	Short bass hit	hit	9.37	https://mixkit.co/free-sound-effects/hit/	https://assets.mixkit.co/active_storage/sfx/2299/2299.wav
+2356	Dry pop up notification alert	notification	9.35	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2356/2356.wav
+2357	Bubble pop up alert notification	notification	22.55	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2357/2357.wav
+2358	Long pop	notification	22.86	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2358/2358.wav
+2364	Hard pop click	pop	23.05	https://mixkit.co/free-sound-effects/pop/	https://assets.mixkit.co/active_storage/sfx/2364/2364.wav
+2365	Electric pop	pop	16.45	https://mixkit.co/free-sound-effects/pop/	https://assets.mixkit.co/active_storage/sfx/2365/2365.wav
+2519	High tech notification bleep	technology	16.47	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2519/2519.wav
+2520	High tech bleep confirmation	technology	9.36	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2520/2520.wav
+2529	Sci fi loading operative system	technology	8.40	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2529/2529.wav
+2574	Software interface start	interface	0.55	https://mixkit.co/free-sound-effects/interface/	https://assets.mixkit.co/active_storage/sfx/2574/2574.wav
+2576	Software interface remove	interface	29.05	https://mixkit.co/free-sound-effects/interface/	https://assets.mixkit.co/active_storage/sfx/2576/2576.wav
+2577	Interface device click	click	4.64	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/2577/2577.wav
+2602	Electronics power up	technology	10.55	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2602/2602.wav
+2605	Quick air woosh	wind	18.10	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/2605/2605.wav
+2616	Interface classic zoom	zoom	20.37	https://mixkit.co/free-sound-effects/zoom/	https://assets.mixkit.co/active_storage/sfx/2616/2616.wav
+2617	UI zoom in	zoom	3.03	https://mixkit.co/free-sound-effects/zoom/	https://assets.mixkit.co/active_storage/sfx/2617/2617.wav
+2619	UI zoom out	technology	1.40	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2619/2619.wav
+2620	User interface zoom out	zoom	4.55	https://mixkit.co/free-sound-effects/zoom/	https://assets.mixkit.co/active_storage/sfx/2620/2620.wav
+2621	Ui zoom in, long sound	technology	9.02	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2621/2621.wav
+2622	In and out zoom sound	technology	20.60	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2622/2622.wav
+2625	Fast air zoom	wind	22.95	https://mixkit.co/free-sound-effects/wind/	https://assets.mixkit.co/active_storage/sfx/2625/2625.wav
+2626	Futuristic zoom move	technology	13.80	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2626/2626.wav
+2627	Fast swipe zoom	zoom	6.03	https://mixkit.co/free-sound-effects/zoom/	https://assets.mixkit.co/active_storage/sfx/2627/2627.wav
+2636	Futuristic metal transition sweep	technology	15.72	https://mixkit.co/free-sound-effects/technology/	https://assets.mixkit.co/active_storage/sfx/2636/2636.wav
+2834	Dropping ice into a glass	glass	27.53	https://mixkit.co/free-sound-effects/glass/	https://assets.mixkit.co/active_storage/sfx/2834/2834.wav
+2867	Confirmation tone	notification	2.10	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2867/2867.wav
+2870	Correct answer tone	notification	23.10	https://mixkit.co/free-sound-effects/notification/	https://assets.mixkit.co/active_storage/sfx/2870/2870.wav
+2925	Soap bubble sound	pop	23.30	https://mixkit.co/free-sound-effects/pop/	https://assets.mixkit.co/active_storage/sfx/2925/2925.wav
+3005	Explainer video pops whoosh light pop	pop	2.00	https://mixkit.co/free-sound-effects/pop/	https://assets.mixkit.co/active_storage/sfx/3005/3005.wav
+3120	Technology transition slide	slide	15.90	https://mixkit.co/free-sound-effects/slide/	https://assets.mixkit.co/active_storage/sfx/3120/3120.wav
+3124	Modern technology select	click	6.12	https://mixkit.co/free-sound-effects/click/	https://assets.mixkit.co/active_storage/sfx/3124/3124.wav
+3180	Machine activation short	sci-fi	21.00	https://mixkit.co/free-sound-effects/sci-fi/	https://assets.mixkit.co/active_storage/sfx/3180/3180.wav

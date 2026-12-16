@@ -1,0 +1,26 @@
+SOUND MAP v2 - Controller ad (30 s, 9:16) - SaaS motion UI style  |  No music, no voice-over
+==========================================================================================
+Brief: "it's an ad, give it a SaaS-motion type UI feel so it sounds good".
+v1 was cinematic (trailer booms). v2 keeps the same picture beats but "plays" the ad like a product UI.
+
+Translation table (picture -> UI language)
+  camera push-in / pull-back   -> UI zoom in / zoom out           (3.03, 4.55, 1.40, 20.37)
+  whips                        -> UI swipe / slide / sweep        (6.03, 13.00, 15.72)
+  something settles on screen  -> soft click / select             (3.15, 4.64, 6.12)
+  product reveal               -> pop + confirm tone + soft sub   (2.00)
+  black -> white               -> "loading" -> pop + "applied"    (8.40 -> 9.35)
+  white -> red                 -> sweep -> pop + "theme switched" (15.72 -> 16.45)
+  floor ripples                -> water blips / drops / bubble    (16.95, 20.95, 23.30)
+  3 controllers land           -> 3 pops, panned to where each lands (red right 22.55, black left 22.86,
+                                  white centre 23.05 = HERO: hard pop + soft drum sub + success tone)
+  rings pulse on the hero      -> 5 soft glass blips, each a little quieter (a "live" indicator)
+  fade to black                -> software "close" sound (29.05)
+
+Still premium
+  - Low end kept only as a SOFT sub under 4 moments (reveal, white, red, hero), no trailer booms.
+  - Clicks sit lower than pops, pops lower than the hero: a clear hierarchy.
+  - Sync on each sound's real attack; no Mixkit file used twice; no magic/fairy/game/cartoon names.
+  - Tighter, cleaner room than v1 (0.7 s instead of 1.4 s) so UI sounds stay crisp.
+  - Room-tone bed 3 dB lower than v1, so UI sounds have air around them.
+
+Level: -15.2 LUFS, -1.5 dBTP (AAC 320k). Limiter max 2.4 dB, only on the white change and the hero.
