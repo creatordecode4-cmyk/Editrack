@@ -1,0 +1,37 @@
+SOUND MAP v3 - Controller ad (30 s, 9:16) - FUTURISTIC sound style  |  No music, no voice-over
+==========================================================================================
+Brief: "improve it a bit and make it sound fully futuristic".
+v1 = cinematic, v2 = SaaS UI. v3 keeps the same picture beats, but the controller now sounds like
+sci-fi hardware that boots up, scans itself, powers up and locks into place.
+
+Translation table (picture -> futuristic language)
+  darkness / whole ad          -> sci-fi machine deep hum bed; a quiet computer ambience joins at 9.4 s
+                                  (the hardware is "on" after the black -> white change)
+  first light / blue glint     -> electronics POWER UP + fast sci-fi bleep           (0.18, 0.55)
+  product reveal               -> synth riser -> futuristic bass hit + designed sub-drop
+                                  + "system online" affirmation                       (2.00)
+  push-in / pull-back / whips  -> sci-fi sweep, metal sweep, WARP slide              (3.03, 4.55, 6.03, 13.00)
+  close-ups                    -> LOCK-ON button, HUD scan (computer calculations), servo movement
+                                                                                      (3.15-4.4, 6.18)
+  black -> white               -> energy flowing + static crackle + riser -> tech impact + sub-drop
+                                  + high-tech confirm + glitch tail                   (7.3 -> 9.35)
+  white -> red                 -> short riser + metal sweep + electric glitch -> laser streaks
+                                  -> servo door -> space impact + sub-drop + RED ALERT (15.0 -> 16.5)
+  floor ripples                -> water sci-fi bleep / water drop / electric pop     (16.95, 20.96, 23.30)
+  console stage                -> sweep pass-by + buzz glitch, electric whoosh, MACHINE ACTIVATION (20.37-21)
+  3 controllers land           -> tech slide + robot click (red, right), cinematic sweep + select (black, left),
+                                  warp slide -> HEAVY ELECTRIC SHOCKWAVE + long sub-drop
+                                  + "lineup complete" notification (white, centre = HERO 23.05)
+  rings pulse on the hero      -> 5 SONAR PINGS, each a little quieter                (24.47-28.43)
+  fade to black                -> glitch rewind + power-down sweep                   (29.00)
+
+Designed in code (no file): 4 sub-drops, 3 risers, 5 sonar pings, 1 power-down. Each one sits
+UNDER a real Mixkit recording, so the result does not sound like a plain synth demo.
+
+Still premium
+  - Hierarchy: clicks < pops/confirms < sweeps < the 4 impacts; the hero is the biggest moment.
+  - Sync on each sound's real attack; no Mixkit file used twice; no magic/fairy/game/cartoon names.
+  - Bigger, darker room than v2 (0.9 s instead of 0.7 s) so sweeps and pings hang in the air.
+
+Level: -15.5 LUFS, -1.5 dBTP in the WAV (AAC 320k: -15.6 LUFS, -1.4 dBTP).
+Limiter max 2.9 dB, only on the 4 impacts (2.01, 9.35, 16.45, 23.06).
