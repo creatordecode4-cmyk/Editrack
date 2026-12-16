@@ -1,0 +1,60 @@
+time_s	stem	source	mixkit_title	peak_dBFS_pre_bus	align	pan	what_on_screen
+  0.00	bed	mixkit-2137	Sci fi machine deep hum	-32.0	on		BED: sci-fi machine deep hum (whole ad)
+  0.18	ui	mixkit-903	Fast sci fi bleep	-29.9	hit	0.3	blue rim light glint: fast sci-fi bleep
+  0.50	whoosh	synth	designed in code (no file)	-28.0	start		riser into the reveal
+  0.55	accent	mixkit-2602	Electronics power up	-27.8	hit		POWER UP: electronics boot as the first light rises
+  1.40	whoosh	mixkit-2626	Futuristic zoom move	-24.0	pk		futuristic zoom move: camera pulls back
+  2.00	hits	mixkit-2303	Futuristic bass hit	-22.0	hit		REVEAL: futuristic bass hit
+  2.00	hits	synth	designed in code (no file)	-24.0	hit		REVEAL: designed sub-drop
+  2.08	accent	mixkit-3116	Cybernetic technology affirmation	-27.8	hit		SYSTEM ONLINE: cybernetic affirmation
+  3.03	whoosh	mixkit-3114	Fast sci fi transition sweep	-23.0	pk		fast sci-fi sweep: push into the touchpad
+  3.15	ui	mixkit-3118	Alien technology button	-29.0	hit		LOCK-ON: alien tech button as the touchpad fills frame
+  3.35	accent	mixkit-3122	Technology computer calculations	-32.9	hit		HUD SCAN: computer calculations over the close-up
+  4.55	whoosh	mixkit-2639	Quick metal transition sweep	-23.0	pk		metal sweep: snap pull-back
+  4.64	ui	mixkit-900	Sci fi click	-29.3	hit		sci-fi click: front view locks
+  6.03	whoosh	mixkit-3113	Sci fi warp slide	-23.0	pk		WARP SLIDE: whip to the tilted angle
+  6.05	accent	mixkit-1022	Cinematic sci fi glitch	-31.6	hit		glitch flicker on the whip
+  6.18	ui	mixkit-3117	Mechanical technology movements	-28.9	hit		SERVO: mechanical movement as the angle settles
+  8.05	whoosh	synth	designed in code (no file)	-28.0	start		riser into the white
+  8.60	accent	mixkit-2600	Electricity static power up	-29.6	hit		static power-up crackle on the shell
+  9.30	whoosh	mixkit-2589	Shot light energy flowing	-25.0	pk		ENERGY flowing as light paints the shell
+  9.35	hits	mixkit-2952	Break tech impact	-22.0	hit		IMPACT: tech impact - shell is WHITE
+  9.35	hits	synth	designed in code (no file)	-26.0	hit		WHITE: designed sub-drop
+  9.37	accent	mixkit-2520	High tech bleep confirmation	-27.2	hit		CONFIRM: high-tech bleep
+  9.40	bed	mixkit-2507	Futuristic Sci Fi computer ambience	-40.0	on		BED: computer ambience - the hardware is now ON
+  9.50	ui	mixkit-2951	Digital glitch break	-29.8	hit		digital glitch break tail
+ 10.45	accent	mixkit-2133	Technological futuristic hum	-30.9	on		light pillars rise: technological hum
+ 13.00	whoosh	mixkit-1533	Futuristic slide	-24.0	pk		futuristic slide: whip around to the front
+ 13.80	whoosh	mixkit-2631	Digital sweep effect	-27.0	pk	-0.5>+0.5	digital sweep: rings sweep around
+ 14.82	whoosh	synth	designed in code (no file)	-29.0	start		short riser into the red world
+ 15.72	whoosh	mixkit-2636	Futuristic metal transition sweep	-22.0	pk		metal sweep: tips over into the red world
+ 15.74	accent	mixkit-2595	Small electric glitch	-32.4	hit		small electric glitch as the world switches
+ 15.90	whoosh	mixkit-1467	Cinematic laser swoosh	-25.0	pk	+0.5>-0.5	laser swoosh: red streaks slide past
+ 16.20	accent	mixkit-2527	Sci fi futuristic door open	-30.6	hit		SERVO DOOR: red controller swings in
+ 16.45	hits	mixkit-774	Space impact	-22.0	hit		IMPACT: RED controller lands (space impact)
+ 16.45	hits	synth	designed in code (no file)	-27.0	hit		RED: designed sub-drop
+ 16.50	accent	mixkit-3121	Technology alert transition	-28.1	hit		RED ALERT: technology alert transition
+ 16.95	ui	mixkit-902	Water sci fi bleep	-27.1	hit		water sci-fi bleep: floor ripple
+ 17.80	whoosh	mixkit-2634	Futuristic transition sweep	-28.0	on		slow futuristic sweep: drift with the red rings
+ 20.37	whoosh	mixkit-169	Futuristic sweep pass by	-23.0	pk		sweep pass-by: blur pull-out to the console stage
+ 20.39	accent	mixkit-2594	Electric buzz glitch	-34.0	hit		electric buzz glitch on the pull-out
+ 20.60	whoosh	mixkit-2596	Electric whoosh	-27.0	pk		electric whoosh: neon lines fall
+ 20.95	accent	mixkit-3180	Machine activation short	-28.2	hit		MACHINE ACTIVATION: console powers on
+ 20.96	ui	mixkit-1317	Water bubble	-28.6	hit		water drop at the centre ripple
+ 22.45	whoosh	mixkit-3120	Technology transition slide	-24.0	pk	0.4	tech slide: red flies in from the bottom right
+ 22.55	ui	mixkit-901	Sci fi interface robot click	-24.0	hit	0.4	robot click: red lands
+ 22.56	hits	mixkit-2299	Short bass hit	-29.0	hit		short bass under the red landing
+ 22.80	whoosh	mixkit-2635	Futuristic cinematic sweep	-25.0	pk	-0.5	cinematic sweep: black slides in from the left
+ 22.86	ui	mixkit-3124	Modern technology select	-27.1	hit	-0.5	select: black lands
+ 22.95	whoosh	mixkit-1531	Warping slide	-24.0	pk		warp slide: white drops from the top
+ 23.05	hits	mixkit-2599	Heavy electric shockwave impact	-22.0	hit		HERO: heavy electric shockwave (its own build starts 0.8 s early)
+ 23.05	hits	synth	designed in code (no file)	-25.0	hit		HERO: long designed sub-drop
+ 23.10	accent	mixkit-3123	Technology notification	-24.4	hit		LINEUP COMPLETE: technology notification
+ 23.30	ui	mixkit-2365	Electric pop	-25.0	hit		electric pop on the big ripple
+ 24.47	accent	synth	designed in code (no file)	-27.6	hit		SONAR PING: ring pulse 1
+ 25.53	accent	synth	designed in code (no file)	-27.8	hit		SONAR PING: ring pulse 2
+ 26.50	accent	synth	designed in code (no file)	-29.4	hit		SONAR PING: ring pulse 3
+ 27.53	accent	synth	designed in code (no file)	-30.4	hit		SONAR PING: ring pulse 4
+ 28.43	accent	synth	designed in code (no file)	-30.3	hit		SONAR PING: ring pulse 5
+ 29.00	ui	mixkit-1093	Glitch sci fi rewind transition	-27.4	on		GLITCH REWIND: hardware powers down to black
+ 29.00	accent	synth	designed in code (no file)	-31.0	start		power-down sweep under the fade

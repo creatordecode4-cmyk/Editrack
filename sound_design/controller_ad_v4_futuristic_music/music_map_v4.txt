@@ -1,0 +1,34 @@
+MUSIC + SOUND MAP v4 - Controller ad (30 s, 9:16) - FUTURISTIC SFX + background music  |  No voice-over
+=====================================================================================================
+Brief: "add music" (on top of v3, the futuristic SFX version).
+
+Track: Mixkit 464 "Sci-Fi Score" by Arulo (Electronic, 1:37). Measured, not listened to:
+  - very dark: spectral centroid 854 Hz (the brightest other candidate was 3.2 kHz), so it leaves the
+    top end free for the sweeps, clicks and pings
+  - has a real intro without low end, then the low end comes in at 10.357 s -> a built-in "reveal" moment
+  - tonal centre A (chroma A, E, D strongest); 13 candidates measured (Cyberpunk City, Deep Techno
+    Ambience, Minimal Techno 01/Minimal Emotion, Techno Fest Vibes, Masking the Masters, Unforgiven, ...).
+    The techno tracks were rejected: full low end from the first second (no room for the dark opening)
+    and bright hats fighting the UI sounds.
+
+Edit to picture
+  video  0.00-2.00   track 8.36-10.36   intro pads under the dark opening, 5 dB lower, opening up into the reveal;
+                                        the track's own breath (1.5-2.0 s) sits right before the reveal
+  video  2.00        track 10.357       LOW END COMES IN on the reveal (measured onset 1.973 s in the mix stem)
+  video  2.00-22.85  continuous
+  video 22.55-22.85  music pulls out (trailer trick: a gap before the biggest hit; the shockwave build and the
+                                        3 fly-in sweeps fill it, so the jump in the music is never heard)
+  video 23.05        track 30.515       SECOND SEGMENT: a strong low accent of the track lands on the HERO
+                                        (measured 23.048 s)
+  video 29.00-29.80  TAPE-STOP          the music winds down (speed 1 -> 0, pitch falls with it) together with
+                                        the glitch-rewind power-down; silent from 29.8
+
+Mix
+  Music sits ~4 LU under the SFX bus (SFX still tell the story): music -20.5 LUFS in the final mix.
+  Each of the 4 impacts (2.00, 9.35, 16.45, 23.05) dips the music 4 dB for an instant (0.35 s recovery).
+  EQ: 30 Hz high-pass, -2.5 dB at 3 kHz (the pocket where clicks and pings live).
+  SFX: same as v3, except the 5 sonar pings are now tuned into the music: D6 D6 E6 D6 A5 (ends on A).
+  Final: -15.2 LUFS, -1.5 dBTP in the WAV; limiter max 2.3 dB, only on the 4 impacts.
+
+The music stem is NOT in the pack (it is the track itself, Mixkit licence). The script rebuilds it:
+  MUSIC_WAV=<464 converted to 48 kHz stereo wav> python3 -I ad_sfx_music_mix_v4.py <w48> <index_ok.json> none <out>
