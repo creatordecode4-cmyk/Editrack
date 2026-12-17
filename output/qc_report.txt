@@ -1,5 +1,5 @@
 NECTARA ad QC
-file: output/nectara_ad_30s.mp4 (132.5 MB)
+file: output/nectara_ad_30s.mp4 (134.1 MB)
 codec h264 yuv420p, 1920x1080, 24/1 fps, duration 30.000000 s
 frame count: 720 (expected 720) -> PASS
 black frames (ffmpeg blackdetect): 0 -> PASS

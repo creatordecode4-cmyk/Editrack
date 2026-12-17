@@ -33,13 +33,13 @@ end card is native 1080p.
 
 | File | What |
 |---|---|
-| `output/nectara_ad_30s.mp4` | Master, H.264 CRF 16, 1920x1080, 24 fps, 720 frames (132 MB, not in git: over the 100 MB file limit) |
+| `output/nectara_ad_30s.mp4` | Master, H.264 CRF 16, 1920x1080, 24 fps, 720 frames (134 MB, not in git: over the 100 MB file limit) |
 | `output/nectara_ad_30s_web.mp4` | Same picture re-encoded at CRF 19 for sharing and review |
 | `output/nectara_contact_sheet.jpg` | One frame per scene plus the palette |
 | `output/sound_cue_sheet.md` / `.csv` | Sound-design timing sheet (no music generated) |
 | `output/qc_report.txt` | Frame count, black-frame and luma checks |
-| `output/nectara_ad_30s_sound.mp4` | Master picture + music + sound design + voice-over (AAC 320k); 128 MB, not in git |
-| `output/nectara_ad_30s_sound_web.mp4` | Web copy with music, sound design and voice-over (28 MB) |
+| `output/nectara_ad_30s_sound.mp4` | Master picture + music + sound design + voice-over (AAC 320k); 135 MB, not in git |
+| `output/nectara_ad_30s_sound_web.mp4` | Web copy with music, sound design and voice-over (65 MB) |
 | `output/nectara_sound_mix.wav` | The stereo sound mix (music + effects + voice) on its own (48 kHz / 24 bit) |
 | `output/sound_cue_sheet_mixed.md` | Voice-over script with timings, and every sound as mixed: time, frame, layer, source |
 | `audio/vo/vo_*.wav` | The six generated voice-over lines (24 kHz mono) |
