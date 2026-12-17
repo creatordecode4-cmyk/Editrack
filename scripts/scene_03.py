@@ -21,8 +21,9 @@ softbox_rig((0, 0, 0.05), scale=1.0, key=0.6, rim=1.6)
 mist_cube((3, 6, 3), loc=(0, 1.5, 0.5), density=0.006, color="#F2F7EE", job=job)
 particles("Droplets", 300, (-0.6, -0.4, -0.4), (0.6, 1.4, 0.9), radius=0.0016, mat=mat_water_drop(), job=job,
           drift=(0.00006, 0, -0.00018), sway=0.008)
-gel_m, _ = mat_gel(emit=1.5, vol_density=25.0, vol_glow=12.0)
-flyers("Fly", 9, (-0.5, -0.35, -0.2), (0.5, 0.4, 0.35), job, seed=31, leaf_mat=leaf_m, gel_mat=gel_m)
+gel_m, _ = mat_gel(emit=1.2, name="GelCube", vol_density=5.0, vol_glow=6.0)  # see-through jelly
+flyers("Fly", 9, (-0.5, -0.35, -0.2), (0.5, 0.4, 0.35), job, seed=31, leaf_mat=leaf_m, gel_mat=gel_m,
+       chunks=True)  # cut aloe chunks (skin + gel inside), same as scene 6
 
 focus = target_empty("Focus", (0.0, 0.0, 0.08))
 cam = camera(lens=50, fstop=2.8, focus=focus, loc=(-0.15, -1.25, 0.12), target=(0, 0, 0.08), shift=(-0.16, 0.0))
