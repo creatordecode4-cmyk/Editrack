@@ -100,8 +100,8 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       return (
         <AbsoluteFill style={{background: C.sage}}>
           {u < 0.5
-            ? layer(A, {transform: `rotate(${ra}deg) scale(${1.1 * Math.max(1 + 0.35 * out, cover(ra))}) translateY(${-5 * out}%)`})
-            : layer(B, {transform: `rotate(${rb}deg) scale(${1.1 * Math.max(1 + 0.35 * (1 - inn), cover(rb))}) translateY(${5 * (1 - inn)}%)`})}
+            ? layer(A, {transform: `rotate(${ra}deg) scale(${(1 + 0.1 * out) * Math.max(1 + 0.35 * out, cover(ra))}) translateY(${-5 * out}%)`})
+            : layer(B, {transform: `rotate(${rb}deg) scale(${(1 + 0.1 * (1 - inn)) * Math.max(1 + 0.35 * (1 - inn), cover(rb))}) translateY(${5 * (1 - inn)}%)`})}
           {glow(W * 0.5, 1080 * 0.6, 500, C.lime, 0.35 * env(u), 50)}
         </AbsoluteFill>
       );
