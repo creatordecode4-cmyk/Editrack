@@ -61,7 +61,7 @@ print("\n".join(report))
 KEY_H = [(870, "01 TASTE  f870"), (955, "02 FINISH  f955"), (1036, "BREAK  f1036 (beat 48)"),
          (1056, "THROUGH  f1056 (launch beat 49 = f1050)"), (1095, "hold  f1095"), (1640, "tagline  f1640"),
          (1745, "end card  f1745"), (1799, "last frame  f1799")]
-KEY_V = [(892, "01 TASTE"), (955, "02 FINISH"), (1056, "BREAK THROUGH"), (1640, "tagline"), (1745, "end card"),
+KEY_V = [(870, "01 TASTE"), (955, "02 FINISH"), (1056, "BREAK THROUGH"), (1640, "tagline"), (1745, "end card"),
          (1799, "last frame")]
 
 mgH = M.MG(1920, 1080, False, tones)

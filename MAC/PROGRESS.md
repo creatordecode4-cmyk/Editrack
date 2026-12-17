@@ -244,3 +244,11 @@ Boards: renders/phase4c/boards/.
 
 Known minor items (not blocking): faint pale streak left of the can at f1045; can glides 9-15 cm in front of the barrel at f1040-1046 (not visible from this camera); spray at f1056-1080 partly flake-like; s05 f361 one-frame boom flash (client decision).
 Lesson: sampled boards missed a pop; Phase 6 QC will do an every-frame diff sweep of all 1800 frames.
+
+## Phase 5 — Motion graphics (MG v2)  🟡 design board waiting for client OK
+- `anim/mg_v2.py`: text lanes per aspect (16:9 / 9:16), every word on the 128 BPM grid, all copy inside 80 % title safe; 9:16 also clears social-app UI zones.
+- Kinetic vocabulary: mask rise per word (expo-out 9 f), peach rule draw, BREAK slam, barrier line that splits when THROUGH punches up through it, tracking settle on MAC ENERGY, mask-drop / fast-fade exits.
+- Timing: 01 TASTE "Ice-cold" b34 f839, "citrus" b35; 02 FINISH "Electric" b40 f924, "orange" b41, "finish" b42; BREAK b48 f1036, THROUGH b49 f1050 = the can's launch; tagline "Break / the / Barrier." b88-90 f1598; MAC ENERGY b96 f1711 (final hit), "Coming soon" b98 f1739, hold to the end.
+- Tones measured per lane: espresso text on the light shot 8 lanes, cream on shots 9/12/13; tagline sits on a soft bottom scrim.
+- Board: `renders/phase5/BOARD_mg_design_v1.png` (`scripts/make_mg_board.py`). 9:16 frames are a centre-crop mock; final 9:16 gets its own cameras.
+- Open: THROUGH nearly touches the can top at f1056 in 16:9 (option: render a can matte so the can flies in front of the word).

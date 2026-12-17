@@ -65,16 +65,16 @@ SPEC = [
     dict(id="break", kind="break", t_in=beat(48), t_out=beat(54), tone="dark",
          words=[("BREAK", beat(48), None), ("THROUGH", beat(49), "accent")], line=beat(48) + 4),
     dict(id="tagline", kind="tagline", t_in=beat(88), t_out=1708, tone="light",
-         words=[("Break", beat(88), None), ("the", beat(89), None), ("Barrier.", beat(90), "accent")]),
+         words=[("Break", beat(88), None), ("the", beat(89), None), ("Barrier.", beat(90), None)], scrim=0.42),
     dict(id="endcard", kind="end", t_in=beat(96), t_out=NF + 1, tone="light",
          words=[("MAC ENERGY", beat(96), None), ("Coming soon", beat(98), "accent")], rule=beat(97)),
 ]
 
 # Lanes: anchor (x, y) as fractions of the frame and alignment, per aspect. y = baseline of the first line block centre.
 LANES = {
-    "16x9": dict(claim1=(0.10, 0.36, "l"), claim2=(0.10, 0.36, "l"), brk=(0.10, 0.25, "l"),
-                 tagline=(0.10, 0.80, "l"), endcard=(0.10, 0.45, "l")),
-    "9x16": dict(claim1=(0.10, 0.16, "l"), claim2=(0.10, 0.16, "l"), brk=(0.10, 0.15, "l"),
+    "16x9": dict(claim1=(0.10, 0.36, "l"), claim2=(0.10, 0.36, "l"), brk=(0.90, 0.24, "r"),
+                 tagline=(0.10, 0.84, "l"), endcard=(0.10, 0.45, "l")),
+    "9x16": dict(claim1=(0.10, 0.16, "l"), claim2=(0.10, 0.16, "l"), brk=(0.10, 0.70, "l"),
                  tagline=(0.10, 0.76, "l"), endcard=(0.50, 0.74, "m")),
 }
 
@@ -86,18 +86,20 @@ class MG:
         self.lanes = LANES["9x16" if vertical else "16x9"]
         self.tones = tones or {}
         u = self.u
-        self.f_label = ImageFont.truetype(FONT_LABEL, int(21 * u))
-        self.f_claim = ImageFont.truetype(FONT_HEAD, int((60 if not vertical else 64) * u))
-        self.f_slam = ImageFont.truetype(FONT_HEAD, int((112 if not vertical else 104) * u))
-        self.f_tag = ImageFont.truetype(FONT_HEAD, int((50 if not vertical else 54) * u))
-        self.f_end = ImageFont.truetype(FONT_HEAD, int((86 if not vertical else 64) * u))
-        self.f_sub = ImageFont.truetype(FONT_SUB, int((40 if not vertical else 42) * u))
+        self.f_label = ImageFont.truetype(FONT_LABEL, int(24 * u))
+        self.f_claim = ImageFont.truetype(FONT_HEAD, int((72 if not vertical else 68) * u))
+        self.f_slam = ImageFont.truetype(FONT_HEAD, int((96 if not vertical else 100) * u))
+        self.f_tag = ImageFont.truetype(FONT_HEAD, int((58 if not vertical else 56) * u))
+        self.f_end = ImageFont.truetype(FONT_HEAD, int((72 if not vertical else 64) * u))
+        self.f_sub = ImageFont.truetype(FONT_SUB, int((48 if not vertical else 46) * u))
         self._cache = {}
 
     # ---------------------------------------------------------------- helpers
     def _col(self, blk, role):
         tone = self.tones.get(blk["id"], blk["tone"])
         if role == "accent":
+            if blk["id"] == "endcard" and tone == "dark":
+                return PEACH_LT
             return PEACH if tone == "dark" else (226, 120, 84)     # deeper peach on light lanes for contrast
         if role == "label":
             return PEACH_LT if tone == "dark" else (150, 96, 74)
@@ -151,8 +153,8 @@ class MG:
         out_t = (f - (blk["t_out"] - 6)) / 6.0 if f >= blk["t_out"] - 6 else 0.0
         # eyebrow label
         lab, la = self._word_img(blk["label"], self.f_label, self._col(blk, "label"), 6 * u)
-        self._mask_rise(layer, lab, x, y - 62 * u, la, (f - blk["t_in"] + 3) / 9.0, out_t)
-        lh = 78 * u
+        self._mask_rise(layer, lab, x, y - 74 * u, la, (f - blk["t_in"] + 3) / 9.0, out_t)
+        lh = 92 * u
         if self.v:                                   # vertical: one word per line, all words stacked
             rows = [[w] for w in blk["words"]]
         else:
@@ -171,7 +173,7 @@ class MG:
 
     def _break(self, layer, blk, f):
         u = self.u
-        x, y, _ = self._anchor("brk")
+        x, y, al = self._anchor("brk")
         fade = 1.0 - min(max((f - (blk["t_out"] - 8)) / 8.0, 0), 1)
         (w1, f1, r1), (w2, f2, r2) = blk["words"]
         lh = 128 * u
@@ -183,10 +185,13 @@ class MG:
             im2 = img.resize((max(1, int(img.size[0] * s)), max(1, int(img.size[1] * s))), Image.LANCZOS)
             a = np.asarray(im2).copy(); a[:, :, 3] = (a[:, :, 3] * min(1.0, (f - f1 + 1) / 2.0) * fade).astype(np.uint8)
             im2 = Image.fromarray(a)
-            layer.alpha_composite(im2, (int(x - (im2.size[0] - img.size[0]) * 0.0), int(y - asc * s)))
+            bx = x if al == "l" else x - im2.size[0]
+            layer.alpha_composite(im2, (int(bx), int(y - asc * s)))
         # barrier line under BREAK, splits when THROUGH punches through
         ly = y + 46 * u
-        full = 560 * u if not self.v else 640 * u
+        full = 520 * u if not self.v else 640 * u
+        if al == "r":
+            x = x - full
         if f >= blk["line"]:
             dt = expo_out((f - blk["line"]) / 8.0)
             if f < f2:
@@ -205,7 +210,8 @@ class MG:
             img, asc = self._word_img(w2, self.f_slam, self._col(blk, r2), 4 * u)
             yb = y + lh + (1 - k) * 70 * u
             a = np.asarray(img).copy(); a[:, :, 3] = (a[:, :, 3] * min(1.0, (f - f2 + 1) / 2.0) * fade).astype(np.uint8)
-            layer.alpha_composite(Image.fromarray(a), (int(x), int(yb - asc)))
+            tx = x if al == "l" else x + full - img.size[0]
+            layer.alpha_composite(Image.fromarray(a), (int(tx), int(yb - asc)))
 
     def _tagline(self, layer, blk, f):
         u = self.u
@@ -255,7 +261,23 @@ class MG:
     def active(self, f):
         return [b["id"] for b in SPEC if b["t_in"] <= f < b["t_out"]]
 
+    def _scrim(self, im, f):
+        """Soft warm-dark gradient under a block that sits on a busy lane (bottom 30 %), faded with the block."""
+        for blk in SPEC:
+            amt = blk.get("scrim")
+            if not amt or not (blk["t_in"] - 4 <= f < blk["t_out"]):
+                continue
+            k = expo_out((f - blk["t_in"] + 4) / 12.0) * (1 - min(max((f - (blk["t_out"] - 8)) / 8.0, 0), 1))
+            H, W = self.H, self.W
+            y0 = int(H * (0.62 if not self.v else 0.60))
+            g = np.clip((np.arange(H - y0) / (H - y0)) ** 1.4, 0, 1) * amt * k
+            a = np.zeros((H, W), np.float32); a[y0:, :] = g[:, None]
+            s = Image.new("RGBA", (W, H), (34, 24, 20, 0)); s.putalpha(Image.fromarray((a * 255).astype(np.uint8)))
+            im = im.convert("RGBA"); im.alpha_composite(s); im = im.convert("RGB")
+        return im
+
     def draw(self, im, f):
+        im = self._scrim(im, f)
         L = self.layer(f)
         if L.getbbox() is None:
             return im
