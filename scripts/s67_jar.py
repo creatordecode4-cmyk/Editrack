@@ -44,7 +44,7 @@ def build():
                       mat=mat_torn_paper("MAT_TornSheet", CREAM, tear_dir=(-1.0, 0.8), tear_offset=-2.0), col=col)
 
     # ---- jar -------------------------------------------------------------------------
-    honey_mat = mat_honey("MAT_Honey", density=6.5, color=(0.97, 0.73, 0.08))
+    honey_mat = mat_honey("MAT_Honey", density=5.5, color=(0.97, 0.74, 0.08), glow=0.07)
     jar = build_jar(col, with_lid=True, mats=dict(honey=honey_mat))
     jar["root"].location = (JAR_X, 0, 0)
     jar["root"].rotation_euler = (0, 0, math.radians(4))

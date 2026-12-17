@@ -65,7 +65,7 @@ def honey_fill_profile(fill=FILL_Z, ripple=None):
     return prof
 
 
-def build_jar(col=None, with_lid=True, with_label=True, fill=FILL_Z, seed=1, mats=None):
+def build_jar(col=None, with_lid=True, with_label=True, fill=FILL_Z, seed=1, mats=None, n_bubbles=46):
     """Returns dict(root, glass, honey, label, lid, bubbles)."""
     mats = mats or {}
     rng = random.Random(seed)
@@ -79,7 +79,7 @@ def build_jar(col=None, with_lid=True, with_label=True, fill=FILL_Z, seed=1, mat
     out = dict(root=root, glass=glass, honey=honey)
     # air bubbles: more near the top and one side, a few big ones
     bm = bmesh.new()
-    for i in range(46):
+    for i in range(n_bubbles):
         a = rng.uniform(0, 2 * math.pi)
         z = fill - 0.02 - abs(rng.gauss(0, 0.14))
         z = max(0.1, z)
@@ -306,12 +306,12 @@ def mat_petal(name, color="#F4F1E6", wipe_obj=None, yellow=False):
         m.surface(real)
         return m.mat
     # hand-drawn look: outline + a few broken vein strokes along the petal
-    outline = m.math("LESS_THAN", ed, 0.16)
+    outline = m.math("LESS_THAN", ed, 0.30)
     brk = m.noise(m.mapping(co, scale=(1, 1, 1)), scale=28.0, detail=1.0)
-    veins = m.math("MULTIPLY", m.math("GREATER_THAN", stripes, 0.992),
+    veins = m.math("MULTIPLY", m.math("GREATER_THAN", stripes, 0.965),
                    m.math("MULTIPLY", m.math("GREATER_THAN", brk, 0.46),
                           m.math("MULTIPLY", m.math("GREATER_THAN", bu, 0.10), m.math("LESS_THAN", bu, 0.86))))
-    veins = m.math("MULTIPLY", veins, m.math("GREATER_THAN", ed, 0.3))
+    veins = m.math("MULTIPLY", veins, m.math("GREATER_THAN", ed, 0.45))
     line = m.math("MAXIMUM", outline, veins)
     m.surface(_lineart_wrap(m, real, line, wipe_obj))
     return m.mat
@@ -355,7 +355,8 @@ def mat_stem(name, wipe_obj=None):
 
 
 def build_daisy(name="DAISY", col=None, n_petals=21, petal_len=0.19, petal_w=0.052, disc_r=0.062,
-                stem_len=0.9, seed=0, wipe=False, color="#F4F1E6", yellow=False, stem_bend=0.15, florets=320):
+                stem_len=0.9, seed=0, wipe=False, color="#F4F1E6", yellow=False, stem_bend=0.15, florets=320,
+                stem_mode="back"):
     """Returns dict(root, head, wipe). Flower faces +Z of `head`; stem hangs down -Z then bends.
     If wipe=True an empty `wipe` controls the line-art -> 3D transition (move it along +X)."""
     rng = random.Random(seed)
@@ -438,7 +439,11 @@ def build_daisy(name="DAISY", col=None, n_petals=21, petal_len=0.19, petal_w=0.0
         sv, sf = [], []
         for i in range(segs + 1):
             t = i / segs
-            c = Vector((stem_bend * stem_len * t * t, 0.03 * math.sin(t * 5 + seed), -0.045 - stem_len * t))
+            if stem_mode == "back":      # straight out of the back of the flower
+                c = Vector((stem_bend * stem_len * t * t, 0.03 * math.sin(t * 5 + seed), -0.045 - stem_len * t))
+            else:                        # "side": leaves the back, then runs along local -Y (down the page)
+                c = Vector((stem_bend * stem_len * t * t + 0.02 * math.sin(t * 4 + seed),
+                            -stem_len * t ** 1.15, -0.045 - 0.13 * (1 - math.exp(-7 * t))))
             r = 0.0115 * (1 + 0.25 * t)
             for k in range(ring):
                 a = 2 * math.pi * k / ring
@@ -500,8 +505,6 @@ def mat_bee_wing(name="MAT_BeeWing"):
     vd = m.voronoi(m.mapping(co, scale=(1.0, 2.6, 1.0)), scale=42.0, feature="DISTANCE_TO_EDGE", out=0, randomness=0.85)
     x, y, z = m.sep(co)
     vein = m.math("LESS_THAN", vd, 0.035)
-    lead = m.math("GREATER_THAN", y, 0.0105)   # thick leading-edge vein
-    vein = m.math("MAXIMUM", vein, lead)
     film = m.principled(Base_Color=hexc("#F3E3C2"), Roughness=0.12, Transmission_Weight=1.0, IOR=1.3)
     film.inputs["Thin Film Thickness"].default_value = 320.0
     film.inputs["Thin Film IOR"].default_value = 1.4
@@ -633,7 +636,7 @@ def build_bee(col=None, name="BEE", seed=2, fuzz=True, scale=1.0):
                 for iv in range(nv + 1):
                     v = iv / nv
                     # leading edge straight-ish at +y, trailing edge bulges to -y
-                    verts.append((u * L, 0.011 - v * w, 0.002 * math.sin(u * 3)))
+                    verts.append((u * L, -sy * (0.011 - v * w), 0.002 * math.sin(u * 3)))
             for iu in range(nu):
                 for iv in range(nv):
                     b = iu * (nv + 1) + iv
@@ -653,21 +656,18 @@ def build_bee(col=None, name="BEE", seed=2, fuzz=True, scale=1.0):
 
 
 def pose_wings(bee, f, flap=1.0, fold=0.0, phase=0.0):
-    """flap=1: flying (wings out, beating every frame; motion blur smears them).
+    """flap=1: flying (wings out, alternating extremes every frame so motion blur smears them into a fan).
     fold=1: wings folded back over the abdomen. Keyframes rotation at frame f."""
     for w in bee["wings"]:
         sy = w["side"]
         hind = w["kind"] == "H"
-        beat = math.sin(f * 2.4 + phase + (0.5 if hind else 0.0)) * 0.95 + 0.25 * math.sin(f * 5.1 + phase)
-        sweep_open = math.radians(78 if not hind else 100)       # wing points sideways (slightly back)
-        sweep_fold = math.radians(158 if not hind else 166)      # folded back along the body
-        yaw = sy * lerp(sweep_open, sweep_fold, fold)
-        stroke = sy * (flap * (1 - fold)) * (beat * math.radians(52) + math.radians(18))
-        pitch = flap * (1 - fold) * math.cos(f * 2.4 + phase) * 0.5 + fold * (0.10 if not hind else 0.05)
-        # yaw about Z puts the wing out to the side; roll about its own X = stroke; pitch = feathering
-        w.rotation_euler = Euler((stroke * 0.0, pitch * 0.0, yaw), "XYZ")
-        w.rotation_mode = "ZYX"
-        w.rotation_euler = Euler((pitch, -abs(stroke) * 0 + (beat * math.radians(52) + math.radians(20)) * flap * (1 - fold) * -1 + fold * 0.06, yaw), "ZYX")
+        beat = (1.0 if f % 2 == 0 else -1.0) * (0.85 + 0.15 * math.sin(f * 1.7 + phase))
+        yaw = sy * lerp(math.radians(80 if not hind else 104), math.radians(162 if not hind else 168), fold)
+        amp = flap * (1 - fold)
+        stroke = sy * (amp * (beat * math.radians(50) + math.radians(22)) + fold * math.radians(4))
+        pitch = amp * beat * 0.35
+        m = Matrix.Rotation(stroke, 4, "X") @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(pitch, 4, "X")
+        w.rotation_euler = m.to_euler("XYZ")
         w.keyframe_insert("rotation_euler", frame=f)
 
 

@@ -79,12 +79,11 @@ def setup_render(sc, scale=50, samples=None, mblur=True):
     except Exception:
         pass
     v = sc.view_settings
-    v.view_transform = "AgX"
-    try:
-        v.look = "AgX - Medium High Contrast"
-    except Exception:
+    v.view_transform = os.environ.get("NECTARA_VIEW", "Filmic")   # Filmic keeps backlit honey golden (AgX skews it salmon)
+    for look in (os.environ.get("NECTARA_LOOK", ""), "AgX - Medium High Contrast", "Medium High Contrast"):
         try:
-            v.look = "Medium High Contrast"
+            v.look = look
+            break
         except Exception:
             pass
     v.exposure = 0.0
@@ -274,7 +273,7 @@ class NT:
 
 # ---- materials -----------------------------------------------------------------
 def mat_honey(name="MAT_Honey", density=4.5, color=(0.97, 0.78, 0.10), rough=0.03,
-              glow=0.0, shadow_tint=(1.0, 0.80, 0.42)):
+              glow=0.0, shadow_tint=(1.0, 0.80, 0.42), volume=True, surface_tint=(1.0, 0.62, 0.12)):
     """Real honey: clear dielectric (IOR 1.49) + amber volume absorption, so thin threads go
     pale gold and deep honey goes dark amber. Shadow rays pass through tinted (cheap fake caustic).
     Thin darker streaks come from a stretched noise mixed into the absorption density."""
@@ -283,13 +282,18 @@ def mat_honey(name="MAT_Honey", density=4.5, color=(0.97, 0.78, 0.10), rough=0.0
     # faint surface waviness = viscous flow lines, breaks up the perfect-CG highlight
     streak = m.noise(m.mapping(co, scale=(3.0, 3.0, 22.0)), scale=6.0, detail=2.0)
     bmp = m.bump(streak, strength=0.05, distance=0.004)
-    p = m.principled(Base_Color=(1, 1, 1, 1), Roughness=rough, IOR=1.49, Transmission_Weight=1.0,
-                     Normal=bmp)
+    # volume=False: tint at the surface instead (for thousands of instanced cells, where nested
+    # volumes would make Cycles' camera volume-stack search crawl)
+    p = m.principled(Base_Color=(1, 1, 1, 1) if volume else (*surface_tint, 1), Roughness=rough, IOR=1.49,
+                     Transmission_Weight=1.0, Normal=bmp)
     if glow > 0:
         p.inputs["Emission Color"].default_value = (*color, 1)
         p.inputs["Emission Strength"].default_value = glow
+        m.mat.cycles.emission_sampling = "NONE"     # a look, not a light: keep it out of the light tree
     sh = m.mixs(m.lightpath("Is Shadow Ray"), p.outputs[0], m.transparent((*shadow_tint, 1)))
     m.surface(sh)
+    if not volume:
+        return m.mat
     ab = m.node("ShaderNodeVolumeAbsorption")
     ab.inputs["Color"].default_value = (*color, 1)
     dens = m.math("MULTIPLY", m.mixf(streak, 0.8, 1.25), density)
@@ -321,16 +325,17 @@ def mat_glass(name="MAT_Glass"):
     return m.mat
 
 
-def mat_wax(name="MAT_Wax", glow=0.0, glow_axis=2, glow_range=(-0.14, 0.0)):
+def mat_wax(name="MAT_Wax", glow=0.0, glow_axis=2, glow_range=(-0.14, 0.0),
+            cols=("#A8660F", "#CC8A1E", "#E3AE45"), sss=1.0):
     """Beeswax: subsurface scattering, uneven colour, soft waxy sheen.
     glow > 0 adds a backlit warm emission that is strongest at the cell bottom (object -Z)."""
     m = NT(name)
     co = m.coord("Object")
     n1 = m.noise(co, scale=14.0, detail=4.0, rough=0.6)
     n2 = m.noise(co, scale=90.0, detail=2.0)
-    col = m.ramp(n1, [(0.25, hexc("#A8660F")), (0.55, hexc("#CC8A1E")), (0.85, hexc("#E3AE45"))])
+    col = m.ramp(n1, [(0.25, hexc(cols[0])), (0.55, hexc(cols[1])), (0.85, hexc(cols[2]))])
     bmp = m.bump(m.math("ADD", m.math("MULTIPLY", n1, 0.7), m.math("MULTIPLY", n2, 0.3)), strength=0.35, distance=0.006)
-    p = m.principled(Base_Color=col, Roughness=m.mixf(n1, 0.28, 0.5), Subsurface_Weight=1.0,
+    p = m.principled(Base_Color=col, Roughness=m.mixf(n1, 0.28, 0.5), Subsurface_Weight=sss,
                      Subsurface_Scale=0.02, Coat_Weight=0.25, Coat_Roughness=0.25, Normal=bmp)
     p.inputs["Subsurface Radius"].default_value = (1.0, 0.45, 0.12)
     if glow > 0:
@@ -338,9 +343,10 @@ def mat_wax(name="MAT_Wax", glow=0.0, glow_axis=2, glow_range=(-0.14, 0.0)):
         g = m.math("SMOOTHSTEP", glow_range[1], glow_range[0], z)  # 1 at the bottom, 0 at the rim
         rnd = m.node("ShaderNodeObjectInfo").outputs["Random"]
         g = m.math("MULTIPLY", g, m.mixf(rnd, 0.35, 1.3))
-        ecol = m.ramp(g, [(0.0, hexc("#7A3A05")), (0.6, hexc("#F29A1C")), (1.0, hexc("#FFD98A"))])
+        ecol = m.ramp(g, [(0.0, hexc("#5A2604")), (0.6, hexc("#E8820E")), (1.0, hexc("#FFC24A"))])
         m.set(p.inputs["Emission Color"], ecol)
         m.set(p.inputs["Emission Strength"], m.math("MULTIPLY", g, glow))
+        m.mat.cycles.emission_sampling = "NONE"     # thousands of glowing cells must not become light sources
     m.surface(p.outputs[0])
     return m.mat
 
@@ -625,7 +631,7 @@ def sweep(name, width, depth, height, radius=1.0, mat=None, col=None, segs=16):
 
 
 # ---- lights --------------------------------------------------------------------
-def area_light(name, loc, target, size=(1.0, 1.0), power=100.0, color=(1, 1, 1), col=None, spread=None):
+def area_light(name, loc, target, size=(1.0, 1.0), power=100.0, color=(1, 1, 1), col=None, spread=None, glossy=True):
     ld = bpy.data.lights.new(name, "AREA")
     ld.shape = "RECTANGLE"
     ld.size, ld.size_y = size
@@ -637,6 +643,7 @@ def area_light(name, loc, target, size=(1.0, 1.0), power=100.0, color=(1, 1, 1),
     ob.location = loc
     link(ob, col)
     look_at(ob, target)
+    ob.visible_glossy = glossy          # fills can be hidden from reflections so only the key shows as a highlight
     return ob
 
 
@@ -810,3 +817,37 @@ def parse_args():
             fr.append(int(part))
     a.frame_list = fr
     return a
+
+
+# ---- keyframe-free motion: smooth spline through (frame, value) keys -----------------
+def spline(keys, f):
+    """Catmull-Rom style interpolation through keys = [(frame, value), ...]; value may be a
+    float or a tuple. Velocity is continuous through keys and zero at the two ends, so camera
+    moves ease in/out and never look linear."""
+    if f <= keys[0][0]:
+        return keys[0][1]
+    if f >= keys[-1][0]:
+        return keys[-1][1]
+    for i in range(len(keys) - 1):
+        f0, v0 = keys[i]
+        f1, v1 = keys[i + 1]
+        if f0 <= f <= f1:
+            break
+    vec = hasattr(v0, "__len__")
+    V = (lambda v: Vector(v)) if vec else (lambda v: v)
+    p0, p1 = V(v0), V(v1)
+    if i > 0:
+        fa, va = keys[i - 1]
+        m0 = (p1 - V(va)) * (1.0 / (f1 - fa))
+    else:
+        m0 = (p1 - p0) * 0.0
+    if i + 2 < len(keys):
+        fb, vb = keys[i + 2]
+        m1 = (V(vb) - p0) * (1.0 / (fb - f0))
+    else:
+        m1 = (p1 - p0) * 0.0
+    h = f1 - f0
+    t = (f - f0) / h
+    t2, t3 = t * t, t * t * t
+    out = p0 * (2 * t3 - 3 * t2 + 1) + m0 * ((t3 - 2 * t2 + t) * h) + p1 * (-2 * t3 + 3 * t2) + m1 * ((t3 - t2) * h)
+    return tuple(out) if vec else out

@@ -1,0 +1,25 @@
+# NECTARA "Rewind to the flower" - 30 s product ad (headless Blender / bpy)
+
+All scenes are built procedurally by the scripts in this folder (no downloaded models or HDRIs).
+Scale: 1 Blender unit = 10 cm. Engine: Cycles + OpenImageDenoise, Filmic view transform.
+
+| File | What it does |
+|---|---|
+| `common.py` | render setup, node helper, materials (honey, glass, wax, paper, wood, travertine), lights, camera + hand-held shake, easing |
+| `assets.py` | jar, label patch, lid, dipper, honey strand/drop profiles, slab, daisy (with line-art -> 3D wipe shader), bee (hair fuzz, wings), honeycomb chunks |
+| `textures.py` | PIL-generated label ("NECTARA / Raw Wildflower Honey - 500 g") and meadow backplate |
+| `s12_drop.py` | scenes 1-2, frames 0-215: drop falls, freezes, rewinds up the dipper and into the jar |
+| `s3_tunnel.py` | scene 3, frames 216-335: geometry-nodes honeycomb tunnel fly-through |
+| `s4_flower.py` | scene 4, frames 336-455: ink daisies turn real, bee lands (time still running backwards) |
+| `s67_jar.py` | scene 6 (528-647) jar landing + honey crown, scene 7 (648-719) end card (`--plate`, `--border`) |
+| `post.py` | edit: frame map, scene 5 freeze + fast-forward montage, transitions, upscale, bloom, vignette, grain, titles, H.264 encode, contact sheet, cue sheet, QC |
+| `render_all.sh` | renders every scene in order; re-running resumes where it stopped |
+
+```
+python3 scripts/textures.py                      # label + meadow textures
+python3 scripts/s4_flower.py -- --frames 336,396,455 --scale 50 --samples 20 --out output/test   # 3 test frames
+bash scripts/render_all.sh                       # full render (CPU budget: 960x540, 12-14 spp + denoise)
+SCALE=100 S_A=128 S_B=128 bash scripts/render_all.sh   # same film at native 1080p / 128 spp on a GPU box
+python3 scripts/post.py --encode --sheet --cues --qc   # -> output/nectara_ad_30s.mp4 and friends
+```
+Every scene script accepts `--save` to write its `.blend` into `blend/`.
