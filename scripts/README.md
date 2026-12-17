@@ -33,3 +33,14 @@ Every scene script accepts `--save` to write its `.blend` into `blend/`.
 | `output/nectara_contact_sheet.jpg` | One frame per scene plus the palette |
 | `output/sound_cue_sheet.md` / `.csv` | Sound-design timing sheet (no music generated) |
 | `output/qc_report.txt` | Frame count, black-frame and luma checks |
+| `output/nectara_ad_30s_sound.mp4` | Master picture + sound design (AAC 320k); 133 MB, not in git |
+| `output/nectara_ad_30s_sound_web.mp4` | Web copy with the sound design (29 MB) |
+| `output/nectara_sound_mix.wav` | The stereo sound mix on its own (48 kHz / 24 bit) |
+| `output/sound_cue_sheet_mixed.md` | Every sound as mixed: time, frame, layer, Mixkit source |
+| `output/sound_sources_mixkit.md` | Mixkit files used and their licence note |
+
+## Sound design
+
+`scripts/sound_design.py --fetch --mix --mux` downloads the Mixkit sound effects into `audio/mixkit/` (git-ignored: the
+Mixkit licence does not allow passing the raw files on), builds the SFX-only mix (no music) and puts it on the video.
+Stems are written to `output/sound_stems/` (git-ignored, rebuilt by `--mix`).

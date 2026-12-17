@@ -388,7 +388,7 @@ CUES = [
     (22.0, 528, "BOUNDARY HIT 5", "Jar lands on the stone (impact 22.5 s)", "Flash hit, then a heavy glass-on-stone thud with a short honey splash; riser cuts off."),
     (23.0, 552, "accent", "Honey crown, comb pieces and daisies fall in", "Slow-motion splash tail, soft patter of comb and petals landing."),
     (27.0, 648, "BOUNDARY HIT 6", "End card: jar right, logo + tagline left", "Warm resolving tone / brand sting bed (leave room for music), air settles."),
-    (29.1, 698, "accent", "One last drop lands in the jar", "Single clean 'plip' - the button of the spot."),
+    (28.75, 690, "accent", "One last drop lands in the jar", "Single clean 'plip' - the button of the spot."),
     (30.0, 720, "END", "Last frame", "Ring out ~0.5 s under the cut."),
 ]
 

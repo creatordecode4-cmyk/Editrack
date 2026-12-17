@@ -20,7 +20,7 @@ Boundary hits sit on the scene changes at 4 s, 9 s, 14 s, 19 s, 22 s and 27 s.
 | 22.0 | 00:00:22:00 | 528 | **BOUNDARY HIT 5** | Jar lands on the stone (impact 22.5 s) | Flash hit, then a heavy glass-on-stone thud with a short honey splash; riser cuts off. |
 | 23.0 | 00:00:23:00 | 552 | accent | Honey crown, comb pieces and daisies fall in | Slow-motion splash tail, soft patter of comb and petals landing. |
 | 27.0 | 00:00:27:00 | 648 | **BOUNDARY HIT 6** | End card: jar right, logo + tagline left | Warm resolving tone / brand sting bed (leave room for music), air settles. |
-| 29.1 | 00:00:29:02 | 698 | accent | One last drop lands in the jar | Single clean 'plip' - the button of the spot. |
+| 28.8 | 00:00:28:18 | 690 | accent | One last drop lands in the jar | Single clean 'plip' - the button of the spot. |
 | 30.0 | 00:00:30:00 | 720 | END | Last frame | Ring out ~0.5 s under the cut. |
 
 Notes for the mix: keep the palette organic (glass, wood, liquid, wings, paper) - no synthetic risers louder than the foley; leave 27-30 s open for a voice-over of the tagline "Taste the whole journey."

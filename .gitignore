@@ -7,3 +7,7 @@ blend/
 output/logs/
 # CRF 16 master is 132 MB, over GitHub's 100 MB file limit; rebuild with scripts/post.py --encode
 output/nectara_ad_30s.mp4
+output/nectara_ad_30s_sound.mp4
+# raw Mixkit downloads may not be redistributed; scripts/sound_design.py --fetch gets them again
+audio/mixkit/
+output/sound_stems/
