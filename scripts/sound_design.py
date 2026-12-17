@@ -5,7 +5,9 @@ sound_design.py  -  SFX-only sound design for the NECTARA 30 s ad (no music), bu
     python3 scripts/sound_design.py --mix       build output/nectara_sound_mix.wav + stems + cue sheet + manifest
     python3 scripts/sound_design.py --mux       put the mix on output/nectara_ad_30s.mp4 (video stream is copied)
 
-Every cue time comes from the animation code (frame numbers / 24) and was checked against the rendered picture.
+Every cue time comes from the animation code (frame numbers / 24) and was checked against the rendered picture:
+the bee's buzz follows its real flight path, and each of the 55 crown droplets has its own drop sound on its landing frame.
+Sounds are kept at (or very near) their natural pitch so they read as the real thing.
 Sources are Mixkit sound effects (Mixkit Sound Effects Free License: free for commercial use, no attribution, but the
 raw files may not be redistributed on their own - which is why audio/mixkit/*.wav is git-ignored and fetched here).
 All processing (trim, pitch, reverse, filter, pan, reverb, limiter) is done in numpy/scipy.
@@ -24,16 +26,16 @@ N = int(SR * DUR)
 # id -> Mixkit title (what each file is)
 MIXKIT = {
     3199: "Cinematic room tone loop", 1166: "Meadow wind light", 2472: "Morning birds",
-    3179: "Water drop splashes in cave", 1317: "Water bubble", 3000: "Liquid bubble",
-    1318: "Water pour light stream", 1310: "Pouring water to mug", 1089: "Slow tape rewind cinematic transition",
-    1088: "Tape rewind cinematic transition", 1465: "Vacuum swoosh transition", 2608: "Air zoom vacuum",
+    3179: "Water drop splashes in cave", 1879: "Bathroom sink water drip", 2399: "Heavy rain drops",
+    1886: "Gel dispenser press squish", 1883: "Soap dispenser press squish", 1310: "Pouring water to mug",
+    1089: "Slow tape rewind cinematic transition", 1088: "Tape rewind cinematic transition",
     1180: "Jump into the water", 1321: "Deep water bubbles", 1209: "Underwater white noise",
-    1486: "Cinematic tunnel reverb woosh", 1926: "Bee buzz", 42: "Big bee hard flying sound",
-    2695: "Fly buzz trapped in a window", 167: "Long sweeping air swoosh", 163: "Slow sweeping swoosh",
-    2352: "Magic glitter or particles", 3194: "Writing pencil", 3005: "Explainer video pops whoosh light pop",
-    3109: "Relaxing bell chime", 790: "Cinematic trailer riser", 549: "Deep cinematic subtle drum impact",
-    2182: "Wood hard hit", 753: "Heavy fall into mud", 1311: "Water splash", 1198: "Sea water splash",
-    751: "Falling on tree leaves", 3141: "Small wood plank pile drop", 2936: "Wine glass clink",
+    1486: "Cinematic tunnel reverb woosh", 1926: "Bee buzz", 329: "Bumblebee short buzz",
+    167: "Long sweeping air swoosh", 163: "Slow sweeping swoosh", 3194: "Writing pencil",
+    1530: "Paper slide", 2380: "Paper quick movement", 2430: "Dry leaves rustling", 2428: "Dry leaves sound",
+    3109: "Relaxing bell chime", 549: "Deep cinematic subtle drum impact", 3148: "Set down jelly jar",
+    2934: "Bowl put in table", 385: "Falling into mud surface", 753: "Heavy fall into mud", 1311: "Water splash",
+    1198: "Sea water splash", 3141: "Small wood plank pile drop",
 }
 URL = "https://assets.mixkit.co/active_storage/sfx/{0}/{0}.wav"
 
@@ -196,64 +198,115 @@ class Mix:
                               src=src if isinstance(src, (list, tuple)) else [src], peak_db=round(pk, 1), align=align))
 
 
+# Bee flight path read from blend/s4_flower.blend (BEE_Root): frame, screen x (0 left .. 1 right), distance to the
+# hero daisy in Blender units. It enters the frame at about frame 411 and touches down at frame 440.
+BEE_PATH = [(396, 1.69, 1.90), (400, 1.50, 1.56), (404, 1.30, 1.21), (408, 1.13, 0.94), (412, 0.97, 0.70),
+            (416, 0.83, 0.51), (420, 0.73, 0.35), (424, 0.63, 0.20), (428, 0.58, 0.13), (432, 0.52, 0.05),
+            (436, 0.50, 0.03), (440, 0.48, 0.0)]
+
+# Every honey droplet of the crown, from the same maths that animates them in s67_jar.py:
+# (landing frame, world x, world y (+ = behind the jar), droplet radius). The jar stands at x = 0.72.
+DROPLETS = [(574.5, -0.10, 0.25, .018), (574.6, 1.47, 0.86, .018), (574.6, 1.54, -0.47, .010), (575.0, -0.19, 0.14, .013),
+            (575.0, 0.26, -1.45, .015), (577.2, -0.06, -0.46, .006), (584.4, -0.21, -0.65, .016), (588.7, 0.24, 1.44, .008),
+            (590.0, 1.96, 0.79, .014), (592.3, 1.38, 1.19, .009), (593.5, 0.33, -1.46, .017), (595.1, 0.63, 1.75, .010),
+            (595.4, -0.43, 1.02, .008), (596.8, -0.29, -1.02, .018), (597.5, 1.24, 1.10, .016), (598.0, 1.76, 0.42, .014),
+            (600.7, -0.65, -1.38, .014), (601.4, 1.93, -1.10, .007), (602.0, -0.63, -1.18, .017), (604.9, 1.32, -1.98, .015),
+            (607.5, 2.37, 0.31, .009), (608.2, -1.29, 0.61, .014), (610.1, 1.62, 0.48, .037), (612.3, 0.97, 0.97, .030),
+            (613.5, -0.06, -0.55, .039), (616.3, -0.55, 1.16, .007), (617.3, 0.36, -2.01, .016), (617.7, 1.39, 0.81, .012),
+            (622.3, 1.97, -0.74, .019), (622.4, 1.82, -1.80, .019), (623.5, 2.00, -0.31, .010), (623.7, 2.62, 1.16, .008),
+            (624.9, 2.88, -0.09, .011), (625.7, -0.90, 0.63, .013), (625.7, 0.54, -2.18, .016), (627.9, 1.37, -0.98, .038),
+            (628.8, 1.12, -1.02, .008), (628.8, 1.89, -0.02, .025), (629.3, 0.86, -0.99, .024), (630.8, 1.23, 1.51, .019),
+            (632.0, -0.24, 2.03, .011), (632.3, 0.96, 1.75, .015), (632.7, -0.68, -0.78, .007), (634.1, -1.09, 1.04, .014),
+            (636.2, 1.22, 1.12, .017), (636.2, -0.15, -1.36, .011), (636.3, -1.13, 0.03, .010), (639.5, -0.47, -1.75, .016),
+            (639.6, 1.58, -0.54, .026), (640.1, -0.20, 0.92, .026), (640.4, 1.47, 1.88, .009), (641.6, 0.30, 1.16, .030),
+            (642.5, -0.72, 1.70, .015), (642.6, 2.62, -1.38, .014), (643.4, 0.54, -1.44, .007)]
+
+
+def takes(i, times, length, pre=0.008, out=0.03):
+    """Cut single events (drips, drops) out of a longer recording, for round-robin use."""
+    y = load(i)
+    return [fade(sec(y, t - pre, t + length), 0.002, out) for t in times]
+
+
+def var_rate(y, rate):
+    """Resample y with a per-sample playback rate (array)."""
+    pos = np.cumsum(rate)
+    pos = pos[pos < len(y) - 1]
+    idx = np.arange(len(y))
+    return np.stack([np.interp(pos, idx, y[:, c]) for c in range(2)], 1)
+
+
+def bee_buzz(seconds, seed=0):
+    """A continuous real buzz: the bumblebee recording looped on its steady part, with the garden bee on top."""
+    rng = np.random.default_rng(seed)
+    a = sec(load(329), 0.16, 1.02)
+    b = norm_rms(sec(load(1926), 1.0, 2.5), 20 * np.log10(np.sqrt((a ** 2).mean())) - 7)
+    out = loop_to(a, seconds + 0.3, 0.06)
+    out[: len(b)] += fade(b, 0.05, 0.2)[: len(out)]
+    t = np.arange(len(out)) / SR                               # slow natural waver of the wing beat
+    wav = 1 + 0.08 * np.sin(2 * np.pi * 5.3 * t + rng.uniform(0, 6)) * np.sin(2 * np.pi * 0.9 * t)
+    return out * wav[:, None]
+
+
 def build():
     M = Mix()
+    rr = np.random.default_rng(7)
+    drips = takes(1879, [1.09, 0.92, 1.46, 1.86, 2.36, 2.71, 3.40, 4.62, 5.17, 6.62, 7.14], 0.24)      # tap drips (into water)
+    pats = takes(2399, [0.15, 0.39, 0.62, 0.81, 1.17, 1.42, 1.58, 1.90, 2.38, 2.83, 3.06, 3.49, 3.70, 4.17, 4.99, 5.78], 0.105)  # drops on a hard surface
 
     # ===== Scene 1 (0-4 s): cream paper, dipper, one slow drop =====================================================
     room = lp(load(3199), 900)
     M.add("ambience", fade(norm_rms(loop_to(room, 3.02), -38), 0.6, 0.05), 0.0,
           "Studio room tone", "Scene 1 - cream paper, dipper", 3199, "start")
-    M.add("foley", pan(norm(lp(pitch(trim(load(3000)), -9), 2200), -22), -0.35), fr(10),
-          "Thick honey 'gloop' as the bead swells", "Bead of honey forms under the dipper", 3000)
-    M.add("foley", pan(norm(lp(pitch(trim(load(1317)), -12), 1800), -25), -0.35), fr(38),
-          "Sticky stretch", "Drop stretches on its thread", 1317)
-    M.add("transitions", norm(fade(sec(load(2608), 0, 0.55), 0.01, 0.01), -15), fr(72),
-          "Air sucked out - time stops", "Drop freezes above the paper; title 'Wait.'", 2608, "end")
+    M.add("foley", pan(norm(lp(trim(load(1886), -30), 4500), -27), -0.35), fr(10),
+          "Soft wet squish of thick honey", "Bead of honey swells under the dipper", 1886)
+    M.add("foley", pan(norm(lp(trim(sec(load(1883), 0.0, 0.42), -30), 3500), -31), -0.35), fr(40),
+          "Sticky stretch", "Drop stretches on its thread", 1883)
+    M.add("transitions", norm(fade(hp(rev(sec(load(167), 0.2, 0.75)), 300), 0.3, 0.003), -19), fr(72),
+          "Air pulled back - time stops, room tone cuts", "Drop freezes above the paper; title 'Wait.'", 167, "end")
     # 3.05 - 3.45 s: held breath (silence valley)
 
     # ===== Scene 2 (4-9 s): rewind ===================================================================================
-    M.add("transitions", norm(fade(hp(rev(sec(load(167), 0.15, 0.65)), 350), 0.2, 0.004), -18), fr(96),
+    M.add("transitions", norm(fade(hp(rev(sec(load(167), 0.15, 0.65)), 350), 0.2, 0.004), -19), fr(96),
           "Reverse air swish into the rewind", "Rewind starts", 167, "end")
-    M.add("hits", norm(fade(lp(trim(load(549)), 260, 4)[: int(1.3 * SR)], 0.002, 0.5), -15), fr(96),
+    M.add("hits", norm(fade(lp(trim(load(549)), 260, 4)[: int(1.3 * SR)], 0.002, 0.5), -16), fr(96),
           "BOUNDARY HIT 1 - soft low thump", "Drop starts climbing back up (4.0 s)", 549)
     tape = gain_curve(hp(sec(load(1089), 0.9, 5.3), 300), [(0, -6), (0.5, 0), (3.0, -2), (4.4, -14)])
-    M.add("transitions", fade(norm(tape, -21), 0.03, 0.5), fr(96) + 0.02,
+    M.add("transitions", fade(norm(tape, -22), 0.03, 0.5), fr(96) + 0.02,
           "Tape-rewind texture under the whole rewind", "Drop climbs the thread, dipper travels back to the jar", 1089, "start")
-    M.add("foley", pan(norm(fade(rev(trim(load(3179))[: int(0.5 * SR)]), 0.2, 0.003), -18), -0.3), fr(134),
-          "Reversed 'plip'", "Drop rejoins the dipper", 3179, "end")
-    pour = fade(lp(rev(pitch(sec(load(1310), 0.3, 3.3), -7)), 2500)[: int(1.9 * SR)], 0.5, 0.3)   # 6.6 - 8.5 s
-    M.add("foley", pan(norm_rms(pour, -39), np.linspace(0.1, 0.4, len(pour))), fr(158),
-          "Thick pour, reversed", "Honey thread runs back into the jar", 1310, "start")
-    M.add("transitions", norm(fade(load(1465), 0.2, 0.01)[: int(1.75 * SR)], -15), fr(216),
-          "Vacuum swell", "Camera pushes through the glass", 1465, "end")
+    M.add("foley", pan(norm(fade(rev(drips[0]), 0.12, 0.002), -19), -0.3), fr(134),
+          "Real drip, played backwards", "Drop rejoins the dipper", 1879, "end")
+    pour = fade(lp(rev(pitch(sec(load(1310), 0.3, 2.6), -3)), 3000)[: int(1.9 * SR)], 0.5, 0.3)        # 6.6 - 8.5 s
+    M.add("foley", pan(norm_rms(pour, -40), np.linspace(0.1, 0.4, len(pour))), fr(158),
+          "Thin thick-liquid trickle, backwards", "Honey thread runs back into the jar", 1310, "start")
+    M.add("transitions", norm(fade(lp(rev(sec(load(163), 0.9, 2.3)), 2500), 0.6, 0.01), -17), fr(216),
+          "Air rush building", "Camera pushes through the glass", 163, "end")
 
     # ===== Scene 3 (9-14 s): into the honey, honeycomb tunnel =======================================================
-    M.add("hits", norm(fade(lp(trim(load(549)), 220, 4)[: int(1.6 * SR)], 0.002, 0.7), -13), fr(216),
+    M.add("hits", norm(fade(lp(trim(load(549)), 220, 4)[: int(1.6 * SR)], 0.002, 0.7), -16), fr(216),
           "BOUNDARY HIT 2 - sub drop", "Through the glass into the honey (9.0 s)", 549)
-    M.add("hits", norm(fade(lp(pitch(trim(load(1180)), -5), 1400), 0.002, 0.4), -15), fr(216) + 0.01,
-          "Muffled plunge", "Camera enters the honey", 1180)
-    M.add("foley", norm(fade(pitch(sec(load(1321), 0, 0.7), -5), 0.002, 0.2), -19), fr(216) + 0.22,
+    M.add("hits", norm(fade(lp(pitch(trim(load(1180)), -2), 1800), 0.002, 0.4), -16), fr(216) + 0.01,
+          "Plunge into liquid, muffled as if heard from inside", "Camera enters the honey", 1180)
+    M.add("foley", norm(fade(sec(load(1321), 0, 0.55), 0.002, 0.2), -20), fr(216) + 0.22,
           "Deep bubbles", "Inside the honey", 1321)
     M.add("ambience", norm_rms(fade(lp(sec(load(1209), 0.3, 1.9), 700), 0.25, 0.9), -34), fr(210),
           "Underwater pressure", "Dark amber honey before the tunnel opens", 1209, "start")
-    M.add("transitions", norm(fade(sec(load(1486), 0.25, 4.6), 0.45, 1.6), -17), fr(222),
+    M.add("transitions", norm(fade(sec(load(1486), 0.25, 4.6), 0.45, 1.6), -18), fr(222),
           "Warm reverberant tunnel air", "Honeycomb tunnel opens, fast fly-through", 1486, "start")
-    hive = lp(pitch(sec(load(2695), 0.3, 4.2), -12), 1700) * 1.0
-    hive = hive[: int(4.75 * SR)]
-    hive2 = lp(pitch(loop_to(sec(load(1926), 0.6, 2.9), 3.6, 0.3), -7), 2600)
-    hive = hive + 0.6 * norm_rms(np.pad(hive2, ((0, max(0, len(hive) - len(hive2))), (0, 0)))[: len(hive)], 20 * np.log10(np.sqrt((hive ** 2).mean())))
-    hive = gain_curve(norm_rms(hive, -32), [(0, -14), (1.2, -4), (3.6, 0), (4.25, 0), (4.6, -30)])
-    M.add("ambience", fade(hive, 0.3, 0.05), fr(222), "Hive hum, rising", "Tunnel of wax cells", [2695, 1926], "start")
-    for k, (f, st, p, db) in enumerate([(244, -3, -0.5, -25), (268, 2, 0.45, -27), (296, -6, 0.2, -26)]):
-        M.add("foley", pan(norm(verb(pitch(trim(load(3179)), st), 1.1, 0.5, 10 + k), db), p), fr(f),
-              "Honey drip, with tunnel echo", "Drips hang from the tunnel ceiling", 3179)
-    M.add("foley", norm(lp(pitch(trim(load(3000)), -12), 900), -21), fr(249),
-          "Low soft 'bloom' under the title", "Title 'Raw. Unfiltered.' (10.4 s)", 3000)
+    hive = np.zeros((int(4.75 * SR), 2))                    # a hive = many real bees, each slightly different
+    for k in range(9):
+        b = pitch(bee_buzz(5.4, seed=20 + k), rr.uniform(-2.5, 3.0))
+        o = int(rr.uniform(0, 0.4) * SR)
+        b = pan(b[o: o + len(hive)], rr.uniform(-0.8, 0.8)) * rr.uniform(0.5, 1.0)
+        hive[: len(b)] += b
+    hive = gain_curve(norm_rms(lp(verb(hive, 1.0, 0.35, 5)[: len(hive)], 3200), -31), [(0, -14), (1.2, -4), (3.6, 0), (4.25, 0), (4.6, -30)])
+    M.add("ambience", fade(hive, 0.3, 0.05), fr(222), "Hive hum: nine layered real bee buzzes, rising", "Tunnel of wax cells", [329, 1926], "start")
+    for k, (f, st, p, db) in enumerate([(244, 0, -0.5, -25), (268, 1, 0.45, -27), (296, -1, 0.2, -26)]):
+        M.add("foley", pan(norm(verb(pitch(trim(load(3179)), st), 1.1, 0.4, 10 + k), db), p), fr(f),
+              "Drip with tunnel echo", "Honey drips hang from the tunnel ceiling", 3179)
     air = hp(load(167), 600)
     M.add("transitions", norm(fade(air[: int(2.6 * SR)], 0.4, 1.2), -15), fr(336) - 0.08,
           "Bright air bloom", "White-out at the tunnel end", 167, "peak")
-    M.add("transitions", norm(fade(sec(load(2352), 0.9, 3.4), 0.3, 1.2), -27), fr(322),
-          "Fine sparkle dust in the white", "White-out", 2352, "start")
 
     # ===== Scene 4 (14-19 s): paper meadow, ink daisies turn real, bee lands =========================================
     birds = hp(sec(load(2472), 48.0, 53.2), 500)
@@ -262,75 +315,92 @@ def build():
     M.add("ambience", norm_rms(fade(sec(load(1166), 3.0, 8.0), 0.8, 0.06), -37), fr(336),
           "Light meadow breeze", "Paper meadow", 1166, "start")
     pencil = load(3194)
-    for k, (f0, f1, p, st) in enumerate([(350, 380, -0.6, 0), (367, 396, -0.1, 2), (386, 424, 0.3, 4)]):
+    paper = [trim(load(1530), -30), trim(load(2380), -30), pitch(trim(load(1530), -30), 1.5)]
+    for k, (f0, f1, p) in enumerate([(350, 380, -0.6), (367, 396, -0.1), (386, 424, 0.3)]):
         scr = fade(sec(pencil, 0.05 + 0.55 * k, 0.05 + 0.55 * k + 0.5), 0.01, 0.12)
-        M.add("foley", pan(norm(scr, -23), p), fr(f0), f"Pencil scratch {k + 1}", f"Ink daisy {k + 1} starts to wipe into 3D", 3194, "start")
-        M.add("foley", pan(norm(pitch(trim(load(3005)), st - 2), -20), p), fr(f0 + 0.55 * (f1 - f0)) + 0.04,
-              f"Soft petal 'pop' {k + 1} (pitch steps up)", f"Daisy {k + 1} becomes real", 3005)
-    bee = rev(load(42))                                   # the bee flies backwards, so the buzz is reversed too
-    bee = bee[int(0.50 * SR): int(1.72 * SR)]
-    bee = fade(pan(norm(bee, -13), np.linspace(0.75, 0.25, len(bee))), 0.25, 0.012)
-    M.add("foley", bee, fr(440), "Reversed wing buzz, right to centre, stops dead", "Bee flies in backwards and lands (18.33 s)", 42, "end")
-    M.add("foley", pan(norm(fade(sec(load(751), 0, 0.14), 0.001, 0.08), -27), 0.25), fr(440) + 0.01,
-          "Tiny touch-down on the petals", "Bee lands, wings fold", 751)
+        M.add("foley", pan(norm(scr, -24), p), fr(f0), f"Pencil on paper {k + 1}", f"Ink daisy {k + 1} starts to wipe into 3D", 3194, "start")
+        M.add("foley", pan(norm(fade(paper[k], 0.01, 0.1), -25), p), fr(f0 + 0.5 * (f1 - f0)),
+              f"Paper lifting {k + 1}", f"Daisy {k + 1} comes off the page and becomes real", [1530, 2380][k % 2], "peak")
+    # the bee: one continuous real buzz whose loudness and left/right position follow its actual flight path
+    f_a, f_land = BEE_PATH[0][0], BEE_PATH[-1][0]
+    bz = bee_buzz((f_land - f_a) / FPS + 0.2, seed=3)
+    tt = f_a + np.arange(len(bz)) / SR * FPS                           # frame number at each sample
+    fx = np.interp(tt, [b[0] for b in BEE_PATH], [b[1] for b in BEE_PATH])
+    fd = np.interp(tt, [b[0] for b in BEE_PATH], [b[2] for b in BEE_PATH])
+    slow = np.clip((tt - 430) / 10.0, 0, 1)                            # wing beat drops a little as it brakes to land
+    bz = var_rate(bz, 1.03 - 0.07 * slow)
+    n = len(bz)
+    vol_db = -22 * np.clip(fd[:n] / 1.9, 0, 1) ** 0.75                 # far = quiet, at the flower = full
+    bz = pan(bz * (10 ** (vol_db / 20))[:, None], np.clip((fx[:n] - 0.5) * 1.15, -0.9, 0.9))
+    stop = int((f_land - f_a) / FPS * SR)
+    bz = fade(bz[:stop], 0.35, 0.07)                                    # wings stop on touch-down
+    M.add("foley", bz * (10 ** (-15 / 20) / np.abs(bz).max()), fr(f_a),
+          "Bee buzz in real time: gets louder and moves right to centre with the bee, stops as the wings fold",
+          "Bee flies in and lands on the daisy (in frame 17.1 s, touch-down 18.33 s)", [329, 1926], "start")
+    M.add("foley", pan(norm(fade(sec(load(2430), 0.0, 0.12), 0.002, 0.08), -31), 0.0), fr(440) + 0.01,
+          "Tiny rustle on the petals", "Bee lands, wings fold", 2430)
 
     # ===== Scene 5 (19-22 s): freeze, then fast-forward ==============================================================
-    M.add("hits", norm(verb(trim(load(3109)), 1.6, 0.35, 4), -15), fr(456),
-          "BOUNDARY HIT 4 - single soft chime, ambience drops out", "Freeze on the flower (19.0 s)", 3109)
-    # 19.3 - 20.0 s: near silence (chime tail only)
+    M.add("hits", norm(fade(lp(trim(load(549)), 200, 4)[: int(0.9 * SR)], 0.002, 0.5), -18), fr(456),
+          "BOUNDARY HIT 4 - soft thump, birdsong cuts to silence", "Freeze on the flower (19.0 s)", 549)
+    # 19.4 - 20.0 s: silence valley
     ff = speed_ramp(sec(load(1088), 0.45, 4.3), 1.0, 2.6)
     ff = gain_curve(hp(ff, 400)[: int(2.0 * SR)], [(0, -16), (0.6, -8), (1.9, 0), (2.0, 0)])
     M.add("transitions", fade(norm(ff, -17), 0.05, 0.004), fr(528),
           "Tape fast-forward, accelerating, cut dead on the flash", "Fast-forward blur: flower, bee, comb, jar", 1088, "end")
-    M.add("transitions", norm(fade(load(790), 0.3, 0.004), -16), fr(528),
-          "Riser", "Fast-forward builds; title 'Now taste it.' (20.9 s)", 790, "end")
-    bz = pitch(sec(load(42), 0.3, 1.6), 6)
-    M.add("foley", pan(norm(fade(bz, 0.05, 0.1), -20), np.linspace(-0.8, 0.8, len(bz))), fr(494),
-          "Bee Doppler pass, left to right", "Bee streaks through the fast-forward", 42, "start")
+    M.add("transitions", norm(fade(hp(rev(sec(load(167), 0.1, 1.5)), 500), 0.9, 0.004), -18), fr(528),
+          "Air rush building", "Fast-forward builds; title 'Now taste it.' (20.9 s)", 167, "end")
+    bq = pitch(bee_buzz(0.9, seed=5), 5)[: int(0.75 * SR)]
+    M.add("foley", pan(norm(fade(bq, 0.12, 0.2), -21), np.linspace(-0.8, 0.8, len(bq))), fr(494),
+          "Bee passing at fast-forward speed, left to right", "Bee streaks through the fast-forward", [329, 1926], "start")
 
     # ===== Scene 6 (22-27 s): jar lands, honey crown, comb + daisies fall =============================================
-    M.add("hits", norm(fade(lp(trim(load(549)), 300, 4)[: int(0.5 * SR)], 0.002, 0.3), -15), fr(528),
+    M.add("hits", norm(fade(lp(trim(load(549)), 300, 4)[: int(0.5 * SR)], 0.002, 0.3), -17), fr(528),
           "BOUNDARY HIT 5a - flash thump", "Flash cut to the stone slab (22.0 s)", 549)
-    M.add("transitions", norm(fade(hp(sec(load(167), 0.75, 2.2), 900), 0.004, 0.9), -22), fr(528),
-          "Air release after the riser", "Jar drops in from above", 167, "start")
+    M.add("transitions", norm(fade(hp(sec(load(167), 0.75, 2.2), 900), 0.004, 0.9), -23), fr(528),
+          "Air release", "Jar drops in from above", 167, "start")
     M.add("ambience", norm_rms(fade(loop_to(room, 7.9), 0.5, 0.5), -38), fr(531),
           "Studio room tone", "Scenes 6-7", 3199, "start")
     I = fr(540)
-    M.add("hits", pan(norm(lp(pitch(trim(load(2182)), -7), 2400), -7), 0.12), I,
-          "BOUNDARY HIT 5b - heavy glass-on-stone thud", "Jar lands on the stone (22.5 s)", 2182)
-    M.add("hits", norm(fade(lp(trim(load(549)), 170, 4)[: int(1.1 * SR)], 0.002, 0.6), -9), I,
-          "Sub under the landing", "Jar lands", 549)
-    M.add("hits", pan(norm(verb(pitch(trim(load(2936)), -8), 0.7, 0.2, 7), -19), 0.12), I + 0.012,
-          "Glass body ring", "Jar lands", 2936)
-    M.add("foley", pan(norm(lp(pitch(trim(load(753)), -5), 5000), -13), 0.12), I + 0.015,
-          "Thick wet slap", "Honey bursts out from under the jar", 753)
-    M.add("foley", pan(norm(fade(lp(pitch(trim(load(1311)), -8), 4200), 0.004, 0.5), -14), 0.12), I + 0.03,
-          "Honey splash (pitched down = thicker)", "Crown rises", 1311)
-    tail = lp(pitch(trim(load(1198)), -12), 3000)
-    M.add("foley", norm(fade(tail, 0.3, 1.5), -24), I + 0.35,
-          "Slow-motion splash tail", "Crown hangs and settles", 1198, "start")
-    for k, (f, st, p, db) in enumerate([(556, 3, -0.5, -27), (566, -2, 0.6, -28), (577, 5, 0.3, -28), (590, 0, -0.3, -29)]):
-        M.add("foley", pan(norm(pitch(trim(load(3179)), st), db), p), fr(f),
-              "Honey droplet lands", "Droplets from the crown fall back", 3179)
+    M.add("hits", pan(norm(trim(load(3148)), -10), 0.12), I,
+          "BOUNDARY HIT 5b - a real glass jar set down hard", "Jar lands on the stone (22.5 s)", 3148)
+    M.add("hits", pan(norm(lp(trim(load(2934)), 700), -14), 0.12), I,
+          "Weight of the landing (heavy bowl on a table, low end only)", "Jar lands", 2934)
+    M.add("hits", norm(fade(lp(trim(load(549)), 150, 4)[: int(0.9 * SR)], 0.002, 0.5), -17), I,
+          "Low thump under the landing", "Jar lands", 549)
+    M.add("foley", pan(norm(lp(trim(load(385)), 6000), -15), 0.12), I + 0.015,
+          "Thick wet splat", "Honey bursts out from under the jar", 385)
+    M.add("foley", pan(norm(lp(trim(load(753)), 6000), -17), 0.12), I + 0.03,
+          "Second thick splat", "Crown rises", 753)
+    M.add("foley", pan(norm(fade(lp(pitch(trim(load(1311)), -3), 5000), 0.004, 0.5), -18), 0.12), I + 0.03,
+          "Splash", "Crown rises", 1311)
+    tail = lp(pitch(trim(load(1198)), -4), 3500)
+    M.add("foley", norm(fade(tail, 0.3, 1.2), -27), I + 0.3,
+          "Splash settling", "Crown hangs and settles", 1198, "start")
+    # every droplet of the crown gets its own real drop at the frame it lands
+    for k, (f, x, y, size) in enumerate(DROPLETS):
+        s = np.clip((size - 0.006) / 0.033, 0, 1)
+        db = -37 + 15 * s ** 0.7 - (3 if y > 0.9 else 0) - (3 if abs(x - 0.72) > 1.7 else 0)
+        d = pitch(pats[(k * 5 + 3) % len(pats)], -3.5 * s + rr.uniform(-0.6, 0.6))
+        M.add("foley", pan(norm(lp(d, 5200 - 1500 * s), db), np.clip((x - 0.72) / 2.0, -0.85, 0.85)), fr(f),
+              "Honey droplet lands (real drop on a hard surface)", "Crown droplet hits the stone", 2399)
     wood = trim(load(3141))
-    for k, (f, st, p, db) in enumerate([(598, -4, -0.55, -19), (612, -1, 0.6, -21), (626, -6, -0.7, -22)]):
-        M.add("foley", pan(norm(fade(lp(pitch(wood, st), 3200)[: int(0.3 * SR)], 0.001, 0.15), db), p), fr(f),
-              f"Soft waxy knock {k + 1}", f"Honeycomb piece {k + 1} lands on the stone", 3141)
-    leaf = load(751)
-    for k, (f, p, db, a) in enumerate([(596, -0.6, -27, 0.0), (604, -0.2, -28, 0.3), (618, 0.5, -28, 0.45), (634, -0.35, -29, 0.6)]):
-        M.add("foley", pan(norm(fade(lp(sec(leaf, a, a + 0.16), 6000), 0.002, 0.1), db), p), fr(f),
-              f"Petal patter {k + 1}", f"Daisy head {k + 1} lands", 751)
+    for k, (f, st, p, db) in enumerate([(598, -2, -0.55, -20), (612, 0, 0.6, -22), (626, -3, -0.7, -23)]):
+        M.add("foley", pan(norm(fade(lp(pitch(wood, st), 3500)[: int(0.3 * SR)], 0.001, 0.15), db), p), fr(f),
+              f"Soft knock {k + 1}", f"Honeycomb piece {k + 1} lands on the stone", 3141)
+    leaves = [load(2430), load(2428)]
+    for k, (f, p, db, a) in enumerate([(596, -0.6, -29, 0.0), (604, -0.2, -30, 0.1), (618, 0.5, -30, 0.05), (634, -0.35, -31, 0.15)]):
+        M.add("foley", pan(norm(fade(sec(leaves[k % 2], a, a + 0.15), 0.003, 0.1), db), p), fr(f),
+              f"Light petal rustle {k + 1}", f"Daisy head {k + 1} lands", [2430, 2428][k % 2])
 
     # ===== Scene 7 (27-30 s): end card ================================================================================
     sw = lp(load(163), 3000)
-    M.add("transitions", norm(fade(sw[int(0.9 * SR): int(4.6 * SR)], 0.8, 1.6), -19), fr(648),
-          "BOUNDARY HIT 6 - warm low sweep", "Dissolve to the end card (27.0 s)", 163, "peak")
-    M.add("hits", pan(norm(verb(pitch(trim(load(3109)), -5), 2.0, 0.4, 9), -20), -0.35), fr(657),
-          "Soft warm chime on the logo (room left for music / voice-over)", "Logo + tagline appear on the left", 3109)
-    M.add("foley", pan(norm(verb(trim(load(3179)), 0.8, 0.25, 3), -14), 0.45), fr(690),
-          "Single clean 'plip' - the button of the spot", "Last drop lands in the jar (28.75 s)", 3179)
-    M.add("foley", pan(norm(lp(pitch(trim(load(3000)), -4), 1600), -20), 0.45), fr(690) + 0.01,
-          "Thick body under the plip", "Last drop lands in the jar", 3000)
+    M.add("transitions", norm(fade(sw[int(0.9 * SR): int(4.6 * SR)], 0.8, 1.6), -21), fr(648),
+          "BOUNDARY HIT 6 - warm low air sweep", "Dissolve to the end card (27.0 s)", 163, "peak")
+    M.add("hits", pan(norm(verb(pitch(trim(load(3109)), -5), 2.0, 0.4, 9), -24), -0.35), fr(657),
+          "Very soft chime on the logo (room left for music / voice-over)", "Logo + tagline appear on the left", 3109)
+    M.add("foley", pan(norm(verb(drips[10], 0.45, 0.12, 3), -17), 0.45), fr(690),
+          "One real drip - the button of the spot", "Last drop lands in the jar (28.75 s)", 1879)
     return M
 
 
@@ -400,11 +470,20 @@ def write_all():
         f.write("30.0 s, 24 fps. Times are where the sound's attack (or peak, for swells) sits. All sources are Mixkit sound effects.\n")
         f.write("Boundary hits: 4, 9, 14, 19, 22 (+ jar impact 22.5) and 27 s.\n\n")
         f.write("| Time (s) | Frame | Layer | Sound | Picture | Mixkit source | Peak (dBFS, pre-master) |\n|---|---|---|---|---|---|---|\n")
+        dr = [c for c in cues if c["what"].startswith("Honey droplet lands")]
+        done = False
         for c in cues:
             src = "; ".join(f"{MIXKIT[i]} (#{i})" for i in c["src"])
+            if c in dr:                      # 55 droplets: one summary row instead of 55
+                if not done:
+                    f.write(f"| {dr[0]['t']:.2f}-{dr[-1]['t']:.2f} | {dr[0]['frame']}-{dr[-1]['frame']} | foley | {len(dr)} honey droplets, each a real drop "
+                            f"on its own landing frame, panned to where it lands, bigger drop = louder and lower | Crown droplets fall back onto the stone | {src} | "
+                            f"{min(d['peak_db'] for d in dr)} to {max(d['peak_db'] for d in dr)} |\n")
+                    done = True
+                continue
             b = "**" if "BOUNDARY" in c["what"] else ""
             f.write(f"| {c['t']:.2f} | {c['frame']} | {c['stem']} | {b}{c['what']}{b} | {c['picture']} | {src} | {c['peak_db']} |\n")
-        f.write("\nSilence valleys: 3.05-3.45 s (drop frozen, 'Wait.') and 19.3-20.0 s (freeze on the flower, chime tail only).\n")
+        f.write("\nSilence valleys: 3.05-3.45 s (drop frozen, 'Wait.') and 19.3-20.0 s (freeze on the flower).\n")
         f.write(f"\nMaster: {stats['lufs']} LUFS integrated, true peak {stats['true_peak_db']} dBTP, limiter max {stats['max_limiting_db']} dB at {stats['limiter_hardest_at_s']} s.\n")
     with open(os.path.join(OUT, "sound_sources_mixkit.md"), "w") as f:
         f.write("# Mixkit sound effects used in the NECTARA mix\n\n")
