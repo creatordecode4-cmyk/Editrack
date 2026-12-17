@@ -1,0 +1,20 @@
+{
+  "name": "grokbot-promo",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render GrokBotPromo out/grokbot_promo_60s.mp4 --codec=h264 --crf=17 --concurrency=1 --muted"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@remotion/cli": "^4.0.550",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "typescript": "^7.0.2"
+  }
+}
