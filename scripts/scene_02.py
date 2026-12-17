@@ -15,6 +15,14 @@ stone.location = (-HERO_CRACK[0], -HERO_CRACK[1], 0)
 mat, h = mat_stone(bright=True)
 assign(stone, mat)
 key_socket(h["crack_str"], lambda f: 7.0 + 1.2 * math.sin(f / 22.0), 1, F, step=3)
+# mirrored copy of the slab beyond its far edge: the texture meets itself exactly at the seam,
+# so the camera never sees where the stone ends (that edge showed at the top of the frame)
+far = add_plane("StoneFar", STONE_SIZE, cuts=1)
+far.location = (stone.location.x, stone.location.y + STONE_SIZE, 0)
+far.scale = (1, -1, 1)
+far_m, fh = mat_stone(bright=True)
+fh["crack_str"].default_value = 7.0
+assign(far, far_m)
 sage_backdrop(loc=(0, 2.4, 0.6), size=1.8, strength=1.1)
 
 gel_m, gh = mat_gel(emit=0.5, vol_density=30.0, vol_glow=30.0)
