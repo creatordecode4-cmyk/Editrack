@@ -4,3 +4,7 @@ renders/animatic/burned/
 renders/animatic/frames/
 anim/audio/mixkit/
 renders/final/pipeline_test/
+renders/final/frames_16x9/
+renders/final/matte_16x9/
+renders/final/logs/
+renders/final/render.log
