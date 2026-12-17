@@ -418,6 +418,7 @@ if __name__ == "__main__":
     extra = argparse.ArgumentParser()
     extra.add_argument("--plate", action="store_true")
     extra.add_argument("--border", action="store_true")
+    extra.add_argument("--box", default="")      # scene 6: x0,x1,y0,y1 (0..1, y from the bottom) -> native-1080p inset, files h_####.png
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ex, rest = extra.parse_known_args(argv)
     sys.argv = sys.argv[:1] + ["--"] + rest
@@ -459,9 +460,14 @@ if __name__ == "__main__":
         set_variant(S, False)
         s6_animate(S)
         update = lambda f: s6_update(S, f)
+        if ex.box:
+            r = sc.render
+            r.resolution_percentage = 100
+            r.use_border, r.use_crop_to_border = True, False
+            r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = [float(v) for v in ex.box.split(",")]
     if a.save:
         os.makedirs(os.path.join(ROOT, "blend"), exist_ok=True)
         sc.frame_set(frames[0])
         update(frames[0])
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "blend", "s7_endcard.blend" if end_card else "s6_jar_landing.blend"))
-    render_frames(sc, frames, out, update, prefix="b" if (end_card and ex.border) else "f")
+    render_frames(sc, frames, out, update, prefix="b" if (end_card and ex.border) else ("h" if ex.box else "f"))

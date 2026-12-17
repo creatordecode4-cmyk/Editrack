@@ -11,25 +11,30 @@ Scale: 1 Blender unit = 10 cm. Engine: Cycles + OpenImageDenoise, Filmic view tr
 | `s12_drop.py` | scenes 1-2, frames 0-215: drop falls, freezes, rewinds up the dipper and into the jar |
 | `s3_tunnel.py` | scene 3, frames 216-335: geometry-nodes honeycomb tunnel fly-through |
 | `s4_flower.py` | scene 4, frames 336-455: ink daisies turn real, bee lands (time still running backwards) |
-| `s67_jar.py` | scene 6 (528-647) jar landing + honey crown, scene 7 (648-719) end card (`--plate`, `--border`) |
-| `post.py` | edit: frame map, scene 5 freeze + fast-forward montage, transitions, upscale, bloom, vignette, grain, titles, H.264 encode, contact sheet, cue sheet, QC |
+| `s67_jar.py` | scene 6 (528-647) jar landing + honey crown, scene 7 (648-719) end card (`--plate`, `--border`); `--box` renders a native-1080p inset of the jar for scene 6 |
+| `post.py` | edit: frame map, scene 5 freeze + fast-forward montage, transitions, upscale + detail sharpening, native-resolution jar inset, bloom, vignette, grain, titles, H.264 encode, contact sheet, cue sheet, QC |
 | `render_all.sh` | renders every scene in order; re-running resumes where it stopped |
 
 ```
 python3 scripts/textures.py                      # label + meadow textures
 python3 scripts/s4_flower.py -- --frames 336,396,455 --scale 50 --samples 20 --out output/test   # 3 test frames
 bash scripts/render_all.sh                       # full render (CPU budget: 960x540, 12-14 spp + denoise)
+python3 scripts/s67_jar.py -- --frames 540-647 --samples 12 --out output/frames/s6 --box 0.39,0.70,0.28,0.78   # jar + label again at native 1080p
 SCALE=100 S_A=128 S_B=128 bash scripts/render_all.sh   # same film at native 1080p / 128 spp on a GPU box
 python3 scripts/post.py --encode --sheet --cues --qc   # -> output/nectara_ad_30s.mp4 and friends
 ```
 Every scene script accepts `--save` to write its `.blend` into `blend/`.
+
+Picture resolution: scenes 1-6 are rendered at 960x540 and upscaled to 1080p with detail sharpening; in the product shot
+(22.5-27 s) the jar, lid and label are rendered a second time at native 1080p and laid over the upscaled frame, and the
+end card is native 1080p.
 
 ## Deliverables
 
 | File | What |
 |---|---|
 | `output/nectara_ad_30s.mp4` | Master, H.264 CRF 16, 1920x1080, 24 fps, 720 frames (132 MB, not in git: over the 100 MB file limit) |
-| `output/nectara_ad_30s_web.mp4` | Same picture re-encoded at CRF 21 (28 MB) for sharing and review |
+| `output/nectara_ad_30s_web.mp4` | Same picture re-encoded at CRF 19 for sharing and review |
 | `output/nectara_contact_sheet.jpg` | One frame per scene plus the palette |
 | `output/sound_cue_sheet.md` / `.csv` | Sound-design timing sheet (no music generated) |
 | `output/qc_report.txt` | Frame count, black-frame and luma checks |

@@ -80,8 +80,11 @@ def up(img):
     if img.shape[1] == W:
         return img.copy()
     big = cv2.resize(img, (W, H), interpolation=cv2.INTER_LANCZOS4)
-    soft = cv2.GaussianBlur(big, (0, 0), 1.4)
-    return np.clip(big + 0.45 * (big - soft), 0, 1)
+    d1 = big - cv2.GaussianBlur(big, (0, 0), 1.6)          # edges the 2x upscale softened
+    d2 = big - cv2.GaussianBlur(big, (0, 0), 0.8)          # finest detail
+    d = 0.55 * d1 + 0.45 * d2
+    d = d * (1 - np.clip(np.abs(d) / 0.16, 0, 1) * 0.5)    # ease off on edges that are already hard: no halos
+    return np.clip(big + d, 0, 1)
 
 
 def zoom(img, z, c=(0.5, 0.5), dx=0.0, dy=0.0, interp=cv2.INTER_LINEAR):
@@ -122,6 +125,31 @@ def fast_forward(n):
     if n >= S6_START - 3:                          # last three frames burn towards the flash cut
         out = lerp(out, WHITE, (0.22, 0.5, 0.8)[n - (S6_START - 3)])
     return out
+
+
+# ---- scene 6: the jar (lid, glass, label) is rendered again at native 1080p and laid over the upscaled frame ----
+S6_BOX = (0.39, 0.70, 0.28, 0.78)           # x0, x1, y0, y1 (y from the bottom) - same box as s67_jar.py --box
+S6_HQ_FIRST = 540                           # from the landing on; before it the jar is a motion-blurred streak
+
+
+@functools.lru_cache(maxsize=1)
+def _s6_mask():
+    x0, x1, y0, y1 = S6_BOX
+    m = np.zeros((H, W), np.float32)
+    px0, px1 = int(round(x0 * W)), int(round(x1 * W))
+    py0, py1 = int(round((1 - y1) * H)), int(round((1 - y0) * H))
+    pad = 30
+    m[py0 + pad:py1 - pad, px0 + pad:px1 - pad] = 1.0
+    return cv2.GaussianBlur(m, (0, 0), 11)[:, :, None]
+
+
+def s6_frame(n):
+    img = up(src("s6", n))
+    hp = os.path.join(FR, "s6", "h_%04d.png" % n)
+    if n >= S6_HQ_FIRST and os.path.exists(hp):
+        m = _s6_mask()
+        img = img * (1 - m) + _read(hp)[:, :, :3] * m
+    return img
 
 
 # ---- scene 7: clean 1080p plate + per-frame drip region, with a slow push and hand-held drift ----
@@ -179,9 +207,9 @@ def picture(n):
         return fast_forward(n)
     k = (n - (S7_START - 4)) / 7.0                              # 6-frame dissolve around the last cut
     if 0 < k < 1:
-        return lerp(up(src("s6", min(n, S7_START - 1))), s7_frame(n), smooth(k))
+        return lerp(s6_frame(min(n, S7_START - 1)), s7_frame(n), smooth(k))
     if n < S7_START:                                            # scene 6: the jar lands
-        img = up(src("s6", n))
+        img = s6_frame(n)
         fl = {0: 0.42, 1: 0.2, 2: 0.07}.get(n - S6_START, 0)    # flash decay after the cut
         return lerp(img, WHITE, fl) if fl else img
     return s7_frame(n)

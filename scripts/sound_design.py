@@ -416,13 +416,13 @@ def build():
     M.add("ambience", norm_rms(fade(loop_to(room, 7.9), 0.5, 0.5), -38), fr(531),
           "Studio room tone", "Scenes 6-7", 3199, "start")
     I = fr(540)
-    M.add("hits", pan(norm(trim(load(3148)), -10), 0.12), I,
+    M.add("hits", pan(norm(trim(load(3148)), -12), 0.12), I,
           "BOUNDARY HIT 5b - a real glass jar set down hard", "Jar lands on the stone (22.5 s)", 3148)
-    M.add("hits", pan(norm(lp(trim(load(2934)), 700), -14), 0.12), I,
+    M.add("hits", pan(norm(lp(trim(load(2934)), 700), -15.5), 0.12), I,
           "Weight of the landing (heavy bowl on a table, low end only)", "Jar lands", 2934)
-    M.add("hits", norm(fade(lp(trim(load(549)), 150, 4)[: int(0.9 * SR)], 0.002, 0.5), -17), I,
+    M.add("hits", norm(fade(lp(trim(load(549)), 150, 4)[: int(0.9 * SR)], 0.002, 0.5), -18.5), I,
           "Low thump under the landing", "Jar lands", 549)
-    M.add("foley", pan(norm(lp(trim(load(385)), 6000), -15), 0.12), I + 0.015,
+    M.add("foley", pan(norm(lp(trim(load(385)), 6000), -16.5), 0.12), I + 0.015,
           "Thick wet splat", "Honey bursts out from under the jar", 385)
     M.add("foley", pan(norm(lp(trim(load(753)), 6000), -17), 0.12), I + 0.03,
           "Second thick splat", "Crown rises", 753)
@@ -524,6 +524,7 @@ def voice_line(vid, trim_db=0.0):
     y = np.stack([y, y], 1)
     y = hp(trim(y, -40, 0.01), 80, 4)
     y = y + 0.26 * lp(y, 220, 1)                                          # about +2 dB of chest warmth
+    y = y + 0.30 * hp(y, 5000, 1)                                         # about +2 dB of clarity (the 24 kHz voice is a little dull)
     y = fade(y, 0.004, 0.03)
     return verb(np.concatenate([y, np.zeros((int(0.45 * SR), 2))]), 0.45, 0.06, seed=9, tone=5500) * 10 ** (trim_db / 20), len(y) / SR
 
@@ -542,6 +543,8 @@ def place_voice(M):
     act = env(allv, 0.02) > 10 ** (-35 / 20) * np.abs(allv).max()
     g = 10 ** (VO_RMS_DB / 20) / np.sqrt((allv[act] ** 2).mean())
     for (vid, t, text, picture, speed, trim_db), (y, dur) in zip(VO_LINES, takes):
+        y = y / np.abs(allv).max()                                        # catch only the loudest 3.5 dB of her peaks, the rest untouched
+        y = limiter(y, -3.5)[0] * np.abs(allv).max()
         M.add("voice", y * g * 10 ** (trim_db / 20), t, f"VOICE: \"{text}\"", picture, [], "start")
         M.vo.append(dict(id=vid, start=round(t, 2), end=round(t + dur, 2), text=text))
     v = np.abs(M.stems["voice"]).max(1)
@@ -574,7 +577,7 @@ def limiter(y, ceil_db=-3.0):
     return y * rel[:, None], 20 * np.log10(rel)
 
 
-def master(M, target_lufs=-17.0, max_limit_db=4.5):
+def master(M, target_lufs=-16.0, max_limit_db=5.0):
     import pyloudnorm as pyln
     mix = sum(M.stems.values())
     mix = hp(mix, 28)
