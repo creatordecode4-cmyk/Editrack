@@ -1,0 +1,6 @@
+__pycache__/
+output/test/
+output/frames/
+output/final/
+blend/
+*.blend1
