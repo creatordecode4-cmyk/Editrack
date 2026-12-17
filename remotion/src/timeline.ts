@@ -27,7 +27,7 @@ export const TRANSITIONS: {at: number; len: number; kind: TransitionKind}[] = [
 // On-screen lines: max 4 words, no claims. x = horizontal centre (0..1) in the free half.
 export const LINES = [
   {text: 'Born from aloe.', from: 400, to: 560, x: 0.3, y: 0.66},
-  {text: 'Glow from within.', from: 660, to: 800, x: 0.5, y: 0.74},
+  {text: 'Glow from within.', from: 660, to: 800, x: 0.24, y: 0.62},
   {text: 'A cool ritual.', from: 880, to: 1040, x: 0.7, y: 0.66},
   {text: 'Your daily calm.', from: 1410, to: 1560, x: 0.7, y: 0.66},
 ];

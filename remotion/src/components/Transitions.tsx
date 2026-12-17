@@ -79,9 +79,10 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       // camera arcs down from the frosted leaf onto the jar on the black floor
       const t = s(u);
       return (
-        <AbsoluteFill style={{background: C.sage, perspective: 1400, perspectiveOrigin: '50% 60%'}}>
-          {layer(A, {transform: `translateY(${-50 * t}%) rotateX(${28 * t}deg)`, opacity: 1 - s((u - 0.35) / 0.35)})}
-          {layer(B, {transform: `translateY(${50 * (1 - t)}%) rotateX(${-28 * (1 - t)}deg)`, opacity: s((u - 0.3) / 0.35)})}
+        <AbsoluteFill style={{background: '#8B967F', perspective: 1400, perspectiveOrigin: '50% 60%'}}>
+          {/* layers stay oversized (scale grows faster than the slide) so no rotated frame edge ever enters the shot */}
+          {layer(A, {transform: `translateY(${-25 * t}%) rotateX(${22 * t}deg) scale(${1 + 0.8 * t})`, opacity: 1 - s((u - 0.35) / 0.35)})}
+          {layer(B, {transform: `translateY(${25 * (1 - t)}%) rotateX(${-22 * (1 - t)}deg) scale(${1 + 0.8 * (1 - t)})`, opacity: s((u - 0.3) / 0.35)})}
         </AbsoluteFill>
       );
     }
