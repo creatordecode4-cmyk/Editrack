@@ -160,7 +160,7 @@ class MG:
         if self.v:                                   # vertical: one word per line, all words stacked
             rows = [[w] for w in blk["words"]]
         else:
-            rows = [blk["words"]] if blk["id"] == "claim1" else [blk["words"][:2], blk["words"][2:]]
+            rows = [blk["words"]] if blk["id"] == "claim1" else [[w] for w in blk["words"]]   # claim2 stacked: clears the can
         yy = y
         for row in rows:
             xx = x

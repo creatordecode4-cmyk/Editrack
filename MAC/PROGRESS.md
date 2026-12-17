@@ -245,10 +245,22 @@ Boards: renders/phase4c/boards/.
 Known minor items (not blocking): faint pale streak left of the can at f1045; can glides 9-15 cm in front of the barrel at f1040-1046 (not visible from this camera); spray at f1056-1080 partly flake-like; s05 f361 one-frame boom flash (client decision).
 Lesson: sampled boards missed a pop; Phase 6 QC will do an every-frame diff sweep of all 1800 frames.
 
-## Phase 5 — Motion graphics (MG v2)  🟡 design board waiting for client OK
+## Phase 5 — Motion graphics (MG v2)  🟡 animated preview waiting for client OK
 - `anim/mg_v2.py`: text lanes per aspect (16:9 / 9:16), every word on the 128 BPM grid, all copy inside 80 % title safe; 9:16 also clears social-app UI zones.
 - Kinetic vocabulary: mask rise per word (expo-out 9 f), peach rule draw, BREAK slam, barrier line that splits when THROUGH punches up through it, tracking settle on MAC ENERGY, mask-drop / fast-fade exits.
 - Timing: 01 TASTE "Ice-cold" b34 f839, "citrus" b35; 02 FINISH "Electric" b40 f924, "orange" b41, "finish" b42; BREAK b48 f1036, THROUGH b49 f1050 = the can's launch; tagline "Break / the / Barrier." b88-90 f1598; MAC ENERGY b96 f1711 (final hit), "Coming soon" b98 f1739, hold to the end.
 - Tones measured per lane: espresso text on the light shot 8 lanes, cream on shots 9/12/13; tagline sits on a soft bottom scrim.
 - Board: `renders/phase5/BOARD_mg_design_v1.png` (`scripts/make_mg_board.py`). 9:16 frames are a centre-crop mock; final 9:16 gets its own cameras.
 - Open: THROUGH nearly touches the can top at f1056 in 16:9 (option: render a can matte so the can flies in front of the word).
+
+### Phase 5 step 2: board approved, option B chosen, animated 60 s preview
+- Client approved the board and chose **option B**: the can flies in front of THROUGH.
+- `run_shot.py --matte`: can-only pass (CAN_Root + children render, every other object is a holdout, transparent film). The assembler lays the can back over blocks flagged `can_front` (the BREAK/THROUGH block, f1032-1120). The matte is cut by anything in front of the can.
+- `assemble_final.py` now draws `mg_v2` (old MGLayer removed). `--matte DIR` (default `renders/final/matte_<aspect>`). 9:16 crops the matte with the picture.
+- Change after review: claim 2 is stacked in three lines (Electric / orange / finish), so "orange" no longer touches the can at f932-948.
+- Preview picture: every frame of all 13 shots at 480x270, 4 spp (current look), about 75 min of render; upscaled, graded, lens, MG at 1080p, then 720p for review.
+  - `renders/phase5/MAC_MG_preview_v1_16x9_720p.mp4`
+  - `renders/phase5/MAC_MG_preview_v1_9x16_mock_720p.mp4` (centre-crop mock; final 9:16 gets its own cameras)
+- Audio: -14.2 LUFS, -1.7 dBTP with the 320 kbps AAC used for delivery. Note: re-encoding the audio at 192 kbps pushed true peak to +0.2 dBTP, so always keep the 320 kbps track.
+- Known: at f1050-1057 the T of THROUGH is fully behind the can (about 0.25 s), then it shows; from f1059 the can's top overlaps only the T's edge.
+- Phase 6 needs the matte at final resolution with more samples (4 spp edge is slightly noisy at 480x270).

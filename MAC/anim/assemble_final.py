@@ -271,7 +271,7 @@ def main():
     fr = a.frames or os.path.join(ROOT, "renders", "final", f"frames_{a.aspect}")
     if not (os.path.isdir(fr) and os.listdir(fr)):
         fr = os.path.join(ROOT, "renders", "animatic", "frames")
-    reframe = vertical and "animatic" in fr                 # 16:9 source -> crop a 9:16 window per shot
+    # 9:16 output from landscape frames (no 9:16 renders yet): crop a 9:16 window per shot (decided per frame below)
     out = a.out or os.path.join(ROOT, "renders", "final",
                                 f"MAC_60s_{a.aspect}{'_PREVIEW' if a.preview else ''}.mp4")
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -308,7 +308,7 @@ def main():
             missing += 1
             src = Image.new("RGB", (W, H), (110, 96, 88))
         crop = None
-        if reframe:
+        if vertical and src.size[0] > src.size[1]:          # landscape source -> 9:16 window per shot
             sw, sh = src.size
             cw = sh * 9 / 16
             cx = shot_of(f)[4] * sw
