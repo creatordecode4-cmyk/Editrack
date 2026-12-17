@@ -1,0 +1,5 @@
+renders/
+out/*.mp4
+remotion/node_modules/
+remotion/public/renders
+__pycache__/

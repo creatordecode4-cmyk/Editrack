@@ -1,0 +1,22 @@
+{
+  "name": "aloe-ad-remotion",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts AloeAd ../out/ad_60s.mp4 --concurrency=1 --codec=h264 --crf=17 --browser-executable=/opt/pw-browsers/chromium"
+  },
+  "dependencies": {
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
+    "@remotion/bundler": "^4.0.550",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/motion-blur": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "@types/react": "^19.3.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "typescript": "^7.0.2"
+  }
+}
