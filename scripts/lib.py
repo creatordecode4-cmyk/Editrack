@@ -31,9 +31,9 @@ HEX = {
     "void": "#050806",    # pure black voids
     "ice": "#BFE9F5",     # scene 5 only, temporary
     # bright look (client reference, Dec 2026): sage tints of the deep green carry the 60 %
-    "sage": "#A9C79A",
-    "sage_light": "#D6E7C8",
-    "sage_dark": "#5F7F57",
+    "sage": "#94BA80",
+    "sage_light": "#C8E0B4",
+    "sage_dark": "#4F7146",
 }
 
 
@@ -136,7 +136,7 @@ def setup_render(sc, job, samples=None, transparent=False):
     sc.frame_end = job.frames
     vs = sc.view_settings
     vs.view_transform = "AgX"
-    for look in ("AgX - Medium High Contrast", "Medium High Contrast"):
+    for look in ("AgX - Punchy", "Punchy", "AgX - Medium High Contrast", "Medium High Contrast"):
         try:
             vs.look = look
             break
@@ -413,8 +413,10 @@ def mat_stone(crack_scale=2.6, crack_width=0.006, res=8192, bright=False):
         # bright look: same pattern, remapped to pale sage stone with dark dry grooves
         bw = node(nt, "ShaderNodeRGBToBW")
         link(nt, imgs["albedo"].outputs["Color"], bw.inputs[0])
-        rb = ramp(nt, [(0.0, col("#2F3A2B")), (0.012, mix_col("sage_dark", "sage", 0.6)), (0.05, col("#C4D2B8"))])
-        link(nt, bw.outputs[0], rb.inputs[0])
+        nrm = node(nt, "ShaderNodeMapRange", **{"From Min": 0.0004, "From Max": 0.0055})
+        link(nt, bw.outputs[0], nrm.inputs["Value"])
+        rb = ramp(nt, [(0.0, col("#1A2218")), (0.2, mix_col("sage_dark", "#3A4A36", 0.5)), (1.0, col("#9DB08F"))])
+        link(nt, nrm.outputs[0], rb.inputs[0])
         link(nt, rb.outputs[0], bsdf.inputs["Base Color"])
     else:
         link(nt, imgs["albedo"].outputs["Color"], bsdf.inputs["Base Color"])
@@ -1176,7 +1178,7 @@ def bright_world(sc, strength=0.9):
 
 
 def sage_backdrop(loc=(0, 1.2, 0.2), size=1.6, centre="sage_light", edge="sage", strength=1.0,
-                  rot=(math.radians(90), 0, 0)):
+                  rot=(math.radians(90), 0, 0), moon=None):
     """Emissive studio backdrop: soft radial gradient light sage centre -> sage edge.
     Visible to camera and reflections, does not light the scene (lights do)."""
     d = add_plane("Backdrop", 2.0, loc=loc)
@@ -1192,11 +1194,35 @@ def sage_backdrop(loc=(0, 1.2, 0.2), size=1.6, centre="sage_light", edge="sage",
     link(nt, g.outputs["Fac"], r.inputs[0])
     e = node(nt, "ShaderNodeEmission", Strength=strength)
     link(nt, r.outputs[0], e.inputs["Color"])
-    link(nt, e.outputs[0], out.inputs["Surface"])
+    handles = {}
+    if moon:  # (x, y, radius, colour, strength) in backdrop object coords: a soft light circle
+        mx_, my_, mr, mc, ms = moon
+        mm = node(nt, "ShaderNodeMapping", Location=(-mx_ / mr, -my_ / mr, 0), Scale=(1 / mr, 1 / mr, 1))
+        sxy = node(nt, "ShaderNodeVectorMath", _operation="MULTIPLY", **{})
+        sxy.inputs[1].default_value = (d.scale[0] / d.scale[1], 1.0, 1.0)
+        link(nt, tc.outputs["Object"], sxy.inputs[0])
+        link(nt, sxy.outputs[0], mm.inputs["Vector"])
+        mg = node(nt, "ShaderNodeTexGradient", _gradient_type="SPHERICAL")
+        link(nt, mm.outputs[0], mg.inputs["Vector"])
+        mrmp = ramp(nt, [(0.0, (0, 0, 0, 1)), (0.35, (1, 1, 1, 1))])
+        link(nt, mg.outputs["Fac"], mrmp.inputs[0])
+        me_ = node(nt, "ShaderNodeEmission", Color=col(mc) if isinstance(mc, str) else mc, Strength=ms)
+        mstr = node(nt, "ShaderNodeMath", _operation="MULTIPLY")
+        mstr.inputs[1].default_value = ms
+        link(nt, mrmp.outputs[0], mstr.inputs[0])
+        link(nt, mstr.outputs[0], me_.inputs["Strength"])
+        add = nt.nodes.new("ShaderNodeAddShader")
+        link(nt, e.outputs[0], add.inputs[0])
+        link(nt, me_.outputs[0], add.inputs[1])
+        link(nt, add.outputs[0], out.inputs["Surface"])
+        handles["moon"] = mstr.inputs[1]
+    else:
+        link(nt, e.outputs[0], out.inputs["Surface"])
     assign(d, m)
     d.visible_diffuse = False
     d.visible_shadow = False
-    return d, {"strength": e.inputs["Strength"], "centre": r.color_ramp.elements[1], "edge": r.color_ramp.elements[0]}
+    handles.update({"strength": e.inputs["Strength"], "centre": r.color_ramp.elements[1], "edge": r.color_ramp.elements[0]})
+    return d, handles
 
 
 def softbox_rig(subject=(0, 0, 0), scale=1.0, key=1.0, rim=1.0, tint_rim="sage_light"):
@@ -1217,7 +1243,7 @@ def softbox_rig(subject=(0, 0, 0), scale=1.0, key=1.0, rim=1.0, tint_rim="sage_l
 def podium(r=0.075, h=0.025, color="sage", name="Podium"):
     ob = lathe(name, [(0.0, 0.0), (r, 0.0), (r, h - 0.003), (r - 0.002, h - 0.0005), (r - 0.004, h), (0.0, h)])
     subsurf(ob, 1)
-    assign(ob, mat_matte(name + "Mat", mix_col(color, "sage_light", 0.15), rough=0.32, coat=0.4))
+    assign(ob, mat_matte(name + "Mat", mix_col(color, "sage_dark", 0.45), rough=0.3, coat=0.5))
     return ob
 
 
@@ -1225,11 +1251,11 @@ def splash_crown(name="Splash", radius=0.06, height=0.08, spikes=15, seed=3, mat
     """Procedural crown splash: a thin flaring water sheet whose rim breaks into spikes,
     with droplets pinching off the spike tips. Base at z=0. Animate obj.scale.z to grow it."""
     rnd = random.Random(seed)
-    nt_, nz_ = 220, 26
-    peaks = [(rnd.uniform(0, 2 * math.pi), rnd.uniform(0.7, 1.35), rnd.uniform(0.05, 0.12)) for _ in range(spikes)]
+    nt_, nz_ = 300, 30
+    peaks = [(rnd.uniform(0, 2 * math.pi), rnd.uniform(0.6, 1.3), rnd.uniform(0.04, 0.09)) for _ in range(spikes)]
 
     def rim(th):
-        h = 0.45 + 0.08 * math.sin(3 * th + seed) + 0.05 * math.sin(7 * th)
+        h = 0.3 + 0.1 * math.sin(3 * th + seed) + 0.06 * math.sin(7 * th + 1.3) + 0.04 * math.sin(13 * th)
         for (p, a, w) in peaks:
             d = math.atan2(math.sin(th - p), math.cos(th - p))
             h = max(h, a * math.exp(-(d / w) ** 2))
@@ -1244,7 +1270,7 @@ def splash_crown(name="Splash", radius=0.06, height=0.08, spikes=15, seed=3, mat
             th = 2 * math.pi * i / nt_
             hh = rim(th) * height
             z = v * hh
-            flare = 1 + 0.55 * v ** 1.6 + 0.04 * math.sin(5 * th + 2 * v)
+            flare = 1 + 1.1 * v ** 1.5 + 0.05 * math.sin(5 * th + 2 * v)
             r = radius * flare
             row.append(bm.verts.new((r * math.cos(th), r * math.sin(th), z)))
         rows.append(row)
@@ -1259,16 +1285,16 @@ def splash_crown(name="Splash", radius=0.06, height=0.08, spikes=15, seed=3, mat
     bpy.context.collection.objects.link(ob)
     smooth(ob)
     so = ob.modifiers.new("Thick", "SOLIDIFY")
-    so.thickness = 0.0018
+    so.thickness = 0.0012
     so.offset = 0.0
-    subsurf(ob, 1)
+    subsurf(ob, 2)
     if mat:
         assign(ob, mat)
     # droplets pinching off the tips + a ring of beads along the rim
     drops = []
     for (p, a, w) in peaks:
-        for k in range(rnd.randint(1, 3)):
-            rr = radius * (1 + 0.55) * (1 + 0.05 * k)
+        for k in range(rnd.randint(1, 4)):
+            rr = radius * (1 + 1.1) * (1 + 0.04 * k)
             z = a * height * (1.08 + 0.18 * k) + rnd.uniform(0, 0.01)
             d = add_uv_sphere(f"{name}_tip", rnd.uniform(0.0016, 0.0035) * (1 - 0.2 * k), seg=16, rings=10,
                               loc=(rr * math.cos(p), rr * math.sin(p), z))
@@ -1345,3 +1371,22 @@ def flyers(name, n, box_min, box_max, job, seed=9, leaf_mat=None, gel_mat=None, 
             o.keyframe_insert("rotation_euler", frame=f)
         objs.append(o)
     return objs
+
+
+def mat_water_sheet(name="WaterSheet"):
+    """Thin water film (splash sheets): Fresnel mix of see-through and a sharp gloss, no refraction,
+    so a curved thin sheet never traps light into black patches."""
+    m, nt, out = new_mat(name)
+    fr = node(nt, "ShaderNodeFresnel", IOR=1.33)
+    boost = node(nt, "ShaderNodeMapRange", **{"From Min": 0.0, "From Max": 0.6, "To Min": 0.08, "To Max": 1.0})
+    link(nt, fr.outputs[0], boost.inputs["Value"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    tr.inputs["Color"].default_value = mix_col("#FFFFFF", "sage_light", 0.15)
+    gl = nt.nodes.new("ShaderNodeBsdfGlossy")
+    gl.inputs["Roughness"].default_value = 0.02
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    link(nt, boost.outputs[0], mix.inputs[0])
+    link(nt, tr.outputs[0], mix.inputs[1])
+    link(nt, gl.outputs[0], mix.inputs[2])
+    link(nt, mix.outputs[0], out.inputs["Surface"])
+    return m

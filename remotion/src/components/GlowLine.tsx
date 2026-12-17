@@ -16,7 +16,7 @@ export const GlowLine: React.FC<{text: string; from: number; to: number; x: numb
     <div
       style={{
         position: 'absolute', left: x * W, top: y * H, transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap',
-        fontFamily: font, fontSize: size, color: C.gold, letterSpacing: '0.02em', opacity: 1 - exit,
+        fontFamily: font, fontSize: size, color: C.green, letterSpacing: '0.02em', opacity: 1 - exit,
         filter: `blur(${exit * 8}px)`,
       }}
     >
@@ -30,7 +30,7 @@ export const GlowLine: React.FC<{text: string; from: number; to: number; x: numb
             style={{
               display: 'inline-block', marginRight: i < words.length - 1 ? '0.28em' : 0, opacity: p,
               transform: `translateY(${(1 - p) * 16}px)`, filter: `blur(${(1 - p) * 10}px)`,
-              textShadow: `0 0 ${8 + 22 * heat}px rgba(212,162,76,${0.25 + 0.6 * heat}), 0 0 ${60 * heat}px rgba(212,162,76,${0.35 * heat})`,
+              textShadow: `0 0 ${10 + 24 * heat}px rgba(255,255,240,${0.55 + 0.4 * heat}), 0 0 ${50 * heat}px rgba(212,162,76,${0.55 * heat})`,
             }}
           >
             {w}

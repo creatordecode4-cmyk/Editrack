@@ -5,6 +5,10 @@ export const C = {
   gold: '#D4A24C', // 10 %
   void: '#050806',
   ice: '#BFE9F5', // scene 5 tint only
+  // bright look (client reference): sage tints of the deep green carry the 60 %
+  sage: '#94BA80',
+  sageLight: '#C8E0B4',
+  sageDark: '#4F7146',
 };
 // Placeholder only. Replace with the client's real, original brand name.
 export const BRAND_NAME = 'BRAND NAME';

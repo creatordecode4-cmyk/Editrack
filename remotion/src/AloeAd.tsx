@@ -31,7 +31,7 @@ export const AloeAd: React.FC = () => {
     body = renderScene(sceneAt(f).id, f);
   }
   return (
-    <AbsoluteFill style={{background: C.void}}>
+    <AbsoluteFill style={{background: C.sage}}>
       {body}
       {LINES.map((l) => (
         <GlowLine key={l.text} {...l} />

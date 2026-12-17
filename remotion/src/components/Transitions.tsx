@@ -26,10 +26,10 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       const a = 1 + 1.7 * easeIn(u);
       const b = lerp(1.4, 1.0, easeOut(u));
       return (
-        <AbsoluteFill style={{background: C.void}}>
+        <AbsoluteFill style={{background: C.sage}}>
           {layer(A, {transform: `scale(${a})`, transformOrigin: '50% 56%', opacity: 1 - s((u - 0.3) / 0.5)})}
           {layer(B, {transform: `scale(${b})`, transformOrigin: '50% 56%', opacity: s((u - 0.3) / 0.5)})}
-          {glow(W * 0.5, 1080 * 0.56, 700 * (0.3 + u), C.lime, 0.55 * env(u))}
+          {glow(W * 0.5, 1080 * 0.56, 700 * (0.3 + u), C.lime, 0.45 * env(u))}
         </AbsoluteFill>
       );
     }
@@ -41,7 +41,7 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       const y = lerp(1080 * 0.58, 1080 * 0.42, shrink);
       const r = u < 0.5 ? lerp(220, 1500, grow) : lerp(1500, 330, shrink);
       return (
-        <AbsoluteFill style={{background: C.void}}>
+        <AbsoluteFill style={{background: C.sage}}>
           {layer(A, {transform: `scale(${1 + 0.05 * grow})`, opacity: 1 - s((u - 0.35) / 0.3)})}
           {layer(B, {transform: `scale(${1.05 - 0.05 * shrink})`, opacity: s((u - 0.35) / 0.3)})}
           {glow(x, y, r, C.lime, 0.85 * env(u), 60)}
@@ -49,13 +49,13 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       );
     }
     case 'pushWindow': {
-      // the leaf pushes forward through a closing dark gap, scene 4 (black) opens inside it
+      // the leaf pushes forward through a closing dark-green gap, scene 4 opens inside it
       const a = 1 + 0.55 * s(u);
       const gap = s((u - 0.35) / 0.65);
       const insetX = lerp(46, 0, gap);
       const insetY = lerp(30, 0, gap);
       return (
-        <AbsoluteFill style={{background: C.void}}>
+        <AbsoluteFill style={{background: C.green}}>
           {layer(A, {transform: `translateX(${-6 * s(u)}%) scale(${a})`, filter: `brightness(${lerp(1, 0.25, s(u))})`})}
           {layer(B, {
             clipPath: `inset(${insetY}% ${insetX}% ${insetY}% ${insetX}% round ${lerp(24, 0, gap)}px)`,
@@ -69,7 +69,7 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       const out = easeIn(u / 0.5);
       const inn = easeOut((u - 0.5) / 0.5);
       return (
-        <AbsoluteFill style={{background: C.void}}>
+        <AbsoluteFill style={{background: C.sage}}>
           {u < 0.5 ? layer(A, {transform: `translateX(${-0.55 * W * out}px)`}) : layer(B, {transform: `translateX(${0.55 * W * (1 - inn)}px)`})}
           {glow(lerp(W * 1.1, -W * 0.1, u), 1080 * 0.45, 650, C.ice, 0.7 * env(u), 50)}
         </AbsoluteFill>
@@ -79,7 +79,7 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       // camera arcs down from the frosted leaf onto the jar on the black floor
       const t = s(u);
       return (
-        <AbsoluteFill style={{background: C.void, perspective: 1400, perspectiveOrigin: '50% 60%'}}>
+        <AbsoluteFill style={{background: C.sage, perspective: 1400, perspectiveOrigin: '50% 60%'}}>
           {layer(A, {transform: `translateY(${-50 * t}%) rotateX(${28 * t}deg)`, opacity: 1 - s((u - 0.35) / 0.35)})}
           {layer(B, {transform: `translateY(${50 * (1 - t)}%) rotateX(${-28 * (1 - t)}deg)`, opacity: s((u - 0.3) / 0.35)})}
         </AbsoluteFill>
@@ -90,7 +90,7 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       const out = easeIn(u / 0.5);
       const inn = easeOut((u - 0.5) / 0.5);
       return (
-        <AbsoluteFill style={{background: C.void}}>
+        <AbsoluteFill style={{background: C.sage}}>
           {u < 0.5
             ? layer(A, {transform: `rotate(${80 * out}deg) scale(${1 + 0.35 * out}) translateY(${-12 * out}%)`})
             : layer(B, {transform: `rotate(${-80 * (1 - inn)}deg) scale(${1 + 0.35 * (1 - inn)}) translateY(${12 * (1 - inn)}%)`})}
@@ -102,7 +102,7 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       // slow carry to the left into the end card, warm gold light leak
       const t = s(u);
       return (
-        <AbsoluteFill style={{background: C.void}}>
+        <AbsoluteFill style={{background: C.sage}}>
           {layer(A, {transform: `translateX(${-7 * t}%) scale(${1 + 0.08 * t})`, opacity: 1 - t})}
           {layer(B, {transform: `translateX(${7 * (1 - t)}%) scale(${1.04 - 0.04 * t})`, opacity: t})}
           {glow(lerp(-W * 0.1, W * 1.1, u), 1080 * 0.5, 600, C.gold, 0.6 * env(u), 60)}
@@ -118,7 +118,7 @@ export const Transition: React.FC<{kind: TransitionKind; frameInT: number; len: 
 }) => {
   const subs = Array.from({length: samples}, (_, i) => (frameInT + 0.5 + (i / (samples - 1) - 0.5) * 0.5) / len);
   return (
-    <AbsoluteFill style={{background: C.void}}>
+    <AbsoluteFill style={{background: C.sage}}>
       {subs.map((u, i) => (
         <AbsoluteFill key={i} style={{opacity: 1 / (i + 1)}}>
           <Frame kind={kind} u={clamp(u)} A={A} B={B} />

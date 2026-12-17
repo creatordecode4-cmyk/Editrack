@@ -1,5 +1,5 @@
-"""Scene 1 (0-5 s): matte black stone, fine cracks leaking faint gold light.
-Darkness, ONE spotlight from above, slow push-in toward the cracks."""
+"""Scene 1 (0-5 s) - bright look: pale sage stone slab, dry cracks holding a faint gold light.
+One soft top light, airy sage backdrop far behind, slow push-in to the cracks."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
@@ -7,28 +7,27 @@ from lib import *
 job = Job(1, 5.0)
 sc = reset()
 setup_render(sc, job)
-world(sc, "void", 1.0)
+bright_world(sc, 0.5)
+F = job.frames
 
 stone = add_plane("Stone", STONE_SIZE, cuts=1)
-stone.location = (-HERO_CRACK[0], 0.25 - HERO_CRACK[1], 0)  # hero junction under the push-in
-mat, h = mat_stone(crack_scale=2.6, crack_width=0.006)
+stone.location = (-HERO_CRACK[0], 0.25 - HERO_CRACK[1], 0)
+mat, h = mat_stone(bright=True)
 assign(stone, mat)
-# gold glow breathes slowly, never hot (faint leak)
-key_socket(h["crack_str"], lambda f: 5.0 + 1.2 * math.sin(f / 22.0), 1, job.frames, step=3)
-
-spot_light("TopSpot", (0.15, 0.25, 3.2), (0, 0.15, 0), energy=1500, angle=22, blend=0.9, radius=0.35)
-mist_cube((6, 6, 3.2), loc=(0, 0, 1.6), density=0.02, color="#C9C2A8", job=job)
-particles("Dust", 260, (-0.8, -0.6, 0.02), (0.8, 1.2, 1.4), radius=0.0025,
-          mat=mat_particle("DustMat", "gold", emit=0.2), job=job, drift=(0.00008, 0, 0.00025), sway=0.01)
+key_socket(h["crack_str"], lambda f: 7.0 + 1.5 * math.sin(f / 22.0), 1, F, step=3)
+sage_backdrop(loc=(0, 2.6, 0.6), size=1.8, strength=1.1)
+spot_light("TopLight", (0.1, 0.2, 3.0), (0, 0.2, 0), energy=900, angle=60, blend=1.0, color="#FFFDF4", radius=1.2)
+mist_cube((5, 6, 2.5), loc=(0, 0.5, 1.2), density=0.006, color="#EEF5E8", job=job)
+particles("Dust", 160, (-0.7, -0.5, 0.02), (0.7, 1.2, 1.2), radius=0.0018,
+          mat=mat_particle("DustMat", "gold", emit=0.6), job=job, drift=(0.00008, 0, 0.00025), sway=0.01)
 
 focus = target_empty("Focus", (0.0, 0.25, 0.0))
 cam = camera(lens=38, fstop=2.8, focus=focus, loc=(0, -1.6, 1.25), target=(0, 0.25, 0))
 track_to(cam, focus)
-# slow push-in, settling (ease-out), slight descending orbit of ~6 degrees
 def path(u):
     e = 1 - (1 - u) ** 2.2
     a = math.radians(-3 + 6 * e)
     r = lerp(1.9, 0.95, e)
-    return (r * math.sin(a), 0.25 - r * math.cos(a) * 0.85, lerp(1.25, 0.55, e))
+    return (r * math.sin(a), 0.25 - r * math.cos(a) * 0.85, lerp(1.35, 0.5, e))  # steeper start hides the slab edge
 animate_camera(cam, job, path)
 render(sc, job)

@@ -7,7 +7,7 @@ export const Finish: React.FC = () => {
   const seed = Math.floor(random(`g${f}`) * 1000);
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(5,8,6,0.55) 100%)'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 60%, rgba(30,50,28,0.28) 100%)'}} />
       <svg width="100%" height="100%" style={{position: 'absolute', opacity: 0.06, mixBlendMode: 'overlay'}}>
         <filter id="grain">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={seed} stitchTiles="stitch" />
