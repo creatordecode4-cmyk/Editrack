@@ -1,0 +1,10 @@
+{
+  "loopFrames": 48,
+  "size": 1024,
+  "orthoScale": 3.6,
+  "bubbleWidthFrac": 0.7777777777777777,
+  "bubbleCenterFrac": [
+    0.5,
+    0.5
+  ]
+}

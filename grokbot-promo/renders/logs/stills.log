@@ -1,0 +1,21 @@
+00:17.383  render           | Saved: '/home/user/Editrack/grokbot-promo/public/3d/plates/A_backdrop.png'
+/home/user/Editrack/grokbot-promo/blender/plates.py:69: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:04.681  render           | Saved: '/home/user/Editrack/grokbot-promo/public/3d/plates/B_grid/0000.png'
+[render] grid 0
+00:08.852  render           | Saved: '/home/user/Editrack/grokbot-promo/public/3d/plates/C_bokeh.png'
+00:13.025  render           | Saved: '/home/user/Editrack/grokbot-promo/public/3d/bubble/still/beauty/0000.png'
+[render] beauty 0 12.7s -> /home/user/Editrack/grokbot-promo/public/3d/bubble/still/beauty/0000.png
+00:26.137  render           | Saved: '/home/user/Editrack/grokbot-promo/public/3d/bubble/still/accent/0000.png'
+[render] accent 0 13.3s -> /home/user/Editrack/grokbot-promo/public/3d/bubble/still/accent/0000.png
+00:04.846  render           | Saved: '/home/user/Editrack/grokbot-promo/public/3d/shards/still/beauty/0022.png'
+[render] beauty 22 4.2s -> /home/user/Editrack/grokbot-promo/public/3d/shards/still/beauty/0022.png
+00:09.146  render           | Saved: '/home/user/Editrack/grokbot-promo/public/3d/shards/still/accent/0022.png'
+[render] accent 22 4.4s -> /home/user/Editrack/grokbot-promo/public/3d/shards/still/accent/0022.png
+00:01.857  render           | Saved: '/home/user/Editrack/grokbot-promo/public/3d/bot/beauty/0000.png'
+[render] beauty 0 1.4s -> /home/user/Editrack/grokbot-promo/public/3d/bot/beauty/0000.png
+00:03.485  render           | Saved: '/home/user/Editrack/grokbot-promo/public/3d/bot/accent/0000.png'
+[render] accent 0 1.7s -> /home/user/Editrack/grokbot-promo/public/3d/bot/accent/0000.png
+00:33.166  render           | Saved: '/home/user/Editrack/grokbot-promo/public/3d/phone_bed/night.png'
+[render] phone_bed night done
+ALL_STILLS_DONE

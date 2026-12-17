@@ -1,0 +1,30 @@
+{
+  "frames": 48,
+  "width": 960,
+  "height": 540,
+  "frameWidthUnits": 8.4,
+  "bubbleWidthPx1080": 640.0,
+  "cardTargetsPx": [
+    [
+      -480,
+      250
+    ],
+    [
+      480,
+      250
+    ],
+    [
+      -480,
+      -250
+    ],
+    [
+      480,
+      -250
+    ]
+  ],
+  "cardSizePx": [
+    420,
+    280
+  ],
+  "bubbleHiddenFrom": 5
+}

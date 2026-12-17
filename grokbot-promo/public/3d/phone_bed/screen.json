@@ -1,0 +1,28 @@
+{
+  "width": 2752,
+  "height": 1152,
+  "corners": [
+    [
+      1355.56,
+      349.9
+    ],
+    [
+      1634.66,
+      432.65
+    ],
+    [
+      1373.98,
+      926.12
+    ],
+    [
+      1067.67,
+      822.28
+    ]
+  ],
+  "cornerOrder": "top-left, top-right, bottom-right, bottom-left (screen space of the phone UI)",
+  "states": [
+    "day",
+    "night",
+    "morning"
+  ]
+}

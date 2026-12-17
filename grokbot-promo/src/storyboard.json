@@ -6,242 +6,734 @@
     "height": 1080,
     "durationInFrames": 3600,
     "audio": "none (silent render). VO lines and beat markers are kept here so sound can be added later.",
-    "beatGrid": { "bpm": 120, "framesPerBeat": 30, "note": "Every scene starts on a beat (multiple of 30)." },
+    "beatGrid": {
+      "bpm": 120,
+      "framesPerBeat": 30,
+      "note": "Every scene starts on a beat (multiple of 30)."
+    },
     "markers": [
-      { "frame": 0, "name": "start" },
-      { "frame": 1920, "name": "bass_drop", "note": "S7 to S8 hard cut, strongest cut in the film" },
-      { "frame": 2640, "name": "slowmo_start" },
-      { "frame": 3360, "name": "endcard_hold_start", "note": "last 4 s still, 1-2% drift only" }
+      {
+        "frame": 0,
+        "name": "start"
+      },
+      {
+        "frame": 1920,
+        "name": "bass_drop",
+        "note": "S7 to S8 hard cut, strongest cut in the film"
+      },
+      {
+        "frame": 2640,
+        "name": "slowmo_start"
+      },
+      {
+        "frame": 3360,
+        "name": "endcard_hold_start",
+        "note": "last 4 s still, 1-2% drift only"
+      }
     ],
     "style": "saas-motion Style E (AI ad, UI-first) on Style A (dark glass-UI) backgrounds",
-    "motionLogic": { "fast": ["S3", "S4", "S5", "S9"], "smooth": ["S6", "S7", "S10", "S12"], "uiEasing": "spring", "cameraEasing": "smootherstep", "linear": "never" },
+    "motionLogic": {
+      "fast": [
+        "S3",
+        "S4",
+        "S5",
+        "S9"
+      ],
+      "smooth": [
+        "S6",
+        "S7",
+        "S10",
+        "S12"
+      ],
+      "uiEasing": "spring",
+      "cameraEasing": "smootherstep",
+      "linear": "never"
+    },
     "hardCutBudget": "Only S7->S8 is a pure hard cut between scenes. S9 internal punch cuts are allowed (one UI moment, new angle each cut)."
   },
   "scenes": [
     {
-      "id": "S1", "name": "Hook", "start": 0, "end": 180,
-      "logic": "one-object", "layout": "centre", "motion": "fast",
-      "hero": "Blinking ACCENT cursor, then the typed line", "heroCell": "centre",
+      "id": "S1",
+      "name": "Hook",
+      "start": 0,
+      "end": 180,
+      "logic": "one-object",
+      "layout": "centre",
+      "motion": "fast",
+      "hero": "Blinking ACCENT cursor, then the typed line",
+      "heroCell": "centre",
       "contrast": "ACCENT cursor glow on pure black (only coloured thing on screen)",
       "background": "plate A (dark gradient), glow blob at 15% so it reads as black",
       "drift": "scale 1.00 -> 1.02 over the scene",
       "beats": [
-        { "frame": 0, "action": "Cursor visible and blinking (first action inside 2 s)" },
-        { "frame": 24, "action": "Typing starts" },
-        { "frame": 70, "action": "Typing done, cursor holds and blinks" },
-        { "frame": 160, "action": "Hard zoom into the cursor begins (transition)" }
+        {
+          "frame": 0,
+          "action": "Cursor visible and blinking (first action inside 2 s)"
+        },
+        {
+          "frame": 24,
+          "action": "Typing starts"
+        },
+        {
+          "frame": 70,
+          "action": "Typing done, cursor holds and blinks"
+        },
+        {
+          "frame": 160,
+          "action": "Hard zoom into the cursor begins (transition)"
+        }
       ],
       "text": [
-        { "line": "handle it.", "command": "/text-typewriter", "start": 24, "end": 160, "font": "JetBrains Mono", "notes": "1 char per 4 frames (60 fps), cursor streak + ACCENT glow, newest letter cools to white" }
+        {
+          "line": "handle it.",
+          "command": "/text-typewriter",
+          "start": 24,
+          "end": 160,
+          "font": "JetBrains Mono",
+          "notes": "1 char per 4 frames (60 fps), cursor streak + ACCENT glow, newest letter cools to white"
+        }
       ],
       "caption": null,
-      "transitionOut": { "to": "S2", "command": "/cam-fly-through", "start": 160, "frames": 40, "fromObject": "the cursor: camera dives into it, passes through, bubble arrives from translateZ -900" }
+      "transitionOut": {
+        "to": "S2",
+        "command": "/cam-fly-through",
+        "start": 160,
+        "frames": 40,
+        "fromObject": "the cursor: camera dives into it, passes through, bubble arrives from translateZ -900"
+      }
     },
     {
-      "id": "S2", "name": "One message", "start": 180, "end": 420,
-      "logic": "one-object", "layout": "centre, slightly raised", "motion": "medium",
-      "hero": "Glowing 3D chat bubble (Blender D1, 48 f loop)", "heroCell": "centre, raised ~4% above middle",
+      "id": "S2",
+      "name": "One message",
+      "start": 180,
+      "end": 420,
+      "logic": "one-object",
+      "layout": "centre, slightly raised",
+      "motion": "medium",
+      "hero": "Glowing 3D chat bubble (Blender D1, 48 f loop)",
+      "heroCell": "centre, raised ~4% above middle",
       "contrast": "ACCENT rim light on the bubble against the dark plate",
       "background": "plate A + plate B (floor grid, slow drift) + plate C (bokeh foreground)",
       "drift": "bubble slow rotation from the render loop + camera 1-2% push",
       "beats": [
-        { "frame": 180, "action": "Bubble arrives out of the fly-through" },
-        { "frame": 200, "action": "/cam-pullback-open reversed: starts wide, pushes toward the bubble" },
-        { "frame": 300, "action": "Fast fly-through behind the bubble, bubble stays hero" }
+        {
+          "frame": 180,
+          "action": "Bubble arrives out of the fly-through"
+        },
+        {
+          "frame": 200,
+          "action": "/cam-pullback-open reversed: starts wide, pushes toward the bubble"
+        },
+        {
+          "frame": 300,
+          "action": "Fast fly-through behind the bubble, bubble stays hero"
+        }
       ],
       "text": [],
-      "caption": { "vo": "You send one message.", "command": "/text-slide-in", "start": 210, "end": 400, "position": "lower third, 1 line" },
+      "caption": {
+        "vo": "You send one message.",
+        "command": "/text-slide-in",
+        "start": 210,
+        "end": 400,
+        "position": "lower third, 1 line",
+        "mode": "line",
+        "style": "no glow, white 70%"
+      },
       "insideMoves": [
-        { "command": "/cam-pullback-open", "reversed": true, "start": 200, "frames": 100 },
-        { "command": "fly-behind (custom orbit, smootherstep)", "start": 300, "frames": 100 }
+        {
+          "command": "/cam-pullback-open",
+          "reversed": true,
+          "start": 200,
+          "frames": 100
+        },
+        {
+          "command": "fly-behind (custom orbit, smootherstep)",
+          "start": 300,
+          "frames": 100
+        }
       ],
-      "transitionOut": { "to": "S3", "command": "/cam-light-leak + shard burst", "start": 402, "frames": 36, "fromObject": "bubble shatters (Blender D2) into 4 card shards; light leak peaks on f420", "shardBurst": { "start": 408, "frames": 60 } }
+      "transitionOut": {
+        "to": "S3",
+        "command": "/cam-light-leak + shard burst",
+        "start": 402,
+        "frames": 36,
+        "fromObject": "bubble shatters (Blender D2) into 4 card shards; light leak peaks on f420",
+        "shardBurst": {
+          "start": 408,
+          "frames": 60
+        }
+      }
     },
     {
-      "id": "S3", "name": "Fan-out", "start": 420, "end": 720,
-      "logic": "UI (4 cards)", "layout": "4 cards fly to the 4 quadrants, word in the centre box", "motion": "fast",
-      "hero": "The current word (centre box); cards are secondary in the outer cells", "heroCell": "centre",
+      "id": "S3",
+      "name": "Fan-out",
+      "start": 420,
+      "end": 720,
+      "logic": "UI (4 cards)",
+      "layout": "4 cards fly to the 4 quadrants, word in the centre box",
+      "motion": "fast",
+      "hero": "The current word (centre box); cards are secondary in the outer cells",
+      "heroCell": "centre",
       "contrast": "Only the newest word glows ACCENT; cards stay glass white",
       "background": "plate A + plate B (grid drifting faster: time-lapse feel)",
       "drift": "cards keep flying outward 1-2% after landing",
       "cards": [
-        { "id": "inbox", "label": "Inbox", "ui": "MiniInbox: 3 rows, one marked done", "cell": "top-left" },
-        { "id": "calendar", "label": "Calendar", "ui": "MiniCalendar: 'Team sync' block snaps into a slot", "cell": "top-right" },
-        { "id": "flights", "label": "Flights", "ui": "MiniFlights: 'Flight A to B' row highlighted", "cell": "bottom-left" },
-        { "id": "research", "label": "Research", "ui": "MiniNotes: 3 bullet lines writing", "cell": "bottom-right" }
+        {
+          "id": "inbox",
+          "label": "Inbox",
+          "ui": "MiniInbox: 3 rows, one marked done",
+          "cell": "top-left"
+        },
+        {
+          "id": "calendar",
+          "label": "Calendar",
+          "ui": "MiniCalendar: 'Team sync' block snaps into a slot",
+          "cell": "top-right"
+        },
+        {
+          "id": "flights",
+          "label": "Flights",
+          "ui": "MiniFlights: 'Flight A to B' row highlighted",
+          "cell": "bottom-left"
+        },
+        {
+          "id": "research",
+          "label": "Research",
+          "ui": "MiniNotes: 3 bullet lines writing",
+          "cell": "bottom-right"
+        }
       ],
       "text": [
-        { "line": "Inbox. Calendar. Flights. Research.", "command": "/text-glow-bounce", "start": 450, "end": 690, "wordFrames": [450, 480, 510, 540], "notes": "one word per beat (30 f), lands on the beat; each card lands with its word" }
+        {
+          "line": "Inbox. Calendar. Flights. Research.",
+          "command": "/text-glow-bounce",
+          "start": 450,
+          "end": 690,
+          "wordFrames": [
+            450,
+            480,
+            510,
+            540
+          ],
+          "notes": "one word per beat (30 f), lands on the beat; each card lands with its word"
+        }
       ],
       "caption": null,
-      "transitionOut": { "to": "S4", "command": "/cam-tilt-orbit", "start": 696, "frames": 48, "fromObject": "the 4 cards tilt in 3D and settle flat into the 4 panels of the split screen" }
+      "transitionOut": {
+        "to": "S4",
+        "command": "/cam-tilt-orbit",
+        "start": 696,
+        "frames": 48,
+        "fromObject": "the 4 cards tilt in 3D and settle flat into the 4 panels of the split screen"
+      }
     },
     {
-      "id": "S4", "name": "Split screen", "start": 720, "end": 1080,
-      "logic": "UI (4 panels)", "layout": "2x2 split, 24 px gutters, caption under it", "motion": "fast (4x speed inside panels)",
-      "hero": "All 4 panels equal; progress ticks complete one by one", "heroCell": "centre (panel group centred)",
+      "id": "S4",
+      "name": "Split screen",
+      "start": 720,
+      "end": 1080,
+      "logic": "UI (4 panels)",
+      "layout": "2x2 split, 24 px gutters, caption under it",
+      "motion": "fast (4x speed inside panels)",
+      "hero": "All 4 panels equal; progress ticks complete one by one",
+      "heroCell": "centre (panel group centred)",
       "contrast": "ACCENT only on each progress tick as it completes",
       "background": "plate A, glow blob behind the group",
       "drift": "panel group scale 1.00 -> 1.02",
       "panels": [
-        { "id": "email", "ui": "Email draft typing: 'Hi Alex, here is the plan for Thursday...'", "tickAt": 900 },
-        { "id": "calendar", "ui": "Calendar block 'Team sync' fits a free slot", "tickAt": 930 },
-        { "id": "flights", "ui": "Flight results scrolling, one 'Flight A to B' selected", "tickAt": 960 },
-        { "id": "notes", "ui": "Notes summary being written, 3 bullets", "tickAt": 990 }
+        {
+          "id": "email",
+          "ui": "Email draft typing: 'Hi Alex, here is the plan for Thursday...'",
+          "tickAt": 900
+        },
+        {
+          "id": "calendar",
+          "ui": "Calendar block 'Team sync' fits a free slot",
+          "tickAt": 930
+        },
+        {
+          "id": "flights",
+          "ui": "Flight results scrolling, one 'Flight A to B' selected",
+          "tickAt": 960
+        },
+        {
+          "id": "notes",
+          "ui": "Notes summary being written, 3 bullets",
+          "tickAt": 990
+        }
       ],
       "text": [],
-      "caption": { "vo": "It doesn't just answer. It gets it done.", "command": "/text-slide-in", "start": 750, "end": 1050, "position": "lower third, 1 line" },
-      "transitionOut": { "to": "S5", "command": "/cam-whip-pan", "start": 1071, "frames": 18, "fromObject": "panels whip off to the left, desktop arrives from the right" }
+      "caption": {
+        "vo": "It doesn't just answer. It gets it done.",
+        "command": "/text-slide-in",
+        "start": 750,
+        "end": 1050,
+        "position": "lower third, 1 line",
+        "mode": "line",
+        "style": "no glow, white 70%"
+      },
+      "transitionOut": {
+        "to": "S5",
+        "command": "/cam-whip-pan",
+        "start": 1071,
+        "frames": 18,
+        "fromObject": "panels whip off to the left, desktop arrives from the right"
+      }
     },
     {
-      "id": "S5", "name": "Own computer", "start": 1080, "end": 1380,
-      "logic": "UI", "layout": "desktop frame fills ~80% of the frame; label chip top-left; text in the lower third", "motion": "fast",
-      "hero": "Browser window; cursor + form submit button end in the centre box", "heroCell": "centre",
+      "id": "S5",
+      "name": "Own computer",
+      "start": 1080,
+      "end": 1380,
+      "logic": "UI",
+      "layout": "desktop frame fills ~80% of the frame; label chip top-left; text in the lower third",
+      "motion": "fast",
+      "hero": "Browser window; cursor + form submit button end in the centre box",
+      "heroCell": "centre",
       "contrast": "ACCENT cursor with motion streak",
       "background": "plate A",
       "drift": "desktop 1-2% push outside the window push",
-      "chip": { "text": "Grok Bot's computer", "cell": "top-left" },
+      "chip": {
+        "text": "Grok Bot's computer",
+        "cell": "top-left"
+      },
       "beats": [
-        { "frame": 1095, "action": "Browser opens 3 tabs by itself" },
-        { "frame": 1150, "action": "/cam-push-window into the browser; form fills at 4x speed" },
-        { "frame": 1250, "action": "Cursor clicks Submit, check pops" }
+        {
+          "frame": 1095,
+          "action": "Browser opens 3 tabs by itself"
+        },
+        {
+          "frame": 1150,
+          "action": "/cam-push-window into the browser; form fills at 4x speed"
+        },
+        {
+          "frame": 1250,
+          "action": "Cursor clicks Submit, check pops"
+        }
       ],
       "text": [
-        { "line": "Its own computer. Its own browser.", "command": "/text-pixelate", "start": 1110, "end": 1350, "font": "JetBrains Mono", "notes": "1 char per 3 frames, pixel block cursor in ACCENT" }
+        {
+          "line": "Its own computer. Its own browser.",
+          "command": "/text-pixelate",
+          "start": 1110,
+          "end": 1350,
+          "font": "JetBrains Mono",
+          "notes": "1 char per 3 frames, pixel block cursor in ACCENT"
+        }
       ],
       "caption": null,
-      "insideMoves": [ { "command": "/cam-push-window", "start": 1150, "frames": 72 } ],
-      "transitionOut": { "to": "S6", "command": "/cam-whip-spin", "start": 1368, "frames": 24, "fromObject": "the desktop rolls 90 deg and lands on the clock face" }
+      "insideMoves": [
+        {
+          "command": "/cam-push-window",
+          "start": 1150,
+          "frames": 72
+        }
+      ],
+      "transitionOut": {
+        "to": "S6",
+        "command": "/cam-whip-spin",
+        "start": 1368,
+        "frames": 24,
+        "fromObject": "the desktop rolls 90 deg and lands on the clock face"
+      }
     },
     {
-      "id": "S6", "name": "Even while you sleep", "start": 1380, "end": 1680,
-      "logic": "two-object", "layout": "horizontal balance: clock left third, phone-on-bed right half", "motion": "smooth",
-      "hero": "Phone on the bed (Blender D3) with notifications stacking", "heroCell": "right third",
+      "id": "S6",
+      "name": "Even while you sleep",
+      "start": 1380,
+      "end": 1680,
+      "logic": "two-object",
+      "layout": "horizontal balance: clock left third, phone-on-bed right half",
+      "motion": "smooth",
+      "hero": "Phone on the bed (Blender D3) with notifications stacking",
+      "heroCell": "right third",
       "contrast": "Phone screen glow; the clock is desaturated (secondary)",
       "background": "plate A; light colour keyframed warm -> deep blue (day to night)",
       "drift": "slow push 1.00 -> 1.03",
       "beats": [
-        { "frame": 1392, "action": "Clock sweep: hands spin day to night in ~1.5 s" },
-        { "frame": 1500, "action": "Notifications stack on the phone: 'Report ready', 'Flight booked', 'Inbox cleared'" }
+        {
+          "frame": 1392,
+          "action": "Clock sweep: hands spin day to night in ~1.5 s"
+        },
+        {
+          "frame": 1500,
+          "action": "Notifications stack on the phone: 'Report ready', 'Flight booked', 'Inbox cleared'"
+        }
       ],
       "text": [],
-      "caption": { "vo": "Even while you sleep.", "command": "/text-slide-in", "start": 1410, "end": 1650, "position": "lower third, 1 line" },
-      "transitionOut": { "to": "S7", "command": "/cam-light-leak (warm)", "start": 1660, "frames": 40, "fromObject": "warm sunrise leak sweeps across the phone: night to morning" }
+      "caption": {
+        "vo": "Even while you sleep.",
+        "command": "/text-slide-in",
+        "start": 1410,
+        "end": 1650,
+        "position": "lower third, 1 line",
+        "mode": "line",
+        "style": "no glow, white 70%"
+      },
+      "transitionOut": {
+        "to": "S7",
+        "command": "/cam-light-leak (warm)",
+        "start": 1660,
+        "frames": 40,
+        "fromObject": "warm sunrise leak sweeps across the phone: night to morning"
+      }
     },
     {
-      "id": "S7", "name": "Morning", "start": 1680, "end": 1920,
-      "logic": "object + text", "layout": "phone in the left half, text in the right half, both vertically centred", "motion": "smooth",
-      "hero": "Phone screen: 'Done. Here's your summary.'", "heroCell": "left third",
+      "id": "S7",
+      "name": "Morning",
+      "start": 1680,
+      "end": 1920,
+      "logic": "object + text",
+      "layout": "phone in the left half, text in the right half, both vertically centred",
+      "motion": "smooth",
+      "hero": "Phone screen: 'Done. Here's your summary.'",
+      "heroCell": "left third",
       "contrast": "warm light on the phone; ACCENT only on the newest glowing word",
       "background": "plate A warm grade",
       "drift": "slow push-in 1.00 -> 1.12 over the whole scene",
       "text": [
-        { "line": "Wake up to results.", "command": "/text-glow-word", "start": 1740, "end": 1905, "notes": "special word 'results' may use the serif italic" }
+        {
+          "line": "Wake up to results.",
+          "command": "/text-glow-word",
+          "start": 1740,
+          "end": 1905,
+          "notes": "special word 'results' may use the serif italic"
+        }
       ],
       "caption": null,
-      "insideMoves": [ { "command": "slow push-in", "from": 1.0, "to": 1.12, "start": 1680, "frames": 240 } ],
-      "transitionOut": { "to": "S8", "command": "hard cut + /cam-punch-cut", "start": 1918, "frames": 9, "fromObject": "cut on the 'bass drop' frame f1920 (the only pure hard cut between scenes)" }
+      "insideMoves": [
+        {
+          "command": "slow push-in",
+          "from": 1.0,
+          "to": 1.12,
+          "start": 1680,
+          "frames": 240
+        }
+      ],
+      "transitionOut": {
+        "to": "S8",
+        "command": "hard cut + /cam-punch-cut",
+        "start": 1918,
+        "frames": 9,
+        "fromObject": "cut on the 'bass drop' frame f1920 (the only pure hard cut between scenes)"
+      }
     },
     {
-      "id": "S8", "name": "Team of bots", "start": 1920, "end": 2280,
-      "logic": "UI grid", "layout": "4x3 grid, top-down, centred", "motion": "fast in, then settles",
-      "hero": "The 'Research' bot (centre-most cell) lights first; ripple spreads out from it", "heroCell": "centre",
+      "id": "S8",
+      "name": "Team of bots",
+      "start": 1920,
+      "end": 2280,
+      "logic": "UI grid",
+      "layout": "4x3 grid, top-down, centred",
+      "motion": "fast in, then settles",
+      "hero": "The 'Research' bot (centre-most cell) lights first; ripple spreads out from it",
+      "heroCell": "centre",
       "contrast": "Lit bots get their ACCENT eyes; unlit ones are grey",
       "background": "plate B floor grid seen from above",
       "drift": "grid 1-2% rotation drift after the pull-back",
-      "bots": ["Research", "Lead Finder", "Scripts", "Inbox", "Scheduler", "Travel", "Reports", "Social Posts", "Support", "Invoices", "Recruiting", "Data"],
+      "bots": [
+        "Research",
+        "Lead Finder",
+        "Scripts",
+        "Inbox",
+        "Scheduler",
+        "Travel",
+        "Reports",
+        "Social Posts",
+        "Support",
+        "Invoices",
+        "Recruiting",
+        "Data"
+      ],
       "beats": [
-        { "frame": 1920, "action": "Drop frame: first bot lights" },
-        { "frame": 1926, "action": "Ripple: one ring of bots every 6 frames" }
+        {
+          "frame": 1920,
+          "action": "Drop frame: first bot lights"
+        },
+        {
+          "frame": 1926,
+          "action": "Ripple: one ring of bots every 6 frames"
+        }
       ],
       "text": [],
-      "caption": { "vo": "Build a team of bots, each with its own job.", "command": "/text-slide-in", "start": 1980, "end": 2260, "position": "lower third, 1 line" },
-      "insideMoves": [ { "command": "/cam-pullback-open", "start": 1920, "frames": 100, "notes": "top-down, fast pull-back while the grid lights" } ],
-      "transitionOut": { "to": "S9", "command": "/cam-whip-pan", "start": 2271, "frames": 18, "fromObject": "grid whips off; montage arrives. PROPOSED: not in the brief (see flags)" }
+      "caption": {
+        "vo": "Build a team of bots, each with its own job.",
+        "command": "/text-slide-in",
+        "start": 1980,
+        "end": 2260,
+        "position": "lower third, 1 line",
+        "mode": "line",
+        "style": "no glow, white 70%"
+      },
+      "insideMoves": [
+        {
+          "command": "/cam-pullback-open",
+          "start": 1920,
+          "frames": 100,
+          "notes": "top-down, fast pull-back while the grid lights"
+        }
+      ],
+      "transitionOut": {
+        "to": "S9",
+        "command": "/cam-whip-pan",
+        "start": 2271,
+        "frames": 18,
+        "fromObject": "grid whips off; montage arrives. PROPOSED: not in the brief (see flags)"
+      }
     },
     {
-      "id": "S9", "name": "Montage", "start": 2280, "end": 2640,
-      "logic": "UI (one moment, many angles)", "layout": "one UI card per shot, new angle each cut", "motion": "fast, hard cuts",
-      "hero": "One UI card per shot, centre box", "heroCell": "centre",
+      "id": "S9",
+      "name": "Montage",
+      "start": 2280,
+      "end": 2640,
+      "logic": "UI (one moment, many angles)",
+      "layout": "one UI card per shot, new angle each cut",
+      "motion": "fast, hard cuts",
+      "hero": "One UI card per shot, centre box",
+      "heroCell": "centre",
       "contrast": "ACCENT on the one state change in each shot",
       "background": "plate A",
       "drift": "each shot pushes 5-8% inside itself",
       "shots": [
-        { "n": 1, "start": 2280, "word": "Routines", "ui": "A routine toggle switches on ('Every Monday 9:00')" },
-        { "n": 2, "start": 2310, "word": "Reports", "ui": "Bar chart builds" },
-        { "n": 3, "start": 2340, "word": "Reminders", "ui": "Reminder pops: 'Call Alex at 3'" },
-        { "n": 4, "start": 2370, "word": "Drafts", "ui": "Draft arrives for review" },
-        { "n": 5, "start": 2400, "word": "Routines", "ui": "Page publishing progress bar fills" },
-        { "n": 6, "start": 2430, "word": "Reports", "ui": "KPI number rolls up (tabular)" },
-        { "n": 7, "start": 2460, "word": "Reminders", "ui": "Bell icon rings, badge count +1" },
-        { "n": 8, "start": 2490, "word": "Drafts", "ui": "Draft card 'Ready for review'" },
-        { "n": 9, "start": 2520, "word": "Routines", "ui": "Routine list: 3 rows tick on" },
-        { "n": 10, "start": 2550, "word": "Reports", "ui": "Line chart draws" },
-        { "n": 11, "start": 2580, "word": "Reminders", "ui": "Calendar reminder chip slides in" },
-        { "n": 12, "start": 2610, "word": "Drafts", "ui": "The same draft card that becomes the S10 hero" }
+        {
+          "n": 1,
+          "start": 2280,
+          "word": "Routines",
+          "ui": "A routine toggle switches on ('Every Monday 9:00')"
+        },
+        {
+          "n": 2,
+          "start": 2310,
+          "word": "Reports",
+          "ui": "Bar chart builds"
+        },
+        {
+          "n": 3,
+          "start": 2340,
+          "word": "Reminders",
+          "ui": "Reminder pops: 'Call Alex at 3'"
+        },
+        {
+          "n": 4,
+          "start": 2370,
+          "word": "Drafts",
+          "ui": "Draft arrives for review"
+        },
+        {
+          "n": 5,
+          "start": 2400,
+          "word": "Routines",
+          "ui": "Page publishing progress bar fills"
+        },
+        {
+          "n": 6,
+          "start": 2430,
+          "word": "Reports",
+          "ui": "KPI number rolls up (tabular)"
+        },
+        {
+          "n": 7,
+          "start": 2460,
+          "word": "Reminders",
+          "ui": "Bell icon rings, badge count +1"
+        },
+        {
+          "n": 8,
+          "start": 2490,
+          "word": "Drafts",
+          "ui": "Draft card 'Ready for review'"
+        },
+        {
+          "n": 9,
+          "start": 2520,
+          "word": "Routines",
+          "ui": "Routine list: 3 rows tick on"
+        },
+        {
+          "n": 10,
+          "start": 2550,
+          "word": "Reports",
+          "ui": "Line chart draws"
+        },
+        {
+          "n": 11,
+          "start": 2580,
+          "word": "Reminders",
+          "ui": "Calendar reminder chip slides in"
+        },
+        {
+          "n": 12,
+          "start": 2610,
+          "word": "Drafts",
+          "ui": "The same draft card that becomes the S10 hero"
+        }
       ],
       "text": [
-        { "line": "Routines. Reports. Reminders. Drafts. (x3)", "command": "kinetic flash (no glow cooling)", "start": 2280, "end": 2640, "notes": "documented exception to the 1-2 lines per 10 s rule; 1 word per 30 f shot" }
+        {
+          "line": "Routines. Reports. Reminders. Drafts. (x3)",
+          "command": "kinetic flash (no glow cooling)",
+          "start": 2280,
+          "end": 2640,
+          "notes": "documented exception to the 1-2 lines per 10 s rule; 1 word per 30 f shot"
+        }
       ],
       "caption": null,
-      "insideMoves": [ { "command": "/cam-punch-cut", "every": 30, "frames": 9, "notes": "on all 11 internal cuts" } ],
-      "transitionOut": { "to": "S10", "command": "speed ramp to 0.15x (frame blend), then hold", "start": 2610, "frames": 60, "fromObject": "shot 12 draft card slows into slow-mo and stops" }
+      "insideMoves": [
+        {
+          "command": "/cam-punch-cut",
+          "every": 30,
+          "frames": 9,
+          "notes": "on all 11 internal cuts"
+        }
+      ],
+      "transitionOut": {
+        "to": "S10",
+        "command": "speed ramp to 0.15x (frame blend), then hold",
+        "start": 2610,
+        "frames": 60,
+        "fromObject": "shot 12 draft card slows into slow-mo and stops"
+      }
     },
     {
-      "id": "S10", "name": "You stay in control", "start": 2640, "end": 3000,
-      "logic": "one-object (UI)", "layout": "draft card centre, lots of empty space", "motion": "smooth, slow",
-      "hero": "Floating draft card + 'Send' button", "heroCell": "centre (the Send button ends in the centre box)",
+      "id": "S10",
+      "name": "You stay in control",
+      "start": 2640,
+      "end": 3000,
+      "logic": "one-object (UI)",
+      "layout": "draft card centre, lots of empty space",
+      "motion": "smooth, slow",
+      "hero": "Floating draft card + 'Send' button",
+      "heroCell": "centre (the Send button ends in the centre box)",
       "contrast": "ACCENT only on the Send button",
       "background": "plate A, glow dimmed",
       "drift": "card floats 1-2 px/s",
       "beats": [
-        { "frame": 2700, "action": "Slow /cam-push-window toward the card" },
-        { "frame": 2880, "action": "Stylised finger (vector, no real hand) enters" },
-        { "frame": 2930, "action": "Tap: button 1.0 -> 0.95 -> 1.0, confirm state 'Sent' + check" }
+        {
+          "frame": 2700,
+          "action": "Slow /cam-push-window toward the card"
+        },
+        {
+          "frame": 2880,
+          "action": "Stylised finger (vector, no real hand) enters"
+        },
+        {
+          "frame": 2930,
+          "action": "Tap: button 1.0 -> 0.95 -> 1.0, confirm state 'Sent' + check"
+        }
       ],
       "text": [],
-      "caption": { "vo": "And you stay in control. Nothing goes out without your yes.", "command": "/text-slide-in", "start": 2670, "end": 2990, "position": "lower third, 1 line" },
-      "insideMoves": [ { "command": "/cam-push-window (slow)", "start": 2700, "frames": 240 } ],
-      "transitionOut": { "to": "S11", "command": "/cam-glow-morph", "start": 2985, "frames": 36, "fromObject": "the tap flash expands into the glowing bubble" }
+      "caption": {
+        "vo": "And you stay in control. Nothing goes out without your yes.",
+        "command": "/text-slide-in",
+        "start": 2670,
+        "end": 2990,
+        "position": "lower third, 1 line",
+        "mode": "line",
+        "style": "no glow, white 70%"
+      },
+      "insideMoves": [
+        {
+          "command": "/cam-push-window (slow)",
+          "start": 2700,
+          "frames": 240
+        }
+      ],
+      "transitionOut": {
+        "to": "S11",
+        "command": "/cam-glow-morph",
+        "start": 2985,
+        "frames": 36,
+        "fromObject": "the tap flash expands into the glowing bubble"
+      }
     },
     {
-      "id": "S11", "name": "Return", "start": 3000, "end": 3300,
-      "logic": "one-object", "layout": "bubble centre, text under it; phone arrives from below", "motion": "medium",
-      "hero": "Glowing bubble (Blender D1) that lands on the phone screen (D3)", "heroCell": "centre",
+      "id": "S11",
+      "name": "Return",
+      "start": 3000,
+      "end": 3300,
+      "logic": "one-object",
+      "layout": "bubble centre, text under it; phone arrives from below",
+      "motion": "medium",
+      "hero": "Glowing bubble (Blender D1) that lands on the phone screen (D3)",
+      "heroCell": "centre",
       "contrast": "bubble glow; the special word 'moves' in serif italic",
       "background": "plate A + B",
       "drift": "1-2% push",
       "beats": [
-        { "frame": 3010, "action": "All cards (S3/S4/S9) fly back and merge into the bubble" },
-        { "frame": 3150, "action": "Bubble lands on the phone screen" }
+        {
+          "frame": 3010,
+          "action": "All cards (S3/S4/S9) fly back and merge into the bubble"
+        },
+        {
+          "frame": 3150,
+          "action": "Bubble lands on the phone screen"
+        }
       ],
       "text": [
-        { "line": "One message. Everything moves.", "command": "/text-glow-word", "start": 3060, "end": 3260, "notes": "'moves' in Instrument Serif Italic" }
+        {
+          "line": "One message. Everything moves.",
+          "command": "/text-glow-word",
+          "start": 3060,
+          "end": 3260,
+          "notes": "'moves' in Instrument Serif Italic"
+        }
       ],
       "caption": null,
-      "transitionOut": { "to": "S12", "command": "/cam-star-reveal", "start": 3270, "frames": 54, "fromObject": "star matte grows from the phone screen into the end card" }
+      "transitionOut": {
+        "to": "S12",
+        "command": "/cam-star-reveal",
+        "start": 3270,
+        "frames": 54,
+        "fromObject": "star matte grows from the phone screen into the end card"
+      }
     },
     {
-      "id": "S12", "name": "End card", "start": 3300, "end": 3600,
-      "logic": "one-object", "layout": "logo centre box, tagline under it, pill under the tagline (group centred)", "motion": "smooth",
-      "hero": "Official Grok Bot logo (SLOT EMPTY until B1 arrives)", "heroCell": "centre",
+      "id": "S12",
+      "name": "End card",
+      "start": 3300,
+      "end": 3600,
+      "logic": "one-object",
+      "layout": "logo centre box, tagline under it, pill under the tagline (group centred)",
+      "motion": "smooth",
+      "hero": "Official Grok Bot logo (SLOT EMPTY until B1 arrives)",
+      "heroCell": "centre",
       "contrast": "ACCENT glow behind the logo; ACCENT pill",
       "background": "black + soft ACCENT glow blob",
       "drift": "1-2% drift only after f3360",
-      "logoSlot": { "status": "pending", "asset": "assets/brand/logo.svg", "preview": "dashed outline box 'LOGO' (preview renders only, never in the final)", "enter": { "start": 3300, "frames": 30 } },
+      "logoSlot": {
+        "status": "pending",
+        "asset": "assets/brand/logo.svg",
+        "preview": "dashed outline box 'LOGO' (preview renders only, never in the final)",
+        "enter": {
+          "start": 3300,
+          "frames": 30
+        }
+      },
       "text": [
-        { "line": "Your work, handled.", "command": "/text-glow-word", "start": 3310, "end": 3600, "copyKey": "TAGLINE_UNOFFICIAL", "notes": "'handled' in serif italic. UNOFFICIAL, confirm before publishing" }
+        {
+          "line": "Your work, handled.",
+          "command": "/text-glow-word",
+          "start": 3310,
+          "end": 3600,
+          "copyKey": "TAGLINE_UNOFFICIAL",
+          "notes": "'handled' in serif italic. UNOFFICIAL, confirm before publishing"
+        }
       ],
-      "cta": { "text": "Try it today", "animation": "static spring-in", "start": 3340, "frames": 20 },
+      "cta": {
+        "text": "Try it today",
+        "animation": "static spring-in",
+        "start": 3340,
+        "frames": 20
+      },
       "caption": null,
       "transitionOut": null
     }
   ],
   "flags": [
-    "S8 grid: the scene list says 4x3 (12 bots), the camera table says 3x3. Storyboard uses 4x3, because there are 12 roles.",
-    "S8 -> S9 has no transition in the brief. Proposed /cam-whip-pan, so S7->S8 stays the only pure hard cut between scenes.",
-    "Captions + headlines push 0-10 s to 3 animated lines. Proposal: captions slide in as ONE line (not word by word), no glow, white 70%, so they read as captions and not as extra animated headlines.",
-    "S12: logo, tagline and pill must all land between f3300 and f3360 so the last 4 s can hold still. That is fast (1 s). Alternative: let the build run to f3420 (last 3 s hold).",
-    "Logo slot is empty (B1 missing). Preview renders show a dashed box; the final render is blocked until the official logo arrives."
+    "RESOLVED (approved): S8 grid is 4x3 (12 bots, one per role).",
+    "RESOLVED (approved): S8 -> S9 uses /cam-whip-pan @2271/18, so S7->S8 stays the only pure hard cut between scenes.",
+    "RESOLVED (approved, caption fix): captions use /text-slide-in in line mode: the whole line slides in as one unit, no glow, white 70%.",
+    "OPEN (default kept): S12 builds logo, tagline and pill in f3300-3360 and holds still for the last 4 s. One number (meta.markers endcard_hold_start) moves it to f3420 if wanted.",
+    "OPEN: Logo slot is empty (B1 missing). Preview renders show a dashed box; the final render is blocked until the official logo arrives."
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "bubbleSeq": false,
+  "shardsSeq": false,
+  "gridSeq": false,
+  "note": "Set to true by blender/render_all.sh once the full sequences exist. Until then the review stills are used."
+}
