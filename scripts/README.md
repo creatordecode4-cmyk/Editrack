@@ -23,3 +23,13 @@ SCALE=100 S_A=128 S_B=128 bash scripts/render_all.sh   # same film at native 108
 python3 scripts/post.py --encode --sheet --cues --qc   # -> output/nectara_ad_30s.mp4 and friends
 ```
 Every scene script accepts `--save` to write its `.blend` into `blend/`.
+
+## Deliverables
+
+| File | What |
+|---|---|
+| `output/nectara_ad_30s.mp4` | Master, H.264 CRF 16, 1920x1080, 24 fps, 720 frames (132 MB, not in git: over the 100 MB file limit) |
+| `output/nectara_ad_30s_web.mp4` | Same picture re-encoded at CRF 21 (28 MB) for sharing and review |
+| `output/nectara_contact_sheet.jpg` | One frame per scene plus the palette |
+| `output/sound_cue_sheet.md` / `.csv` | Sound-design timing sheet (no music generated) |
+| `output/qc_report.txt` | Frame count, black-frame and luma checks |

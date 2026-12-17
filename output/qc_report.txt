@@ -1,0 +1,7 @@
+NECTARA ad QC
+file: output/nectara_ad_30s.mp4 (132.5 MB)
+codec h264 yuv420p, 1920x1080, 24/1 fps, duration 30.000000 s
+frame count: 720 (expected 720) -> PASS
+black frames (ffmpeg blackdetect): 0 -> PASS
+darkest frame mean luma: 0.190 at frame 517
+brightest frame mean luma: 0.910 at frame 335

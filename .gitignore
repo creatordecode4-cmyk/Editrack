@@ -5,3 +5,5 @@ output/final/
 blend/
 *.blend1
 output/logs/
+# CRF 16 master is 132 MB, over GitHub's 100 MB file limit; rebuild with scripts/post.py --encode
+output/nectara_ad_30s.mp4
