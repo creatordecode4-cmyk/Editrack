@@ -241,7 +241,7 @@ def titles():
     T = {}
     T["wait"] = _layer(_centered("Wait.", 168, 500, int(W * 0.70), int(H * 0.44), italic=True))
     T["raw"] = _layer(_centered("Raw. Unfiltered.", 128, 500, W // 2, int(H * 0.80)), shadow=((40, 20, 6), 16, 0.62))
-    T["now"] = _layer(_centered("Now taste it.", 150, 500, W // 2, int(H * 0.5), italic=True), shadow=((40, 20, 6), 20, 0.7))
+    T["now"] = _layer(_centered("Now taste it.", 150, 500, W // 2, int(H * 0.79), italic=True), shadow=((40, 20, 6), 20, 0.7))
     cx = int(W * 0.275)
     gold = ((233, 196, 118), (190, 138, 52))
     T["bee"] = _layer(lambda d: draw_bee(d, cx, int(H * 0.215), 74, 255, 3), grad=gold)
@@ -269,10 +269,10 @@ def add_titles(img, n):
     if 246 <= n <= 320:
         o = fade(n, 248, 262, 306, 319)
         _put(img, T["raw"], CREAM_T, o, int(round(12 * (1 - smooth((n - 248) / 16.0)))))
-    if 494 <= n < S6_START:
-        o = fade(n, 495, 504, 524, 528)
+    if 500 <= n < S6_START:
+        o = fade(n, 501, 507, 525, 528)
         x0, y0, x1, y1 = T["now"]["box"]          # the montage swings from cream paper to dark comb:
-        k = smooth((float(img[y0:y1, x0:x1].mean()) - 0.42) / 0.26)      # ink flips brown <-> cream with it
+        k = smooth((float(img[y0:y1, x0:x1].mean()) - 0.56) / 0.10)      # ink flips brown <-> cream with it
         lay = dict(T["now"], sh=T["now"]["sh"] * (1 - k))
         _put(img, lay, tuple(lerp(np.array(CREAM_T, np.float32), np.array(BROWN, np.float32), k)), o)
     if n >= 654:
@@ -384,7 +384,7 @@ CUES = [
     (15.0, 360, "accent", "Ink daisies turn real, one by one (15 s, 15.7 s, 17 s)", "Three pencil-scratch-to-petal 'blooms', rising in pitch."),
     (17.0, 408, "accent", "Bee flies in backwards and lands (touch-down 18.3 s)", "Reversed wing buzz that pans right to centre and stops dead on landing."),
     (19.0, 456, "BOUNDARY HIT 4", "Freeze on the flower", "Single soft chime / heartbeat; everything else drops out."),
-    (20.0, 480, "accent", "Fast-forward blur: flower, bee, comb, jar; title 'Now taste it.'", "Accelerating riser + fast-forward tape scrub, bee buzz Doppler through it."),
+    (20.0, 480, "accent", "Fast-forward blur: flower, bee, comb, jar; title 'Now taste it.' at 20.9 s", "Accelerating riser + fast-forward tape scrub, bee buzz Doppler through it."),
     (22.0, 528, "BOUNDARY HIT 5", "Jar lands on the stone (impact 22.5 s)", "Flash hit, then a heavy glass-on-stone thud with a short honey splash; riser cuts off."),
     (23.0, 552, "accent", "Honey crown, comb pieces and daisies fall in", "Slow-motion splash tail, soft patter of comb and petals landing."),
     (27.0, 648, "BOUNDARY HIT 6", "End card: jar right, logo + tagline left", "Warm resolving tone / brand sting bed (leave room for music), air settles."),
