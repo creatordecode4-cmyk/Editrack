@@ -32,7 +32,7 @@ key_socket(gh["emit"], lambda f: lerp(0.5, 3.0, smoother((job.t(f) - 0.2) / 0.5)
 # slow-motion crown splash after the jar has formed (starts at ~3.6 s of the scene)
 water = mat_water_drop()
 S0 = 6 + int(3.6 * FPS)
-crown, tips = splash_crown("Splash", radius=0.06, height=0.06, spikes=26, seed=3, mat=water)
+crown, tips = splash_crown("Splash", radius=0.058, height=0.05, spikes=16, seed=3, mat=water)
 assign(crown, mat_water_sheet())  # the sheet: thin film; tip droplets keep real refraction
 crown.modifiers.remove(crown.modifiers["Thick"])  # a thin film needs no thickness
 sc.cycles.transparent_max_bounces = 64

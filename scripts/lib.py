@@ -390,6 +390,19 @@ def bake_stone(res=8192, crack_scale=2.6, crack_width=0.006):
     return paths
 
 
+def _crack_halo(core_path, res=2048, radius=2.5):
+    """Blurred, normalised copy of the crack core map (cached next to it)."""
+    out = core_path.replace("_core.png", f"_halo{res}.png")
+    if not os.path.exists(out):
+        from PIL import Image, ImageFilter
+        import numpy as np
+        im = Image.open(core_path).convert("L").resize((res, res), Image.BOX)
+        a = np.asarray(im.filter(ImageFilter.GaussianBlur(radius))).astype("float32")
+        a = np.clip(a / max(1.0, np.percentile(a, 99.7)), 0, 1) ** 0.8
+        Image.fromarray((a * 255).astype("uint8")).save(out)
+    return out
+
+
 def mat_stone(crack_scale=2.6, crack_width=0.006, res=8192, bright=False):
     """Matte black stone with fine, broken cracks leaking light (baked maps + live colour).
 
@@ -415,9 +428,21 @@ def mat_stone(crack_scale=2.6, crack_width=0.006, res=8192, bright=False):
         link(nt, imgs["albedo"].outputs["Color"], bw.inputs[0])
         nrm = node(nt, "ShaderNodeMapRange", **{"From Min": 0.0004, "From Max": 0.0055})
         link(nt, bw.outputs[0], nrm.inputs["Value"])
-        rb = ramp(nt, [(0.0, col("#1A2218")), (0.2, mix_col("sage_dark", "#3A4A36", 0.5)), (1.0, col("#9DB08F"))])
+        rb = ramp(nt, [(0.0, col("#141A12")), (0.18, col("#3E4E39")), (0.55, col("#7E9472")),
+                       (1.0, col("#A4B794"))])
         link(nt, nrm.outputs[0], rb.inputs[0])
-        link(nt, rb.outputs[0], bsdf.inputs["Base Color"])
+        # weathered dark band along every crack, from a blurred copy of the crack core
+        ht = nt.nodes.new("ShaderNodeTexImage")
+        ht.image = bpy.data.images.load(_crack_halo(paths["core"]), check_existing=True)
+        ht.image.colorspace_settings.name = "Non-Color"
+        link(nt, tc.outputs["UV"], ht.inputs["Vector"])
+        halo = ht.outputs["Color"]
+        dark = node(nt, "ShaderNodeMapRange", **{"From Min": 0.0, "From Max": 0.35, "To Min": 1.0, "To Max": 0.18})
+        link(nt, halo, dark.inputs["Value"])
+        mulc = node(nt, "ShaderNodeMix", _data_type="RGBA", _blend_type="MULTIPLY", Factor=1.0)
+        link(nt, rb.outputs[0], mulc.inputs[6])
+        link(nt, dark.outputs[0], mulc.inputs[7])
+        link(nt, mulc.outputs[2], bsdf.inputs["Base Color"])
     else:
         link(nt, imgs["albedo"].outputs["Color"], bsdf.inputs["Base Color"])
     link(nt, imgs["rough"].outputs["Color"], bsdf.inputs["Roughness"])
@@ -447,7 +472,15 @@ def mat_stone(crack_scale=2.6, crack_width=0.006, res=8192, bright=False):
     link(nt, heal.outputs[0], ccol.inputs["Factor"])
     estr = node(nt, "ShaderNodeMath", _operation="MULTIPLY")
     estr.inputs[1].default_value = 3.0
-    link(nt, imgs["core"].outputs["Color"], estr.inputs[0])
+    if bright:
+        # soft light bleeding out of the crack, so the cracks read at phone size
+        hsum = node(nt, "ShaderNodeMath", _operation="MULTIPLY_ADD")
+        link(nt, halo, hsum.inputs[0])
+        hsum.inputs[1].default_value = 0.05
+        link(nt, imgs["core"].outputs["Color"], hsum.inputs[2])
+        link(nt, hsum.outputs[0], estr.inputs[0])
+    else:
+        link(nt, imgs["core"].outputs["Color"], estr.inputs[0])
     link(nt, ccol.outputs[2], bsdf.inputs["Emission Color"])
     link(nt, estr.outputs[0], bsdf.inputs["Emission Strength"])
     link(nt, bsdf.outputs[0], out.inputs["Surface"])
@@ -491,6 +524,27 @@ def mat_gel(emit=1.5, name="Gel", vol_density=18.0, vol_glow=9.0):
     link(nt, addv.outputs[0], out.inputs["Volume"])
     # one animated value drives both glows
     link(nt, val.outputs[0], mul.inputs[1])
+    return m, {"emit": val.outputs[0]}
+
+
+def mat_gel_bead(emit=0.5, name="GelBead"):
+    """Small blob of lime gel: soft-glossy, partly see-through, lit from inside.
+    A full-transmission sphere against a bright backdrop renders as a white ring, so this one is
+    mostly subsurface + a little transmission, with a facing-weighted inner glow ('emit' handle)."""
+    m, nt, out = new_mat(name)
+    p = principled(nt, base=mix_col("lime", "green", 0.12), rough=0.06, ior=1.36, trans=0.35, sss=0.8,
+                   sss_radius=(0.6, 1.0, 0.2), sss_scale=0.01, coat=1.0, coat_rough=0.02, emit=col("lime"),
+                   spec=0.6)
+    lw = node(nt, "ShaderNodeLayerWeight", Blend=0.5)
+    fac = node(nt, "ShaderNodeMapRange", **{"From Min": 0.0, "From Max": 1.0, "To Min": 0.9, "To Max": 0.05})
+    link(nt, lw.outputs["Facing"], fac.inputs["Value"])
+    val = node(nt, "ShaderNodeValue")
+    val.outputs[0].default_value = emit
+    mul = node(nt, "ShaderNodeMath", _operation="MULTIPLY")
+    link(nt, fac.outputs[0], mul.inputs[0])
+    link(nt, val.outputs[0], mul.inputs[1])
+    link(nt, mul.outputs[0], p.inputs["Emission Strength"])
+    link(nt, p.outputs[0], out.inputs["Surface"])
     return m, {"emit": val.outputs[0]}
 
 
@@ -1248,18 +1302,23 @@ def podium(r=0.075, h=0.025, color="sage", name="Podium"):
 
 
 def splash_crown(name="Splash", radius=0.06, height=0.08, spikes=15, seed=3, mat=None):
-    """Procedural crown splash: a thin flaring water sheet whose rim breaks into spikes,
-    with droplets pinching off the spike tips. Base at z=0. Animate obj.scale.z to grow it."""
+    """Procedural crown splash: a thin, gently flaring water wall whose rim rises into rounded
+    fingers (smooth lobes, no V-notches), with droplets pinching off the finger tips.
+    Base at z=0. Animate obj.scale.z to grow it."""
     rnd = random.Random(seed)
-    nt_, nz_ = 300, 30
-    peaks = [(rnd.uniform(0, 2 * math.pi), rnd.uniform(0.6, 1.3), rnd.uniform(0.04, 0.09)) for _ in range(spikes)]
+    nt_, nz_ = 320, 36
+    peaks = [(2 * math.pi * (k + rnd.uniform(-0.3, 0.3)) / spikes, rnd.uniform(0.2, 0.55),
+              rnd.uniform(0.09, 0.15)) for k in range(spikes)]
 
     def rim(th):
-        h = 0.3 + 0.1 * math.sin(3 * th + seed) + 0.06 * math.sin(7 * th + 1.3) + 0.04 * math.sin(13 * th)
+        h = 0.5 + 0.06 * math.sin(3 * th + seed) + 0.04 * math.sin(7 * th + 1.3)
         for (p, a, w) in peaks:
             d = math.atan2(math.sin(th - p), math.cos(th - p))
-            h = max(h, a * math.exp(-(d / w) ** 2))
+            h += a * math.exp(-(d / w) ** 2)
         return h
+
+    def flare(v, th):
+        return 1 + 0.35 * v ** 2 + 0.35 * v ** 6 + 0.03 * math.sin(5 * th + 2 * v)
 
     bm = bmesh.new()
     rows = []
@@ -1270,8 +1329,7 @@ def splash_crown(name="Splash", radius=0.06, height=0.08, spikes=15, seed=3, mat
             th = 2 * math.pi * i / nt_
             hh = rim(th) * height
             z = v * hh
-            flare = 1 + 1.1 * v ** 1.5 + 0.05 * math.sin(5 * th + 2 * v)
-            r = radius * flare
+            r = radius * flare(v, th)
             row.append(bm.verts.new((r * math.cos(th), r * math.sin(th), z)))
         rows.append(row)
     for a, b in zip(rows[:-1], rows[1:]):
@@ -1294,8 +1352,9 @@ def splash_crown(name="Splash", radius=0.06, height=0.08, spikes=15, seed=3, mat
     drops = []
     for (p, a, w) in peaks:
         for k in range(rnd.randint(1, 4)):
-            rr = radius * (1 + 1.1) * (1 + 0.04 * k)
-            z = a * height * (1.08 + 0.18 * k) + rnd.uniform(0, 0.01)
+            hp = rim(p)
+            rr = radius * flare(1.0, p) * (1 + 0.05 * k)
+            z = hp * height * (1.04 + 0.12 * k) + rnd.uniform(0, 0.004)
             d = add_uv_sphere(f"{name}_tip", rnd.uniform(0.0016, 0.0035) * (1 - 0.2 * k), seg=16, rings=10,
                               loc=(rr * math.cos(p), rr * math.sin(p), z))
             d.scale = (1, 1, rnd.uniform(1.0, 1.6))
@@ -1383,7 +1442,7 @@ def mat_water_sheet(name="WaterSheet"):
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     tr.inputs["Color"].default_value = mix_col("#FFFFFF", "sage_light", 0.15)
     gl = nt.nodes.new("ShaderNodeBsdfGlossy")
-    gl.inputs["Roughness"].default_value = 0.02
+    gl.inputs["Roughness"].default_value = 0.035
     mix = nt.nodes.new("ShaderNodeMixShader")
     link(nt, boost.outputs[0], mix.inputs[0])
     link(nt, tr.outputs[0], mix.inputs[1])
