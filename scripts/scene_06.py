@@ -50,8 +50,9 @@ burst_droplets("Burst", 110, (0, 0, PH + 0.04), 0.1, water, job, S0 + 10, F, see
                size=(0.0007, 0.0032), slowmo=0.18)
 
 leaf_m, _ = mat_leaf(glow=0.4)
-cube_m, _ = mat_gel(emit=1.5, name="GelCube", vol_density=25.0, vol_glow=12.0)
-flyers("Fly", 8, (-0.3, -0.1, 0.03), (0.3, 0.25, 0.2), job, seed=17, leaf_mat=leaf_m, gel_mat=cube_m, drift=0.0001)
+cube_m, _ = mat_gel(emit=1.2, name="GelCube", vol_density=5.0, vol_glow=6.0)  # see-through jelly, not a flat green tile
+flyers("Fly", 8, (-0.3, -0.1, 0.03), (0.3, 0.25, 0.2), job, seed=17, leaf_mat=leaf_m, gel_mat=cube_m, drift=0.0001,
+       chunks=True)
 
 sage_backdrop(loc=(0, 0.9, 0.3), size=0.8, strength=1.05)
 for name, x, c, s in (("StripGreen", -0.2, mix_col("lime", "sage", 0.4), 1.6), ("StripGold", 0.22, col("gold"), 1.4)):

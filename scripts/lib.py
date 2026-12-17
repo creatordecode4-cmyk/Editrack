@@ -1399,7 +1399,7 @@ def burst_droplets(name, count, centre, spread, mat, job, f0, f1, seed=5, speed=
 def gel_cube(name, size, mat):
     ob = add_cube(name, size / 2)
     bv = ob.modifiers.new("Bevel", "BEVEL")
-    bv.width = size * 0.18
+    bv.width = size * 0.26
     bv.segments = 4
     subsurf(ob, 1)
     smooth(ob)
@@ -1407,13 +1407,87 @@ def gel_cube(name, size, mat):
     return ob
 
 
-def flyers(name, n, box_min, box_max, job, seed=9, leaf_mat=None, gel_mat=None, drift=0.00025, spin=0.6):
+def mat_aloe_flesh(name="AloeFlesh"):
+    """The clear, slightly milky gel inside a cut aloe leaf (seen on the cut faces of a chunk)."""
+    m, nt, out = new_mat(name)
+    p = principled(nt, base=col("#E4F3C4"), rough=0.08, ior=1.36, trans=0.55, sss=0.6,
+                   sss_radius=(0.5, 0.8, 0.3), sss_scale=0.006, coat=1.0, coat_rough=0.03,
+                   emit=col("lime"), emit_str=0.12)
+    n = node(nt, "ShaderNodeTexNoise", Scale=180.0, Detail=4.0)
+    bump = node(nt, "ShaderNodeBump", Strength=0.08, Distance=0.002)
+    link(nt, n.outputs["Fac"], bump.inputs["Height"])
+    link(nt, bump.outputs[0], p.inputs["Normal"])
+    link(nt, p.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def aloe_chunk(name, length=0.03, width=0.018, thick=0.012, seed=1, skin=None, flesh=None):
+    """A short piece cut from a thick aloe leaf: green skin around the sides, both ends cut flat
+    showing a thin skin rim and the translucent gel inside. Rounded edges, so it never reads flat."""
+    rnd = random.Random(seed)
+    nv, nu = 32, 6
+    bm = bmesh.new()
+    rings = []
+    tilt = (rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25))  # slightly angled cuts
+    for i in range(nu + 1):
+        t = i / nu
+        y = (t - 0.5) * length
+        sc = 1.0 - 0.08 * t  # the leaf tapers a little along the piece
+        ring = []
+        for j in range(nv):
+            a = 2 * math.pi * j / nv
+            ca, sa = math.cos(a), math.sin(a)
+            x = width * sc * ca
+            edge = abs(ca) ** 6
+            if sa >= 0:
+                z = thick * sc * (0.45 * sa - 0.25 * (1 - abs(ca)) ** 2)
+            else:
+                z = thick * sc * sa * (1.0 - 0.25 * edge)
+            yy = y + (t - 0.5) * 2 * (tilt[0] * x + tilt[1] * z) if i in (0, nu) else y
+            ring.append(bm.verts.new((x, yy, z)))
+        rings.append(ring)
+    for a, b in zip(rings[:-1], rings[1:]):
+        for j in range(nv):
+            k = (j + 1) % nv
+            bm.faces.new((a[j], a[k], b[k], b[j]))
+    caps = [bm.faces.new(list(reversed(rings[0]))), bm.faces.new(rings[-1])]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # skin rim on the cut faces, then the gel inside (material slot 1), slightly sunken
+    res = bmesh.ops.inset_individual(bm, faces=caps, thickness=thick * 0.14, depth=-thick * 0.04)
+    for f in caps:
+        f.material_index = 1
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    if skin:
+        ob.data.materials.append(skin)
+    if flesh:
+        ob.data.materials.append(flesh)
+    bv = ob.modifiers.new("Bevel", "BEVEL")
+    bv.width = thick * 0.08
+    bv.segments = 2
+    bv.limit_method = "ANGLE"
+    bv.harden_normals = False
+    subsurf(ob, 2)
+    smooth(ob)
+    return ob
+
+
+def flyers(name, n, box_min, box_max, job, seed=9, leaf_mat=None, gel_mat=None, drift=0.00025, spin=0.6,
+           chunks=False):
     """Aloe leaf pieces and gel cubes floating through frame in slow motion, slowly spinning."""
     rnd = random.Random(seed)
     objs = []
     for i in range(n):
         if gel_mat is not None and (leaf_mat is None or i % 3 == 2):
             o = gel_cube(f"{name}Cube{i}", rnd.uniform(0.008, 0.014), gel_mat)
+        elif chunks:
+            if i == 0 or not hasattr(flyers, "_flesh"):
+                flyers._flesh = mat_aloe_flesh()
+            o = aloe_chunk(f"{name}Chunk{i}", length=rnd.uniform(0.022, 0.036), width=rnd.uniform(0.016, 0.021),
+                           thick=rnd.uniform(0.011, 0.014), seed=seed + i, skin=leaf_mat, flesh=flyers._flesh)
         else:
             o = aloe_leaf(f"{name}Leaf{i}", length=rnd.uniform(0.05, 0.08), width=0.018, thick=0.008, bend=0.1,
                           teeth=6, tooth=0.002, seed=seed + i, cut=rnd.uniform(0.35, 0.6))
@@ -1423,6 +1497,11 @@ def flyers(name, n, box_min, box_max, job, seed=9, leaf_mat=None, gel_mat=None, 
         vel = Vector((rnd.uniform(-1, 1), rnd.uniform(-0.3, 0.3), rnd.uniform(-0.6, 0.8))) * drift
         r0 = Vector(tuple(rnd.uniform(0, 6.28) for _ in range(3)))
         w = Vector(tuple(rnd.uniform(-1, 1) * spin * 0.02 for _ in range(3)))
+        if chunks and "Chunk" in o.name:
+            # keep a cut face turned toward the camera (which looks along +Y): seen side-on a
+            # chunk is just a green rectangle. Free roll around its length, gentle tumble otherwise.
+            r0 = Vector((rnd.uniform(-0.6, 0.6), rnd.uniform(0, 6.28), rnd.uniform(-0.7, 0.7)))
+            w = Vector((w.x * 0.15, w.y, w.z * 0.15))
         for f in list(range(1, job.frames + 1, 3)) + [job.frames]:
             o.location = p0 + vel * f
             o.rotation_euler = tuple(r0[k] + w[k] * f for k in range(3))
