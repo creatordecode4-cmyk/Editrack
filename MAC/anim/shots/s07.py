@@ -30,6 +30,12 @@ from shots import s01, s04, s06
 SHOT = dict(id=7)
 
 IMP = 694                      # first frame of contact
+# Phase 6 physics: gravity for everything that flies off the hit, in the shot's sim clock (tau). The chips leave at
+# 3-7 mm per sim frame; for real ice spall (~2-4 m/s) that clock is a ~20x high-speed camera (~600 fps), so real
+# gravity is 9.81 / (30 * 20)^2 = 2.7e-5 m per sim frame^2. Shards, chips and water drops used to fly in straight
+# lines (no gravity at all); over the ~32 sim frames after the hit they now sink up to ~14 mm along a real arc.
+# The ice dust keeps its own small sag (drag-dominated powder settles far slower than a falling chip).
+G7 = 2.7e-5
 CAN_ROT_Z = -0.14
 Z0 = 0.50                      # can base height (world), same hang height as shot 6
 HIT_Z = 0.097                  # contact height on the can (can space)
@@ -246,7 +252,7 @@ def build(ctx):
             t = tau[f] - ti
             # crack first (first ~2 sim frames barely move), then fly; tiny drag
             tt = t - 1.2 * (1 - math.exp(-t / 1.2))
-            p = p0 + v * tt * (1 - 0.0025 * tt)
+            p = p0 + v * tt * (1 - 0.0025 * tt) - Vector((0, 0, 0.5 * G7 * tt * tt))
             Rr = Matrix.Rotation(w * tt, 3, ax) @ R0
             prev = s06.key_matrix(o, f, Matrix.Translation(p) @ Rr.to_4x4(), prev)
         lib.set_interp(o, "LINEAR")
@@ -273,7 +279,7 @@ def build(ctx):
         prev = None
         for f in range(IMP, e + 1, 2):
             t = tau[f] - ti
-            p = p0 + dirr * spd * t
+            p = p0 + dirr * spd * t - Vector((0, 0, 0.5 * G7 * t * t))
             M = Matrix.Translation(p) @ Matrix.Rotation(w * t, 4, ax) @ Matrix.Diagonal((r, r, r, 1.0))
             prev = s06.key_matrix(o, f, M, prev)
         lib.set_interp(o, "LINEAR")
@@ -315,10 +321,11 @@ def build(ctx):
         o.visible_shadow = False                    # 4b: glass drops threw black specks on the label (no caustics)
         for f in range(IMP, e + 1, 3):
             t = max(0.0, tau[f] - tau[f0])
-            o.location = p0 + v * t
-            st = 1.0 + min(0.5, 250 * v.length)
+            o.location = p0 + v * t - Vector((0, 0, 0.5 * G7 * t * t))
+            vn = v - Vector((0, 0, G7 * t))                          # current velocity: stretch / aim follow the arc
+            st = 1.0 + min(0.5, 250 * vn.length)
             o.scale = (r, r, r * st)
-            o.rotation_euler = v.to_track_quat("Z", "Y").to_euler()
+            o.rotation_euler = vn.to_track_quat("Z", "Y").to_euler()
             o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
             o.keyframe_insert("rotation_euler", frame=f)
         lib.set_interp(o, "LINEAR")

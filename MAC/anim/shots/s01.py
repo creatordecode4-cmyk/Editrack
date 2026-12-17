@@ -632,6 +632,12 @@ def add_fog_cards(ctx, radii, center_deg, arc_deg, z0, z1, alpha_keys, drift, na
 IMPACT_F = 56
 FALL_DECAL_SHADE = 0.25   # phase 4: decal penumbra while falling (the real shadow does most of it)
 DROP_R = 0.0021
+# Phase 6 physics: shot 1 is one high-speed camera. The crown timing (lamella -> cusps -> pinch-off -> drain in
+# ~12 frames, ~13 ms) and the pancake recoil (~12 frames) are a 30x slow motion (~900 fps). The drop used to fall
+# at an almost constant speed (acceleration 2.3e-6 m/f^2, ~60x) and the satellites fell at 5.9e-5 m/f^2 (~14x):
+# both now use real gravity on the same 30x clock: 9.81 / (30 * 30)^2 = 1.21e-5 m per frame^2.
+S1_SLOWMO = 30.0
+G1 = 9.81 / (30.0 * S1_SLOWMO) ** 2
 IMPACT_LOCAL = (-0.0045, -0.0105)
 CAM_EL, CAM_DIST, AIM_DZ = 31.0, 0.135, 0.0050
 
@@ -788,7 +794,9 @@ def build(ctx):
     drop.data.shade_smooth(); lib.link(drop, water); parent_to_can(ctx, drop)
     r = DROP_R
     z_top = LID_Z + r + 0.022
-    v0 = 0.022 / (IMPACT_F * 1.2); acc = 0.4 * v0 / IMPACT_F
+    nf = IMPACT_F - s                                   # the drop falls 22 mm in nf frames under real gravity:
+    acc = G1; v0 = (0.022 - 0.5 * acc * nf * nf) / nf   # it enters almost at rest (~0.05 mm/f) and speeds up to
+                                                        # ~0.73 mm/f at the contact (0.66 m/s real: a 22 mm fall)
     hts = {}
     for f in range(s, IMPACT_F):
         t = f - s
@@ -880,7 +888,7 @@ def build(ctx):
     bm_ = bmesh.new(); bmesh.ops.create_uvsphere(bm_, u_segments=24, v_segments=12, radius=1.0); bm_.to_mesh(sat_me); bm_.free()
     sat_me.shade_smooth(); sat_me.materials.append(satm)
     sats = splash_crown.add_satellites(ctx, "FX_S1_Sat", sat_me, spray, (ix, iy, LID_Z), r, cusps, detach, tip,
-                                       IMPACT_F, e, LID_Z, keep, parent=ctx.can)
+                                       IMPACT_F, e, LID_Z, keep, parent=ctx.can, grav=G1)
 
     # ---- capillary ring in the wet film around the splash (low, fades fast)
     bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.03, major_segments=96, minor_segments=10)

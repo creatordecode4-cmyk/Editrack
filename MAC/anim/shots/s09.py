@@ -1107,6 +1107,53 @@ def build(ctx):
     Z_FLOAT = H2 - SUBMERGE
     B0 = z_td - (wave.surf_z(LAND_F, *LAND_XY) + Z_FLOAT)
     W_B, TD_B = 2 * math.pi / BOB_P, BOB_TAU
+    # ---- Phase 6 physics: ONE clock for the can and its spray.
+    # The spray was keyed in real frames with g = 0.00020 m/f^2 (a ~7x slow-motion camera) while the can hops on
+    # the speed-ramp clock tau (g = G per tau^2, ramp 0.30 -> 0.9 -> 0.45): after the launch the drops hung in the
+    # air while the can fell 2-5x faster. The spray now runs on the spray clock C(f): before the launch C advances
+    # R0 = sqrt(0.00020 / -G) per frame (= 0.29, so every drop before the launch moves EXACTLY as before), after it
+    # C follows tau (which starts at 0.30): the burst speeds up with the can's fast launch and eases into the same
+    # slow motion. Drops keep their designed paths (v, drag, stretch converted to clock units).
+    R0 = math.sqrt(0.00020 / -G)
+
+    def C(f):
+        t = f - LAUNCH_F
+        return LAUNCH_F + (tau(f) if t > 0 else R0 * t)
+
+    def spos(d, f, drag=0.0):
+        """Position of spray drop d at frame f on the spray clock (d in the designed real-frame units)."""
+        dtc = C(f) - C(d["t0"])
+        dc = drag / R0
+        k = (1 - math.exp(-dc * dtc)) / dc if dc > 0 else dtc
+        return Vector(d["p"]) + Vector(d["v"]) * (k / R0) + Vector((0, 0, 0.5 * G * dtc * dtc))
+
+    def to_clock(dl):
+        """Copies of the drops in spray-clock units for the geometry nodes (t0, life, v)."""
+        out = []
+        for d in dl:
+            c = dict(d)
+            t0 = d["t0"]
+            c["t0"] = C(t0)
+            c["life"] = C(t0 + d.get("life", 999.0)) - C(t0)
+            c["v"] = tuple(x / R0 for x in d["v"])
+            out.append(c)
+        return out
+
+    def clock_nodes(obj):
+        """Swap the drops' scene-frame input for the spray clock C(f), keyed every frame."""
+        md = next(m_ for m_ in obj.modifiers if m_.type == "NODES")
+        ng = md.node_group
+        tm = next(n_ for n_ in ng.nodes if n_.bl_idname == "GeometryNodeInputSceneTime")
+        val = ng.nodes.new("ShaderNodeValue"); val.name = val.label = "SprayClock"
+        for lk in list(tm.outputs["Frame"].links):
+            ng.links.new(val.outputs[0], lk.to_socket)
+        for f_ in range(s - 2, e + 3):
+            val.outputs[0].default_value = C(f_)
+            val.outputs[0].keyframe_insert("default_value", frame=f_)
+        for fc in lib._fcurves(ng.animation_data.action):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
+
     print("S9 hop: g %.5f /tau^2, launch v %s, touchdown v %s m/f" % (-G, tuple(round(v, 4) for v in V_L),
                                                                    tuple(round(v, 4) for v in V_TD)))
 
@@ -1353,7 +1400,7 @@ def build(ctx):
         while f <= min(t0 + d.get("life", 999), frames[1]):
             dt = f - t0
             k = (1 - math.exp(-drag * dt)) / drag if drag > 0 else dt
-            p = p0 + v0 * k + Vector((0, 0, 0.5 * -0.00020 * dt * dt))
+            p = spos(d, t0 + dt, drag)
             sxy = to_screen(p, f, ref)
             if sxy and box[0] <= sxy[0] <= box[1] and box[2] <= sxy[1] <= box[3]:
                 if near_can <= 0:
@@ -1784,7 +1831,7 @@ def build(ctx):
             dt = 2.0
             while dt <= d.get("life", 999):
                 k = (1 - math.exp(-drag * dt)) / drag if drag > 0 else dt
-                p = p0 + v0 * k + Vector((0, 0, 0.5 * -0.00020 * dt * dt))
+                p = spos(d, t0 + dt, drag)
                 if inside_liquid(t0 + dt, p.x, p.y, p.z + r):
                     d["life"] = dt; n += 1
                     break
@@ -1816,7 +1863,7 @@ def build(ctx):
         while f <= min(t0 + d.get("life", 999), LAUNCH_F + 4):
             dt = f - t0
             k = (1 - math.exp(-drag * dt)) / drag if drag > 0 else dt
-            p = p0 + v0 * k + Vector((0, 0, 0.5 * -0.00020 * dt * dt))
+            p = spos(d, f, drag)
             fi = int(round(f))
             if fi not in cam_cache:
                 cam_cache[fi] = (cam_loc(fi), cam_loc(fi, True))
@@ -1830,15 +1877,18 @@ def build(ctx):
     sd = [d for d in sd if not near_lens(d)]
     sh = [d for d in sh if not near_lens(d, 0.015)]
     print("S9 near-lens surf drops removed: %d" % (nl0 - len(drops) - len(sd) - len(sh)))
-    spray = s08.ballistic_drops("FX_S9_Spray", drops, jdrop, gravity=-0.00020, stretch=SPRAY_STRETCH[0], subdiv=2)
+    spray = s08.ballistic_drops("FX_S9_Spray", to_clock(drops), jdrop, gravity=G, stretch=SPRAY_STRETCH[0] * R0,
+                                 subdiv=2)
+    clock_nodes(spray)
     sd = [d for d in sd if d["life"] >= 3 and not (crosses_calm(d) or crosses_calm(d, ref=True))]  # (life < 3: died
     sh = [d for d in sh if d["life"] >= 3                                                           #  in the liquid
           and not (crosses_calm(d, drag=0.015) or crosses_calm(d, drag=0.015, ref=True))]           #  at birth)
     print("S9 fix18 calm-zone + dead-at-birth rejects: %d" % (n0 - len(sd) - len(sh) - len(drops)))
-    spray_s = LS.shard_drops("FX_S9_SprayFine", sd, jdrop, gravity=-0.00020, stretch=SPRAY_STRETCH[0],
+    spray_s = LS.shard_drops("FX_S9_SprayFine", to_clock(sd), jdrop, gravity=G, stretch=SPRAY_STRETCH[0] * R0,
                              max_stretch=SPRAY_STRETCH[1], subdiv=2)
-    shards = LS.shard_drops("FX_S9_Shards", sh, jdrop, gravity=-0.00020, stretch=SPRAY_STRETCH[0],
-                            max_stretch=SPRAY_STRETCH[1], subdiv=2, drag=0.015)
+    shards = LS.shard_drops("FX_S9_Shards", to_clock(sh), jdrop, gravity=G, stretch=SPRAY_STRETCH[0] * R0,
+                            max_stretch=SPRAY_STRETCH[1], subdiv=2, drag=0.015 / R0)
+    clock_nodes(spray_s); clock_nodes(shards)
     print("S9 fix18 drops %d shards %d" % (len(sd), len(sh)))
     cmat = crown_mat()
     crown_o = LS.shard_drops("FX_S9_Crown", crown, cmat, gravity=G_CR, stretch=0.30, max_stretch=1.6, subdiv=3)
@@ -1902,7 +1952,7 @@ def build(ctx):
             if dt < 0 or dt > d.get("life", 999):
                 continue
             k = (1 - math.exp(-drag * dt)) / drag if drag > 0 else dt
-            p = Vector(d["p"]) + Vector(d["v"]) * k + Vector((0, 0, 0.5 * -0.00020 * dt * dt))
+            p = spos(d, f, drag)
             sxy = to_screen(p, f)
             if sxy and 0 <= sxy[0] <= 1 and 0 <= sxy[1] <= 1:
                 n += 1

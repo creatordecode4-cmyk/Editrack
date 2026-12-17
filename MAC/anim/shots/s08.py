@@ -656,16 +656,20 @@ def build(ctx):
     # (r 0.8-1.5 mm) with the bead shader: the IOR-1.33 wmat ones (0.4-0.8 mm) vanished into the
     # denoiser at 8 spp. In the wide frame they are still only 1-3 px specks at 480 wide: the impact
     # reads as the drop flattening into a splat on the floor (a drop on a dry floor makes no crown).
+    # Phase 6 physics: the satellites fall with the drip's own slow-motion gravity g_s (they used 0.00016 m/f^2,
+    # 2.3x the drip's, so the splash ran faster than the drop that made it). Velocities scale with sqrt(g) so
+    # every droplet keeps its designed height and reach; it just flies on the same high-speed-camera clock.
     rn = random.Random(5)
     crown = []
     NCR = 9
+    kc = math.sqrt(-g_s / 0.00016)
     for i in range(NCR):
         a = 2 * math.pi * i / NCR + rn.uniform(-0.25, 0.25)
-        sp_ = rn.uniform(0.0008, 0.0016)
+        sp_ = rn.uniform(0.0008, 0.0016) * kc
         crown.append(dict(p=(p_det.x + 0.003 * math.cos(a), p_det.y + 0.003 * math.sin(a), 0.0010),
-                          v=(sp_ * math.cos(a), sp_ * math.sin(a), rn.uniform(0.0007, 0.0013)),
-                          t0=HIT_F + 0.5, life=40, r=rn.uniform(0.0008, 0.0015)))
-    co = ballistic_drops("FX_S8_DripCrown", crown, bmat, gravity=-0.00016, stretch=0.8)
+                          v=(sp_ * math.cos(a), sp_ * math.sin(a), rn.uniform(0.0007, 0.0013) * kc),
+                          t0=HIT_F + 0.5, life=40 / kc, r=rn.uniform(0.0008, 0.0015)))
+    co = ballistic_drops("FX_S8_DripCrown", crown, bmat, gravity=g_s, stretch=0.8)
     visible_in(co, int(HIT_F), e + 1)
 
     # ---------------------------------------------------------- C: liquid pool + splash
