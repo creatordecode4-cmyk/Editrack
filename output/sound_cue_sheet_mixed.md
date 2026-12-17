@@ -4,15 +4,15 @@
 
 | Start (s) | End (s) | Line | On screen |
 |---|---|---|---|
-| 0.40 | 2.35 | "One golden drop of honey." | The drop stretches off the dipper and falls |
-| 3.00 | 3.88 | "Wait." | Drop frozen in mid-air, title 'Wait.' |
-| 4.40 | 7.87 | "Let's rewind. Back up the thread, back into the jar." | The honey runs backwards up into the jar |
-| 9.50 | 11.07 | "Inside the honeycomb." | Camera dives into the honey and through the comb |
-| 11.00 | 12.58 | "Raw. Unfiltered." | Title 'Raw. Unfiltered.' (10.4 s) |
-| 14.40 | 18.04 | "Back to the meadow, where a flower blooms, and a bee comes home." | Ink daisies turn real, the bee flies in and lands |
-| 20.35 | 21.69 | "Now, taste it." | Fast-forward; title 'Now taste it.' (20.9 s) |
-| 23.20 | 25.65 | "Nectara. Raw wildflower honey." | Jar on the stone, label 'Raw Wildflower Honey', crown settling |
-| 27.30 | 28.88 | "Taste the whole journey." | End card: NECTARA, 'Taste the whole journey.' |
+| 0.40 | 2.00 | "One golden drop of honey." | The drop stretches off the dipper and falls |
+| 3.00 | 3.53 | "Wait." | Drop frozen in mid-air, title 'Wait.' |
+| 4.40 | 7.52 | "Let's rewind. Back up the thread, back into the jar." | The honey runs backwards up into the jar |
+| 9.50 | 10.72 | "Inside the honeycomb." | Camera dives into the honey and through the comb |
+| 11.20 | 12.43 | "Raw. Unfiltered." | Title 'Raw. Unfiltered.' (10.4 s) |
+| 14.40 | 17.69 | "Back to the meadow, where a flower blooms, and a bee comes home." | Ink daisies turn real, the bee flies in and lands |
+| 20.35 | 21.34 | "Now, taste it." | Fast-forward; title 'Now taste it.' (20.9 s) |
+| 23.20 | 25.30 | "Nectara. Raw wildflower honey." | Jar on the stone, label 'Raw Wildflower Honey', crown settling |
+| 27.30 | 28.53 | "Taste the whole journey." | End card: NECTARA, 'Taste the whole journey.' |
 
 Voice: Kokoro-82M text-to-speech, voice af_heart (female, US English). The effects step back 7 dB (whooshes 11 dB) while she speaks.
 
@@ -46,8 +46,8 @@ Boundary hits: 4, 9, 14, 19, 22 (+ jar impact 22.5) and 27 s.
 | 9.25 | 222 | ambience | Hive hum: nine layered real bee buzzes, rising | Tunnel of wax cells | Bumblebee short buzz (#329); Bee buzz (#1926) | -19.9 |
 | 9.50 | 228 | voice | VOICE: "Inside the honeycomb." | Camera dives into the honey and through the comb | Kokoro TTS (af_heart) | -11.6 |
 | 10.17 | 244 | foley | Drip with tunnel echo | Honey drips hang from the tunnel ceiling | Water drop splashes in cave (#3179) | -28.7 |
-| 11.00 | 264 | voice | VOICE: "Raw. Unfiltered." | Title 'Raw. Unfiltered.' (10.4 s) | Kokoro TTS (af_heart) | -12.2 |
 | 11.17 | 268 | foley | Drip with tunnel echo | Honey drips hang from the tunnel ceiling | Water drop splashes in cave (#3179) | -30.7 |
+| 11.20 | 269 | voice | VOICE: "Raw. Unfiltered." | Title 'Raw. Unfiltered.' (10.4 s) | Kokoro TTS (af_heart) | -12.2 |
 | 12.33 | 296 | foley | Drip with tunnel echo | Honey drips hang from the tunnel ceiling | Water drop splashes in cave (#3179) | -29.7 |
 | 13.92 | 334 | transitions | Bright air bloom | White-out at the tunnel end | Long sweeping air swoosh (#167) | -15.0 |
 | 14.00 | 336 | ambience | **BOUNDARY HIT 3 - hive cuts to open-air birdsong** | Paper meadow (14.0 s) | Morning birds (#2472) | -23.0 |

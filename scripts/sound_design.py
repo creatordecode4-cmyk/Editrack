@@ -63,7 +63,7 @@ VO_LINES = [
     ("02_wait", 3.00, "Wait.", "Drop frozen in mid-air, title 'Wait.'"),
     ("03_rewind", 4.40, "Let's rewind. Back up the thread, back into the jar.", "The honey runs backwards up into the jar"),
     ("04_comb", 9.50, "Inside the honeycomb.", "Camera dives into the honey and through the comb"),
-    ("05_raw", 11.00, "Raw. Unfiltered.", "Title 'Raw. Unfiltered.' (10.4 s)"),
+    ("05_raw", 11.20, "Raw. Unfiltered.", "Title 'Raw. Unfiltered.' (10.4 s)"),
     ("06_meadow", 14.40, "Back to the meadow, where a flower blooms, and a bee comes home.", "Ink daisies turn real, the bee flies in and lands"),
     ("07_taste", 20.35, "Now, taste it.", "Fast-forward; title 'Now taste it.' (20.9 s)"),
     ("08_brand", 23.20, "Nectara. Raw wildflower honey.", "Jar on the stone, label 'Raw Wildflower Honey', crown settling"),
@@ -460,7 +460,7 @@ def voice_line(vid):
     y = fade(y, 0.004, 0.03)
     act = env(y, 0.02) > 10 ** (-35 / 20) * np.abs(y).max()
     y = y * (10 ** (VO_RMS_DB / 20) / np.sqrt((y[act] ** 2).mean()))
-    return verb(np.concatenate([y, np.zeros((int(0.35 * SR), 2))]), 0.35, 0.05, seed=9, tone=6000)
+    return verb(np.concatenate([y, np.zeros((int(0.35 * SR), 2))]), 0.35, 0.05, seed=9, tone=6000), len(y) / SR
 
 
 VO_RMS_DB = -27.0      # speech level before the master gain
@@ -473,8 +473,7 @@ def place_voice(M):
     from scipy.ndimage import maximum_filter1d, uniform_filter1d
     M.vo = []
     for vid, t, text, picture in VO_LINES:
-        y = voice_line(vid)
-        dur = len(y) / SR - 0.35
+        y, dur = voice_line(vid)
         M.add("voice", y, t, f"VOICE: \"{text}\"", picture, [], "start")
         M.vo.append(dict(id=vid, start=round(t, 2), end=round(t + dur, 2), text=text))
     v = np.abs(M.stems["voice"]).max(1)
