@@ -33,22 +33,28 @@ Every scene script accepts `--save` to write its `.blend` into `blend/`.
 | `output/nectara_contact_sheet.jpg` | One frame per scene plus the palette |
 | `output/sound_cue_sheet.md` / `.csv` | Sound-design timing sheet (no music generated) |
 | `output/qc_report.txt` | Frame count, black-frame and luma checks |
-| `output/nectara_ad_30s_sound.mp4` | Master picture + sound design + voice-over (AAC 320k); 128 MB, not in git |
-| `output/nectara_ad_30s_sound_web.mp4` | Web copy with the sound design + voice-over (28 MB) |
-| `output/nectara_sound_mix.wav` | The stereo sound mix (effects + voice) on its own (48 kHz / 24 bit) |
+| `output/nectara_ad_30s_sound.mp4` | Master picture + music + sound design + voice-over (AAC 320k); 128 MB, not in git |
+| `output/nectara_ad_30s_sound_web.mp4` | Web copy with music, sound design and voice-over (28 MB) |
+| `output/nectara_sound_mix.wav` | The stereo sound mix (music + effects + voice) on its own (48 kHz / 24 bit) |
 | `output/sound_cue_sheet_mixed.md` | Voice-over script with timings, and every sound as mixed: time, frame, layer, source |
-| `audio/vo/vo_*.wav` | The nine generated voice-over lines (24 kHz mono) |
-| `output/sound_sources_mixkit.md` | Mixkit files used and their licence note |
+| `audio/vo/vo_*.wav` | The six generated voice-over lines (24 kHz mono) |
+| `output/sound_sources_mixkit.md` | Mixkit music and effects used, with their licence notes |
 
 ## Sound design
 
-`scripts/sound_design.py --fetch --mix --mux` downloads the Mixkit sound effects into `audio/mixkit/` (git-ignored: the
-Mixkit licence does not allow passing the raw files on), builds the mix (real recordings at natural pitch, no music, no
-tape effects) and puts it on the video.
+`scripts/sound_design.py --fetch --mix --mux` downloads the Mixkit sound effects into `audio/mixkit/` and the music track
+into `audio/mixkit_music/` (both git-ignored: the Mixkit licences do not allow passing the raw files on), builds the mix
+and puts it on the video.
 
-Voice-over: a female voice reads nine short lines that follow the picture (script and timings are `VO_LINES` in the
-script and the first table of `output/sound_cue_sheet_mixed.md`). The lines in `audio/vo/` were generated offline with
-the open Kokoro-82M text-to-speech model (Apache-2.0, voice `af_heart`). `scripts/sound_design.py --voice` regenerates
-them after a change to the script: it needs `pip install kokoro-onnx` and downloads the two model files (350 MB) into
-`audio/kokoro/` (git-ignored). While she speaks the effects step back 7 dB (whooshes 11 dB).
+- **Effects:** real recordings at natural pitch, no tape effects.
+- **Music:** "Our Journey" by Michael Ramir C. (Mixkit music #1073, 120 BPM). The ad cuts are on whole seconds, so every
+  cut is on a beat: quiet intro 0-3 s, silence on "Wait.", intro again from 4 s, the fuller section at 14 s (meadow),
+  silence 19-22 s (freeze + fast-forward), full section on the flash at 22 s, the track's own last chord at 29 s.
+  Mixkit Stock Music Free License: online ads, social video and YouTube are allowed; TV/radio broadcast, CD/DVD and
+  video games are not, and the track may not be registered with a Content ID service.
+- **Voice-over:** a female voice says six short lines, only where the picture needs words (`VO_LINES` in the script,
+  first table of `output/sound_cue_sheet_mixed.md`). The lines in `audio/vo/` were generated offline with the open
+  Kokoro-82M text-to-speech model (Apache-2.0, voice `af_heart`) at her natural pace, with no levelling.
+  `scripts/sound_design.py --voice` regenerates them: it needs `pip install kokoro-onnx` and downloads the two model
+  files (350 MB) into `audio/kokoro/` (git-ignored). While she speaks the music steps back 8.5 dB, the effects 7 dB.
 Stems are written to `output/sound_stems/` (git-ignored, rebuilt by `--mix`).

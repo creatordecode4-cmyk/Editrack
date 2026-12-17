@@ -1,4 +1,12 @@
-# Mixkit sound effects used in the NECTARA mix
+# Mixkit music and sound effects used in the NECTARA mix
+
+## Music
+
+"Our Journey" by Michael Ramir C., Mixkit #1073: https://assets.mixkit.co/music/1073/1073.mp3
+
+Licence: Mixkit Stock Music Free License. Allowed: online marketing ads, social media video posts, YouTube videos, podcasts, educational use, commercial and non-commercial. Not allowed: TV and radio broadcast, CDs and DVDs, video games; remixing it or putting it in a music-only track; claiming it as your own or registering it with a rights-management (Content ID) service. The raw file is not in this repository; `--fetch` downloads it.
+
+## Sound effects
 
 Licence: Mixkit Sound Effects Free License (free for commercial and personal projects, no attribution required; the raw files may not be redistributed or resold on their own). The raw downloads are therefore not in this repository; `python3 scripts/sound_design.py --fetch` downloads them again.
 
@@ -29,7 +37,7 @@ Licence: Mixkit Sound Effects Free License (free for commercial and personal pro
 | 2430 | Dry leaves rustling | https://assets.mixkit.co/active_storage/sfx/2430/2430.wav | Tiny rustle on the petals; Light petal rustle 1; Light petal rustle 3 |
 | 2472 | Morning birds | https://assets.mixkit.co/active_storage/sfx/2472/2472.wav | BOUNDARY HIT 3 - hive cuts to open-air birdsong |
 | 2934 | Bowl put in table | https://assets.mixkit.co/active_storage/sfx/2934/2934.wav | Weight of the landing (heavy bowl on a table, low end only) |
-| 3109 | Relaxing bell chime | https://assets.mixkit.co/active_storage/sfx/3109/3109.wav | Very soft chime on the logo (room left for music / voice-over) |
+| 3109 | Relaxing bell chime | https://assets.mixkit.co/active_storage/sfx/3109/3109.wav | Very soft chime on the logo, at its natural pitch (a G chord, the key of the music) |
 | 3141 | Small wood plank pile drop | https://assets.mixkit.co/active_storage/sfx/3141/3141.wav | Soft knock 1; Soft knock 2; Soft knock 3 |
 | 3148 | Set down jelly jar | https://assets.mixkit.co/active_storage/sfx/3148/3148.wav | BOUNDARY HIT 5b - a real glass jar set down hard |
 | 3179 | Water drop splashes in cave | https://assets.mixkit.co/active_storage/sfx/3179/3179.wav | Drip with tunnel echo |

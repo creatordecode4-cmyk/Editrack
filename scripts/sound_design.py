@@ -1,7 +1,7 @@
 """
-sound_design.py  -  sound design + voice-over for the NECTARA 30 s ad (no music), built from Mixkit sound effects.
+sound_design.py  -  sound design, music and voice-over for the NECTARA 30 s ad, built from Mixkit sounds and music.
 
-    python3 scripts/sound_design.py --fetch     download the Mixkit files into audio/mixkit/ (not kept in git)
+    python3 scripts/sound_design.py --fetch     download the Mixkit effects and the music track (not kept in git)
     python3 scripts/sound_design.py --voice     (re)generate the voice-over lines into audio/vo/ with Kokoro TTS
     python3 scripts/sound_design.py --mix       build output/nectara_sound_mix.wav + stems + cue sheet + manifest
     python3 scripts/sound_design.py --mux       put the mix on output/nectara_ad_30s.mp4 (video stream is copied)
@@ -12,6 +12,7 @@ Sounds are kept at (or very near) their natural pitch so they read as the real t
 Sources are Mixkit sound effects (Mixkit Sound Effects Free License: free for commercial use, no attribution, but the
 raw files may not be redistributed on their own - which is why audio/mixkit/*.wav is git-ignored and fetched here).
 All processing (trim, pitch, reverse, filter, pan, reverb, limiter) is done in numpy/scipy.
+The music is one Mixkit track ("Our Journey", 120 BPM): the ad cuts fall on whole seconds, so every cut lands on a beat.
 The voice-over is a female voice from the open Kokoro-82M text-to-speech model (Apache-2.0), run offline; the generated
 lines are kept in audio/vo/, the model files (350 MB) are fetched into audio/kokoro/ and not kept in git.
 """
@@ -41,6 +42,12 @@ MIXKIT = {
 }
 URL = "https://assets.mixkit.co/active_storage/sfx/{0}/{0}.wav"
 
+# Music: Mixkit Stock Music Free License (online ads, social video, YouTube: yes; TV/radio broadcast, CD/DVD, games: no)
+MUSIC_ID, MUSIC_TITLE, MUSIC_ARTIST = 1073, "Our Journey", "Michael Ramir C."
+MUSIC_URL = "https://assets.mixkit.co/music/{0}/{0}.mp3".format(MUSIC_ID)
+MUSIC_DIR = os.path.join(ROOT, "audio", "mixkit_music")
+MUSIC_FILE = os.path.join(MUSIC_DIR, f"{MUSIC_ID}.mp3")
+
 
 def fetch():
     os.makedirs(SRC, exist_ok=True)
@@ -49,25 +56,27 @@ def fetch():
         if not (os.path.exists(p) and os.path.getsize(p) > 2000):
             subprocess.run(["curl", "-sS", "-m", "90", "-A", "Mozilla/5.0", "-o", p, URL.format(i)], check=True)
         print("have", i, MIXKIT[i])
+    os.makedirs(MUSIC_DIR, exist_ok=True)
+    if not (os.path.exists(MUSIC_FILE) and os.path.getsize(MUSIC_FILE) > 100000):
+        subprocess.run(["curl", "-sS", "-m", "180", "-A", "Mozilla/5.0", "-o", MUSIC_FILE, MUSIC_URL], check=True)
+    print("have music", MUSIC_ID, MUSIC_TITLE)
 
 
 # --------------------------------------------------------------------------------------- voice-over
 VO_DIR = os.path.join(ROOT, "audio", "vo")
 KOKORO_DIR = os.path.join(ROOT, "audio", "kokoro")
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
-VO_VOICE = dict(voice="af_heart", speed=0.92, lang="en-us")
+VO_VOICE = dict(voice="af_heart", lang="en-us")
 VO_SOURCE = "Kokoro-82M text-to-speech, voice af_heart (female, US English)"
-# id, start time (s), line, what is on screen while she says it
+# She only speaks where the picture needs words; the opening drop, the honeycomb and the bee are left to music and sound.
+# id, start time (s), line, what is on screen, speaking speed (1.0 = her natural pace), level trim (dB)
 VO_LINES = [
-    ("01_drop", 0.40, "One golden drop of honey.", "The drop stretches off the dipper and falls"),
-    ("02_wait", 3.00, "Wait.", "Drop frozen in mid-air, title 'Wait.'"),
-    ("03_rewind", 4.40, "Let's rewind. Back up the thread, back into the jar.", "The honey runs backwards up into the jar"),
-    ("04_comb", 9.50, "Inside the honeycomb.", "Camera dives into the honey and through the comb"),
-    ("05_raw", 11.20, "Raw. Unfiltered.", "Title 'Raw. Unfiltered.' (10.4 s)"),
-    ("06_meadow", 14.40, "Back to the meadow, where a flower blooms, and a bee comes home.", "Ink daisies turn real, the bee flies in and lands"),
-    ("07_taste", 20.35, "Now, taste it.", "Fast-forward; title 'Now taste it.' (20.9 s)"),
-    ("08_brand", 23.20, "Nectara. Raw wildflower honey.", "Jar on the stone, label 'Raw Wildflower Honey', crown settling"),
-    ("09_tagline", 27.30, "Taste the whole journey.", "End card: NECTARA, 'Taste the whole journey.'"),
+    ("01_wait", 3.02, "Wait.", "Drop frozen in mid-air, title 'Wait.'", 0.92, -1.5),
+    ("02_rewind", 5.05, "Let's go back... to where it all began.", "The honey runs backwards up into the jar", 0.97, 0.0),
+    ("03_flower", 15.20, "It all starts with a single flower.", "Ink daisies turn into real flowers", 1.0, 0.0),
+    ("04_taste", 20.50, "Now, taste it.", "Fast-forward; title 'Now taste it.' (20.9 s)", 0.96, 0.5),
+    ("05_brand", 23.60, "Nectara. Raw wildflower honey.", "Jar on the stone, label 'Raw Wildflower Honey'", 0.97, 0.0),
+    ("06_tagline", 27.45, "Taste the whole journey.", "End card: NECTARA, 'Taste the whole journey.'", 0.92, -0.5),
 ]
 
 
@@ -80,9 +89,11 @@ def make_voice():
         if not os.path.exists(p):
             subprocess.run(["curl", "-sSL", "-m", "900", "-o", p, KOKORO_URL + f], check=True)
     k = Kokoro(os.path.join(KOKORO_DIR, "kokoro-v1.0.onnx"), os.path.join(KOKORO_DIR, "voices-v1.0.bin"))
-    for vid, t, text, _ in VO_LINES:
+    for f in os.listdir(VO_DIR):
+        if f.startswith("vo_") and f.endswith(".wav"): os.remove(os.path.join(VO_DIR, f))
+    for vid, t, text, _, speed, _ in VO_LINES:
         ph = k.tokenizer.phonemize(text, VO_VOICE["lang"]).replace("\u0279\u0279", "\u0279")   # "Nectara": one r, not two
-        y, sr = k.create(ph, voice=VO_VOICE["voice"], speed=VO_VOICE["speed"], lang=VO_VOICE["lang"], is_phonemes=True)
+        y, sr = k.create(ph, voice=VO_VOICE["voice"], speed=speed, lang=VO_VOICE["lang"], is_phonemes=True)
         sf.write(os.path.join(VO_DIR, f"vo_{vid}.wav"), y, sr, subtype="PCM_16")
         print(f"vo_{vid}.wav  {len(y) / sr:.2f} s  [{ph}]")
 
@@ -221,7 +232,7 @@ def fr(frame): return frame / FPS
 # --------------------------------------------------------------------------------------- the mix
 class Mix:
     def __init__(self):
-        self.stems = {k: np.zeros((N, 2)) for k in ("ambience", "foley", "transitions", "hits", "voice")}
+        self.stems = {k: np.zeros((N, 2)) for k in ("music", "ambience", "foley", "transitions", "hits", "voice")}
         self.cues = []
 
     def add(self, stem, y, t, what, picture, src, align="onset", level=None):
@@ -440,41 +451,98 @@ def build():
     sw = lp(load(163), 3000)
     M.add("transitions", norm(fade(sw[int(0.9 * SR): int(4.6 * SR)], 0.8, 1.6), -21), fr(648),
           "BOUNDARY HIT 6 - warm low air sweep", "Dissolve to the end card (27.0 s)", 163, "peak")
-    M.add("hits", pan(norm(verb(pitch(trim(load(3109)), -5), 2.0, 0.4, 9), -24), -0.35), fr(657),
-          "Very soft chime on the logo (room left for music / voice-over)", "Logo + tagline appear on the left", 3109)
+    M.add("hits", pan(norm(verb(trim(load(3109)), 2.0, 0.4, 9), -27), -0.35), fr(657),
+          "Very soft chime on the logo, at its natural pitch (a G chord, the key of the music)", "Logo + tagline appear on the left", 3109)
     M.add("foley", pan(norm(verb(drips[10], 0.45, 0.12, 3), -17), 0.45), fr(690),
           "One real drip - the button of the spot", "Last drop lands in the jar (28.75 s)", 1879)
+    place_music(M)
     place_voice(M)
     return M
 
 
-def voice_line(vid):
-    """One generated line: 24 kHz mono -> 48 kHz stereo, cleaned, levelled, with a touch of room."""
+# --------------------------------------------------------------------------------------- music
+MUSIC_RMS_DB = -33.0   # level of the full band before the master gain (the voice sits at VO_RMS_DB)
+# ad start, ad end, track start (s), fade in (s), ending: "cut" = stop with a short room tail, "join" = hand over on the beat,
+# "ring" = let the last chord ring out.   The track is exactly 120 BPM with beats on the half seconds, chords change every second.
+MUSIC_EDIT = [
+    (0.0, 3.0, 0.0, 0.01, "cut", "Quiet intro of the track; stops dead with the frozen drop", "Drop falls; freeze at 3.0 s"),
+    (4.0, 19.0, 6.0, 0.6, "cut", "Intro returns softly; the fuller, louder section comes in at 14.0 s; stops with the freeze at 19.0 s",
+     "Rewind, honeycomb, then the meadow opens (14.0 s)"),
+    (22.0, 27.0, 136.0, 0.02, "join", "Full section back in on the flash", "Jar lands, honey crown"),
+    (27.0, 30.0, 157.0, 0.03, "ring", "Drops to the quiet ending of the track; its last chord lands at 29.0 s and rings out", "End card"),
+]
+
+
+def load_music():
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", MUSIC_FILE, "-f", "f64le", "-ac", "2", "-ar", str(SR), "-"],
+                         check=True, capture_output=True).stdout
+    return np.frombuffer(raw, dtype="<f8").reshape(-1, 2).copy()
+
+
+def place_music(M):
+    from scipy.ndimage import uniform_filter1d
+    trk = hp(load_music(), 45)
+    bed = np.zeros((N + SR, 2))
+    for a, b, ts, fin, ending, what, picture in MUSIC_EDIT:
+        seg = trk[int(ts * SR): int((ts + b - a) * SR)].copy()
+        if ending == "cut":        # stop just before the next note, leave a short room tail so it does not sound chopped
+            seg = fade(seg, fin, 0.07)
+            tail = verb(np.concatenate([fade(seg[-int(0.5 * SR):], 0.3, 0.07), np.zeros((int(0.9 * SR), 2))]), 0.9, 1.0, seed=4, tone=3500)
+            tail[: int(0.5 * SR)] -= fade(seg[-int(0.5 * SR):], 0.3, 0.07)          # keep only the reverb
+            i0 = int(b * SR) - int(0.5 * SR)
+            bed[i0: i0 + len(tail)] += 0.22 * tail[: len(bed) - i0]
+        elif ending == "join":     # the next piece starts on the same beat: 30 ms equal-power hand-over
+            seg = np.concatenate([seg, trk[int((ts + b - a) * SR): int((ts + b - a) * SR) + int(0.03 * SR)]])
+            seg = fade(seg, fin, 0.03)
+        else:                      # "ring": the track's own ending
+            seg = fade(np.concatenate([seg, trk[int((ts + b - a) * SR): int((ts + b - a) * SR) + SR // 2]]), fin, 0.9)
+        i0 = int(a * SR)
+        n = min(len(seg), len(bed) - i0)
+        bed[i0: i0 + n] += seg[:n]
+        M.cues.append(dict(t=a, frame=int(round(a * FPS)), stem="music", what="MUSIC: " + what, picture=picture, src=["music"],
+                           peak_db=0.0, align="start"))
+    bed = bed[:N]
+    # the intro and ending are ~8 dB quieter than the full band on the record: lift them half-way so the bed stays present
+    e = np.sqrt(uniform_filter1d((bed ** 2).mean(1), int(1.0 * SR)) + 1e-12)
+    full = np.sqrt((bed[int(15 * SR): int(19 * SR)] ** 2).mean())
+    lift = np.clip(0.55 * 20 * np.log10(full / np.maximum(e, full * 10 ** (-12 / 20))), 0, 6)
+    lift = uniform_filter1d(lift, int(0.5 * SR))
+    bed *= (10 ** (lift / 20))[:, None]
+    bed *= 10 ** (MUSIC_RMS_DB / 20) / np.sqrt((bed[int(15 * SR): int(19 * SR)] ** 2).mean())
+    M.stems["music"] += bed
+    for c in M.cues:
+        if c["stem"] == "music":
+            i = int(c["t"] * SR)
+            c["peak_db"] = round(20 * math.log10(np.abs(bed[i: i + 3 * SR]).max() + 1e-9), 1)
+
+
+# --------------------------------------------------------------------------------------- voice-over in the mix
+def voice_line(vid, trim_db=0.0):
+    """One generated line: 24 kHz mono -> 48 kHz stereo. Kept natural: no levelling, a little warmth, a touch of room."""
     y, sr = sf.read(os.path.join(VO_DIR, f"vo_{vid}.wav"), dtype="float64")
     y = signal.resample_poly(y, SR, sr)
     y = np.stack([y, y], 1)
-    y = hp(trim(y, -40, 0.01), 85, 4)
-    e = np.maximum(env(y, 0.02), 1e-6)                                   # gentle 2:1 levelling above -24 dB re peak
-    over = np.maximum(0.0, 20 * np.log10(e / e.max()) + 24)
-    y = y * (10 ** (-over * 0.5 / 20))[:, None]
+    y = hp(trim(y, -40, 0.01), 80, 4)
+    y = y + 0.26 * lp(y, 220, 1)                                          # about +2 dB of chest warmth
     y = fade(y, 0.004, 0.03)
-    act = env(y, 0.02) > 10 ** (-35 / 20) * np.abs(y).max()
-    y = y * (10 ** (VO_RMS_DB / 20) / np.sqrt((y[act] ** 2).mean()))
-    return verb(np.concatenate([y, np.zeros((int(0.35 * SR), 2))]), 0.35, 0.05, seed=9, tone=6000), len(y) / SR
+    return verb(np.concatenate([y, np.zeros((int(0.45 * SR), 2))]), 0.45, 0.06, seed=9, tone=5500) * 10 ** (trim_db / 20), len(y) / SR
 
 
-VO_RMS_DB = -27.0      # speech level before the master gain
+VO_RMS_DB = -27.0      # average speech level before the master gain (one gain for all lines: her own dynamics are kept)
 DUCK_DB = -7.0         # how far the effects step back while she speaks
-DUCK_MORE = {"transitions": -11.0}      # whooshes and air rushes sit in the speech band, so they step back further
+DUCK_MORE = {"transitions": -11.0, "music": -8.5}      # whooshes sit in the speech band, so they step back further
 
 
 def place_voice(M):
     """Put the lines on the 'voice' stem and pull every other stem down a little while she speaks."""
     from scipy.ndimage import maximum_filter1d, uniform_filter1d
     M.vo = []
-    for vid, t, text, picture in VO_LINES:
-        y, dur = voice_line(vid)
-        M.add("voice", y, t, f"VOICE: \"{text}\"", picture, [], "start")
+    takes = [voice_line(l[0]) for l in VO_LINES]
+    allv = np.concatenate([y for y, _ in takes])
+    act = env(allv, 0.02) > 10 ** (-35 / 20) * np.abs(allv).max()
+    g = 10 ** (VO_RMS_DB / 20) / np.sqrt((allv[act] ** 2).mean())
+    for (vid, t, text, picture, speed, trim_db), (y, dur) in zip(VO_LINES, takes):
+        M.add("voice", y * g * 10 ** (trim_db / 20), t, f"VOICE: \"{text}\"", picture, [], "start")
         M.vo.append(dict(id=vid, start=round(t, 2), end=round(t + dur, 2), text=text))
     v = np.abs(M.stems["voice"]).max(1)
     on = (uniform_filter1d(v, int(0.03 * SR)) > 10 ** (-52 / 20)).astype(float)
@@ -536,12 +604,18 @@ def write_all():
     os.makedirs(sd, exist_ok=True)
     for k, y in M.stems.items():
         sf.write(os.path.join(sd, f"stem_{k}.wav"), np.clip(y * g, -1, 1), SR, subtype="PCM_16")
-    sfx = sum(y for k, y in M.stems.items() if k != "voice") * g
+    sfx = sum(y for k, y in M.stems.items() if k not in ("voice", "music")) * g
+    mus = M.stems["music"] * g
+    bed = sfx + mus
     vox = M.stems["voice"] * g
+    stats["music_valley_3.2-3.9s_dbfs"] = valley(mus, 3.2, 3.9)
+    stats["music_valley_19.4-21.9s_dbfs"] = valley(mus, 19.4, 21.9)
+    stats["music_dbfs_by_scene"] = {f"{a}-{b}s": valley(mus, a, b) for a, b in ((0, 3), (4, 9), (9, 14), (14, 19), (22, 27), (27, 30))}
     stats["sfx_valley_3.1-3.45s_dbfs"] = valley(sfx, 3.1, 3.45)
     stats["sfx_valley_19.5-19.95s_dbfs"] = valley(sfx, 19.5, 19.95)
-    stats["voice_lines"] = [dict(v, voice_dbfs=valley(vox, v["start"], v["end"]), sfx_under_dbfs=valley(sfx, v["start"], v["end"]),
-                                 voice_over_sfx_db=round(valley(vox, v["start"], v["end"]) - valley(sfx, v["start"], v["end"]), 1))
+    stats["voice_lines"] = [dict(v, voice_dbfs=valley(vox, v["start"], v["end"]), music_under_dbfs=valley(mus, v["start"], v["end"]),
+                                 sfx_under_dbfs=valley(sfx, v["start"], v["end"]),
+                                 voice_over_bed_db=round(valley(vox, v["start"], v["end"]) - valley(bed, v["start"], v["end"]), 1))
                             for v in M.vo]
     stats["cues"] = len(M.cues)
     stats["cues_per_second"] = round(len(M.cues) / DUR, 2)
@@ -552,18 +626,25 @@ def write_all():
 
     cues = sorted(M.cues, key=lambda c: c["t"])
     with open(os.path.join(OUT, "sound_cue_sheet_mixed.md"), "w") as f:
-        f.write("# NECTARA - sound design as mixed (sound effects + female voice-over, no music)\n\n")
+        f.write("# NECTARA - sound as mixed (music + sound effects + female voice-over)\n\n")
         f.write("## Voice-over script\n\n| Start (s) | End (s) | Line | On screen |\n|---|---|---|---|\n")
         for v, l in zip(M.vo, VO_LINES):
             f.write(f"| {v['start']:.2f} | {v['end']:.2f} | \"{v['text']}\" | {l[3]} |\n")
-        f.write(f"\nVoice: {VO_SOURCE}. The effects step back {abs(DUCK_DB):.0f} dB (whooshes {abs(DUCK_MORE['transitions']):.0f} dB) while she speaks.\n\n## Cues\n\n")
+        f.write(f"\nVoice: {VO_SOURCE}. She only speaks where the picture needs words. While she speaks the music steps back "
+                f"{abs(DUCK_MORE['music']):g} dB, the effects {abs(DUCK_DB):.0f} dB (whooshes {abs(DUCK_MORE['transitions']):.0f} dB).\n\n")
+        f.write(f"## Music\n\n\"{MUSIC_TITLE}\" by {MUSIC_ARTIST} (Mixkit #{MUSIC_ID}, measured 120 BPM, key of G). The cuts of the ad are on whole seconds, "
+                "so every cut is on a beat.\n\n| Ad time (s) | Track time (s) | What the music does | Picture |\n|---|---|---|---|\n")
+        for a, b, ts, fin, ending, what, picture in MUSIC_EDIT:
+            f.write(f"| {a:.1f}-{b:.1f} | {ts:.1f}-{ts + b - a:.1f} | {what} | {picture} |\n")
+        f.write("\nNo music at 3.0-4.0 s (the word 'Wait.' on silence) and 19.0-22.0 s (freeze and fast-forward).\n\n## Cues\n\n")
         f.write("30.0 s, 24 fps. Times are where the sound's attack (or peak, for swells) sits. All effects are Mixkit sound effects.\n")
         f.write("Boundary hits: 4, 9, 14, 19, 22 (+ jar impact 22.5) and 27 s.\n\n")
         f.write("| Time (s) | Frame | Layer | Sound | Picture | Source | Peak (dBFS, pre-master) |\n|---|---|---|---|---|---|---|\n")
         dr = [c for c in cues if c["what"].startswith("Honey droplet lands")]
         done = False
         for c in cues:
-            src = "; ".join(f"{MIXKIT[i]} (#{i})" for i in c["src"]) or "Kokoro TTS (af_heart)"
+            src = (f"{MUSIC_TITLE} (Mixkit music #{MUSIC_ID})" if c["src"] == ["music"] else
+                   "; ".join(f"{MIXKIT[i]} (#{i})" for i in c["src"]) or "Kokoro TTS (af_heart)")
             if c in dr:                      # 55 droplets: one summary row instead of 55
                 if not done:
                     f.write(f"| {dr[0]['t']:.2f}-{dr[-1]['t']:.2f} | {dr[0]['frame']}-{dr[-1]['frame']} | foley | {len(dr)} honey droplets, each a real drop "
@@ -576,13 +657,19 @@ def write_all():
         f.write("\nEffects go silent at 3.05-3.45 s (drop frozen - only the word 'Wait.') and 19.3-20.0 s (freeze on the flower).\n")
         f.write(f"\nMaster: {stats['lufs']} LUFS integrated, true peak {stats['true_peak_db']} dBTP, limiter max {stats['max_limiting_db']} dB at {stats['limiter_hardest_at_s']} s.\n")
     with open(os.path.join(OUT, "sound_sources_mixkit.md"), "w") as f:
-        f.write("# Mixkit sound effects used in the NECTARA mix\n\n")
+        f.write("# Mixkit music and sound effects used in the NECTARA mix\n\n## Music\n\n")
+        f.write(f"\"{MUSIC_TITLE}\" by {MUSIC_ARTIST}, Mixkit #{MUSIC_ID}: {MUSIC_URL}\n\n"
+                "Licence: Mixkit Stock Music Free License. Allowed: online marketing ads, social media video posts, YouTube videos, podcasts, "
+                "educational use, commercial and non-commercial. Not allowed: TV and radio broadcast, CDs and DVDs, video games; remixing it or "
+                "putting it in a music-only track; claiming it as your own or registering it with a rights-management (Content ID) service. "
+                "The raw file is not in this repository; `--fetch` downloads it.\n\n## Sound effects\n\n")
         f.write("Licence: Mixkit Sound Effects Free License (free for commercial and personal projects, no attribution required; "
                 "the raw files may not be redistributed or resold on their own). The raw downloads are therefore not in this repository; "
                 "`python3 scripts/sound_design.py --fetch` downloads them again.\n\n| Mixkit # | Title | File | Used for |\n|---|---|---|---|\n")
         used = {}
         for c in cues:
             for i in c["src"]:
+                if i == "music": continue
                 used.setdefault(i, []).append(c["what"].replace("**", ""))
         for i in sorted(used):
             f.write(f"| {i} | {MIXKIT[i]} | {URL.format(i)} | {'; '.join(dict.fromkeys(used[i]))} |\n")

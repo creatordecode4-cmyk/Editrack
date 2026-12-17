@@ -13,3 +13,5 @@ audio/mixkit/
 output/sound_stems/
 # Kokoro TTS model files (350 MB); scripts/sound_design.py --voice downloads them again
 audio/kokoro/
+# Mixkit music track (raw file may not be passed on); scripts/sound_design.py --fetch gets it again
+audio/mixkit_music/
