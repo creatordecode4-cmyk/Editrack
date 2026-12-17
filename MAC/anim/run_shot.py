@@ -33,6 +33,8 @@ ap.add_argument("--stills-dir", default=None)      # write stills somewhere else
 ap.add_argument("--frames-dir", default=None)
 ap.add_argument("--threads", type=int, default=0)
 ap.add_argument("--matte", action="store_true")
+ap.add_argument("--persistent", action="store_true")  # keep scene data between frames (faster animation)
+ap.add_argument("--adaptive", type=float, default=0)  # Cycles adaptive sampling noise threshold (0 = off)
 a = ap.parse_args()
 
 mod = importlib.import_module(f"shots.s{a.shot:02d}")
@@ -45,6 +47,11 @@ print("BACKGROUND", bg)
 sc = bpy.context.scene
 sc.frame_start, sc.frame_end = start, end - 1
 lib.setup_render(tuple(a.res), a.samples)
+if a.persistent:
+    sc.render.use_persistent_data = True
+if a.adaptive > 0:                                   # stop sampling pixels that are already clean
+    sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = a.adaptive
+    sc.cycles.adaptive_min_samples = max(8, a.samples // 4)
 if a.threads:
     sc.render.threads_mode = "FIXED"; sc.render.threads = a.threads
 if a.matte:
