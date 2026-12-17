@@ -9,7 +9,7 @@ mkdir -p $F/s12 $F/s3 $F/s4 $F/s6 $F/s7 output/logs
 run() { echo "=== $(date +%T) $*"; python3 "$@" 2>&1 | grep -E "RENDERED|Traceback|Error|error" ; }
 run scripts/s4_flower.py -- --frames 336-455 --scale $SCALE --samples $S_A --out $F/s4 --save
 run scripts/s3_tunnel.py -- --frames 208-335 --scale $SCALE --samples $S_A --out $F/s3 --save
-run scripts/s12_drop.py  -- --frames 0-198   --scale $SCALE --samples $S_A --out $F/s12 --save
+run scripts/s12_drop.py  -- --frames 0-192   --scale $SCALE --samples $S_A --out $F/s12 --save
 run scripts/s67_jar.py   -- --frames 528-647 --scale $SCALE --samples $S_B --out $F/s6 --save
 [ -f $F/s7/s7_plate.png ] || run scripts/s67_jar.py -- --plate --samples 128 --out $F/s7
 run scripts/s67_jar.py   -- --frames 648-719 --border --scale 100 --samples 24 --out $F/s7 --save

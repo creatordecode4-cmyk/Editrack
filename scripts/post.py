@@ -28,7 +28,7 @@ W, H, FPS, N = 1920, 1080, 24, 720
 
 # ---- edit points (frames @ 24 fps) -------------------------------------------------------------
 S2_LAST = 192            # last rendered frame of scene 2; 193-215 is a 2D push into the honey
-S2_PUSH_C = (0.50, 0.70)  # where that push aims (the honey body), normalised x,y from top-left
+S2_PUSH_C = (0.47, 0.62)  # where that push aims (the honey body), normalised x,y from top-left
 S3_START, S4_START, S5_START, S6_START, S7_START = 216, 336, 456, 528, 648
 FF_START = 480           # scene 5: 456-479 freeze, 480-527 fast-forward
 S7_BORDER = (0.565, 0.895, 0.40, 0.84)   # must match s67_jar.py (x0, x1, y0, y1 with y from the bottom)
