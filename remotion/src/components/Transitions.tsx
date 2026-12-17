@@ -87,14 +87,21 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       );
     }
     case 'whipSpin': {
-      // roll through the mirror floor into the wet slate; one direction (clockwise), cut at the peak
+      // roll through the mirror floor into the wet slate; one direction (clockwise), cut at the peak.
+      // cover(): the zoom a rotated 16:9 layer needs so its corners never enter the frame.
+      const cover = (deg: number) => {
+        const r = (Math.abs(deg) * Math.PI) / 180;
+        return Math.cos(r) + (W / 1080) * Math.sin(r);
+      };
       const out = easeIn(u / 0.5);
       const inn = easeOut((u - 0.5) / 0.5);
+      const ra = 80 * out;
+      const rb = -80 * (1 - inn);
       return (
         <AbsoluteFill style={{background: C.sage}}>
           {u < 0.5
-            ? layer(A, {transform: `rotate(${80 * out}deg) scale(${1 + 0.35 * out}) translateY(${-12 * out}%)`})
-            : layer(B, {transform: `rotate(${-80 * (1 - inn)}deg) scale(${1 + 0.35 * (1 - inn)}) translateY(${12 * (1 - inn)}%)`})}
+            ? layer(A, {transform: `rotate(${ra}deg) scale(${1.1 * Math.max(1 + 0.35 * out, cover(ra))}) translateY(${-5 * out}%)`})
+            : layer(B, {transform: `rotate(${rb}deg) scale(${1.1 * Math.max(1 + 0.35 * (1 - inn), cover(rb))}) translateY(${5 * (1 - inn)}%)`})}
           {glow(W * 0.5, 1080 * 0.6, 500, C.lime, 0.35 * env(u), 50)}
         </AbsoluteFill>
       );
@@ -104,9 +111,10 @@ const Frame: React.FC<{kind: TransitionKind; u: number} & Layers> = ({kind, u, A
       const t = s(u);
       return (
         <AbsoluteFill style={{background: C.sage}}>
-          {layer(A, {transform: `translateX(${-7 * t}%) scale(${1 + 0.08 * t})`, opacity: 1 - t})}
-          {layer(B, {transform: `translateX(${7 * (1 - t)}%) scale(${1.04 - 0.04 * t})`, opacity: t})}
-          {glow(lerp(-W * 0.1, W * 1.1, u), 1080 * 0.5, 600, C.gold, 0.6 * env(u), 60)}
+          {/* scale grows at least 2x the slide so no edge shows; short crossfade hidden under the gold leak */}
+          {layer(A, {transform: `translateX(${-7 * t}%) scale(${1 + 0.16 * t})`, opacity: 1 - s((u - 0.3) / 0.4)})}
+          {layer(B, {transform: `translateX(${7 * (1 - t)}%) scale(${1 + 0.16 * (1 - t)})`, opacity: s((u - 0.3) / 0.4)})}
+          {glow(lerp(-W * 0.1, W * 1.1, u), 1080 * 0.5, 650, C.gold, 0.75 * env(u), 60)}
         </AbsoluteFill>
       );
     }

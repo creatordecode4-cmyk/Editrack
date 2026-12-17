@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render src/index.ts AloeAd ../out/ad_60s.mp4 --concurrency=1 --codec=h264 --crf=17 --browser-executable=/opt/pw-browsers/chromium"
+    "render": "remotion render src/index.ts AloeAd ../out/ad_60s.mp4 --concurrency=1 --codec=h264 --crf=17 --browser-executable=/opt/pw-browsers/chromium --enforce-audio-track --audio-codec=aac"
   },
   "dependencies": {
     "@fontsource/playfair-display": "^5.3.1",
