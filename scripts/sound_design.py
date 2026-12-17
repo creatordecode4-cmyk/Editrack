@@ -1,7 +1,8 @@
 """
-sound_design.py  -  SFX-only sound design for the NECTARA 30 s ad (no music), built from Mixkit sound effects.
+sound_design.py  -  sound design + voice-over for the NECTARA 30 s ad (no music), built from Mixkit sound effects.
 
     python3 scripts/sound_design.py --fetch     download the Mixkit files into audio/mixkit/ (not kept in git)
+    python3 scripts/sound_design.py --voice     (re)generate the voice-over lines into audio/vo/ with Kokoro TTS
     python3 scripts/sound_design.py --mix       build output/nectara_sound_mix.wav + stems + cue sheet + manifest
     python3 scripts/sound_design.py --mux       put the mix on output/nectara_ad_30s.mp4 (video stream is copied)
 
@@ -11,6 +12,8 @@ Sounds are kept at (or very near) their natural pitch so they read as the real t
 Sources are Mixkit sound effects (Mixkit Sound Effects Free License: free for commercial use, no attribution, but the
 raw files may not be redistributed on their own - which is why audio/mixkit/*.wav is git-ignored and fetched here).
 All processing (trim, pitch, reverse, filter, pan, reverb, limiter) is done in numpy/scipy.
+The voice-over is a female voice from the open Kokoro-82M text-to-speech model (Apache-2.0), run offline; the generated
+lines are kept in audio/vo/, the model files (350 MB) are fetched into audio/kokoro/ and not kept in git.
 """
 import os, sys, json, math, subprocess
 import numpy as np
@@ -28,7 +31,6 @@ MIXKIT = {
     3199: "Cinematic room tone loop", 1166: "Meadow wind light", 2472: "Morning birds",
     3179: "Water drop splashes in cave", 1879: "Bathroom sink water drip", 2399: "Heavy rain drops",
     1886: "Gel dispenser press squish", 1883: "Soap dispenser press squish", 1310: "Pouring water to mug",
-    1089: "Slow tape rewind cinematic transition", 1088: "Tape rewind cinematic transition",
     1180: "Jump into the water", 1321: "Deep water bubbles", 1209: "Underwater white noise",
     1486: "Cinematic tunnel reverb woosh", 1926: "Bee buzz", 329: "Bumblebee short buzz",
     167: "Long sweeping air swoosh", 163: "Slow sweeping swoosh", 3194: "Writing pencil",
@@ -47,6 +49,42 @@ def fetch():
         if not (os.path.exists(p) and os.path.getsize(p) > 2000):
             subprocess.run(["curl", "-sS", "-m", "90", "-A", "Mozilla/5.0", "-o", p, URL.format(i)], check=True)
         print("have", i, MIXKIT[i])
+
+
+# --------------------------------------------------------------------------------------- voice-over
+VO_DIR = os.path.join(ROOT, "audio", "vo")
+KOKORO_DIR = os.path.join(ROOT, "audio", "kokoro")
+KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+VO_VOICE = dict(voice="af_heart", speed=0.92, lang="en-us")
+VO_SOURCE = "Kokoro-82M text-to-speech, voice af_heart (female, US English)"
+# id, start time (s), line, what is on screen while she says it
+VO_LINES = [
+    ("01_drop", 0.40, "One golden drop of honey.", "The drop stretches off the dipper and falls"),
+    ("02_wait", 3.00, "Wait.", "Drop frozen in mid-air, title 'Wait.'"),
+    ("03_rewind", 4.40, "Let's rewind. Back up the thread, back into the jar.", "The honey runs backwards up into the jar"),
+    ("04_comb", 9.50, "Inside the honeycomb.", "Camera dives into the honey and through the comb"),
+    ("05_raw", 11.00, "Raw. Unfiltered.", "Title 'Raw. Unfiltered.' (10.4 s)"),
+    ("06_meadow", 14.40, "Back to the meadow, where a flower blooms, and a bee comes home.", "Ink daisies turn real, the bee flies in and lands"),
+    ("07_taste", 20.35, "Now, taste it.", "Fast-forward; title 'Now taste it.' (20.9 s)"),
+    ("08_brand", 23.20, "Nectara. Raw wildflower honey.", "Jar on the stone, label 'Raw Wildflower Honey', crown settling"),
+    ("09_tagline", 27.30, "Taste the whole journey.", "End card: NECTARA, 'Taste the whole journey.'"),
+]
+
+
+def make_voice():
+    """Generate every voice-over line with Kokoro (offline). Needs `pip install kokoro-onnx`."""
+    from kokoro_onnx import Kokoro
+    os.makedirs(KOKORO_DIR, exist_ok=True); os.makedirs(VO_DIR, exist_ok=True)
+    for f in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
+        p = os.path.join(KOKORO_DIR, f)
+        if not os.path.exists(p):
+            subprocess.run(["curl", "-sSL", "-m", "900", "-o", p, KOKORO_URL + f], check=True)
+    k = Kokoro(os.path.join(KOKORO_DIR, "kokoro-v1.0.onnx"), os.path.join(KOKORO_DIR, "voices-v1.0.bin"))
+    for vid, t, text, _ in VO_LINES:
+        ph = k.tokenizer.phonemize(text, VO_VOICE["lang"]).replace("\u0279\u0279", "\u0279")   # "Nectara": one r, not two
+        y, sr = k.create(ph, voice=VO_VOICE["voice"], speed=VO_VOICE["speed"], lang=VO_VOICE["lang"], is_phonemes=True)
+        sf.write(os.path.join(VO_DIR, f"vo_{vid}.wav"), y, sr, subtype="PCM_16")
+        print(f"vo_{vid}.wav  {len(y) / sr:.2f} s  [{ph}]")
 
 
 # --------------------------------------------------------------------------------------- DSP helpers
@@ -183,7 +221,7 @@ def fr(frame): return frame / FPS
 # --------------------------------------------------------------------------------------- the mix
 class Mix:
     def __init__(self):
-        self.stems = {k: np.zeros((N, 2)) for k in ("ambience", "foley", "transitions", "hits")}
+        self.stems = {k: np.zeros((N, 2)) for k in ("ambience", "foley", "transitions", "hits", "voice")}
         self.cues = []
 
     def add(self, stem, y, t, what, picture, src, align="onset", level=None):
@@ -266,18 +304,22 @@ def build():
           "Air pulled back - time stops, room tone cuts", "Drop freezes above the paper; title 'Wait.'", 167, "end")
     # 3.05 - 3.45 s: held breath (silence valley)
 
-    # ===== Scene 2 (4-9 s): rewind ===================================================================================
-    M.add("transitions", norm(fade(hp(rev(sec(load(167), 0.15, 0.65)), 350), 0.2, 0.004), -19), fr(96),
-          "Reverse air swish into the rewind", "Rewind starts", 167, "end")
-    M.add("hits", norm(fade(lp(trim(load(549)), 260, 4)[: int(1.3 * SR)], 0.002, 0.5), -16), fr(96),
+    # ===== Scene 2 (4-9 s): rewind - kept simple and real: room, air, one drip, a thin trickle ========================
+    M.add("transitions", norm(fade(hp(rev(sec(load(167), 0.15, 0.65)), 350), 0.2, 0.004), -20), fr(96),
+          "Short breath of air into the rewind", "Rewind starts", 167, "end")
+    M.add("hits", norm(fade(lp(trim(load(549)), 260, 4)[: int(1.3 * SR)], 0.002, 0.5), -18), fr(96),
           "BOUNDARY HIT 1 - soft low thump", "Drop starts climbing back up (4.0 s)", 549)
-    tape = gain_curve(hp(sec(load(1089), 0.9, 5.3), 300), [(0, -6), (0.5, 0), (3.0, -2), (4.4, -14)])
-    M.add("transitions", fade(norm(tape, -22), 0.03, 0.5), fr(96) + 0.02,
-          "Tape-rewind texture under the whole rewind", "Drop climbs the thread, dipper travels back to the jar", 1089, "start")
-    M.add("foley", pan(norm(fade(rev(drips[0]), 0.12, 0.002), -19), -0.3), fr(134),
+    M.add("ambience", fade(norm_rms(loop_to(room, 4.7), -38), 0.3, 0.6), fr(96),
+          "Studio room tone returns", "Scene 2 - the drop climbs back, dipper returns to the jar", 3199, "start")
+    M.add("foley", pan(norm(fade(rev(lp(trim(sec(load(1883), 0.0, 0.42), -30), 3500)), 0.1, 0.01), -30), -0.35), fr(112),
+          "Soft sticky honey sound, backwards", "Drop slides back up its thread", 1883, "end")
+    M.add("foley", pan(norm(fade(rev(drips[0]), 0.12, 0.002), -18), -0.3), fr(134),
           "Real drip, played backwards", "Drop rejoins the dipper", 1879, "end")
+    move = lp(sec(load(163), 1.2, 2.9), 1800)
+    M.add("foley", pan(norm(fade(move, 0.5, 0.7), -27), np.linspace(-0.3, 0.4, len(move))), fr(138),
+          "Quiet movement of air", "Dipper travels across to the jar", 163, "start")
     pour = fade(lp(rev(pitch(sec(load(1310), 0.3, 2.6), -3)), 3000)[: int(1.9 * SR)], 0.5, 0.3)        # 6.6 - 8.5 s
-    M.add("foley", pan(norm_rms(pour, -40), np.linspace(0.1, 0.4, len(pour))), fr(158),
+    M.add("foley", pan(norm_rms(pour, -38), np.linspace(0.1, 0.4, len(pour))), fr(158),
           "Thin thick-liquid trickle, backwards", "Honey thread runs back into the jar", 1310, "start")
     M.add("transitions", norm(fade(lp(rev(sec(load(163), 0.9, 2.3)), 2500), 0.6, 0.01), -17), fr(216),
           "Air rush building", "Camera pushes through the glass", 163, "end")
@@ -344,10 +386,11 @@ def build():
     M.add("hits", norm(fade(lp(trim(load(549)), 200, 4)[: int(0.9 * SR)], 0.002, 0.5), -18), fr(456),
           "BOUNDARY HIT 4 - soft thump, birdsong cuts to silence", "Freeze on the flower (19.0 s)", 549)
     # 19.4 - 20.0 s: silence valley
-    ff = speed_ramp(sec(load(1088), 0.45, 4.3), 1.0, 2.6)
-    ff = gain_curve(hp(ff, 400)[: int(2.0 * SR)], [(0, -16), (0.6, -8), (1.9, 0), (2.0, 0)])
-    M.add("transitions", fade(norm(ff, -17), 0.05, 0.004), fr(528),
-          "Tape fast-forward, accelerating, cut dead on the flash", "Fast-forward blur: flower, bee, comb, jar", 1088, "end")
+    # fast-forward kept simple and real: only moving air that speeds up, no tape effect
+    ff = speed_ramp(sec(load(163), 0.0, 3.4), 0.9, 2.4)
+    ff = gain_curve(hp(ff, 250)[: int(1.9 * SR)], [(0, -18), (0.7, -9), (1.8, 0), (1.9, 0)])
+    M.add("transitions", fade(norm(ff, -19), 0.08, 0.004), fr(528),
+          "Wind rushing past, getting faster, cut dead on the flash", "Fast-forward blur: flower, bee, comb, jar", 163, "end")
     M.add("transitions", norm(fade(hp(rev(sec(load(167), 0.1, 1.5)), 500), 0.9, 0.004), -18), fr(528),
           "Air rush building", "Fast-forward builds; title 'Now taste it.' (20.9 s)", 167, "end")
     bq = pitch(bee_buzz(0.9, seed=5), 5)[: int(0.75 * SR)]
@@ -401,7 +444,46 @@ def build():
           "Very soft chime on the logo (room left for music / voice-over)", "Logo + tagline appear on the left", 3109)
     M.add("foley", pan(norm(verb(drips[10], 0.45, 0.12, 3), -17), 0.45), fr(690),
           "One real drip - the button of the spot", "Last drop lands in the jar (28.75 s)", 1879)
+    place_voice(M)
     return M
+
+
+def voice_line(vid):
+    """One generated line: 24 kHz mono -> 48 kHz stereo, cleaned, levelled, with a touch of room."""
+    y, sr = sf.read(os.path.join(VO_DIR, f"vo_{vid}.wav"), dtype="float64")
+    y = signal.resample_poly(y, SR, sr)
+    y = np.stack([y, y], 1)
+    y = hp(trim(y, -40, 0.01), 85, 4)
+    e = np.maximum(env(y, 0.02), 1e-6)                                   # gentle 2:1 levelling above -24 dB re peak
+    over = np.maximum(0.0, 20 * np.log10(e / e.max()) + 24)
+    y = y * (10 ** (-over * 0.5 / 20))[:, None]
+    y = fade(y, 0.004, 0.03)
+    act = env(y, 0.02) > 10 ** (-35 / 20) * np.abs(y).max()
+    y = y * (10 ** (VO_RMS_DB / 20) / np.sqrt((y[act] ** 2).mean()))
+    return verb(np.concatenate([y, np.zeros((int(0.35 * SR), 2))]), 0.35, 0.05, seed=9, tone=6000)
+
+
+VO_RMS_DB = -27.0      # speech level before the master gain
+DUCK_DB = -7.0         # how far the effects step back while she speaks
+DUCK_MORE = {"transitions": -11.0}      # whooshes and air rushes sit in the speech band, so they step back further
+
+
+def place_voice(M):
+    """Put the lines on the 'voice' stem and pull every other stem down a little while she speaks."""
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    M.vo = []
+    for vid, t, text, picture in VO_LINES:
+        y = voice_line(vid)
+        dur = len(y) / SR - 0.35
+        M.add("voice", y, t, f"VOICE: \"{text}\"", picture, [], "start")
+        M.vo.append(dict(id=vid, start=round(t, 2), end=round(t + dur, 2), text=text))
+    v = np.abs(M.stems["voice"]).max(1)
+    on = (uniform_filter1d(v, int(0.03 * SR)) > 10 ** (-52 / 20)).astype(float)
+    on = maximum_filter1d(on, int(0.36 * SR), origin=0)                  # hold across short pauses
+    on = uniform_filter1d(on, int(0.22 * SR))                            # ease down / up
+    for k in M.stems:
+        if k != "voice":
+            M.stems[k] *= (10 ** (DUCK_MORE.get(k, DUCK_DB) * on / 20))[:, None]
 
 
 # --------------------------------------------------------------------------------------- master
@@ -455,8 +537,13 @@ def write_all():
     os.makedirs(sd, exist_ok=True)
     for k, y in M.stems.items():
         sf.write(os.path.join(sd, f"stem_{k}.wav"), np.clip(y * g, -1, 1), SR, subtype="PCM_16")
-    stats["valley_freeze_3.1-3.45s_dbfs"] = valley(out, 3.1, 3.45)
-    stats["valley_freeze_19.5-19.95s_dbfs"] = valley(out, 19.5, 19.95)
+    sfx = sum(y for k, y in M.stems.items() if k != "voice") * g
+    vox = M.stems["voice"] * g
+    stats["sfx_valley_3.1-3.45s_dbfs"] = valley(sfx, 3.1, 3.45)
+    stats["sfx_valley_19.5-19.95s_dbfs"] = valley(sfx, 19.5, 19.95)
+    stats["voice_lines"] = [dict(v, voice_dbfs=valley(vox, v["start"], v["end"]), sfx_under_dbfs=valley(sfx, v["start"], v["end"]),
+                                 voice_over_sfx_db=round(valley(vox, v["start"], v["end"]) - valley(sfx, v["start"], v["end"]), 1))
+                            for v in M.vo]
     stats["cues"] = len(M.cues)
     stats["cues_per_second"] = round(len(M.cues) / DUR, 2)
     for k, y in M.stems.items():
@@ -466,14 +553,18 @@ def write_all():
 
     cues = sorted(M.cues, key=lambda c: c["t"])
     with open(os.path.join(OUT, "sound_cue_sheet_mixed.md"), "w") as f:
-        f.write("# NECTARA - sound design as mixed (SFX only, no music)\n\n")
-        f.write("30.0 s, 24 fps. Times are where the sound's attack (or peak, for swells) sits. All sources are Mixkit sound effects.\n")
+        f.write("# NECTARA - sound design as mixed (sound effects + female voice-over, no music)\n\n")
+        f.write("## Voice-over script\n\n| Start (s) | End (s) | Line | On screen |\n|---|---|---|---|\n")
+        for v, l in zip(M.vo, VO_LINES):
+            f.write(f"| {v['start']:.2f} | {v['end']:.2f} | \"{v['text']}\" | {l[3]} |\n")
+        f.write(f"\nVoice: {VO_SOURCE}. The effects step back {abs(DUCK_DB):.0f} dB (whooshes {abs(DUCK_MORE['transitions']):.0f} dB) while she speaks.\n\n## Cues\n\n")
+        f.write("30.0 s, 24 fps. Times are where the sound's attack (or peak, for swells) sits. All effects are Mixkit sound effects.\n")
         f.write("Boundary hits: 4, 9, 14, 19, 22 (+ jar impact 22.5) and 27 s.\n\n")
-        f.write("| Time (s) | Frame | Layer | Sound | Picture | Mixkit source | Peak (dBFS, pre-master) |\n|---|---|---|---|---|---|---|\n")
+        f.write("| Time (s) | Frame | Layer | Sound | Picture | Source | Peak (dBFS, pre-master) |\n|---|---|---|---|---|---|---|\n")
         dr = [c for c in cues if c["what"].startswith("Honey droplet lands")]
         done = False
         for c in cues:
-            src = "; ".join(f"{MIXKIT[i]} (#{i})" for i in c["src"])
+            src = "; ".join(f"{MIXKIT[i]} (#{i})" for i in c["src"]) or "Kokoro TTS (af_heart)"
             if c in dr:                      # 55 droplets: one summary row instead of 55
                 if not done:
                     f.write(f"| {dr[0]['t']:.2f}-{dr[-1]['t']:.2f} | {dr[0]['frame']}-{dr[-1]['frame']} | foley | {len(dr)} honey droplets, each a real drop "
@@ -483,7 +574,7 @@ def write_all():
                 continue
             b = "**" if "BOUNDARY" in c["what"] else ""
             f.write(f"| {c['t']:.2f} | {c['frame']} | {c['stem']} | {b}{c['what']}{b} | {c['picture']} | {src} | {c['peak_db']} |\n")
-        f.write("\nSilence valleys: 3.05-3.45 s (drop frozen, 'Wait.') and 19.3-20.0 s (freeze on the flower).\n")
+        f.write("\nEffects go silent at 3.05-3.45 s (drop frozen - only the word 'Wait.') and 19.3-20.0 s (freeze on the flower).\n")
         f.write(f"\nMaster: {stats['lufs']} LUFS integrated, true peak {stats['true_peak_db']} dBTP, limiter max {stats['max_limiting_db']} dB at {stats['limiter_hardest_at_s']} s.\n")
     with open(os.path.join(OUT, "sound_sources_mixkit.md"), "w") as f:
         f.write("# Mixkit sound effects used in the NECTARA mix\n\n")
@@ -514,5 +605,6 @@ def mux():
 if __name__ == "__main__":
     a = sys.argv[1:]
     if "--fetch" in a: fetch()
+    if "--voice" in a: make_voice()
     if "--mix" in a: write_all()
     if "--mux" in a: mux()

@@ -11,3 +11,5 @@ output/nectara_ad_30s_sound.mp4
 # raw Mixkit downloads may not be redistributed; scripts/sound_design.py --fetch gets them again
 audio/mixkit/
 output/sound_stems/
+# Kokoro TTS model files (350 MB); scripts/sound_design.py --voice downloads them again
+audio/kokoro/
