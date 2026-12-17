@@ -245,7 +245,7 @@ Boards: renders/phase4c/boards/.
 Known minor items (not blocking): faint pale streak left of the can at f1045; can glides 9-15 cm in front of the barrel at f1040-1046 (not visible from this camera); spray at f1056-1080 partly flake-like; s05 f361 one-frame boom flash (client decision).
 Lesson: sampled boards missed a pop; Phase 6 QC will do an every-frame diff sweep of all 1800 frames.
 
-## Phase 5 — Motion graphics (MG v2)  🟡 animated preview waiting for client OK
+## Phase 5 — Motion graphics (MG v2)  ✅ approved (option B: can in front of THROUGH)
 - `anim/mg_v2.py`: text lanes per aspect (16:9 / 9:16), every word on the 128 BPM grid, all copy inside 80 % title safe; 9:16 also clears social-app UI zones.
 - Kinetic vocabulary: mask rise per word (expo-out 9 f), peach rule draw, BREAK slam, barrier line that splits when THROUGH punches up through it, tracking settle on MAC ENERGY, mask-drop / fast-fade exits.
 - Timing: 01 TASTE "Ice-cold" b34 f839, "citrus" b35; 02 FINISH "Electric" b40 f924, "orange" b41, "finish" b42; BREAK b48 f1036, THROUGH b49 f1050 = the can's launch; tagline "Break / the / Barrier." b88-90 f1598; MAC ENERGY b96 f1711 (final hit), "Coming soon" b98 f1739, hold to the end.
@@ -264,3 +264,22 @@ Lesson: sampled boards missed a pop; Phase 6 QC will do an every-frame diff swee
 - Audio: -14.2 LUFS, -1.7 dBTP with the 320 kbps AAC used for delivery. Note: re-encoding the audio at 192 kbps pushed true peak to +0.2 dBTP, so always keep the 320 kbps track.
 - Known: at f1050-1057 the T of THROUGH is fully behind the can (about 0.25 s), then it shows; from f1059 the can's top overlaps only the T's edge.
 - Phase 6 needs the matte at final resolution with more samples (4 spp edge is slightly noisy at 480x270).
+
+## Phase 6 — Physics pass + final render  🟡 rendering
+
+### Physics pass (client: "how fast the drops fall and move")
+Each shot is one high-speed camera with a fixed slow-motion factor k; real gravity on that clock is
+g = 9.81 / (30 k)^2 m per frame^2. Audit done with `anim/tools/motion_probe.py` (per-frame world motion of every object).
+| Shot | Before | Now |
+|---|---|---|
+| s01 hero drop | almost constant speed (~60x), satellites ~14x | g on a 30x clock (~900 fps): 0.05 -> 0.73 mm/f at contact (0.66 m/s real, a 22 mm fall) |
+| s07 shatter | shards, chips, drops flew in straight lines | gravity on a ~20x clock |
+| s08 drip E | crown fell at ~8x, drip at ~12.5x | crown on the drip's clock |
+| s09 can hop | spray at ~7x while the can falls on the speed ramp | spray on the can's clock (identical before launch) |
+| s05, s04, s06, s10-s13 | coherent / no free fall | unchanged |
+Checked old vs new at 480x270 (s01, s07, s08 E, s09): no pops, no drops inside the liquid, claim lanes clear.
+
+### Final render settings (client chose A + 9:16 crop)
+- 1920x1080, 32 samples + OIDN, Cycles CPU; `scripts/final_render.sh` (2 workers x 2 threads, resumable).
+- Benchmark per frame (4 cores): s07 196 s, s12 112 s, s09 57 s -> about 45-60 h for 1800 frames.
+- 9:16 = crop of the 16:9 frames (no extra render); can matte s09 f1032-1120 rendered at the end.
