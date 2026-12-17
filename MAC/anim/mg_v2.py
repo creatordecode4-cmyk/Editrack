@@ -55,6 +55,8 @@ def cubic_in(t):
 
 # --------------------------------------------------------------------------------------------- the spec
 # tone: "dark" = cream text over a mid/dark lane, "light" = espresso text over a light lane (fixed per block, no flicker)
+# Tones below are the ones measured on the lanes (scripts/make_mg_board.py): shot 8 light, shots 9/12/13 mid-dark.
+# can_front: the assembler lays the can matte back over this block (the can flies in front of THROUGH).
 SPEC = [
     dict(id="claim1", kind="claim", t_in=beat(34), t_out=beat(38) - 2, tone="light",
          label="01 / TASTE", words=[("Ice-cold", beat(34), None), ("citrus", beat(35), None)], rule=beat(36)),
@@ -62,11 +64,11 @@ SPEC = [
          label="02 / FINISH",
          words=[("Electric", beat(40), None), ("orange", beat(41), "accent"), ("finish", beat(42), None)],
          rule=beat(43)),
-    dict(id="break", kind="break", t_in=beat(48), t_out=beat(54), tone="dark",
+    dict(id="break", kind="break", t_in=beat(48), t_out=beat(54), tone="dark", can_front=True,
          words=[("BREAK", beat(48), None), ("THROUGH", beat(49), "accent")], line=beat(48) + 4),
-    dict(id="tagline", kind="tagline", t_in=beat(88), t_out=1708, tone="light",
+    dict(id="tagline", kind="tagline", t_in=beat(88), t_out=1708, tone="dark",
          words=[("Break", beat(88), None), ("the", beat(89), None), ("Barrier.", beat(90), None)], scrim=0.42),
-    dict(id="endcard", kind="end", t_in=beat(96), t_out=NF + 1, tone="light",
+    dict(id="endcard", kind="end", t_in=beat(96), t_out=NF + 1, tone="dark",
          words=[("MAC ENERGY", beat(96), None), ("Coming soon", beat(98), "accent")], rule=beat(97)),
 ]
 
