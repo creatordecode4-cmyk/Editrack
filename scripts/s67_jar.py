@@ -145,7 +145,7 @@ def crown_tip(L, t):
     return c["R"] + c["flare"] * (0.7 + 0.5 * f), h
 
 
-def build_crown(S, t):
+def build_crown(S, t, puddle=False):
     """Rebuild the crown sheet + pool (closed torus-like surface) and the droplets."""
     from mathutils import noise as mn
     c = crown_shape(t)
@@ -173,8 +173,10 @@ def build_crown(S, t):
         rc, zc = (outer[-1][0] + inner[-1][0]) / 2, outer[-1][1]
         loop.append((rc, zc + (outer[-1][0] - inner[-1][0]) * 0.55))
         loop += list(reversed(inner))
-        loop.append((0.405, 0.014))
-        loop.append((0.395, 0.002))
+        if puddle:      # before the jar lands the pool is a filled puddle, not a ring
+            loop += [(0.405, 0.016), (0.20, 0.017), (0.003, 0.017), (0.003, 0.002)]
+        else:           # afterwards the jar stands in the hole
+            loop += [(0.405, 0.014), (0.395, 0.002)]
         for (r, z) in loop:
             verts.append((r * math.cos(th), r * math.sin(th), z))
     P = len(verts) // N
@@ -216,9 +218,13 @@ def build_crown(S, t):
             continue
         m = Matrix.Translation((r * math.cos(sp["th"]), r * math.sin(sp["th"]), z)) @ Matrix.Diagonal((sp["r"], sp["r"], sp["r"] * 1.25, 1))
         bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0, matrix=m)
-    if not bm.verts:
-        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.001, matrix=Matrix.Translation((0, 0, -1)))
+    # No droplets left in the air: keep a normal-sized dummy and hide it. (A near-zero-size mesh with a
+    # volume shader makes Cycles build a degenerate volume grid and abort.)
+    empty = not bm.verts
+    if empty:
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.05, matrix=Matrix.Translation((0, 0, -5)))
     ob = S["drops"]
+    ob.hide_render = empty or t <= 0
     old = ob.data
     me = bpy.data.meshes.new("FX_CrownDrops")
     bm.to_mesh(me)
@@ -298,8 +304,7 @@ def s6_animate(S):
 def s6_update(S, f):
     t = (f - IMPACT) / 24.0
     S["crown"].hide_render = False
-    S["drops"].hide_render = t <= 0
-    build_crown(S, max(0.0, t))
+    build_crown(S, max(0.0, t), puddle=f < IMPACT)          # also sets the droplets' render visibility
 
 
 # =======================================================================================
