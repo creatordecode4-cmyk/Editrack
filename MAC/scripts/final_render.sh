@@ -13,8 +13,16 @@ SPP=${SPP:-32}
 SHOTS=${SHOTS:-"1 2 3 4 5 6 7 8 9 10 11 12 13"}
 mkdir -p "$OUT" "$MATTE" renders/final/logs
 echo "START $(date -u +%FT%TZ) spp $SPP shots $SHOTS" >> "$LOG"
+# First and last frame of each shot (to skip a finished shot without loading its scene after a restart).
+declare -A FIRST=([1]=0 [2]=90 [3]=210 [4]=300 [5]=360 [6]=480 [7]=660 [8]=810 [9]=990 [10]=1200 [11]=1410 [12]=1590 [13]=1710)
+declare -A LAST=([1]=89 [2]=209 [3]=299 [4]=359 [5]=479 [6]=659 [7]=809 [8]=989 [9]=1199 [10]=1409 [11]=1589 [12]=1709 [13]=1799)
 for s in $SHOTS; do
   t0=$(date +%s)
+  missing=0
+  for f in $(seq ${FIRST[$s]} ${LAST[$s]}); do [ -f "$OUT/f$(printf %04d $f).png" ] || { missing=1; break; }; done
+  if [ $missing = 0 ] && [ -f "blend/anim/s$(printf %02d $s).blend" ]; then
+    echo "SKIP $s complete $(date -u +%T)" >> "$LOG"; continue
+  fi
   for off in 0 1; do
     extra=""; [ $off = 0 ] && extra="--save"          # worker 0 also saves the shot's .blend
     python3 anim/run_shot.py --shot $s --render --res 1920 1080 --samples $SPP --threads 2 \
