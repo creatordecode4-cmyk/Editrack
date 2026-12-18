@@ -18,13 +18,13 @@ const renderScene = (id: number, f: number) => {
 
 export const AloeAd: React.FC = () => {
   const f = useCurrentFrame();
-  const tr = TRANSITIONS.find((t) => f >= t.at - t.len / 2 && f < t.at + t.len / 2);
+  const tr = TRANSITIONS.find((t) => f >= t.at - t.pre && f < t.at + t.post);
   let body: React.ReactNode;
   if (tr) {
     const a = sceneAt(tr.at - 1).id;
     const b = sceneAt(tr.at).id;
     body = (
-      <Transition kind={tr.kind} frameInT={f - (tr.at - tr.len / 2)} len={tr.len}
+      <Transition kind={tr.kind} t={f - tr.at} pre={tr.pre} post={tr.post}
         A={renderScene(a, f)} B={renderScene(b, f)} />
     );
   } else {

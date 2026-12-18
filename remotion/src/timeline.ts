@@ -15,14 +15,16 @@ export const SCENES: SceneRow[] = [
 export type TransitionKind =
   | 'flyThroughCrack' | 'glowMorph' | 'pushWindow' | 'whipPan' | 'tiltOrbit' | 'whipSpin' | 'carryThrough';
 // Transition i sits on the boundary between scene i+1 and i+2, centred on it.
-export const TRANSITIONS: {at: number; len: number; kind: TransitionKind}[] = [
-  {at: 150, len: 12, kind: 'flyThroughCrack'},
-  {at: 360, len: 12, kind: 'glowMorph'},
-  {at: 600, len: 12, kind: 'pushWindow'},
-  {at: 840, len: 10, kind: 'whipPan'},
-  {at: 1080, len: 12, kind: 'tiltOrbit'},
-  {at: 1380, len: 10, kind: 'whipSpin'},
-  {at: 1590, len: 12, kind: 'carryThrough'},
+// Camera-led transitions: `pre` frames of scene A speeding up before the join, `post` frames of scene B
+// slowing down after it. A and B overlap only inside +-6 frames of the join (the Blender handles).
+export const TRANSITIONS: {at: number; pre: number; post: number; kind: TransitionKind}[] = [
+  {at: 150, pre: 20, post: 22, kind: 'flyThroughCrack'},
+  {at: 360, pre: 16, post: 20, kind: 'glowMorph'},
+  {at: 600, pre: 14, post: 20, kind: 'pushWindow'},
+  {at: 840, pre: 8, post: 12, kind: 'whipPan'},
+  {at: 1080, pre: 10, post: 16, kind: 'tiltOrbit'},
+  {at: 1380, pre: 8, post: 14, kind: 'whipSpin'},
+  {at: 1590, pre: 14, post: 26, kind: 'carryThrough'},
 ];
 // On-screen lines: max 4 words, no claims. x = horizontal centre (0..1) in the free half.
 export const LINES = [
