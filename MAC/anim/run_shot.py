@@ -35,6 +35,8 @@ ap.add_argument("--threads", type=int, default=0)
 ap.add_argument("--matte", action="store_true")
 ap.add_argument("--persistent", action="store_true")  # keep scene data between frames (faster animation)
 ap.add_argument("--adaptive", type=float, default=0)  # Cycles adaptive sampling noise threshold (0 = off)
+ap.add_argument("--keep-vfov", action="store_true")  # portrait stills (e.g. 4:5): keep the 16:9 vertical field of
+#                                                      view, so the frame is a native-res centre crop of the film
 a = ap.parse_args()
 
 mod = importlib.import_module(f"shots.s{a.shot:02d}")
@@ -47,6 +49,11 @@ print("BACKGROUND", bg)
 sc = bpy.context.scene
 sc.frame_start, sc.frame_end = start, end - 1
 lib.setup_render(tuple(a.res), a.samples)
+if a.keep_vfov:                                      # sensor fit VERTICAL with the 16:9 sensor height
+    for cam in [o for o in bpy.data.objects if o.type == "CAMERA"]:
+        cd = cam.data
+        cd.sensor_height = cd.sensor_width * 9 / 16
+        cd.sensor_fit = "VERTICAL"
 if a.persistent:
     sc.render.use_persistent_data = True
 if a.adaptive > 0:                                   # stop sampling pixels that are already clean
