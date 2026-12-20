@@ -1,6 +1,6 @@
 """15 s cutdown from the finished 60 s master (shots 1, 3, 5, 6, 12).
 
-python3 anim/make_cutdown.py [--src renders/final/MAC_60s_16x9.mp4] [--out renders/final/MAC_15s_cutdown.mp4]
+python3 anim/make_cutdown.py [--src renders/final/MAC_60s_16x9_master.mp4] [--out renders/final/MAC_15s_cutdown.mp4]
 
 Every cut sits on the 128 BPM beat grid of the music (beat 0 = drop, f361), so the music keeps its pulse across
 the jumps. The video is cut on whole frames; each audio edge gets a 6 ms fade (no clicks); the last 0.4 s fades out.
@@ -43,7 +43,7 @@ def segments():
 def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", default=os.path.join(root, "renders", "final", "MAC_60s_16x9.mp4"))
+    ap.add_argument("--src", default=os.path.join(root, "renders", "final", "MAC_60s_16x9_master.mp4"))
     ap.add_argument("--out", default=os.path.join(root, "renders", "final", "MAC_15s_cutdown.mp4"))
     a = ap.parse_args()
     segs = segments()
@@ -69,7 +69,7 @@ def main():
           f"measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:offset={js['target_offset']}")
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", a.src, "-filter_complex",
            graph + f";[af]{ln},aresample=48000[ao]", "-map", "[v]", "-map", "[ao]",
-           "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-crf", "17", "-pix_fmt", "yuv420p",
+           "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-crf", "17", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt", "yuv420p",
            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
            "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-r", str(FPS), "-movflags", "+faststart", a.out]
     subprocess.run(cmd, check=True)

@@ -17,7 +17,8 @@ import subprocess
 
 import numpy as np
 
-CUTS_60 = [90, 210, 300, 360, 480, 660, 810, 990, 1200, 1410, 1590, 1710]
+CUTS_60 = [90, 210, 300, 360, 480, 660, 810, 990, 1200, 1410, 1590, 1710,
+           811, 839, 867, 895, 924, 980]   # shot 8 = 6 camera set-ups cut on the beat (anim/shots/s08.py)
 
 
 def probe(path):
