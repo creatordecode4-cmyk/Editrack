@@ -29,3 +29,25 @@ On a PC with a GPU, set `sc.cycles.device = "GPU"` in `render_phase1.py` for 10-
 
 ## Single render options
 `scripts/render_phase1.py --mode hero|clay|turn --view front|q34|side|back|top|lid --res W H --samples N --out file.png [--save]`
+
+## Final delivery (Phase 6)
+| File | What |
+|---|---|
+| `renders/final/MAC_60s_16x9.mp4` | 60 s, 1920x1080, 30 fps, H.264 9 Mbit/s, AAC 320 kbps, −14 LUFS / −1.7 dBTP |
+| `renders/final/MAC_60s_9x16.mp4` | 60 s, 1080x1920 (per-shot crop of the 16:9 frames), same specs |
+| `renders/final/MAC_15s_cutdown.mp4` | 15.00 s from shots 1, 3, 5, 6, 12, cut on the 128 BPM beat grid, −14.1 LUFS |
+| `renders/final/stills_4x5/` | 3 hero stills, 1080x1350 PNG + JPG (vapour cone, citrus helix, packshot) |
+| `docs/QC_REPORT.md` | every-frame QC sweep, loudness, format and brief checklist |
+
+### Rebuild the final
+```bash
+bash scripts/final_render.sh                       # 1800 frames 1920x1080 @32 spp + s9 can matte (resumable, ~60 h on 4 CPU cores)
+python3 anim/assemble_final.py --aspect 16x9       # -> MAC_60s_16x9.mp4 (CRF 17 master; rename to *_master.mp4)
+python3 anim/assemble_final.py --aspect 9x16 --frames renders/final/frames_16x9 --matte renders/final/matte_16x9
+bash scripts/encode_delivery.sh                    # masters -> 9 Mbit/s delivery files
+python3 anim/make_cutdown.py                       # 15 s cutdown
+bash scripts/render_hero_stills.sh && python3 anim/finish_stills.py   # 4:5 hero stills (~11 min each)
+python3 anim/qc_final.py renders/final/MAC_60s_16x9.mp4            # QC
+```
+Per-shot Blender scenes: `python3 anim/run_shot.py --shot N --save` writes `blend/anim/sNN.blend` (the exact
+scene the final frames came from: same build code, background, cameras, lights). Open in Blender 5.x.

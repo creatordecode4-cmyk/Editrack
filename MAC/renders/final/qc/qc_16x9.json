@@ -1,0 +1,37 @@
+{
+ "file": "renders/final/MAC_60s_16x9.mp4",
+ "format": {
+  "codec": "h264",
+  "profile": "High",
+  "size": "1920x1080",
+  "fps": 30.0,
+  "frames": 1800,
+  "duration": 60.0,
+  "pix_fmt": "yuv420p",
+  "color": "bt709/bt709/bt709",
+  "audio": "aac 48000 Hz 2 ch",
+  "bitrate_kbps": 9305
+ },
+ "loudness": {
+  "I": -14.2,
+  "LRA": 10.2,
+  "TP": -1.7
+ },
+ "near_blank": [],
+ "flashes": [],
+ "jumps_inside_shots": [],
+ "frozen_runs": [],
+ "diff_stats": {
+  "median": 1.45,
+  "p99": 22.53,
+  "max": 85.3,
+  "max_at": 990
+ },
+ "luma_sd_min": 8.7,
+ "luma_sd_min_at": 990,
+ "pass": {
+  "loudness": true,
+  "frames": true,
+  "jumps": true
+ }
+}

@@ -62,8 +62,10 @@ def main():
         f"[ac]afade=t=out:st={total - 0.4:.6f}:d=0.4[af]"
     # pass 1: measure loudness of the cut audio
     meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", a.src, "-filter_complex",
-                           graph + ";[af]loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[ln]",
+                           graph + ";[v]nullsink;[af]loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[ln]",
                            "-map", "[ln]", "-f", "null", "-"], capture_output=True, text=True).stderr
+    if "}" not in meas:
+        raise SystemExit("loudness pass failed:\n" + meas[-2000:])
     js = json.loads(meas[meas.rindex("{"):meas.rindex("}") + 1])
     ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={js['input_i']}:measured_TP={js['input_tp']}:"
           f"measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:offset={js['target_offset']}")
