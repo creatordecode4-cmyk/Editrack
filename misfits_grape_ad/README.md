@@ -1,0 +1,119 @@
+# Misfits "Mr. Ruckus - Grape" - 38 s CGI product film
+
+A 38.0 second, 16:9, 24 fps product commercial for a 250 ml slim can, built entirely from Python:
+Blender (`bpy`, Cycles) for the 3D, Pillow for the text pass, numpy for the effects track and ffmpeg for finishing.
+Nothing is modelled or keyed by hand, so every frame can be rebuilt from this folder.
+
+## What is in `output/`
+
+| File | What it is |
+|---|---|
+| `misfits_grape_ad_1080p.mp4` | master with supers, silent, H.264 yuv420p, 1920x1080, 24 fps |
+| `misfits_grape_ad_clean_no_text.mp4` | same picture without any text |
+| `ad_with_sfx.mp4` | master plus a basic synthesised effects track (no music) |
+| `sfx.wav` | the effects track on its own (48 kHz stereo) |
+| `animatic_480x270_12fps.mp4` | grey-material animatic used to lock timing and framing |
+| `stills/shotN_hero.png` | one frame per shot from the master |
+| `stills/final_contact_sheet.jpg` | one frame per second of the master |
+| `stills/gate2_can_vs_reference.jpg` | the CG can next to the reference photo |
+| `stills/lookdev_*` | look-development stills rendered natively at 1920x1080, 64 samples |
+
+Other files: `copy.json` (all on-screen copy), `sound_cues.md` / `sound_events.json` (every sound cue with its frame),
+`render_config.json` (final render settings).
+
+## Environment this was built in
+
+- `bpy` 5.3.1 (the Blender Python module from PyPI) on Python 3.13, headless. There is no `blender` binary here.
+- 4 CPU cores, 15 GB RAM, **no GPU**: Cycles runs on the CPU with OpenImageDenoise.
+- ffmpeg / ffprobe, Pillow, numpy, OpenCV.
+- `download.blender.org` and the Poly Haven API are blocked by the network policy of this environment, so
+  **every asset is procedural** (no HDRIs, no scanned models, no downloaded textures).
+
+The scripts branch on the Blender version where the API differs (slotted actions / `fcurve_ensure_for_datablock`,
+geometry-nodes modifier inputs, compositor node group, Principled socket names).
+
+## Re-render commands
+
+Run everything from this folder.
+
+```bash
+pip install bpy pillow numpy opencv-python-headless        # once
+
+# 0. label texture. Uses assets/label_flat.png if you add one, otherwise crops assets/can_reference.png.
+#    Optional: without it the committed assets/label_from_crop_4k.png is used.
+python3 scripts/make_label.py
+
+# 1. gate stills of the can asset (front / three-quarter / macro)
+python3 scripts/test_can.py front 720 64
+
+# 2. grey animatic of any shot (480x270, every 2nd frame)
+python3 scripts/render_shot.py --shot 3 --mode clay
+
+# 3. one look-dev still at full quality
+python3 scripts/render_shot.py --shot 6 --mode still --frame 575 --res 1920x1080 --samples 64
+
+# 4. the whole film as resumable PNG sequences in render/final/shotN/  (settings from render_config.json)
+python3 scripts/render_all.py                 # 4 single-thread workers; re-run to resume
+python3 scripts/render_shot.py --shot 5 --mode final --frames 385-528      # or one shot / range by hand
+
+# 5. text pass, sound cues, effects track
+python3 scripts/overlay_text.py               # copy.json -> render/overlay/oXXXX.png
+python3 scripts/export_events.py              # -> sound_events.json, sound_cues.md
+python3 scripts/make_sfx.py                   # -> output/sfx.wav
+
+# 6. finishing: lanczos upscale, text, fine grain, 12-frame fade, H.264 CRF 17, ffprobe check, contact sheet
+python3 scripts/assemble.py
+```
+
+To render natively at 1080p on a GPU machine, set `render_config.json` to
+`{"res": [1920, 1080], "samples": 128, "noise": 0.02, "bounces": 12}` and run steps 4-6 again.
+
+## Changing the copy
+
+Edit `copy.json`, then run steps 5 and 6 (no 3D re-render needed).
+
+- `FIBRE_LINE` (default `"7 G PREBIOTIC FIBRE"`) is the super in shot 5.
+- `SUGAR_LINE` is empty by default. If you set it to `"0 G ADDED SUGAR"`, the line
+  `"Contains naturally occurring sugars"` is shown under it for the same frames. The script enforces this.
+- `overlay_text.py` refuses to build if a line contains wording the brief rules out ("zero sugar", "no sugar",
+  "high fibre", "healthy", "gut friendly", "natural", "naturally sweetened", vitamin / immunity / digestion claims,
+  "real grape juice", "made with real fruit") or if a super is longer than four words.
+- No MISFITS logo is typeset anywhere. The band above the end line is left clear for the real wordmark asset.
+
+## How the film is put together
+
+```
+scripts/
+  make_label.py      label texture from the reference crop (un-wrap, flatten light, remove baked drops, EDSR x4)
+  test_can.py        gate stills of the can asset
+  render_shot.py     build + render one shot (final / clay / still)
+  render_all.py      resumable multi-worker driver
+  overlay_text.py    Pillow text pass (two animation styles)
+  export_events.py   animation events -> sound cue sheet
+  make_sfx.py        numpy effects synthesis
+  assemble.py        ffmpeg finishing + verification
+  lib/
+    common.py        scene helpers, baking, easing, version shims
+    can.py           the can: lathe body in three ring sections, lid, score, rivet, tab, condensation (geometry nodes)
+    props.py         grapes, halves, bunch, chicory flower + root, lemon wedge
+    diorama.py       wet stone, mossy rocks, pebbles, plants, still water with ripple normals, fog cards
+    fx.py            clock (time-warp), ballistic droplets, splash crown, liquid / bubble / mist materials
+    lighting.py      key / strip / rim rig, dusk gradient world with leaf-shadow gobo, camera with depth of field
+    render.py        Cycles + AgX setup, compositor (bloom, lens distortion, dispersion, vignette), frame writer
+    shots.py         the eight shots
+```
+
+All animation is baked from Python functions of the frame number (one key per frame), so timing is exact and
+repeatable. Effects that need time (droplets, the crown, bubbles) read a "clock" object, which is how the slow motion
+in shot 6 is done without a fluid simulation.
+
+## Honest notes
+
+- **The label is a crop of the reference photo**, not flat artwork. See the final report in the hand-over message
+  and `scripts/make_label.py`. It covers the front 148 degrees; the back is plain label purple, and every camera
+  stays within 50 degrees of the front (the ring spin in shot 3 is the one place the plain back is seen, in motion).
+- The 3D frames are rendered at 1280x720 with 16 samples and denoised, then upscaled to 1920x1080 with lanczos.
+  A native 1080p / 64 sample frame took 108-474 s on this CPU, which would be about 45 hours for 912 frames.
+- Liquid, fizz and bubbles are faked (parametric sheet + ballistic instances), there is no fluid simulation.
+- Whole grapes are flavour imagery only. The drink contains natural grape flavour, not grape juice, and no copy
+  says otherwise.

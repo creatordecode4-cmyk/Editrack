@@ -1,0 +1,94 @@
+{
+  "_note": "All on-screen copy lives here. Frames are 1-based at 24 fps (912 frames = 38.0 s). Edit text here, then run scripts/overlay_text.py and scripts/assemble.py. Claims rules: no medical or gut-health promises; never 'zero sugar', 'no sugar', 'high fibre', 'healthy', 'gut friendly', 'natural', 'naturally sweetened', nothing about vitamin C or immunity; no 'real grape juice' / 'made with real fruit'.",
+  "FIBRE_LINE": "7 G PREBIOTIC FIBRE",
+  "SUGAR_LINE": "",
+  "SUGAR_FOOTNOTE": "Contains naturally occurring sugars",
+  "_sugar_note": "SUGAR_LINE is empty by default. It may be set to \"0 G ADDED SUGAR\". If it is set, SUGAR_FOOTNOTE is shown under it for the same duration (enforced in scripts/overlay_text.py).",
+  "fonts": {
+    "super": [
+      "fonts/BebasNeue-Regular.ttf",
+      "fonts/Anton-Regular.ttf",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    ],
+    "small": [
+      "fonts/Poppins-SemiBold.ttf",
+      "fonts/Poppins-Medium.ttf",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    ]
+  },
+  "colors": {
+    "white": "#FFFFFF",
+    "accent_yellow": "#F2C230",
+    "accent_teal": "#2FC4B2"
+  },
+  "safe_margin": 0.05,
+  "supers": [
+    {
+      "id": "s3_a",
+      "shot": 3,
+      "style": "slide",
+      "text": "GRAPE.",
+      "in": 172,
+      "out": 213,
+      "side": "left",
+      "max_size": 190,
+      "y_center": 0.5
+    },
+    {
+      "id": "s3_b",
+      "shot": 3,
+      "style": "slide",
+      "text": "BUT MAKE IT MISFIT.",
+      "in": 218,
+      "out": 264,
+      "side": "left",
+      "max_size": 150,
+      "y_center": 0.5,
+      "word_frames": [
+        218,
+        222,
+        226,
+        231
+      ]
+    },
+    {
+      "id": "s5_fibre",
+      "shot": 5,
+      "style": "slide",
+      "text": "{FIBRE_LINE}",
+      "in": 396,
+      "out": 522,
+      "side": "right",
+      "max_size": 150,
+      "y_center": 0.44,
+      "sugar_block": {
+        "in": 440,
+        "out": 522
+      }
+    },
+    {
+      "id": "s6",
+      "shot": 6,
+      "style": "slide",
+      "text": "REAL FIZZ.",
+      "in": 596,
+      "out": 645,
+      "side": "right",
+      "max_size": 190,
+      "y_center": 0.5
+    }
+  ],
+  "end_card": {
+    "shot": 8,
+    "style": "blur_up",
+    "line": "INDIA'S FIRST PREBIOTIC SODA",
+    "small": "GRAPE",
+    "in": 812,
+    "out": 912,
+    "line_size": 104,
+    "small_size": 34,
+    "line_y": 0.25,
+    "small_y": 0.338,
+    "_wordmark_note": "The band above the line (top ~18% of frame) is left clear for the real MISFITS wordmark asset. No fake logo is typeset."
+  }
+}

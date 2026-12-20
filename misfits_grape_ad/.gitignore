@@ -1,0 +1,5 @@
+# scratch and frame sequences are rebuilt by the scripts
+work/
+render/
+__pycache__/
+*.pyc

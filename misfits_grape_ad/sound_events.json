@@ -1,0 +1,546 @@
+{
+ "fps": 24,
+ "total_frames": 912,
+ "events": [
+  {
+   "frame": 1,
+   "shot": 1,
+   "cue": "cut",
+   "note": "cut to shot 1: Hook"
+  },
+  {
+   "frame": 29,
+   "shot": 1,
+   "cue": "grape_hit_lid",
+   "note": "metallic tink"
+  },
+  {
+   "frame": 57,
+   "shot": 1,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 73,
+   "shot": 2,
+   "cue": "cut",
+   "note": "cut to shot 2: Grape rain"
+  },
+  {
+   "frame": 86,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 90,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 95,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 101,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 102,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.56"
+  },
+  {
+   "frame": 104,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 107,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 108,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.32"
+  },
+  {
+   "frame": 108,
+   "shot": 2,
+   "cue": "lift_whoosh",
+   "note": "can lifts 6 cm and tilts"
+  },
+  {
+   "frame": 109,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.72"
+  },
+  {
+   "frame": 112,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.37"
+  },
+  {
+   "frame": 113,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 114,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.55"
+  },
+  {
+   "frame": 116,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.24"
+  },
+  {
+   "frame": 117,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 119,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 123,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.62"
+  },
+  {
+   "frame": 124,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.56"
+  },
+  {
+   "frame": 125,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 127,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.26"
+  },
+  {
+   "frame": 131,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 133,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.57"
+  },
+  {
+   "frame": 133,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 133,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 134,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.45"
+  },
+  {
+   "frame": 139,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.41"
+  },
+  {
+   "frame": 140,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.63"
+  },
+  {
+   "frame": 140,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.77"
+  },
+  {
+   "frame": 140,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 143,
+   "shot": 2,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.28"
+  },
+  {
+   "frame": 146,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 147,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 147,
+   "shot": 2,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 169,
+   "shot": 3,
+   "cue": "cut",
+   "note": "cut to shot 3: Ring spin"
+  },
+  {
+   "frame": 172,
+   "shot": 3,
+   "cue": "super_in",
+   "note": "super \"GRAPE.\" slides in"
+  },
+  {
+   "frame": 177,
+   "shot": 3,
+   "cue": "ring_split",
+   "note": "three rings separate"
+  },
+  {
+   "frame": 184,
+   "shot": 3,
+   "cue": "ring_whirr",
+   "note": "spin whirr rising to frame 237"
+  },
+  {
+   "frame": 218,
+   "shot": 3,
+   "cue": "super_in",
+   "note": "super \"BUT MAKE IT MISFIT.\" slides in"
+  },
+  {
+   "frame": 237,
+   "shot": 3,
+   "cue": "fizz_puff",
+   "note": "short fizz"
+  },
+  {
+   "frame": 237,
+   "shot": 3,
+   "cue": "snap_hit",
+   "note": "rings snap shut on the logo"
+  },
+  {
+   "frame": 239,
+   "shot": 3,
+   "cue": "droplets_fling",
+   "note": "droplet ticks"
+  },
+  {
+   "frame": 265,
+   "shot": 4,
+   "cue": "cut",
+   "note": "cut to shot 4: Macro label"
+  },
+  {
+   "frame": 272,
+   "shot": 4,
+   "cue": "droplet_tick",
+   "note": "drop starts to run"
+  },
+  {
+   "frame": 296,
+   "shot": 4,
+   "cue": "droplet_tick",
+   "note": "drop runs off"
+  },
+  {
+   "frame": 306,
+   "shot": 4,
+   "cue": "inner_cut",
+   "note": "cut inside shot 4"
+  },
+  {
+   "frame": 347,
+   "shot": 4,
+   "cue": "inner_cut",
+   "note": "cut inside shot 4"
+  },
+  {
+   "frame": 385,
+   "shot": 5,
+   "cue": "cut",
+   "note": "cut to shot 5: Ingredient orbit"
+  },
+  {
+   "frame": 385,
+   "shot": 5,
+   "cue": "float_bed",
+   "note": "soft airy pad under the orbit"
+  },
+  {
+   "frame": 396,
+   "shot": 5,
+   "cue": "super_in",
+   "note": "super \"7 G PREBIOTIC FIBRE\" slides in"
+  },
+  {
+   "frame": 529,
+   "shot": 6,
+   "cue": "cut",
+   "note": "cut to shot 6: Crack"
+  },
+  {
+   "frame": 537,
+   "shot": 6,
+   "cue": "tab_lift",
+   "note": "tab creak"
+  },
+  {
+   "frame": 548,
+   "shot": 6,
+   "cue": "fizz",
+   "note": "fizz jet, long tail"
+  },
+  {
+   "frame": 548,
+   "shot": 6,
+   "cue": "tab_crack",
+   "note": "sharp crack + psst"
+  },
+  {
+   "frame": 551,
+   "shot": 6,
+   "cue": "splash",
+   "note": "liquid crown, pitched down for slow motion"
+  },
+  {
+   "frame": 589,
+   "shot": 6,
+   "cue": "cut_wide",
+   "note": "slow-mo whoosh"
+  },
+  {
+   "frame": 589,
+   "shot": 6,
+   "cue": "inner_cut",
+   "note": "cut inside shot 6"
+  },
+  {
+   "frame": 596,
+   "shot": 6,
+   "cue": "super_in",
+   "note": "super \"REAL FIZZ.\" slides in"
+  },
+  {
+   "frame": 649,
+   "shot": 7,
+   "cue": "cut",
+   "note": "cut to shot 7: Bubble world"
+  },
+  {
+   "frame": 649,
+   "shot": 7,
+   "cue": "match_cut",
+   "note": "low whoomp"
+  },
+  {
+   "frame": 649,
+   "shot": 7,
+   "cue": "underwater_bed",
+   "note": "muffled bubble bed for the whole shot"
+  },
+  {
+   "frame": 745,
+   "shot": 8,
+   "cue": "cut",
+   "note": "cut to shot 8: Lockup"
+  },
+  {
+   "frame": 766,
+   "shot": 8,
+   "cue": "landing_thud",
+   "note": "can lands on the stone"
+  },
+  {
+   "frame": 766,
+   "shot": 8,
+   "cue": "water_ripple",
+   "note": "ring ripple from the slab"
+  },
+  {
+   "frame": 777,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 783,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 786,
+   "shot": 8,
+   "cue": "grape_bunch_land",
+   "note": "soft cluster thud"
+  },
+  {
+   "frame": 788,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.07"
+  },
+  {
+   "frame": 788,
+   "shot": 8,
+   "cue": "water_plip",
+   "note": "grape into water"
+  },
+  {
+   "frame": 789,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 791,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.35"
+  },
+  {
+   "frame": 794,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.07"
+  },
+  {
+   "frame": 794,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 797,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.35"
+  },
+  {
+   "frame": 798,
+   "shot": 8,
+   "cue": "lemon_land",
+   "note": "wet tap"
+  },
+  {
+   "frame": 800,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.07"
+  },
+  {
+   "frame": 800,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 3.27"
+  },
+  {
+   "frame": 803,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.35"
+  },
+  {
+   "frame": 805,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.07"
+  },
+  {
+   "frame": 808,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.35"
+  },
+  {
+   "frame": 811,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 1.07"
+  },
+  {
+   "frame": 812,
+   "shot": 8,
+   "cue": "endline_in",
+   "note": "end line \"INDIA'S FIRST PREBIOTIC SODA\" fades up"
+  },
+  {
+   "frame": 814,
+   "shot": 8,
+   "cue": "final_shimmer",
+   "note": "end line appears"
+  },
+  {
+   "frame": 814,
+   "shot": 8,
+   "cue": "grape_hit_stone",
+   "note": "soft thud 0.35"
+  },
+  {
+   "frame": 818,
+   "shot": 8,
+   "cue": "water_plip",
+   "note": "flower touches the water"
+  },
+  {
+   "frame": 901,
+   "shot": 8,
+   "cue": "fade_out",
+   "note": "picture fades, tail rings out"
+  },
+  {
+   "frame": 901,
+   "shot": 8,
+   "cue": "fade_out",
+   "note": "picture fades to black over the last 12 frames"
+  }
+ ]
+}
