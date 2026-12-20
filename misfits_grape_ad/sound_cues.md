@@ -1,6 +1,6 @@
 # Sound cues - Misfits Mr. Ruckus Grape, 38 s film
 
-Frames are 1-based at 24 fps. The master (`output/misfits_grape_ad_1080p.mp4`) is silent by design; `output/ad_with_sfx.mp4` carries a basic synthesised effects pass built from this same list (`scripts/make_sfx.py`). No music is included. A sound designer should treat every row as a hit point.
+Frames are 1-based at 24 fps. The master (`output/misfits_grape_ad_1080p.mp4`) is silent by design; `output/ad_with_sfx.mp4` carries an effects pass built from this same list with Mixkit sound effects (`scripts/make_sfx_mixkit.py`, sources in `mixkit_manifest.json`). No music is included. A sound designer should treat every row as a hit point.
 
 ## Shot 1 - Hook  (frames 1-72, 0.00-3.00 s)
 

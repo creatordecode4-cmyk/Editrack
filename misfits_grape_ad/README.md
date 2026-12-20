@@ -1,7 +1,7 @@
 # Misfits "Mr. Ruckus - Grape" - 38 s CGI product film
 
 A 38.0 second, 16:9, 24 fps product commercial for a 250 ml slim can, built entirely from Python:
-Blender (`bpy`, Cycles) for the 3D, Pillow for the text pass, numpy for the effects track and ffmpeg for finishing.
+Blender (`bpy`, Cycles) for the 3D, Pillow for the text pass, Mixkit sound effects mixed with numpy for the effects track, and ffmpeg for finishing.
 Nothing is modelled or keyed by hand, so every frame can be rebuilt from this folder.
 
 ## What is in `output/`
@@ -10,7 +10,7 @@ Nothing is modelled or keyed by hand, so every frame can be rebuilt from this fo
 |---|---|
 | `misfits_grape_ad_1080p.mp4` | master with supers, silent, H.264 yuv420p, 1920x1080, 24 fps |
 | `misfits_grape_ad_clean_no_text.mp4` | same picture without any text |
-| `ad_with_sfx.mp4` | master plus a basic synthesised effects track (no music) |
+| `ad_with_sfx.mp4` | master plus an effects track built from Mixkit sound effects (no music) |
 | `sfx.wav` | the effects track on its own (48 kHz stereo) |
 | `animatic_480x270_12fps.mp4` | grey-material animatic used to lock timing and framing |
 | `stills/shotN_hero.png` | one frame per shot from the master |
@@ -59,7 +59,9 @@ python3 scripts/render_shot.py --shot 5 --mode final --frames 385-528      # or 
 # 5. text pass, sound cues, effects track
 python3 scripts/overlay_text.py               # copy.json -> render/overlay/oXXXX.png
 python3 scripts/export_events.py              # -> sound_events.json, sound_cues.md
-python3 scripts/make_sfx.py                   # -> output/sfx.wav
+python3 scripts/fetch_mixkit.py               # Mixkit samples -> work/mixkit/ (not committed, see mixkit_manifest.json)
+python3 scripts/make_sfx_mixkit.py            # -> output/sfx.wav
+# no network? python3 scripts/make_sfx.py builds a fully synthesised track instead (same cues, same file name)
 
 # 6. finishing: lanczos upscale, text, fine grain, 12-frame fade, H.264 CRF 18, ffprobe check, contact sheet
 python3 scripts/assemble.py
@@ -90,7 +92,9 @@ scripts/
   render_all.py      resumable multi-worker driver
   overlay_text.py    Pillow text pass (two animation styles)
   export_events.py   animation events -> sound cue sheet
-  make_sfx.py        numpy effects synthesis
+  fetch_mixkit.py    downloads the Mixkit sound effects listed in mixkit_manifest.json
+  make_sfx_mixkit.py effects track from the Mixkit samples, placed by sound_events.json
+  make_sfx.py        fallback: numpy effects synthesis, no samples
   assemble.py        ffmpeg finishing + verification
   lib/
     common.py        scene helpers, baking, easing, version shims
@@ -119,6 +123,11 @@ in shot 6 is done without a fluid simulation.
   (`--grain 3`); each master is about 44 MB.
 - In shot 6 the back lights run at 25 % (key at 55 %) until the cut to the wide, because the close-up looks straight
   down onto the bare lid and the full rim light clipped it to white.
+- The effects track uses 28 sounds from mixkit.co (list and what each is used for: `mixkit_manifest.json`), under the
+  Mixkit Sound Effects Free License: free for commercial use, no attribution needed, but the files may not be
+  redistributed on their own, so the raw samples are downloaded by `scripts/fetch_mixkit.py` and are not in this repo.
+  The sounds were chosen by title and by measuring their waveforms, and placed to the frame; nobody has listened to
+  the mix yet, so levels are a first pass.
 - Liquid, fizz and bubbles are faked (parametric sheet + ballistic instances), there is no fluid simulation.
 - Whole grapes are flavour imagery only. The drink contains natural grape flavour, not grape juice, and no copy
   says otherwise.

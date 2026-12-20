@@ -1,4 +1,6 @@
-"""Synthesise a basic effects track from sound_events.json (numpy only, no samples, no music).
+"""Fallback: synthesise a basic effects track from sound_events.json (numpy only, no samples, no music).
+
+The delivered track is built by make_sfx_mixkit.py from Mixkit samples; use this one when they cannot be fetched.
 
 Every sound is generated from noise and sine partials, so there is nothing downloaded and nothing licensed.
 Output: output/sfx.wav (48 kHz stereo, 38.0 s).   Usage: python3 scripts/make_sfx.py

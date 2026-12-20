@@ -2,7 +2,7 @@
 
   output/misfits_grape_ad_clean_no_text.mp4   picture only
   output/misfits_grape_ad_1080p.mp4           picture + text overlay (silent master)
-  output/ad_with_sfx.mp4                      master + synthesised effects track (if output/sfx.wav exists)
+  output/ad_with_sfx.mp4                      master + effects track (if output/sfx.wav exists)
   output/stills/final_contact_sheet.jpg       one frame per second of the master
   output/stills/shotN_hero.png                one frame per shot, taken from the master
 

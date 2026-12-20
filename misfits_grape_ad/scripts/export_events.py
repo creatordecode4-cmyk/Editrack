@@ -31,8 +31,8 @@ json.dump(dict(fps=FPS, total_frames=912, events=events), open(P('sound_events.j
 
 lines = ['# Sound cues - Misfits Mr. Ruckus Grape, 38 s film', '',
          'Frames are 1-based at 24 fps. The master (`output/misfits_grape_ad_1080p.mp4`) is silent by design; '
-         '`output/ad_with_sfx.mp4` carries a basic synthesised effects pass built from this same list '
-         '(`scripts/make_sfx.py`). No music is included. A sound designer should treat every row as a hit point.', '']
+         '`output/ad_with_sfx.mp4` carries an effects pass built from this same list with Mixkit sound effects '
+         '(`scripts/make_sfx_mixkit.py`, sources in `mixkit_manifest.json`). No music is included. A sound designer should treat every row as a hit point.', '']
 for s in range(1, 9):
     f0, f1 = SHOTS[s]
     lines += ['## Shot %d - %s  (frames %d-%d, %.2f-%.2f s)' % (s, NAMES[s], f0, f1, (f0 - 1) / FPS, f1 / FPS), '',
