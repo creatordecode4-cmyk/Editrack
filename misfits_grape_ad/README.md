@@ -11,7 +11,8 @@ Nothing is modelled or keyed by hand, so every frame can be rebuilt from this fo
 | `misfits_grape_ad_1080p.mp4` | master with supers, silent, H.264 yuv420p, 1920x1080, 24 fps |
 | `misfits_grape_ad_clean_no_text.mp4` | same picture without any text |
 | `ad_with_sfx.mp4` | master plus an effects track built from Mixkit sound effects (no music) |
-| `sfx.wav` | the effects track on its own (48 kHz stereo) |
+| `ad_with_music.mp4` | master plus music (Mixkit, "Sense" by Diego Nava) and the effects track, -16.5 LUFS |
+| `sfx.wav`, `music_sfx.wav` | the effects track on its own, and effects + music (48 kHz stereo) |
 | `animatic_480x270_12fps.mp4` | grey-material animatic used to lock timing and framing |
 | `stills/shotN_hero.png` | one frame per shot from the master |
 | `stills/final_contact_sheet.jpg` | one frame per second of the master |
@@ -62,6 +63,7 @@ python3 scripts/export_events.py              # -> sound_events.json, sound_cues
 python3 scripts/fetch_mixkit.py               # Mixkit samples -> work/mixkit/ (not committed, see mixkit_manifest.json)
 python3 scripts/make_sfx_mixkit.py            # -> output/sfx.wav
 # no network? python3 scripts/make_sfx.py builds a fully synthesised track instead (same cues, same file name)
+python3 scripts/make_music_mix.py             # music under the effects -> output/music_sfx.wav, output/ad_with_music.mp4 (run after step 6)
 
 # 6. finishing: lanczos upscale, text, fine grain, 12-frame fade, H.264 CRF 18, ffprobe check, contact sheet
 python3 scripts/assemble.py
@@ -95,6 +97,7 @@ scripts/
   fetch_mixkit.py    downloads the Mixkit sound effects listed in mixkit_manifest.json
   make_sfx_mixkit.py effects track from the Mixkit samples, placed by sound_events.json
   make_sfx.py        fallback: numpy effects synthesis, no samples
+  make_music_mix.py  lines the music's beat grid up with the cuts, mixes it under the effects, muxes ad_with_music.mp4
   assemble.py        ffmpeg finishing + verification
   lib/
     common.py        scene helpers, baking, easing, version shims
@@ -128,6 +131,13 @@ in shot 6 is done without a fluid simulation.
   redistributed on their own, so the raw samples are downloaded by `scripts/fetch_mixkit.py` and are not in this repo.
   The sounds were chosen by title and by measuring their waveforms, and placed to the frame; nobody has listened to
   the mix yet, so levels are a first pass.
+- The music is "Sense" by Diego Nava from mixkit.co (Mixkit Stock Music Free License). It is free for online ads,
+  social posts and YouTube, but that licence does NOT cover TV or radio broadcast, CDs/DVDs or video games; a
+  broadcast version needs a different track or a paid licence. The track is 120.00 BPM and every cut in the film
+  is on a whole second, so the cuts land on beats without any time-stretching: the beat enters on the cut to shot 2,
+  the track's own breakdown sits under the tab lift and the crack, and its real last bar ends under the end card.
+  Like the effects, it was chosen and placed by measurement, not by ear. The original brief said no music; it was
+  added later on request, and `ad_with_sfx.mp4` is still the music-free version.
 - Liquid, fizz and bubbles are faked (parametric sheet + ballistic instances), there is no fluid simulation.
 - Whole grapes are flavour imagery only. The drink contains natural grape flavour, not grape juice, and no copy
   says otherwise.
