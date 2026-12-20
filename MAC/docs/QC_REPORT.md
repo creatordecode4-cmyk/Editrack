@@ -10,7 +10,7 @@ Every frame of every delivery file was decoded and checked; nothing was sampled.
 | `renders/final/MAC_60s_16x9.mp4` | 67 MB | H.264 High, 1920x1080, 30 fps, yuv420p, BT.709 tags, AAC 320 kbps 48 kHz stereo | 1800 (60.00 s) | 9.3 Mbit/s |
 | `renders/final/MAC_60s_9x16.mp4` | 67 MB | same, 1080x1920 (crop of the 16:9 frames, per-shot window) | 1800 (60.00 s) | 9.3 Mbit/s |
 | `renders/final/MAC_15s_cutdown.mp4` | 20 MB | same as 16:9 | 450 (15.00 s) | 10.8 Mbit/s |
-| `renders/final/stills_4x5/MAC_hero_{1,2,3}_*.png/.jpg` | | 1080x1350 (4:5), native render, 64 spp, film grade + lens pass, no text | | |
+| `renders/final/stills_4x5/MAC_hero_{1,2,3}_*.png/.jpg` | | 1080x1350 (4:5), native render, 64 spp + OIDN, film grade + lens pass (grain 0.6 %), no text | | |
 
 Masters (`MAC_60s_*_master.mp4`, CRF 17, about 58 Mbit/s, about 420 MB each) stay local and are not in git.
 The 2 % film grain makes CRF 17 very large, so the delivery files are 2-pass 9 Mbit/s (`scripts/encode_delivery.sh`).

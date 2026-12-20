@@ -265,7 +265,7 @@ Lesson: sampled boards missed a pop; Phase 6 QC will do an every-frame diff swee
 - Known: at f1050-1057 the T of THROUGH is fully behind the can (about 0.25 s), then it shows; from f1059 the can's top overlaps only the T's edge.
 - Phase 6 needs the matte at final resolution with more samples (4 spp edge is slightly noisy at 480x270).
 
-## Phase 6 — Physics pass + final render  🟡 rendering
+## Phase 6 — Physics pass + final render  ✅ delivered, waiting for the client's OK
 
 ### Physics pass (client: "how fast the drops fall and move")
 Each shot is one high-speed camera with a fixed slow-motion factor k; real gravity on that clock is
@@ -283,3 +283,15 @@ Checked old vs new at 480x270 (s01, s07, s08 E, s09): no pops, no drops inside t
 - 1920x1080, 32 samples + OIDN, Cycles CPU; `scripts/final_render.sh` (2 workers x 2 threads, resumable).
 - Benchmark per frame (4 cores): s07 196 s, s12 112 s, s09 57 s -> about 45-60 h for 1800 frames.
 - 9:16 = crop of the 16:9 frames (no extra render); can matte s09 f1032-1120 rendered at the end.
+
+### Final render: done (20 Dec 2026, 08:59 UTC)
+- All 1800 frames at 1920x1080, 32 spp + OIDN, plus the s9 can matte (89 frames). 3 container restarts, no frame lost, 0 tracebacks.
+- Assembly: `MAC_60s_16x9.mp4`, `MAC_60s_9x16.mp4` (crop) from CRF 17 masters (about 58 Mbit/s because of the grain, kept local)
+  -> 2-pass 9 Mbit/s delivery files (`scripts/encode_delivery.sh`).
+- `MAC_15s_cutdown.mp4`: shots 1, 3, 5, 6, 12, every cut on the beat grid, exactly 450 frames, loudness re-matched (`anim/make_cutdown.py`).
+- 3 hero stills, native 4:5 1080x1350 at 64 spp (`scripts/render_hero_stills.sh` with `--keep-vfov`, `anim/finish_stills.py`):
+  vapour cone (s5 f376), citrus helix (s6 f560), packshot (s12 f1680). Overview: `renders/final/stills_4x5/MAC_hero_stills_overview.jpg`.
+- QC: every frame of all three videos (`anim/qc_final.py`, `docs/QC_REPORT.md`): −14.2 LUFS / −1.7 dBTP (15 s: −14.1 / −2.9),
+  0 near-blank frames, 0 flashes, 0 unplanned jumps, 0 frozen runs. The 5 hits in shot 8 on the first pass are its planned beat cuts.
+- Open: how to hand over the 13 shot .blend files (546 MB, s09 alone 149 MB, over GitHub's 100 MB file limit). They can be rebuilt
+  with `python3 anim/run_shot.py --shot N --save`.
