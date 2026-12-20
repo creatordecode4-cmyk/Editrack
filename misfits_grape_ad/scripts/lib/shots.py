@@ -435,7 +435,14 @@ def shot6(clay=False):
         return dict(pos=(0.10 - 0.02 * t, -1.08 + 0.05 * t, zb + 0.150), tgt=(0.095, 0, zb + 0.083),
                     focus=(0, -CAN.R_BODY, zb + 0.08))
     cam_anim(x, 85, cam, fstop=4.0)
-    set_lights(x, (0, 0, zb + 0.09), key=8.0, strip=4.0, rim=24.0, fill=1.2)
+    rig = set_lights(x, (0, 0, zb + 0.09), key=8.0, strip=4.0, rim=24.0, fill=1.2)
+    # the high three-quarter close-up looks straight down onto the bare lid: the back lights that
+    # make the crown glow in the wide would clip it to white, so they run lower until the cut
+    kr = float(os.environ.get('MISFITS_S6_RIM', 0.25)); kk = float(os.environ.get('MISFITS_S6_KEY', 0.55))
+    for nm, k in (('rim', kr), ('rim2', kr), ('key', kk)):
+        L = rig[nm].data; full = L.energy
+        for f, e in ((x.f0 - 2, full * k), (CUT - 1, full * k), (CUT, full), (x.f1 + 2, full)):
+            L.energy = e; L.keyframe_insert('energy', frame=f)
     return finish(x)
 
 
