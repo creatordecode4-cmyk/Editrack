@@ -61,7 +61,7 @@ python3 scripts/overlay_text.py               # copy.json -> render/overlay/oXXX
 python3 scripts/export_events.py              # -> sound_events.json, sound_cues.md
 python3 scripts/make_sfx.py                   # -> output/sfx.wav
 
-# 6. finishing: lanczos upscale, text, fine grain, 12-frame fade, H.264 CRF 17, ffprobe check, contact sheet
+# 6. finishing: lanczos upscale, text, fine grain, 12-frame fade, H.264 CRF 18, ffprobe check, contact sheet
 python3 scripts/assemble.py
 ```
 
@@ -114,6 +114,11 @@ in shot 6 is done without a fluid simulation.
   stays within 50 degrees of the front (the ring spin in shot 3 is the one place the plain back is seen, in motion).
 - The 3D frames are rendered at 1280x720 with 16 samples and denoised, then upscaled to 1920x1080 with lanczos.
   A native 1080p / 64 sample frame took 108-474 s on this CPU, which would be about 45 hours for 912 frames.
+- Measured final render: 912 frames in about 5.8 hours of wall time on 4 CPU cores (4 single-thread workers,
+  22.5 s per frame on average), in four resumable runs. Encode is libx264 preset slow, CRF 18, with light grain
+  (`--grain 3`); each master is about 44 MB.
+- In shot 6 the back lights run at 25 % (key at 55 %) until the cut to the wide, because the close-up looks straight
+  down onto the bare lid and the full rim light clipped it to white.
 - Liquid, fizz and bubbles are faked (parametric sheet + ballistic instances), there is no fluid simulation.
 - Whole grapes are flavour imagery only. The drink contains natural grape flavour, not grape juice, and no copy
   says otherwise.

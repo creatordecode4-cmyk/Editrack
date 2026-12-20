@@ -9,7 +9,7 @@
 The 3D frames may be rendered below 1080p (see render_config.json); they are upscaled here with lanczos.
 Fine film grain and the 12-frame fade to black are added here, after the text, so the type sits in the picture.
 
-Usage: python3 scripts/assemble.py [--crf 17] [--allow-missing]
+Usage: python3 scripts/assemble.py [--crf 18] [--grain 3] [--allow-missing]
 """
 import os, sys, json, glob, argparse, subprocess, shutil
 
@@ -20,7 +20,7 @@ SHOTS = {1: (1, 72), 2: (73, 168), 3: (169, 264), 4: (265, 384), 5: (385, 528), 
 HERO = {1: 34, 2: 120, 3: 240, 4: 285, 5: 450, 6: 600, 7: 700, 8: 860}
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--crf', type=int, default=17); ap.add_argument('--allow-missing', action='store_true')
+ap.add_argument('--crf', type=int, default=18); ap.add_argument('--grain', type=int, default=3); ap.add_argument('--allow-missing', action='store_true')
 ap.add_argument('--src', default=P('render', 'final')); ap.add_argument('--tag', default='')
 a = ap.parse_args()
 
@@ -48,7 +48,7 @@ if len(glob.glob(os.path.join(ov, 'o*.png'))) != TOTAL:
 
 os.makedirs(P('output', 'stills'), exist_ok=True)
 up = 'scale=1920:1080:flags=lanczos,unsharp=5:5:0.45:5:5:0.0'
-fin = 'noise=alls=5:allf=t,fade=t=out:s=%d:n=12,format=yuv420p' % (TOTAL - 12)
+fin = 'noise=alls=%d:allf=t,fade=t=out:s=%d:n=12,format=yuv420p' % (a.grain, TOTAL - 12)
 enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', str(a.crf), '-pix_fmt', 'yuv420p', '-r', str(FPS),
        '-movflags', '+faststart', '-an']
 clean = P('output', 'misfits_grape_ad_clean_no_text%s.mp4' % a.tag)
