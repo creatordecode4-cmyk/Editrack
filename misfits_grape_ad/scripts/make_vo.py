@@ -1,9 +1,10 @@
 """Generate the female voice-over from vo_script.json with the Kokoro text-to-speech model (runs locally, free).
 
-Model files (about 350 MB, Apache-2.0) are downloaded once into work/tts/. Each line is synthesised on its own,
-trimmed, levelled and placed at its start time, so the read stays locked to the picture.
+Model files (about 350 MB, Apache-2.0) are downloaded once into work/tts/. Each take is synthesised as one flowing
+thought, finished like a studio voice (EQ, light compression, a small room), split at its pauses and placed at its
+film times, so the read keeps a natural melody and still stays locked to the picture.
 Output: output/vo.wav (48 kHz stereo, 38.0 s, voice only) and work/vo/<id>.wav.
-Usage: python3 scripts/make_vo.py [--voice af_heart] [--speed 1.0]      (needs: pip install kokoro-onnx)
+Usage: python3 scripts/make_vo.py [--voice af_heart:0.55,af_sarah:0.45] [--speed 1.0]      (needs: pip install kokoro-onnx)
 """
 import os, json, wave, argparse, subprocess, re
 import numpy as np
@@ -26,7 +27,7 @@ for ln in cfg['lines']:                                           # same claims 
     for b in BANNED:
         if b in low:
             raise SystemExit('voice-over line %s uses banned wording "%s"' % (ln['id'], b))
-    if re.search(r"india'?s first", low) and low.strip(' .') != "india's first prebiotic soda":
+    if len(re.findall(r"india'?s first", low)) != len(re.findall(r"india's first prebiotic soda", low)):
         raise SystemExit('the on-pack line may only be read word for word (%s)' % ln['id'])
 
 os.makedirs(P('work', 'tts'), exist_ok=True); os.makedirs(P('work', 'vo'), exist_ok=True)
@@ -42,38 +43,115 @@ def resample(x, sr):
     return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
 
 
-def trim(x, thr=0.02, pad=0.03):
-    e = np.abs(x); w = int(0.01 * SR); e = np.convolve(e, np.ones(w) / w, 'same')
-    k = np.nonzero(e > thr * e.max())[0]
-    s, t = max(0, k[0] - int(pad * SR)), min(len(x), k[-1] + int(0.12 * SR))
+def env(x, win=0.012):
+    w = int(win * SR)
+    return np.sqrt(np.convolve(x ** 2, np.ones(w) / w, 'same'))
+
+
+def trim(x, thr=0.03, pad=0.03, tail=0.14):
+    e = env(x); k = np.nonzero(e > thr * e.max())[0]
+    s, t = max(0, k[0] - int(pad * SR)), min(len(x), k[-1] + int(tail * SR))
     y = x[s:t].copy(); f = int(0.01 * SR)
-    y[:f] *= np.linspace(0, 1, f); y[-f * 4:] *= np.linspace(1, 0, f * 4)
+    y[:f] *= np.linspace(0, 1, f); y[-f * 5:] *= np.linspace(1, 0, f * 5)
     return y
 
 
-def highpass(x, fc=85.0):
+def split_at_pauses(x, n_parts):
+    """Cut a take into n_parts at its longest internal pauses (the sentence breaks)."""
+    if n_parts == 1:
+        return [trim(x)]
+    e = env(x); quiet = e < 0.04 * e.max(); runs = []; i = 0
+    while i < len(quiet):
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]:
+                j += 1
+            if i > 0.15 * SR and j < len(quiet) - 0.15 * SR:      # internal pauses only
+                runs.append((j - i, i, j))
+            i = j
+        else:
+            i += 1
+    runs = sorted(sorted(runs, reverse=True)[:n_parts - 1], key=lambda r: r[1])
+    if len(runs) < n_parts - 1:
+        raise SystemExit('could not find %d pauses in a take' % (n_parts - 1))
+    cuts = [0] + [(r[1] + r[2]) // 2 for r in runs] + [len(x)]
+    return [trim(x[cuts[k]:cuts[k + 1]]) for k in range(n_parts)]
+
+
+def eq(x):
+    """Voice finishing: rumble out, a little chest warmth and presence, the fizzy top tamed."""
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR)
-    return np.fft.irfft(X / (1 + (fc / np.maximum(f, 1e-6)) ** 6), n=len(x))
+    g = 1 / (1 + (85.0 / np.maximum(f, 1e-6)) ** 6)
+    bell = lambda fc, q, db: 10 ** (db / 20 * np.exp(-0.5 * (np.log2(np.maximum(f, 1e-6) / fc) / q) ** 2))
+    g = g * bell(190, 0.7, 1.8) * bell(3200, 0.6, 1.5) * bell(7800, 0.5, -2.0)
+    return np.fft.irfft(X * g, n=len(x))
 
 
-out = np.zeros(N); rows = []; prev_end = 0.0
+def compress(x, thr_db=-24.0, ratio=2.5):
+    e = env(x, 0.03); db = 20 * np.log10(e + 1e-9)
+    gain = np.where(db > thr_db, (thr_db + (db - thr_db) / ratio) - db, 0.0)
+    k = int(0.05 * SR); gain = np.convolve(gain, np.ones(k) / k, 'same')
+    return x * 10 ** (gain / 20)
+
+
+def room(x, wet=0.07, seed=3):
+    """A small, soft room around the voice so it is not a bone-dry booth read."""
+    r = np.random.RandomState(seed); n = int(0.22 * SR); t = np.arange(n) / SR
+    ir = r.randn(n) * np.exp(-t / 0.045); ir[:int(0.006 * SR)] = 0
+    I = np.fft.rfft(ir); f = np.fft.rfftfreq(n, 1 / SR); I *= 1 / (1 + (300 / np.maximum(f, 1e-6)) ** 4) / (1 + (f / 5000) ** 4)
+    ir = np.fft.irfft(I, n=n); ir /= np.sqrt((ir ** 2).sum())
+    w = np.convolve(x, ir)
+    y = np.zeros(len(w)); y[:len(x)] = x; return y + wet * w
+
+
+def voice_style(spec):
+    if ':' not in spec:
+        return spec
+    tot = None; wsum = 0.0
+    for part in spec.split(','):
+        name, w = part.split(':'); w = float(w); st = tts.get_voice_style(name.strip()) * w
+        tot = st if tot is None else tot + st; wsum += w
+    return tot / wsum
+
+
+def f0_range(x):
+    hop, n = int(0.01 * SR), int(0.04 * SR); f = []
+    for i in range(0, len(x) - n, hop * 2):
+        fr = x[i:i + n] * np.hanning(n)
+        if np.sqrt((fr ** 2).mean()) < 0.02 * np.abs(x).max() * 3: continue
+        ac = np.correlate(fr, fr, 'full')[n - 1:]; ac /= ac[0] + 1e-9
+        lo, hi = int(SR / 400), int(SR / 110); k = lo + np.argmax(ac[lo:hi])
+        if ac[k] > 0.45: f.append(SR / k)
+    if len(f) < 5:
+        return 0.0
+    st = 12 * np.log2(np.array(f) / np.median(f)); return float(np.percentile(st, 95) - np.percentile(st, 5))
+
+
+style = voice_style(a.voice)
+out = np.zeros(N + SR); rows = []; prev_end = 0.0; allv = []
 for ln in cfg['lines']:
-    y, sr = tts.create(ln['text'], voice=a.voice, speed=a.speed, lang=cfg.get('language', 'en-us'))
-    y = highpass(trim(resample(np.asarray(y, np.float64).ravel(), sr)))
-    y *= 10 ** (-20 / 20) / np.sqrt((y ** 2).mean())             # every line at the same level
-    y = np.tanh(y * 2.2) / 2.2                                    # gentle peak control
-    i0 = int(ln['start'] * SR); n = min(len(y), N - i0); out[i0:i0 + n] += y[:n]
-    end = ln['start'] + len(y) / SR
-    rows.append((ln['id'], ln['shot'], ln['start'], end, ln['text'], ln['start'] - prev_end))
-    with wave.open(P('work', 'vo', ln['id'] + '.wav'), 'wb') as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y, -1, 1) * 32767).astype('<i2').tobytes())
-    prev_end = end
+    sp = a.speed * ln.get('speed', 1.0)
+    y, sr = tts.create(ln['text'], voice=style, speed=sp, lang=cfg.get('language', 'en-us'))
+    y = resample(np.asarray(y, np.float64).ravel(), sr)
+    y = compress(eq(y)); y *= 10 ** (-20 / 20) / np.sqrt((y[np.abs(y) > 0.02 * np.abs(y).max()] ** 2).mean())
+    allv.append(y)
+    parts = split_at_pauses(y, len(ln['parts']))
+    for k, (seg, start) in enumerate(zip(parts, ln['parts'])):
+        seg = room(np.tanh(seg * 2.0) / 2.0)
+        i0 = int(start * SR); n = min(len(seg), len(out) - i0); out[i0:i0 + n] += seg[:n]
+        end = start + (len(seg) - int(0.22 * SR)) / SR
+        rows.append(('%s.%d' % (ln['id'], k + 1), ln['shot'], start, end, start - prev_end)); prev_end = end
+        with wave.open(P('work', 'vo', '%s_%d.wav' % (ln['id'], k + 1)), 'wb') as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(seg, -1, 1) * 32767).astype('<i2').tobytes())
+out = out[:N]
 out *= 0.7 / np.abs(out).max()
 os.makedirs(P('output'), exist_ok=True)
 with wave.open(P('output', 'vo.wav'), 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((np.stack([out, out], 1) * 32767).astype('<i2').tobytes())
-print('voice %s, speed %.2f' % (a.voice, a.speed))
+print('voice %s, speed %.2f, pitch range %.1f semitones' % (a.voice, a.speed, f0_range(np.concatenate(allv))))
+for ln in cfg['lines']:
+    print('%-3s %s' % (ln['id'], ln['text']))
 for r in rows:
-    print('%-4s shot %d  %6.2f - %6.2f s  gap before %5.2f s  %s' % (r[0], r[1], r[2], r[3], r[5], r[4]))
-print('wrote output/vo.wav, %d lines, %d words' % (len(rows), sum(len(r[4].split()) for r in rows)))
+    print('%-5s shot %d  %6.2f - %6.2f s  gap before %5.2f s%s' % (r[0], r[1], r[2], r[3], r[4], '   <-- OVERLAP' if r[4] < 0.05 else ''))
+print('wrote output/vo.wav, %d takes, %d words' % (len(cfg['lines']), sum(len(l['text'].split()) for l in cfg['lines'])))

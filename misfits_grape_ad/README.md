@@ -66,7 +66,7 @@ python3 scripts/make_sfx_mixkit.py            # -> output/sfx.wav
 # no network? python3 scripts/make_sfx.py builds a fully synthesised track instead (same cues, same file name)
 python3 scripts/make_music_mix.py             # music under the effects -> output/music_sfx.wav, output/ad_with_music.mp4 (run after step 6)
 pip install kokoro-onnx                       # local text-to-speech, free
-python3 scripts/make_vo.py                    # vo_script.json -> output/vo.wav (female voice, one take per line)
+python3 scripts/make_vo.py                    # vo_script.json -> output/vo.wav (female voice, one take per thought)
 python3 scripts/make_music_mix.py --vo        # voice + music + effects -> output/ad_with_vo.mp4
 
 # 6. finishing: lanczos upscale, text, fine grain, 12-frame fade, H.264 CRF 18, ffprobe check, contact sheet
@@ -143,11 +143,14 @@ in shot 6 is done without a fluid simulation.
   the track's own breakdown sits under the tab lift and the crack, and its real last bar ends under the end card.
   Like the effects, it was chosen and placed by measurement, not by ear. The original brief said no music; it was
   added later on request, and `ad_with_sfx.mp4` is still the music-free version.
-- The voice-over (`vo_script.json`, 14 short lines, 50 words) is synthetic: Kokoro text-to-speech, voice `af_heart`
-  (American English, female), generated locally. It follows the same claims rules as the on-screen copy; the only
+- The voice-over (`vo_script.json`, version 2: 8 takes, 64 words) is synthetic: Kokoro text-to-speech, a blend of the
+  voices `af_heart` and `af_sarah` (American English, female; the blend measured a wider pitch range than either
+  default), generated locally. It is written as one person talking to a friend rather than an announcer. Each take
+  is spoken as one flowing thought, finished like a studio voice (EQ, light compression, a small room) and split at
+  its pauses to sit on the shots and supers. It follows the same claims rules as the on-screen copy: the only
   product fact spoken is "seven grams of prebiotic fibre", and the on-pack line is read once, word for word, over
-  the end card. Each line is placed by hand against the shots and the supers. Nobody has listened to it yet: a rough
-  speech-recognition pass understood the plain-English lines, which says the speech is clear but nothing about tone.
+  the end card. Nobody has listened to it yet; a free local model has a ceiling, and a premium expressive voice is
+  the real fix if this still sounds synthetic. Version 1 of the script is in git history.
 - Liquid, fizz and bubbles are faked (parametric sheet + ballistic instances), there is no fluid simulation.
 - Whole grapes are flavour imagery only. The drink contains natural grape flavour, not grape juice, and no copy
   says otherwise.
