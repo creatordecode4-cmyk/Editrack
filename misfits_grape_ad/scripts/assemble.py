@@ -22,6 +22,7 @@ HERO = {1: 34, 2: 120, 3: 240, 4: 285, 5: 450, 6: 600, 7: 700, 8: 860}
 ap = argparse.ArgumentParser()
 ap.add_argument('--crf', type=int, default=18); ap.add_argument('--grain', type=int, default=3); ap.add_argument('--allow-missing', action='store_true')
 ap.add_argument('--src', default=P('render', 'final')); ap.add_argument('--tag', default='')
+ap.add_argument('--grade', default='eq=contrast=1.06:saturation=1.18', help="finishing grade (ffmpeg filter), '' for none")
 a = ap.parse_args()
 
 
@@ -47,10 +48,18 @@ if len(glob.glob(os.path.join(ov, 'o*.png'))) != TOTAL:
     run([sys.executable, P('scripts', 'overlay_text.py')])
 
 os.makedirs(P('output', 'stills'), exist_ok=True)
-up = 'scale=1920:1080:flags=lanczos,unsharp=5:5:0.45:5:5:0.0'
+from PIL import Image
+native = Image.open(os.path.join(seq, 'p0001.png')).size == (1920, 1080)
+# frames rendered at 1920x1080 are used as they are (a light sharpen only); smaller frames are upscaled first
+up = 'unsharp=5:5:0.30:5:5:0.0' if native else 'scale=1920:1080:flags=lanczos,unsharp=5:5:0.45:5:5:0.0'
+if a.grade:
+    up += ',' + a.grade
+print('source frames: %s' % ('native 1920x1080' if native else 'upscaled to 1920x1080'))
 fin = 'noise=alls=%d:allf=t,fade=t=out:s=%d:n=12,format=yuv420p' % (a.grain, TOTAL - 12)
-enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', str(a.crf), '-pix_fmt', 'yuv420p', '-r', str(FPS),
-       '-movflags', '+faststart', '-an']
+# phone-safe H.264: High profile, level 4.1 (4 reference frames), bitrate peaks capped; plays on hardware decoders
+enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', str(a.crf), '-profile:v', 'high', '-level:v', '4.1', '-refs', '4',
+       '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-r', str(FPS),
+       '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', '-an']
 clean = P('output', 'misfits_grape_ad_clean_no_text%s.mp4' % a.tag)
 master = P('output', 'misfits_grape_ad_1080p%s.mp4' % a.tag)
 inp = ['-framerate', str(FPS), '-start_number', '1', '-i', os.path.join(seq, 'p%04d.png')]

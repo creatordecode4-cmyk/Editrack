@@ -19,13 +19,19 @@ ap.add_argument('--step', type=int); ap.add_argument('--res'); ap.add_argument('
 ap.add_argument('--noise', type=float); ap.add_argument('--out'); ap.add_argument('--save-blend', action='store_true')
 ap.add_argument('--no-comp', action='store_true'); ap.add_argument('--no-mblur', action='store_true')
 ap.add_argument('--threads', type=int, default=0); ap.add_argument('--bounces', type=int)
+ap.add_argument('--fstop-mul', type=float); ap.add_argument('--dispersion', type=float); ap.add_argument('--distortion', type=float)
 a = ap.parse_args()
 
 cfg = dict(res=[1280, 720], samples=32, noise=0.04, bounces=12)
 if os.path.exists(P('render_config.json')):
     cfg.update(json.load(open(P('render_config.json'))))
 res = tuple(int(v) for v in a.res.split('x')) if a.res else tuple(cfg['res'])
-samples = a.samples or cfg['samples']; noise = a.noise or cfg['noise']; bounces = a.bounces or cfg['bounces']
+shot_cfg = cfg.get('per_shot', {}).get(str(a.shot), {})          # optional per-shot samples / noise
+samples = a.samples or shot_cfg.get('samples', cfg['samples']); noise = a.noise or shot_cfg.get('noise', cfg['noise'])
+bounces = a.bounces or cfg['bounces']
+pick = lambda v, k, d: v if v is not None else cfg.get(k, d)
+os.environ['MISFITS_FSTOP_MUL'] = str(pick(a.fstop_mul, 'fstop_mul', 1.0))   # read when the shot's camera is built
+lens_fx = dict(distortion=pick(a.distortion, 'distortion', 0.012), dispersion=pick(a.dispersion, 'dispersion', 0.012))
 
 t0 = time.time()
 x = SH.BUILDERS[a.shot](clay=a.mode == 'clay')
@@ -46,9 +52,10 @@ if a.mode == 'clay':
     step = a.step or 2
     out = a.out or P('render', 'clay', 'shot%d' % a.shot)
 else:
-    RND.setup_render(scene, res, samples=samples, noise=noise, motion_blur=not a.no_mblur, bounces=bounces, threads=a.threads)
+    RND.setup_render(scene, res, samples=samples, noise=noise, motion_blur=not a.no_mblur, bounces=bounces, threads=a.threads,
+                     shutter=cfg.get('shutter', 0.5))
     if not a.no_comp:
-        RND.setup_compositor(scene)
+        RND.setup_compositor(scene, **lens_fx)
     step = a.step or 1
     out = a.out or (P('render', 'final', 'shot%d' % a.shot) if a.mode == 'final' else P('work', 'stills'))
 if a.frame:

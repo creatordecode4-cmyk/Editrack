@@ -1,6 +1,6 @@
 """Three-role light rig: soft key (upper left), strip (one clean highlight down the can),
 lilac rim/back light. Plus the gradient dusk sky."""
-import bpy, math
+import os, bpy, math
 from mathutils import Vector
 from .common import *
 
@@ -100,7 +100,8 @@ def camera(name, lens, c=None, fstop=4.0, sensor=36.0):
     cam = bpy.data.cameras.new(name)
     cam.lens = lens; cam.sensor_width = sensor
     cam.clip_start = 0.01; cam.clip_end = 200
-    cam.dof.use_dof = True; cam.dof.aperture_fstop = fstop; cam.dof.aperture_blades = 7
+    # render_config.json 'fstop_mul' stops every lens down by the same factor (deeper focus, crisper props)
+    cam.dof.use_dof = True; cam.dof.aperture_fstop = fstop * float(os.environ.get('MISFITS_FSTOP_MUL', 1.0)); cam.dof.aperture_blades = 7
     o = bpy.data.objects.new(name, cam)
     link(o, c)
     tgt = empty(name + '_target', c=c)

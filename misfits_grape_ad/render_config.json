@@ -1,6 +1,11 @@
 {
-  "res": [1280, 720],
+  "res": [1920, 1080],
   "samples": 16,
   "noise": 0.05,
-  "bounces": 8
+  "bounces": 8,
+  "per_shot": {"6": {"samples": 24}, "7": {"samples": 48, "noise": 0.03}},
+  "fstop_mul": 2.5,
+  "shutter": 0.25,
+  "distortion": 0.0,
+  "dispersion": 0.0
 }

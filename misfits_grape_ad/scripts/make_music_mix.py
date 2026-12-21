@@ -89,9 +89,12 @@ mix = sfx + music
 if ARGS.vo:
     with wave.open(P('output', 'vo.wav')) as w:
         vo = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, 2)[:N] / 32768.0
+    def smooth(x, k):                                             # moving average, same result as a box convolution
+        c = np.cumsum(np.concatenate([np.zeros(k // 2 + 1), x, np.zeros(k)]))
+        return (c[k:k + len(x)] - c[:len(x)]) / k
     e = np.abs(vo).max(1); k = int(0.12 * SR)
-    e = np.convolve((e > 0.02 * e.max()).astype(float), np.ones(k) / k, 'same')     # 1 while she speaks
-    k2 = int(0.25 * SR); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(k2) / k2, 'same')   # slow, click-free ramps
+    e = smooth((e > 0.02 * e.max()).astype(float), k)             # 1 while she speaks
+    k2 = int(0.25 * SR); e = smooth(np.clip(e * 3, 0, 1), k2)     # slow, click-free ramps
     bed_gain = 1 - 0.5 * np.clip(e, 0, 1)                                           # -6 dB under the voice
     vo_gain = 10 ** (-15.5 / 20) / np.sqrt((vo[np.abs(vo).max(1) > 0.02] ** 2).mean())
     sp = np.abs(vo).max(1) > 0.02 * np.abs(vo).max()

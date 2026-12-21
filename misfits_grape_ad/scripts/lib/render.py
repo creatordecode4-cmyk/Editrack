@@ -3,7 +3,7 @@ import bpy, os, time, json
 from .common import *
 
 
-def setup_render(scene, res=(1280, 720), samples=32, noise=0.04, motion_blur=True, bounces=12, fast=False, threads=0):
+def setup_render(scene, res=(1280, 720), samples=32, noise=0.04, motion_blur=True, bounces=12, fast=False, threads=0, shutter=0.5):
     r = scene.render
     r.engine = 'CYCLES'
     cy = scene.cycles
@@ -29,7 +29,7 @@ def setup_render(scene, res=(1280, 720), samples=32, noise=0.04, motion_blur=Tru
     cy.sample_clamp_direct = 0.0
     r.use_persistent_data = True
     r.use_motion_blur = motion_blur
-    r.motion_blur_shutter = 0.5
+    r.motion_blur_shutter = shutter
     r.motion_blur_position = 'START'
     r.resolution_x, r.resolution_y = res
     r.resolution_percentage = 100
