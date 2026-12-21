@@ -3,8 +3,11 @@
 Stills (look-dev):
   python3 04_render.py still --cam CAM_Hero --out /abs/path.png [--res 1920 1080] [--samples 160]
                              [--blend 02_scene.blend] [--frame 1] [--show Bottle_Droplets] [--hide name]
-Shots (phase B/C) are added by 03_anim.py and rendered per-shot into frames/<shot>/ so a crashed
-render resumes from the last finished frame.
+Shots (phase B/C), one PNG folder per shot; frames that already exist are skipped, so a crashed
+render resumes where it stopped:
+  python3 04_render.py shots --tag animatic --res 480 270 --samples 8 [--shots 1 2 3] [--step 1]
+  python3 04_render.py shots --tag final --res 960 540 --samples 24
+  python3 04_render.py probe --frames 40 130 ... --outdir /abs/dir   (one frame each, to check before a long run)
 """
 import argparse
 import os
@@ -48,6 +51,57 @@ def render_still(a):
     print(f"RENDERED {a.out} {a.res[0]}x{a.res[1]} {a.samples}spp in {time.time() - t:.1f}s")
 
 
+def _setup_anim(a):
+    open_blend(a.blend)
+    s = bpy.context.scene
+    s.render.resolution_x, s.render.resolution_y = a.res
+    s.render.resolution_percentage = 100
+    s.cycles.samples = a.samples
+    s.cycles.use_adaptive_sampling = a.samples > 16
+    if a.samples <= 16:                      # animatic: timing only, so keep the light paths short
+        s.cycles.max_bounces = 6; s.cycles.transmission_bounces = 6; s.cycles.transparent_max_bounces = 6
+    s.render.use_motion_blur = not a.no_mblur
+    s.render.use_persistent_data = True
+    s.render.image_settings.file_format = "PNG"
+    s.render.image_settings.color_mode = "RGB"
+    s.render.image_settings.compression = 15
+    return s
+
+
+def _render_frame(s, f, path):
+    s.frame_set(f)                           # also switches to the camera bound to the shot's marker
+    s.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+def render_shots(a):
+    s = _setup_anim(a)
+    done = 0
+    t0 = time.time()
+    for shot in a.shots or sorted(SHOTS):
+        f0, f1 = SHOTS[shot]
+        folder = os.path.join(FRAMES, a.tag, f"s{shot}")
+        os.makedirs(folder, exist_ok=True)
+        for f in range(f0, f1 + 1, a.step):
+            path = os.path.join(folder, f"f{f:04d}.png")
+            if os.path.exists(path) and os.path.getsize(path) > 0:
+                continue
+            t = time.time()
+            _render_frame(s, f, path)
+            done += 1
+            print(f"FRAME s{shot} f{f:04d} {time.time() - t:.1f}s  (run: {done} frames, {time.time() - t0:.0f}s)", flush=True)
+    print(f"SHOTS_DONE tag={a.tag} rendered={done} in {time.time() - t0:.0f}s", flush=True)
+
+
+def render_probe(a):
+    s = _setup_anim(a)
+    os.makedirs(a.outdir, exist_ok=True)
+    for f in a.frames:
+        t = time.time()
+        _render_frame(s, f, os.path.join(a.outdir, f"f{f:04d}.png"))
+        print(f"PROBE f{f:04d} cam={s.camera.name} {time.time() - t:.1f}s", flush=True)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="mode", required=True)
@@ -66,6 +120,18 @@ if __name__ == "__main__":
     st.add_argument("--exposure", type=float, default=None)
     st.add_argument("--tweak", default=None)
     st.add_argument("--border", nargs=4, type=float, default=None)
+    for name in ("shots", "probe"):
+        q = sub.add_parser(name)
+        q.add_argument("--blend", default="03_anim.blend")
+        q.add_argument("--res", nargs=2, type=int, default=[480, 270])
+        q.add_argument("--samples", type=int, default=8)
+        q.add_argument("--no-mblur", action="store_true")
+        if name == "shots":
+            q.add_argument("--tag", required=True)
+            q.add_argument("--shots", nargs="*", type=int)
+            q.add_argument("--step", type=int, default=1)
+        else:
+            q.add_argument("--frames", nargs="+", type=int, required=True)
+            q.add_argument("--outdir", required=True)
     a = p.parse_args()
-    if a.mode == "still":
-        render_still(a)
+    {"still": render_still, "shots": render_shots, "probe": render_probe}[a.mode](a)

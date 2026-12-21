@@ -9,7 +9,20 @@ pip install bpy pillow            # bpy 5.3.1 used here (Python 3.13)
 python3 scripts/01_model.py       # label texture + bottle  -> blend/01_model.blend
 python3 scripts/02_scene.py       # set, props, lights, cameras -> blend/02_scene.blend
 scripts/render_lookdev.sh         # phase A stills -> stills/
+python3 scripts/03_anim.py        # all nine shots animated -> blend/03_anim.blend
+
+# phase B animatic (about 35 min on 4 CPU cores)
+python3 scripts/04_render.py shots --tag animatic --res 480 270 --samples 8
+python3 scripts/05_overlay.py overlays --tag animatic --res 960 540
+python3 scripts/05_overlay.py build --tag animatic --res 960 540 --crf 20 --out "$PWD/out/plumpx_animatic.mp4"
+
+# phase C final (960x540 at 24 samples, upscaled to 1920x1080)
+python3 scripts/04_render.py shots --tag final --res 960 540 --samples 24
+python3 scripts/05_overlay.py overlays --tag final --res 1920 1080
+python3 scripts/05_overlay.py build --tag final --res 1920 1080 --crf 16 --out "$PWD/out/plumpx_final.mp4"
 ```
+
+A render that stops can be started again with the same command: frames already on disk are skipped.
 
 Swap the bottle top with one word: `BOTTLE_TOP = "dropper"` or `"pump"` at the top of `scripts/01_model.py`.
 
@@ -20,13 +33,29 @@ Swap the bottle top with one word: `BOTTLE_TOP = "dropper"` or `"pump"` at the t
 | `scripts/common.py` | paths, 10x scale constant, lathe/sweep mesh helpers, clear-material helpers |
 | `scripts/01_model.py` | 4096 px label (Pillow) and the bottle, dropper and pump variants |
 | `scripts/02_scene.py` | podium, wet floor, glass slab with serum, gel spheres, ingredients, lights, cameras |
-| `scripts/04_render.py` | still renders (per-shot frame renders arrive with phase B) |
-| `scripts/05_overlay.py` | grade (ffmpeg), end-card text overlay, side-by-side with the photo |
-| `stills/` | phase A look-dev stills |
+| `scripts/03_anim.py` | the 864-frame timeline: bottle, dropper, cameras, drop and crown splash, ribbon, ripples, bouncing spheres |
+| `scripts/04_render.py` | still renders, per-shot frame renders into `frames/<tag>/s1..s9/`, single-frame probes |
+| `scripts/05_overlay.py` | animated 2D text (Pillow), grade, grain and H.264 encode (ffmpeg), contact sheet |
+| `stills/` | phase A look-dev stills, phase B contact sheet |
+| `animatic/` | phase B animatic MP4 |
 | `fonts/` | Cormorant Garamond and Playfair Display (Google Fonts, OFL licence files included) |
 
-`blend/` and `frames/` are not committed: the scripts rebuild them in a few seconds.
+`blend/`, `frames/` and `out/` are not committed: the scripts rebuild them.
+
+## Shots (24 fps)
+
+| Shot | Frames | Seconds | Content | Text |
+|---|---|---|---|---|
+| 1 | 1-96 | 0-4 | fade in, bottle on podium, push-in | none |
+| 2 | 97-168 | 4-7 | bottle rises and tilts 12 degrees, ring ripple, spheres start to move | Skin loses volume with time. |
+| 3 | 169-264 | 7-11 | macro glide: shoulder, BE CLINICAL, PlumpX Serum | 1.3% Hyaluronic Acid |
+| 4 | 265-360 | 11-15 | spheres drop and bounce, one swells, rice and licorice pass the lens | 12% Pro-Xylane · Licorice Root · Purple Rice |
+| 5 | 361-456 | 15-19 | dropper unscrews and lifts, one drop falls, crown splash | Instant plump. 24-hour hydration. |
+| 6 | 457-552 | 19-23 | serum ribbon around the spinning bottle, dropper screws back, white flash | none |
+| 7 | 553-672 | 23-28 | clean backdrop, bottle on the right third | 24.3% / 31.3% / in 4 weeks* and the footnote |
+| 8 | 673-816 | 28-34 | bottle lands on the podium, ripple | end card |
+| 9 | 817-864 | 34-36 | fade to black | BE CLINICAL |
 
 ## Status
 
-Phase A (look-dev) done. Phase B (animatic) and C (final render) wait for approval. `03_anim.py` is written in phase B.
+Phase A (look-dev) approved. Phase B (animatic) done: `animatic/plumpx_animatic_540p.mp4`. Phase C (final render) waits for approval of the animatic.

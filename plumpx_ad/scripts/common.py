@@ -25,6 +25,10 @@ MM = 0.01            # 1 real mm in Blender units (10x scale)
 FPS = 24
 TOTAL_FRAMES = 864
 
+# shot -> (first frame, last frame), 24 fps, 864 frames = 36 s
+SHOTS = {1: (1, 96), 2: (97, 168), 3: (169, 264), 4: (265, 360), 5: (361, 456),
+         6: (457, 552), 7: (553, 672), 8: (673, 816), 9: (817, 864)}
+
 F_CORMORANT = os.path.join(FONTS, "CormorantGaramond-VF.ttf")
 F_PLAYFAIR = os.path.join(FONTS, "PlayfairDisplay-VF.ttf")
 F_SANS = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
