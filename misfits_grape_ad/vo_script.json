@@ -1,16 +1,17 @@
 {
   "language": "en-us",
-  "voice": "af_heart:0.55,af_sarah:0.45",
+  "version": 3,
+  "premium_voice": {"service": "vidIQ voiceover", "name": "Laura", "voice_id": "FGY2WhTYpPnrIDTdsKH5", "dir": "assets/vo_premium"},
+  "kokoro_voice": "af_heart:0.55,af_sarah:0.45",
   "speed": 1.0,
-  "note": "Version 2. One woman talking to one friend, not an announcer: second person, contractions, asides. Each take is spoken as one flowing thought and then split at its pauses, so the melody of a sentence carries across the gap; `parts` are the film times (s) where each piece lands. Product facts used: 7 g prebiotic fibre per 250 ml can; the on-pack line is read once, word for word, over the end card.",
+  "note": "Version 3. Seven short lines, 33 words: the hook, the flavour, the character, the one number, the fizz, the attitude, the end line. Shot 2 has no voice on purpose (the beat drops there). `parts` are the film times (s) where each piece of a line lands; a line with two parts is cut at its longest pause. Product facts used: 7 g prebiotic fibre; the on-pack line is read once, word for word, over the end card.",
   "lines": [
-    {"id": "t1", "shot": 1, "parts": [0.30],         "speed": 1.00, "text": "So. Every soda plays it safe, right?"},
-    {"id": "t2", "shot": 2, "parts": [3.30, 5.75],   "speed": 1.00, "text": "Predictable, polite, kinda boring. Yeah, not this one."},
-    {"id": "t3", "shot": 3, "parts": [7.15, 8.85],   "speed": 0.96, "text": "It's grape. But make it misfit."},
-    {"id": "t4", "shot": 4, "parts": [11.30, 13.35], "speed": 1.00, "text": "That's Mister Ruckus, by the way. He doesn't do rules."},
-    {"id": "t5", "shot": 5, "parts": [16.60, 19.75], "speed": 1.03, "text": "Oh, and there's seven grams of prebiotic fibre in there. In a soda, I know, weird flex."},
-    {"id": "t6", "shot": 6, "parts": [24.60],        "speed": 0.97, "text": "Hear that? Real fizz."},
-    {"id": "t7", "shot": 7, "parts": [27.70],        "speed": 0.97, "text": "Go on, then. Cause a little ruckus."},
-    {"id": "t8", "shot": 8, "parts": [33.65, 34.60], "speed": 0.95, "text": "Misfits. India's first prebiotic soda."}
+    {"id": "t1", "shot": 1, "parts": [0.45],         "text": "Most sodas play it safe."},
+    {"id": "t2", "shot": 3, "parts": [7.20, 8.10],   "text": "Grape. But make it misfit."},
+    {"id": "t3", "shot": 4, "parts": [11.40],        "text": "Meet Mister Ruckus."},
+    {"id": "t4", "shot": 5, "parts": [16.60],        "text": "Seven grams of prebiotic fibre. In a soda."},
+    {"id": "t5", "shot": 6, "parts": [24.50],        "text": "Real fizz. No rules."},
+    {"id": "t6", "shot": 7, "parts": [28.20],        "text": "Don't fit in."},
+    {"id": "t7", "shot": 8, "parts": [32.75, 33.80], "text": "Misfits. India's first prebiotic soda."}
   ]
 }

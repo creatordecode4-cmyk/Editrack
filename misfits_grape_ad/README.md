@@ -12,7 +12,7 @@ Nothing is modelled or keyed by hand, so every frame can be rebuilt from this fo
 | `misfits_grape_ad_clean_no_text.mp4` | same picture without any text |
 | `ad_with_sfx.mp4` | master plus an effects track built from Mixkit sound effects (no music) |
 | `ad_with_music.mp4` | master plus music (Mixkit, "Sense" by Diego Nava) and the effects track, -16.5 LUFS |
-| `ad_with_vo.mp4` | master plus female voice-over, music and the effects track |
+| `ad_with_vo.mp4` | master plus female voice-over (script version 3), music and the effects track |
 | `sfx.wav`, `music_sfx.wav`, `vo.wav`, `vo_music_sfx.wav` | stems: effects, effects + music, voice only, full mix (48 kHz stereo) |
 | `animatic_480x270_12fps.mp4` | grey-material animatic used to lock timing and framing |
 | `stills/shotN_hero.png` | one frame per shot from the master |
@@ -65,8 +65,8 @@ python3 scripts/fetch_mixkit.py               # Mixkit samples -> work/mixkit/ (
 python3 scripts/make_sfx_mixkit.py            # -> output/sfx.wav
 # no network? python3 scripts/make_sfx.py builds a fully synthesised track instead (same cues, same file name)
 python3 scripts/make_music_mix.py             # music under the effects -> output/music_sfx.wav, output/ad_with_music.mp4 (run after step 6)
-pip install kokoro-onnx                       # local text-to-speech, free
-python3 scripts/make_vo.py                    # vo_script.json -> output/vo.wav (female voice, one take per thought)
+python3 scripts/make_vo_premium.py            # vo_script.json + assets/vo_premium/*.mp3 -> output/vo.wav (recorded female voice)
+# free fallback voice instead: pip install kokoro-onnx && python3 scripts/make_vo.py   (same script, same output name)
 python3 scripts/make_music_mix.py --vo        # voice + music + effects -> output/ad_with_vo.mp4
 
 # 6. finishing: lanczos upscale, text, fine grain, 12-frame fade, H.264 CRF 18, ffprobe check, contact sheet
@@ -102,7 +102,8 @@ scripts/
   make_sfx_mixkit.py effects track from the Mixkit samples, placed by sound_events.json
   make_sfx.py        fallback: numpy effects synthesis, no samples
   make_music_mix.py  lines the music's beat grid up with the cuts, mixes it under the effects, muxes ad_with_music.mp4
-  make_vo.py         voice-over from vo_script.json with the Kokoro text-to-speech model (downloads it to work/tts/)
+  make_vo_premium.py voice track from the recorded lines in assets/vo_premium/, cut and placed by vo_script.json
+  make_vo.py         free fallback voice: Kokoro text-to-speech from the same script (downloads the model to work/tts/)
   assemble.py        ffmpeg finishing + verification
   lib/
     common.py        scene helpers, baking, easing, version shims
@@ -143,14 +144,18 @@ in shot 6 is done without a fluid simulation.
   the track's own breakdown sits under the tab lift and the crack, and its real last bar ends under the end card.
   Like the effects, it was chosen and placed by measurement, not by ear. The original brief said no music; it was
   added later on request, and `ad_with_sfx.mp4` is still the music-free version.
-- The voice-over (`vo_script.json`, version 2: 8 takes, 64 words) is synthetic: Kokoro text-to-speech, a blend of the
-  voices `af_heart` and `af_sarah` (American English, female; the blend measured a wider pitch range than either
-  default), generated locally. It is written as one person talking to a friend rather than an announcer. Each take
-  is spoken as one flowing thought, finished like a studio voice (EQ, light compression, a small room) and split at
-  its pauses to sit on the shots and supers. It follows the same claims rules as the on-screen copy: the only
-  product fact spoken is "seven grams of prebiotic fibre", and the on-pack line is read once, word for word, over
-  the end card. Nobody has listened to it yet; a free local model has a ceiling, and a premium expressive voice is
-  the real fix if this still sounds synthetic. Version 1 of the script is in git history.
+- The voice-over (`vo_script.json`, version 3: 7 lines, 33 words, speaking for 14.7 of the 38 s) is a synthetic
+  voice, not a human recording: the paid text-to-speech voice "Laura" (American English, female) from the vidIQ
+  voiceover tool, generated once and kept in `assets/vo_premium/` (one MP3 per line). The script is cut down to the
+  main points only: hook, flavour, character, the one number, the fizz, the attitude, the end line; shot 2 has no
+  voice so the beat drop and the grape rain carry it. The recordings are used almost as delivered (rumble filter,
+  level match, short fades); two lines are cut at their pause so the words sit on the supers, and "But make it
+  misfit" ends 0.26 s before the snap hit. It follows the same claims rules as the on-screen copy: the only product
+  fact spoken is "seven grams of prebiotic fibre", and the on-pack line is read once, word for word, over the end
+  card. Measured: voice about 12 dB above the ducked music and effects, full mix -16.6 LUFS. Nobody has listened to
+  it yet, and there is no Indian-English voice in that tool's list; if the accent matters, record a human or use
+  another voice with the same script. `scripts/make_vo.py` is the free local fallback (Kokoro); script versions 1
+  and 2 are in git history. Changing a line's text means recording that line again.
 - Liquid, fizz and bubbles are faked (parametric sheet + ballistic instances), there is no fluid simulation.
 - Whole grapes are flavour imagery only. The drink contains natural grape flavour, not grape juice, and no copy
   says otherwise.

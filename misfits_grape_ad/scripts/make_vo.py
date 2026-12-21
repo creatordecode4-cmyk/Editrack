@@ -1,4 +1,5 @@
-"""Generate the female voice-over from vo_script.json with the Kokoro text-to-speech model (runs locally, free).
+"""Free fallback voice: generate the female voice-over from vo_script.json with the Kokoro text-to-speech model
+(runs locally). The delivered film uses the recorded premium voice instead: scripts/make_vo_premium.py.
 
 Model files (about 350 MB, Apache-2.0) are downloaded once into work/tts/. Each take is synthesised as one flowing
 thought, finished like a studio voice (EQ, light compression, a small room), split at its pauses and placed at its
@@ -6,29 +7,24 @@ film times, so the read keeps a natural melody and still stays locked to the pic
 Output: output/vo.wav (48 kHz stereo, 38.0 s, voice only) and work/vo/<id>.wav.
 Usage: python3 scripts/make_vo.py [--voice af_heart:0.55,af_sarah:0.45] [--speed 1.0]      (needs: pip install kokoro-onnx)
 """
-import os, json, wave, argparse, subprocess, re
+import os, sys, json, wave, argparse, subprocess
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.vo_rules import check
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 SR, FPS, TOTAL = 48000, 24, 912
 N = int(SR * TOTAL / FPS)
 REL = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/'
-BANNED = ['zero sugar', 'no sugar', 'high fibre', 'high fiber', 'healthy', 'gut friendly', 'gut-friendly', 'natural',
-          'vitamin', 'immunity', 'immune', 'digestion', 'digestive', 'heals', 'real grape juice', 'real fruit', 'detox']
 
 cfg = json.load(open(P('vo_script.json')))
 ap = argparse.ArgumentParser()
-ap.add_argument('--voice', default=cfg.get('voice', 'af_heart')); ap.add_argument('--speed', type=float, default=cfg.get('speed', 1.0))
+ap.add_argument('--voice', default=cfg.get('kokoro_voice', 'af_heart')); ap.add_argument('--speed', type=float, default=cfg.get('speed', 1.0))
 a = ap.parse_args()
 
-for ln in cfg['lines']:                                           # same claims rules as the on-screen copy
-    low = ln['text'].lower()
-    for b in BANNED:
-        if b in low:
-            raise SystemExit('voice-over line %s uses banned wording "%s"' % (ln['id'], b))
-    if len(re.findall(r"india'?s first", low)) != len(re.findall(r"india's first prebiotic soda", low)):
-        raise SystemExit('the on-pack line may only be read word for word (%s)' % ln['id'])
+check(cfg)                                                        # same claims rules as the on-screen copy
 
 os.makedirs(P('work', 'tts'), exist_ok=True); os.makedirs(P('work', 'vo'), exist_ok=True)
 for f in ('kokoro-v1.0.onnx', 'voices-v1.0.bin'):
