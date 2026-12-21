@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 
 FPS = 30
 BEAT_F = 30 * 60 / 128
@@ -28,6 +29,9 @@ SEGMENTS = [
     (6, 9, 16),       # spiral + orange helix wraps the can
     (12, 88, 96),     # packshot + tagline (ends on the last frame of shot 12)
 ]
+VENC = ["-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-crf", "17", "-maxrate", "10M",
+        "-bufsize", "20M", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+        "-color_trc", "bt709"]
 SHOT_RANGE = {1: (0, 90), 3: (210, 300), 5: (360, 480), 6: (480, 660), 12: (1590, 1710)}
 
 
@@ -45,6 +49,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=os.path.join(root, "renders", "final", "MAC_60s_16x9_master.mp4"))
     ap.add_argument("--out", default=os.path.join(root, "renders", "final", "MAC_15s_cutdown.mp4"))
+    ap.add_argument("--vo", action="store_true", help="add the female VO (lines in anim/audio/mix_vo_cutdown.py); --src = the no-VO master")
     a = ap.parse_args()
     segs = segments()
     n = sum(f1 - f0 for _, f0, f1 in segs)
@@ -60,6 +65,21 @@ def main():
     total = n / FPS
     graph = ";".join(parts) + ";" + "".join(labels) + f"concat=n={len(segs)}:v=1:a=1[v][ac];" \
         f"[ac]afade=t=out:st={total - 0.4:.6f}:d=0.4[af]"
+    if a.vo:                    # numpy VO mix (anim/audio/mix_vo_cutdown.py) on the cut no-VO bed
+        tmp = os.path.join(os.path.dirname(a.out), "_cut_bed.wav")
+        vo_wav = os.path.join(os.path.dirname(a.out), "_cut_vo.wav")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", a.src, "-filter_complex", graph + ";[v]nullsink",
+                        "-map", "[af]", "-c:a", "pcm_f32le", "-ar", "48000", tmp], check=True)
+        subprocess.run([sys.executable, os.path.join(root, "anim", "audio", "mix_vo_cutdown.py"), tmp, vo_wav],
+                       check=True)
+        cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", a.src, "-i", vo_wav, "-filter_complex",
+               graph + ";[af]anullsink", "-map", "[v]", "-map", "1:a", *VENC,
+               "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-r", str(FPS), "-movflags", "+faststart", a.out]
+        subprocess.run(cmd, check=True)
+        os.remove(tmp)
+        os.remove(vo_wav)
+        print(f"WROTE {a.out}  {n} frames = {total:.2f} s  (with VO)")
+        return
     # pass 1: measure loudness of the cut audio
     meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", a.src, "-filter_complex",
                            graph + ";[v]nullsink;[af]loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[ln]",
@@ -71,9 +91,7 @@ def main():
           f"measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:offset={js['target_offset']}")
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", a.src, "-filter_complex",
            graph + f";[af]{ln},aresample=48000[ao]", "-map", "[v]", "-map", "[ao]",
-           "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-crf", "17", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt", "yuv420p",
-           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-           "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-r", str(FPS), "-movflags", "+faststart", a.out]
+           *VENC, "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-r", str(FPS), "-movflags", "+faststart", a.out]
     subprocess.run(cmd, check=True)
     print(f"WROTE {a.out}  {n} frames = {total:.2f} s  (input loudness {js['input_i']} LUFS)")
 

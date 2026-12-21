@@ -1,0 +1,37 @@
+{
+ "file": "renders/final/MAC_15s_cutdown_VO.mp4",
+ "format": {
+  "codec": "h264",
+  "profile": "High",
+  "size": "1920x1080",
+  "fps": 30.0,
+  "frames": 450,
+  "duration": 15.0,
+  "pix_fmt": "yuv420p",
+  "color": "bt709/bt709/bt709",
+  "audio": "aac 48000 Hz 2 ch",
+  "bitrate_kbps": 10820
+ },
+ "loudness": {
+  "I": -14.0,
+  "LRA": 10.9,
+  "TP": -2.0
+ },
+ "near_blank": [],
+ "flashes": [],
+ "jumps_inside_shots": [],
+ "frozen_runs": [],
+ "diff_stats": {
+  "median": 2.44,
+  "p99": 14.35,
+  "max": 56.2,
+  "max_at": 240
+ },
+ "luma_sd_min": 17.9,
+ "luma_sd_min_at": 239,
+ "pass": {
+  "loudness": true,
+  "frames": true,
+  "jumps": true
+ }
+}

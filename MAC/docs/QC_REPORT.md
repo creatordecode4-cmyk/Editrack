@@ -69,3 +69,24 @@ Render checks:
   (f1050–1057) it hides part of the word, so the word reads in full only after that.
 - Shot 5, f361 (the boom): measured mean luma 151/255 in the final file, so the old blown flash frame is gone.
 - 9:16 is a crop of the 16:9 frames (client choice A), not a separate vertical camera.
+
+## Voice-over versions (21 Dec 2026, client request: female VO)
+
+Voice: ElevenLabs "Lily" (British female, velvety), generated through vidIQ (14 credits). There are 13 lines,
+one file per line in `anim/audio/vo_lily/`. Each line's speech onset is placed on its frame, and no line plays
+over the boom, the shatter, the landing thud or the logo sting.
+Mix: `MAC_VO=1 python3 anim/audio/make_mixkit_audio.py` -> `mac_audio_v3_vo.wav` + `cue_sheet_v3_vo.txt`.
+- Music ducks 7 dB and the SFX 3 dB under the voice.
+- Every line is ridden to +9 dB over the bed: the voice is raised at most 2 dB, and the bed ducks for the rest.
+- Speech crest is limited to 10 dB.
+The picture is identical to the no-VO files; only the audio is swapped.
+
+| File | Loudness | True peak | Frames | Blank / flash / jumps / frozen |
+|---|---|---|---|---|
+| `MAC_60s_16x9_VO.mp4` | −14.0 LUFS | −1.8 dBTP | 1800 | 0 / 0 / 0 / 0 ✅ |
+| `MAC_60s_9x16_VO.mp4` | −14.0 LUFS | −1.8 dBTP | 1800 | 0 / 0 / 0 / 0 ✅ |
+| `MAC_15s_cutdown_VO.mp4` | −14.0 LUFS | −2.0 dBTP | 450 | 0 / 0 / 0 / 0 ✅ |
+
+In the 15 s cutdown, the VO sits +9.0, +7.9 and +6.2 dB over the bed, for "Ice-cold citrus.",
+"Break the barrier." and "MAC Energy.". The VO says only the on-screen taste claims; it adds no health or
+caffeine claim.

@@ -250,8 +250,89 @@ def follower(x, att=0.004, rel=0.22, hop=48):
 sc_db = np.array(follower(sfx))
 sc_red = -np.clip((sc_db - (-26.0)) * 0.45, 0.0, 6.0)
 sidechain = dbg(sc_red)
-master = music * dbg(MUSIC_DB) * duck * vac * sidechain + sfx * vac
+from dsp import fftconv_same, limiter, measure, true_peak_env  # noqa: E402,F401
+
+
+# ------------------------------------------------------------------ optional voice-over (MAC_VO=1)
+# Female VO (ElevenLabs "Lily", via vidIQ), one file per line in anim/audio/vo_lily/vo_NN.mp3.
+# Each line's measured speech onset lands on its time; nothing is spoken over the boom (12-16 s), the shatter,
+# the landing thud or the logo sting. Music ducks up to 7 dB and the SFX bus 3 dB under the voice.
+VO = os.environ.get("MAC_VO") == "1"
+VO_DIR = os.path.join(HERE, "vo_lily")
+VO_LINES = [  # (speech onset s, file, text, tempo)
+    (3.50, "vo_00", "Some moments wait.", 1.0),
+    (8.60, "vo_01", "This one doesn't.", 1.0),          # after the PSSHT (7.8 s)
+    (10.50, "vo_02", "Ready?", 1.0),                     # charge, before the riser
+    (17.00, "vo_03", "Every drop, on purpose.", 1.0),    # helix
+    (24.60, "vo_04", "Cold that cuts through.", 1.0),    # after the shatter (23.3 s)
+    (bt(34) - 0.03, "vo_05", "Ice-cold citrus.", 1.0),   # with on-screen claim 1 (f839)
+    (bt(40) - 0.03, "vo_06", "Electric orange finish.", 1.0),  # with claim 2 (f924)
+    (bt(48) - 0.02, "vo_07", "Break through.", 1.0),     # BREAK on beat 48 (f1036)
+    (42.30, "vo_08", "Made for the ones who move first.", 1.0),  # after the landing thud (41.67 s)
+    (47.50, "vo_09", "Pearl outside. Citrus inside.", 1.0),      # turntable
+    (bt(88) + 0.06, "vo_10", "Break the barrier.", 1.0),  # with the tagline (f1598)
+    (T_END_HIT + 0.12, "vo_11", "MAC Energy.", 1.08),     # just after the logo sting hit
+    (58.75, "vo_12", "Coming soon.", 1.08),
+]
+VO_DB = float(os.environ.get("MAC_VO_DB", "0"))
+vo = np.zeros((2, N))
+VO_SPANS = []
+if VO:
+    print("voice-over ...", flush=True)
+    for t, fn, text, tempo in VO_LINES:
+        af = ("highpass=f=90,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=4200:t=q:w=1.2:g=2,"
+              "acompressor=threshold=0.08:ratio=3:attack=4:release=90:makeup=1.5")
+        if tempo != 1.0:
+            af = f"atempo={tempo}," + af
+        cmd = ["ffmpeg", "-v", "error", "-i", os.path.join(VO_DIR, fn + ".mp3"), "-af", af,
+               "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
+        x = np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).copy()
+        e = np.sqrt(np.convolve(x ** 2, np.ones(480) / 480, "same"))
+        on = np.where(e > e.max() * dbg(-35))[0]
+        i0, i1 = int(on[0]), int(on[-1])
+        rms = np.sqrt(np.mean(x[i0:i1] ** 2))
+        x = x * (dbg(-20.0) / rms)                       # every line at the same speech RMS (-20 dBFS)
+        f = ns(0.004)
+        x[:f] *= np.linspace(0, 1, f)
+        x[-ns(0.03):] *= np.linspace(1, 0, ns(0.03))
+        a = ns(t) - i0
+        b = min(N, a + len(x))
+        VO_SPANS.append([t, t + (i1 - i0) / SR, text, a, x[:b - a], 0.0])
+        vo[:, a:b] += x[:b - a]
+    vo_env = np.array(follower(vo, att=0.03, rel=0.35))
+    vo_env = np.r_[vo_env[ns(0.08):], np.full(ns(0.08), -180.0)]    # duck starts 80 ms before the word
+    amt = np.clip((vo_env + 46.0) / 14.0, 0.0, 1.0)
+    vo_mus, vo_sfx = dbg(-7.0 * amt), dbg(-3.0 * amt)
+else:
+    vo_mus = vo_sfx = np.ones(N)
+
+bed = music * dbg(MUSIC_DB) * duck * vac * sidechain * vo_mus + sfx * vac * vo_sfx
+VO_OVER = float(os.environ.get("MAC_VO_OVER", "9"))   # target: speech this many dB over the (ducked) bed
+if VO:
+    # ride each line to the target over the bed it sits on (within -8 / +6 dB of the common level)
+    vo = np.zeros((2, N))
+    bed_dip = np.zeros(N)
+    for sp in VO_SPANS:
+        t0, t1, text, a, x, _ = sp
+        r = (10 * np.log10(np.mean(x[:ns(t1 - t0)] ** 2) + 1e-12)
+             - 10 * np.log10(np.mean(bed[:, ns(t0):ns(t1)] ** 2) + 1e-12))
+        need = VO_OVER - r
+        g = float(np.clip(need, -8.0, 2.0)) + VO_DB       # raise the voice at most 2 dB ...
+        extra = float(np.clip(need - 2.0, 0.0, 6.0))      # ... and duck the bed for the rest
+        if extra > 0:
+            bed_dip[ns(t0 - 0.08):ns(t1 + 0.12)] = np.minimum(bed_dip[ns(t0 - 0.08):ns(t1 + 0.12)], -extra)
+        xl, _ = limiter(x[None, :] * dbg(g), -20.0 + g + VO_DB + 10.0)   # speech crest <= 10 dB over its RMS
+        sp[5] = r + g - VO_DB + extra
+        vo[:, a:a + len(x)] += xl[0]
+        print(f"  VO {t0:6.2f}-{t1:5.2f} s  voice {g:+5.1f} dB, bed {-extra:+5.1f} dB -> {sp[5]:+5.1f} dB over bed  {text}")
+    VO_SPANS = [(a, b, tx) for a, b, tx, *_ in VO_SPANS]
+    k = np.hanning(ns(0.16))
+    bed = bed * dbg(fftconv_same(bed_dip, k / k.sum()))   # smooth 80 ms ramps in and out
+master = bed + vo
 mus_bus = music * dbg(MUSIC_DB) * duck * vac * sidechain
+if VO:
+    OUT_WAV = os.path.join(HERE, "mac_audio_v3_vo.wav")
+    OUT_CUE = os.path.join(HERE, "cue_sheet_v3_vo.txt")
 
 
 def _rms_db(x, a, b):
@@ -263,64 +344,6 @@ master[:, ns(59.95):] = 0.0
 
 
 # ------------------------------------------------------------------ limiter + loudness loop
-def true_peak_env(x, os_=4):
-    n = x.shape[1]
-    pk = np.zeros(n)
-    for c in range(x.shape[0]):
-        X = np.fft.rfft(x[c])
-        Xp = np.zeros((n * os_) // 2 + 1, complex)
-        Xp[:len(X)] = X
-        y = np.fft.irfft(Xp, n * os_) * os_
-        pk = np.maximum(pk, np.abs(y).reshape(n, os_).max(axis=1))
-        pk = np.maximum(pk, np.abs(x[c]))
-    return np.maximum(pk, np.roll(pk, 1))
-
-
-def sliding_min(r, w):
-    h = w // 2
-    extra = (-(len(r) + 2 * h)) % w
-    p = np.pad(r, (h, h + extra), constant_values=1.0)
-    blk = p.reshape(-1, w)
-    pre = np.minimum.accumulate(blk, axis=1).ravel()
-    suf = np.minimum.accumulate(blk[:, ::-1], axis=1)[:, ::-1].ravel()
-    i = np.arange(len(r))
-    return np.minimum(suf[i], pre[i + w - 1])
-
-
-def fftconv_same(x, k):
-    nf = 1 << int(np.ceil(np.log2(len(x) + len(k))))
-    y = np.fft.irfft(np.fft.rfft(x, nf) * np.fft.rfft(k, nf), nf)
-    h = len(k) // 2
-    return y[h:h + len(x)]
-
-
-def limiter(x, ceil_db, L=1200):
-    pk = true_peak_env(x)
-    r = np.minimum(1.0, dbg(ceil_db) / np.maximum(pk, 1e-12))
-    if r.min() >= 1.0:
-        limiter.last_gain = np.ones(x.shape[1])
-        return x, 0.0
-    w = 2 * L + 1
-    m = sliding_min(r, w)
-    k = np.hanning(w + 2)[1:-1]
-    mp = np.pad(m, (w, w), constant_values=1.0)
-    gm = np.minimum(fftconv_same(mp, k / k.sum())[w:w + len(m)], 1.0)
-    limiter.last_gain = gm
-    return x * gm, 20 * np.log10(gm.min())
-
-
-def measure(x):
-    raw = np.ascontiguousarray(x.T.astype("<f4")).tobytes()
-    p = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-f", "f32le", "-ar", str(SR), "-ac", "2",
-                        "-i", "pipe:0", "-af", "ebur128=peak=true", "-f", "null", "-"],
-                       input=raw, capture_output=True)
-    s = p.stderr.decode(errors="replace")
-    s = s[s.rfind("Summary:"):]
-    return (float(re.search(r"I:\s+(-?[\d.]+) LUFS", s).group(1)),
-            float(re.search(r"LRA:\s+(-?[\d.]+) LU", s).group(1)),
-            float(re.search(r"Peak:\s+(-?[\d.]+|-inf) dBFS", s).group(1)))
-
-
 print("loudness / limiter ...", flush=True)
 I0, _, _ = measure(master)
 gain_db = TARGET_LUFS - I0
@@ -356,8 +379,8 @@ def write_wav24(path, x):
 write_wav24(OUT_WAV, y)
 I, LRA, TP = measure(y)
 
-L = ["MAC Energy 60 s - AUDIO v2 cue sheet (Mixkit assets only, no VO)",
-     f"File: mac_audio_v2.wav | 48 kHz stereo 24-bit | {N} samples = {N / SR:.3f} s | 30 fps (1800 frames)",
+L = [f"MAC Energy 60 s - AUDIO {'v3 cue sheet (Mixkit + female VO, Lily)' if VO else 'v2 cue sheet (Mixkit assets only, no VO)'}",
+     f"File: {os.path.basename(OUT_WAV)} | 48 kHz stereo 24-bit | {N} samples = {N / SR:.3f} s | 30 fps (1800 frames)",
      "Music: Mixkit 'Karma' by Michael Ramir C. (128.00 BPM). Drop downbeat on f361 (12.033 s).",
      f"  A ad 0.000-{A_END:.3f} s = track {OFF_A:.3f}-{OFF_A + A_END:.3f} s (intro low-passed until the riser)",
      f"  B ad {A_END:.3f}-{B_END:.3f} s = track 67.588-{67.588 + B_END - A_END:.3f} s (breakdown bars 36-43)",
@@ -369,8 +392,12 @@ L = ["MAC Energy 60 s - AUDIO v2 cue sheet (Mixkit assets only, no VO)",
      f"{'time':>9}  {'frame':>7}  {'gain':>5}  {'S/M':>5}  sound (Mixkit file)", "-" * 100]
 for t, g, nm, c in sorted(CUES):
     L.append(f"{int(t // 60)}:{t % 60:06.3f}  f{t * FPS:6.1f}  {g:5.0f}  {RATIO[t]:+5.1f}  {c}  [{nm}]")
+if VO:
+    L += ["", "Voice-over (ElevenLabs 'Lily', British female, via vidIQ; speech onset -> end)"]
+    L += [f"{int(a // 60)}:{a % 60:06.3f}  f{a * FPS:6.1f}  -> {b:6.2f} s  \"{tx}\"" for a, b, tx in VO_SPANS]
 L += ["", "Notes",
-      "- No voice-over and no VO text (client decision). No ducking slots.",
+      ("- VO: music ducks up to 7 dB and the SFX bus up to 3 dB under the voice (80 ms pre-roll, 350 ms release)."
+       if VO else "- No voice-over and no VO text (client decision). No ducking slots."),
       "- Beat cuts (shot 8) on grid beats 32-44: frames " + ", ".join(f"{bt(32 + 2 * i) * FPS:.1f}" for i in range(7)),
       "- Sidechain: the music dips up to 6 dB under every SFX (threshold -26 dBFS, ratio 0.45 dB/dB).",
       "- Music ducks 3-5 dB under the boom, shatter, splash, landing and logo sting.",

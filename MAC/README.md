@@ -37,6 +37,7 @@ On a PC with a GPU, set `sc.cycles.device = "GPU"` in `render_phase1.py` for 10-
 | `renders/final/MAC_60s_9x16.mp4` | 60 s, 1080x1920 (per-shot crop of the 16:9 frames), same specs |
 | `renders/final/MAC_15s_cutdown.mp4` | 15.00 s from shots 1, 3, 5, 6, 12, cut on the 128 BPM beat grid, −14.1 LUFS |
 | `renders/final/stills_4x5/` | 3 hero stills, 1080x1350 PNG + JPG (vapour cone, citrus helix, packshot) |
+| `renders/final/*_VO.mp4` | same three videos with the female voice-over (Lily, English), −14.0 LUFS |
 | `docs/QC_REPORT.md` | every-frame QC sweep, loudness, format and brief checklist |
 
 ### Rebuild the final
@@ -48,6 +49,8 @@ bash scripts/encode_delivery.sh                    # masters -> 9 Mbit/s deliver
 python3 anim/make_cutdown.py                       # 15 s cutdown
 bash scripts/render_hero_stills.sh && python3 anim/finish_stills.py   # 4:5 hero stills (~11 min each)
 python3 anim/qc_final.py renders/final/MAC_60s_16x9.mp4            # QC
+MAC_VO=1 python3 anim/audio/make_mixkit_audio.py   # VO mix -> anim/audio/mac_audio_v3_vo.wav (remux onto the 60 s files)
+python3 anim/make_cutdown.py --vo --out renders/final/MAC_15s_cutdown_VO.mp4
 ```
 Per-shot Blender scenes: `python3 anim/run_shot.py --shot N --save` writes `blend/anim/sNN.blend` (the exact
 scene the final frames came from: same build code, background, cameras, lights). Open in Blender 5.x.

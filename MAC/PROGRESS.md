@@ -295,3 +295,10 @@ Checked old vs new at 480x270 (s01, s07, s08 E, s09): no pops, no drops inside t
   0 near-blank frames, 0 flashes, 0 unplanned jumps, 0 frozen runs. The 5 hits in shot 8 on the first pass are its planned beat cuts.
 - Open: how to hand over the 13 shot .blend files (546 MB, s09 alone 149 MB, over GitHub's 100 MB file limit). They can be rebuilt
   with `python3 anim/run_shot.py --shot N --save`.
+
+## Voice-over (21 Dec 2026, client: "script likho aur female voice over karo")
+- Script: 13 short English lines placed on the beats and the on-screen copy. They are taste and attitude only; no health or caffeine claim.
+- Voice: Lily (ElevenLabs, British female), chosen by the client; vidIQ cost 14 credits.
+- 60 s mix: `mac_audio_v3_vo.wav`, −14.0 LUFS / −1.9 dBTP; every line rides +9 dB over the bed; cue sheet `anim/audio/cue_sheet_v3_vo.txt`.
+- Delivered `MAC_60s_16x9_VO.mp4`, `MAC_60s_9x16_VO.mp4` and `MAC_15s_cutdown_VO.mp4`. The cutdown lines are "Ice-cold citrus.", "Break the barrier." and "MAC Energy.". All three pass QC.
+- The no-VO files stay as they were (the earlier client decision), so both versions are available.
