@@ -24,7 +24,7 @@ CHARCOAL, TEAL, WHITE = (26, 26, 26), (47, 182, 195), (255, 255, 255)
 GRADE = ("format=rgb24,curves=all='0/0 0.10/0.058 0.32/0.30 0.62/0.635 1/1',"
          "colorbalance=rs=-0.035:gs=-0.01:bs=0.015,format=yuv444p,eq=saturation=1.14,format=gbrp,split[g1][g2];"
          "[g2]curves=all='0/0 0.74/0 1/1',gblur=sigma={sig}[glow];"
-         "[g1][glow]blend=all_mode=screen:all_opacity=0.28,vignette=angle=PI/11")
+         "[g1][glow]blend=all_mode=screen:all_opacity=0.20,vignette=angle=PI/11")
 GRAIN = "noise=alls=6:allf=t+u"          # about 2.5 % film grain
 
 

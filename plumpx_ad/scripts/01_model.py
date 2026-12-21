@@ -72,21 +72,21 @@ def make_label():
         return text_width(f, text, tr) / ppm
 
     w = {}
-    w["BE CLINICAL"] = line("BE CLINICAL", F_CORMORANT, 600, 2.85, 49.9, width_mm=29.5)
-    w["PlumpX"] = line("PlumpX", F_PLAYFAIR, 600, 4.45, 34.4)
-    w["Serum"] = line("Serum", F_PLAYFAIR, 600, 3.30, 28.9)
+    w["BE CLINICAL"] = line("BE CLINICAL", F_CORMORANT, 500, 2.75, 49.9, width_mm=29.5)
+    w["PlumpX"] = line("PlumpX", F_PLAYFAIR, 600, 4.15, 34.4)
+    w["Serum"] = line("Serum", F_PLAYFAIR, 600, 3.10, 29.0)
     w["CORRECTIVE"] = line("CORRECTIVE", F_CORMORANT, 700, 1.62, 24.6, width_mm=16.5)
     for txt, z in (("Plumps, fills fine lines", 21.2),
                    ("and visibly defines facial", 18.6),
                    ("contours", 16.0)):
-        w[txt] = line(txt, F_CORMORANT, 600, 1.42, z, tracking_em=0.012)
-    w["30 ml/1.05 fl oz"] = line("30 ml/1.05 fl oz", F_SANS, None, 1.62, 11.3, tracking_em=0.01)
+        w[txt] = line(txt, F_CORMORANT, 500, 1.34, z, tracking_em=0.012)
+    w["30 ml/1.05 fl oz"] = line("30 ml/1.05 fl oz", F_SANS, None, 1.45, 11.3, tracking_em=0.01)
 
     # teal chevrons: thin outlines pointing inward, two nested on each side
     SS = 2
     chev = Image.new("L", (S * SS, S * SS), 0)
     dc = ImageDraw.Draw(chev)
-    zc, rise, lw = 34.0, 5.6, 0.24
+    zc, rise, lw = 33.6, 7.3, 0.30
     for side in (-1, 1):
         for tip, run in ((13.4, 13.0), (20.2, 9.0)):
             k = rise / 13.0                      # same slope for both chevrons
@@ -123,7 +123,8 @@ def mat_bottle(label_path):
     m, nt, b, out = new_mat("MAT_BottleBlack")
     N, L = nt.nodes, nt.links
     setp(b, Base_Color=hex_rgba(BLACK), Roughness=0.55, Coat_Weight=0.1, Coat_Roughness=0.25,
-         Specular_IOR_Level=0.18, IOR=1.5)
+         Specular_IOR_Level=0.12, IOR=1.5)
+    b.inputs["Specular Tint"].default_value = (0.78, 0.93, 1.0, 1)      # cancels the pink room in the sheen
 
     tc = N.new("ShaderNodeTexCoord")
     sep = N.new("ShaderNodeSeparateXYZ")
@@ -176,15 +177,16 @@ def mat_bottle(label_path):
     L.new(tex.outputs["Alpha"], keep.inputs["Factor"]); L.new(dim.outputs["Result"], keep.inputs["B"])
     L.new(keep.outputs["Result"], b.inputs["Base Color"])
     rmix = N.new("ShaderNodeMix"); rmix.data_type = "FLOAT"
-    rmix.inputs["B"].default_value = 0.42
+    rmix.inputs["B"].default_value = 0.5
     L.new(tex.outputs["Alpha"], rmix.inputs["Factor"]); L.new(rr.outputs["Result"], rmix.inputs["A"])
     L.new(rmix.outputs["Result"], b.inputs["Roughness"])
     return m
 
 
-def mat_plain(name, colour, rough, coat=0.0, bump_scale=None, bump_strength=0.05):
+def mat_plain(name, colour, rough, coat=0.0, bump_scale=None, bump_strength=0.05, spec=0.5):
     m, nt, b, out = new_mat(name)
-    setp(b, Base_Color=hex_rgba(colour), Roughness=rough, Coat_Weight=coat)
+    setp(b, Base_Color=hex_rgba(colour), Roughness=rough, Coat_Weight=coat, Specular_IOR_Level=spec)
+    b.inputs["Specular Tint"].default_value = (0.78, 0.93, 1.0, 1)
     if bump_scale:
         N, L = nt.nodes, nt.links
         tc = N.new("ShaderNodeTexCoord")
@@ -204,8 +206,8 @@ def build_bottle(label_path):
     col_pump = get_collection("COL_Top_pump", col)
 
     m_body = mat_bottle(label_path)
-    m_collar = mat_plain("MAT_CollarBlack", "#0B0B0C", 0.30, coat=0.0, bump_scale=700, bump_strength=0.03)
-    m_rubber = mat_plain("MAT_BulbRubber", "#0D0D0E", 0.65, bump_scale=900, bump_strength=0.08)
+    m_collar = mat_plain("MAT_CollarBlack", "#0B0B0C", 0.34, coat=0.0, bump_scale=700, bump_strength=0.03, spec=0.22)
+    m_rubber = mat_plain("MAT_BulbRubber", "#0D0D0E", 0.65, bump_scale=900, bump_strength=0.08, spec=0.16)
     m_glass = mat_glass("MAT_PipetteGlass", 1.50)
     m_serum = mat_glass("MAT_Serum", 1.36, rough=0.0, tint=(1.0, 0.985, 0.975, 1))
     m_pump = mat_plain("MAT_PumpBlack", "#0B0B0C", 0.35, bump_scale=700, bump_strength=0.03)

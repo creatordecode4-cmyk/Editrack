@@ -16,7 +16,7 @@ from mathutils import Matrix, Vector
 
 from common import *  # noqa: F401,F403
 
-PODIUM_R, PODIUM_H = 35.0, 13.0          # real mm
+PODIUM_R, PODIUM_H = 35.0, 17.0          # real mm
 SLAB_X0, SLAB_X1, SLAB_Y, SLAB_T, SLAB_H = 0.10, 0.80, 0.66, 0.12, 3.2   # Blender units
 WALL_Y = 2.3
 USE_HAZE = False
@@ -103,7 +103,7 @@ def mat_wall():
 def mat_podium():
     m, nt, b, out = new_mat("MAT_Podium")
     k = NodeKit(nt)
-    setp(b, Base_Color=hex_rgba("#D08E8D"), Roughness=0.16, Coat_Weight=0.7, Coat_Roughness=0.03,
+    setp(b, Base_Color=hex_rgba("#CB8584"), Roughness=0.16, Coat_Weight=0.7, Coat_Roughness=0.03,
          Subsurface_Weight=0.06, Subsurface_Scale=0.02)
     b.inputs["Subsurface Radius"].default_value = (1.0, 0.5, 0.4)
     tc = k.N.new("ShaderNodeTexCoord")
@@ -172,7 +172,7 @@ def build_set(col):
     for p in cyc.data.polygons:
         p.material_index = 0 if p.center.z < 0.02 else 1
 
-    pod = lathe("Podium", densify(rounded([(0, 0), (PODIUM_R, 0, 0.6), (PODIUM_R, PODIUM_H, 2.6), (0, PODIUM_H)], n=12), 2.0),
+    pod = lathe("Podium", densify(rounded([(0, 0), (PODIUM_R, 0, 0.6), (PODIUM_R, PODIUM_H, 3.0), (0, PODIUM_H)], n=12), 2.0),
                 seg=160, collection=col)
     pod.data.materials.append(mat_podium())
 
@@ -603,12 +603,12 @@ def camera(name, col, loc, target, lens, fstop_real, focus_point):
 def build_cameras(col):
     base = PODIUM_H * MM
     front = (0, -BODY_R * MM, base + 0.34)
-    camera("CAM_Hero", col, (0.0, -7.2, 1.45), (0.0, 0, 0.64), 90, 8.0, front)
-    camera("CAM_Macro", col, (-0.30, -1.30, base + 0.50), (0.0, -0.165, base + 0.368), 100, 16.0,
+    camera("CAM_Hero", col, (0.0, -7.2, 1.47), (0.0, 0, 0.66), 90, 8.0, front)
+    camera("CAM_Macro", col, (-0.32, -1.40, base + 0.46), (0.0, -0.165, base + 0.337), 100, 16.0,
            (-0.03, -BODY_R * MM + 0.003, base + 0.335))
     camera("CAM_Props", col, (-1.55, -2.15, 0.36), (-1.04, -0.68, 0.03), 100, 11.0, (-1.04, -0.74, 0.02))
-    camera("CAM_End", col, (0.50, -7.4, 1.45), (0.50, 0, 0.64), 90, 8.0, front)
-    camera("CAM_Ref", col, (0.0, -3.83, 1.375), (0.0, 0, 0.635), 90, 8.0, front)
+    camera("CAM_End", col, (0.50, -7.4, 1.47), (0.50, 0, 0.66), 90, 8.0, front)
+    camera("CAM_Ref", col, (0.0, -3.83, 1.415), (0.0, 0, 0.675), 90, 32.0, front)
 
 
 def setup_render(scene):
@@ -659,7 +659,6 @@ def main():
 
     build_set(col_set)
     build_gel(col_set)
-    build_podium_droplets(col_set)
     build_spheres(col_props)
     col_ing = get_collection("COL_Ingredients", col_props)
     build_ingredients(col_ing)
