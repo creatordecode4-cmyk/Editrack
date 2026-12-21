@@ -34,11 +34,15 @@ def font(path, size, weight):
     return f
 
 
+LNUM = ["lnum"]      # lining figures: Cormorant's default old-style "1" reads like a capital I
+
+
 def tracked(draw, f, text, cx, y, tracking, fill, anchor_mid=True):
-    w = f.getlength(text) + tracking * (len(text) - 1)
+    w = f.getlength(text, features=LNUM) + tracking * (len(text) - 1)
     x0 = cx - w / 2 if anchor_mid else cx
     for i, ch in enumerate(text):
-        draw.text((x0 + f.getlength(text[:i]) + tracking * i, y), ch, font=f, fill=fill, anchor="ls")
+        draw.text((x0 + f.getlength(text[:i], features=LNUM) + tracking * i, y), ch, font=f, fill=fill,
+                  anchor="ls", features=LNUM)
     return w
 
 
