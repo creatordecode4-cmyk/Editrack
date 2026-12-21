@@ -1,0 +1,22 @@
+{
+  "language": "en-us",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "note": "Female voice-over, cheeky and dry. Each line is generated on its own and placed at `start` (film seconds). Only the facts in the brief are used: 7 g prebiotic fibre per 250 ml can, and the on-pack line read once, word for word, over the end card.",
+  "lines": [
+    {"id": "l1",  "shot": 1, "start": 0.35,  "text": "Every soda follows the rules."},
+    {"id": "l2",  "shot": 2, "start": 3.35,  "text": "This one never got the memo."},
+    {"id": "l3a", "shot": 3, "start": 7.15,  "text": "Grape."},
+    {"id": "l3b", "shot": 3, "start": 8.85,  "text": "But make it misfit."},
+    {"id": "l4a", "shot": 4, "start": 11.30, "text": "Meet Mister Ruckus."},
+    {"id": "l4b", "shot": 4, "start": 12.90, "text": "Goggles on."},
+    {"id": "l4c", "shot": 4, "start": 14.05, "text": "Manners off."},
+    {"id": "l5a", "shot": 5, "start": 16.60, "text": "Seven grams of prebiotic fibre."},
+    {"id": "l5b", "shot": 5, "start": 19.15, "text": "In a soda."},
+    {"id": "l5c", "shot": 5, "start": 20.30, "text": "Yeah. We went there."},
+    {"id": "l6",  "shot": 6, "start": 24.75, "text": "Real fizz. No apologies."},
+    {"id": "l7",  "shot": 7, "start": 27.80, "text": "Go on. Cause a little ruckus."},
+    {"id": "l8a", "shot": 8, "start": 33.70, "text": "Misfits."},
+    {"id": "l8b", "shot": 8, "start": 34.65, "text": "India's first prebiotic soda."}
+  ]
+}

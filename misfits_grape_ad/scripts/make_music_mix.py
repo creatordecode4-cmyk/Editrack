@@ -9,9 +9,15 @@ second, so with the track's beat grid lined up every cut lands on a beat:
   film 27.0 - 31.0 s  low-passed while the picture is inside the liquid
   film 31.0 - 36.0 s  the track's real last bar and ring-out, so the music ends instead of fading
 Output: output/music_sfx.wav and output/ad_with_music.mp4.   Usage: python3 scripts/make_music_mix.py
+With --vo the voice-over (output/vo.wav) goes on top, the music and effects dip 6 dB while she speaks, and the
+outputs are output/vo_music_sfx.wav and output/ad_with_vo.mp4.
 """
-import os, json, wave, subprocess
+import os, json, wave, subprocess, argparse
 import numpy as np
+
+_ap = argparse.ArgumentParser()
+_ap.add_argument('--vo', action='store_true', help='also add output/vo.wav (scripts/make_vo.py) and duck the bed under it')
+ARGS = _ap.parse_args()
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
@@ -80,6 +86,19 @@ music *= duck[:, None]
 music[:int(0.05 * SR)] *= np.linspace(0, 1, int(0.05 * SR))[:, None]
 
 mix = sfx + music
+if ARGS.vo:
+    with wave.open(P('output', 'vo.wav')) as w:
+        vo = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, 2)[:N] / 32768.0
+    e = np.abs(vo).max(1); k = int(0.12 * SR)
+    e = np.convolve((e > 0.02 * e.max()).astype(float), np.ones(k) / k, 'same')     # 1 while she speaks
+    k2 = int(0.25 * SR); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(k2) / k2, 'same')   # slow, click-free ramps
+    bed_gain = 1 - 0.5 * np.clip(e, 0, 1)                                           # -6 dB under the voice
+    vo_gain = 10 ** (-15.5 / 20) / np.sqrt((vo[np.abs(vo).max(1) > 0.02] ** 2).mean())
+    sp = np.abs(vo).max(1) > 0.02 * np.abs(vo).max()
+    db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-12)
+    print('while she speaks: voice %.1f dB, ducked music+effects %.1f dB (voice %.1f dB above the bed)' %
+          (db(vo[sp] * vo_gain), db((mix * bed_gain[:, None])[sp]), db(vo[sp] * vo_gain) - db((mix * bed_gain[:, None])[sp])))
+    mix = mix * bed_gain[:, None] + vo * vo_gain
 fo = int(12 / FPS * SR); mix[-fo:] *= np.linspace(1, 0, fo)[:, None]
 
 
@@ -97,7 +116,7 @@ def lufs(path):
     return I, pk
 
 
-out = P('output', 'music_sfx.wav')
+out = P('output', 'vo_music_sfx.wav' if ARGS.vo else 'music_sfx.wav')
 write(mix * 0.5, out)                                            # headroom for the measurement pass
 I, pk = lufs(out)
 gain = 10 ** ((TARGET_LUFS - I) / 20) * 0.5
@@ -106,9 +125,9 @@ lim = 10 ** (-2.0 / 20)                                          # soft limiter:
 m = lim * np.tanh(m / lim)
 write(m, out)
 I, pk = lufs(out)
-print('wrote output/music_sfx.wav  %.3f s, %.1f LUFS, true peak %.1f dBFS, music ends at %.2f s' % (N / SR, I, pk, end_t))
+print('wrote %s  %.3f s, %.1f LUFS, true peak %.1f dBFS, music ends at %.2f s' % (os.path.relpath(out, ROOT), N / SR, I, pk, end_t))
 master = P('output', 'misfits_grape_ad_1080p.mp4')
 if os.path.exists(master):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', master, '-i', out, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k',
-                    '-shortest', '-movflags', '+faststart', P('output', 'ad_with_music.mp4')], check=True)
-    print('wrote output/ad_with_music.mp4')
+                    '-shortest', '-movflags', '+faststart', P('output', 'ad_with_vo.mp4' if ARGS.vo else 'ad_with_music.mp4')], check=True)
+    print('wrote output/%s' % ('ad_with_vo.mp4' if ARGS.vo else 'ad_with_music.mp4'))

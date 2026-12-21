@@ -12,7 +12,8 @@ Nothing is modelled or keyed by hand, so every frame can be rebuilt from this fo
 | `misfits_grape_ad_clean_no_text.mp4` | same picture without any text |
 | `ad_with_sfx.mp4` | master plus an effects track built from Mixkit sound effects (no music) |
 | `ad_with_music.mp4` | master plus music (Mixkit, "Sense" by Diego Nava) and the effects track, -16.5 LUFS |
-| `sfx.wav`, `music_sfx.wav` | the effects track on its own, and effects + music (48 kHz stereo) |
+| `ad_with_vo.mp4` | master plus female voice-over, music and the effects track |
+| `sfx.wav`, `music_sfx.wav`, `vo.wav`, `vo_music_sfx.wav` | stems: effects, effects + music, voice only, full mix (48 kHz stereo) |
 | `animatic_480x270_12fps.mp4` | grey-material animatic used to lock timing and framing |
 | `stills/shotN_hero.png` | one frame per shot from the master |
 | `stills/final_contact_sheet.jpg` | one frame per second of the master |
@@ -64,6 +65,9 @@ python3 scripts/fetch_mixkit.py               # Mixkit samples -> work/mixkit/ (
 python3 scripts/make_sfx_mixkit.py            # -> output/sfx.wav
 # no network? python3 scripts/make_sfx.py builds a fully synthesised track instead (same cues, same file name)
 python3 scripts/make_music_mix.py             # music under the effects -> output/music_sfx.wav, output/ad_with_music.mp4 (run after step 6)
+pip install kokoro-onnx                       # local text-to-speech, free
+python3 scripts/make_vo.py                    # vo_script.json -> output/vo.wav (female voice, one take per line)
+python3 scripts/make_music_mix.py --vo        # voice + music + effects -> output/ad_with_vo.mp4
 
 # 6. finishing: lanczos upscale, text, fine grain, 12-frame fade, H.264 CRF 18, ffprobe check, contact sheet
 python3 scripts/assemble.py
@@ -98,6 +102,7 @@ scripts/
   make_sfx_mixkit.py effects track from the Mixkit samples, placed by sound_events.json
   make_sfx.py        fallback: numpy effects synthesis, no samples
   make_music_mix.py  lines the music's beat grid up with the cuts, mixes it under the effects, muxes ad_with_music.mp4
+  make_vo.py         voice-over from vo_script.json with the Kokoro text-to-speech model (downloads it to work/tts/)
   assemble.py        ffmpeg finishing + verification
   lib/
     common.py        scene helpers, baking, easing, version shims
@@ -138,6 +143,11 @@ in shot 6 is done without a fluid simulation.
   the track's own breakdown sits under the tab lift and the crack, and its real last bar ends under the end card.
   Like the effects, it was chosen and placed by measurement, not by ear. The original brief said no music; it was
   added later on request, and `ad_with_sfx.mp4` is still the music-free version.
+- The voice-over (`vo_script.json`, 14 short lines, 50 words) is synthetic: Kokoro text-to-speech, voice `af_heart`
+  (American English, female), generated locally. It follows the same claims rules as the on-screen copy; the only
+  product fact spoken is "seven grams of prebiotic fibre", and the on-pack line is read once, word for word, over
+  the end card. Each line is placed by hand against the shots and the supers. Nobody has listened to it yet: a rough
+  speech-recognition pass understood the plain-English lines, which says the speech is clear but nothing about tone.
 - Liquid, fizz and bubbles are faked (parametric sheet + ballistic instances), there is no fluid simulation.
 - Whole grapes are flavour imagery only. The drink contains natural grape flavour, not grape juice, and no copy
   says otherwise.
