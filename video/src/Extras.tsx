@@ -378,6 +378,7 @@ export type ToonProps = {
     fill?: [number, number, number]; // loading ring: start frame, end frame, final fill (0..1)
     fly?: boolean; // this icon's links fly out as a glowing comet
     linkAt?: number; // frame the link starts drawing (default: 6 frames after both icons are in)
+    behind?: {x: number; y: number; rx: number; ry: number}; // links fade out inside this ellipse, so they pass behind his head
   }[];
   prop?: 'phone' | 'notebook';
   bg?: string;
@@ -440,6 +441,21 @@ export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg, vid, cam =
         )}
         {/* glowing connector lines between linked icons (reference style) */}
         <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
+          <defs>
+            <radialGradient id="behindHole">
+              <stop offset="0" stopColor="#000" />
+              <stop offset="0.78" stopColor="#000" />
+              <stop offset="1" stopColor="#fff" />
+            </radialGradient>
+            {icons.map((ic, i) =>
+              ic.behind ? (
+                <mask key={i} id={`behind${i}`} maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
+                  <rect x={0} y={0} width={W} height={H} fill="#fff" />
+                  <ellipse cx={ic.behind.x} cy={ic.behind.y} rx={ic.behind.rx} ry={ic.behind.ry} fill="url(#behindHole)" />
+                </mask>
+              ) : null,
+            )}
+          </defs>
           {icons.flatMap((ic, i) =>
             (ic.link ?? []).map((j) => {
               const o = icons[j];
@@ -452,7 +468,7 @@ export const Toon: React.FC<ToonProps> = ({icons, prop = 'phone', bg, vid, cam =
               const pr = 1 - d / len;
               const ho = ic.fly ? (t <= dur ? 1 : a(t, dur, 8, 1, 0, E.lin)) : 0;
               return (
-                <g key={`${i}-${j}`}>
+                <g key={`${i}-${j}`} mask={ic.behind ? `url(#behind${i})` : undefined}>
                   <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ffb46a" strokeWidth={14} strokeLinecap="round" opacity={0.25} strokeDasharray={len} strokeDashoffset={d} style={{filter: 'blur(8px)'}} />
                   <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ffe2c2" strokeWidth={5} strokeLinecap="round" strokeDasharray={len} strokeDashoffset={d} />
                   {ho > 0 && (

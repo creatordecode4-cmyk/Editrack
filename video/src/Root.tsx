@@ -34,6 +34,24 @@ const REF8: Record<string, ToonProps> = {
     {kind: 'moon', side: -1, at: 18, x: 630, y: 330, enter: 'pop', size: 210, swaps: [{at: 54, to: 'sun'}, {at: 90, to: 'moon'}, {at: 146, to: 'sun'}, {at: 184, to: 'moon'}]},
     {kind: 'cube', side: 1, at: 112, x: 1390, y: 290, enter: 'pop', size: 190},
   ]},
+  Ref07Problems: {bg: 'extras/b07.jpg', vid: 'extras/b07.mp4', cam: 'in', icons: [
+    {kind: 'warning', side: -1, at: 18, x: 635, y: 290, enter: 'pop', size: 200, shake: true},
+    {kind: 'bug', side: 1, at: 50, x: 1490, y: 230, enter: 'pop', size: 180, shake: true},
+    {kind: 'bug', side: -1, at: 82, x: 300, y: 740, enter: 'pop', size: 160, shake: true},
+  ]},
+  Ref08Waiting: {bg: 'extras/b08.jpg', vid: 'extras/b08.mp4', cam: 'in', icons: [
+    {kind: 'question', side: -1, at: 18, x: 615, y: 290, enter: 'pop', size: 190},
+    {kind: 'loading', side: 1, at: 44, x: 1475, y: 260, enter: 'pop', size: 180, fill: [60, 200, 0.92]},
+  ]},
+  // 09/10: the joining line passes behind his head (feathered hole), so it never crosses his face
+  Ref09Online: {bg: 'extras/b09.jpg', vid: 'extras/b09.mp4', cam: 'in', icons: [
+    {kind: 'live', side: -1, at: 18, x: 430, y: 260, enter: 'pop', size: 180},
+    {kind: 'controller', side: 1, at: 50, x: 1480, y: 250, enter: 'pop', size: 190, link: [0], behind: {x: 950, y: 330, rx: 300, ry: 360}},
+  ]},
+  Ref10CommentLink: {bg: 'extras/b10.jpg', vid: 'extras/b10.mp4', cam: 'in', icons: [
+    {kind: 'chat', side: -1, at: 18, x: 430, y: 250, enter: 'pop', size: 180, link: [1], fly: true, linkAt: 96, behind: {x: 950, y: 320, rx: 300, ry: 360}},
+    {kind: 'plane', side: 1, at: 60, x: 1480, y: 270, enter: 'pop', size: 180},
+  ]},
 };
 
 const FontGate: React.FC<{C?: React.FC}> = ({C = Main}) => {
