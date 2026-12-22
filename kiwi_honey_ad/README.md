@@ -1,6 +1,6 @@
 # KIWI Kisan Window: 40 s honey ad (Blender, Cycles)
 
-16:9, 30 fps, 1200 frames. Current stage: **8 style-frame stills (step 2), waiting for approval**.
+16:9, 30 fps, 1200 frames. Current stage: **8 style-frame stills (step 2), waiting for approval** (see `stills/`).
 
 | Step | Script |
 |---|---|

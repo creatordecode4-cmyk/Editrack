@@ -125,7 +125,8 @@ def popup(k=1.0):
 
 def s5():
     """Label art opens like a paper pop-up, camera drifted 20 degrees."""
-    a = math.radians(13); studio(aim=a, ring_x=.0)      # camera drifts -7 -> +13 degrees (20 in all) so the art stays in view; product_lights(.8); bpy.data.objects["LGT_Rim_R"].data.energy *= .16
+    a = math.radians(13); studio(aim=a, ring_x=.0)      # camera drifts -7 -> +13 degrees (20 in all) so the art stays in view
+    product_lights(.8); bpy.data.objects["LGT_Rim_R"].data.energy *= .16
     P = jar(label=False, lid=False); P["label"] = label_sheet("layer_0_base.png"); popup(1.12); orbit(16, 5, (.17, .21, .26), front=False, zspan=(.0, .16))
     area("LGT_Soft", (-.10, -.32, .20), (0, -.05, .04), .22, .10, color=(1, .92, .80))
     d = .46
