@@ -73,12 +73,12 @@ def a2():
         for i in range(-2, 2*(LEN[2]+2)):                     # one full beat per frame; the shutter smears it into a fan
             f = i/2+.25; a = lerp(1, .42, ss(f, 84, 112))*R.uniform(.85, 1.1)*(1 if i % 2 else -1)
             w.rotation_euler = (s*(math.radians(26)+math.radians(38)*a), 0, w["z"]); w.keyframe_insert("rotation_euler", frame=f)
-    T1 = Vector((.0005, 0, .0022)); C1 = Vector((-.030, -.088, .006)); cell = Vector((-.0032, -.0008, .0006))
+    T1 = Vector((.0005, 0, .0022)); C1 = Vector((-.030, -.088, .006)); cell = Vector((-.0064, -.0007, -.0002))
     def upd(k, f):
-        t = f/FPS; u = out3(f, -6, 52); T = vl(cell, T1, u); d = lerp(.19, 1, u)*(1-.06*ss(f, 50, 160)); v = (C1-T1).normalized()*(C1-T1).length
+        t = f/FPS; u = out3(f, -2, 52); T = vl(cell, T1, u); d = lerp(.19, 1, u)*(1-.06*ss(f, 50, 160)); v = (C1-T1).normalized()*(C1-T1).length
         g = 1-out3(f, 16, 80); fly = Vector((.040, -.006, .030))*g+up*.013*g+Vector((.003*math.sin(t*9), 0, .002*math.sin(t*13)))*min(1, g*3); land = .0004*math.exp(-max(0, f-80)/7)*math.cos(max(0, f-80)*.8)*(f > 78)
         k.set(b, "location", L0+fly+up*land); yaw = .10*math.sin(t*2.6)*ss(f, 84, 100)+.5*g; k.set(b, "rotation_quaternion", Quaternion(up, yaw) @ q0)
-        k.cam(T+v*d, T, vl(cell, L0+up*-.001, ss(f, 48, 84)), fstop=lerp(11, 5.6, u))
+        k.cam(T+v*d, T, vl(cell, L0+up*-.001, ss(f, 48, 84)), fstop=lerp(18, 5.6, u))
     return upd
 
 
