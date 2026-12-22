@@ -6,10 +6,11 @@
   output/stills/final_contact_sheet.jpg       one frame per second of the master
   output/stills/shotN_hero.png                one frame per shot, taken from the master
 
-The 3D frames may be rendered below 1080p (see render_config.json); they are upscaled here with lanczos.
+Frames rendered at 1920x1080 are used as they are (a light sharpen only); smaller frames (see
+render_config.json) are upscaled here with lanczos. A small finishing grade is applied to both.
 Fine film grain and the 12-frame fade to black are added here, after the text, so the type sits in the picture.
 
-Usage: python3 scripts/assemble.py [--crf 18] [--grain 3] [--allow-missing]
+Usage: python3 scripts/assemble.py [--src render/final_1080] [--crf 18] [--grain 3] [--grade ...] [--allow-missing]
 """
 import os, sys, json, glob, argparse, subprocess, shutil
 
@@ -24,6 +25,7 @@ ap.add_argument('--crf', type=int, default=18); ap.add_argument('--grain', type=
 ap.add_argument('--src', default=P('render', 'final')); ap.add_argument('--tag', default='')
 ap.add_argument('--grade', default='eq=contrast=1.06:saturation=1.18', help="finishing grade (ffmpeg filter), '' for none")
 a = ap.parse_args()
+a.src = os.path.abspath(a.src)   # the sequence is built from symlinks, so the source must be absolute
 
 
 def run(cmd):

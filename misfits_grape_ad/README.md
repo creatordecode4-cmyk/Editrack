@@ -69,12 +69,16 @@ python3 scripts/make_vo_premium.py            # vo_script.json + assets/vo_premi
 # free fallback voice instead: pip install kokoro-onnx && python3 scripts/make_vo.py   (same script, same output name)
 python3 scripts/make_music_mix.py --vo        # voice + music + effects -> output/ad_with_vo.mp4
 
-# 6. finishing: lanczos upscale, text, fine grain, 12-frame fade, H.264 CRF 18, ffprobe check, contact sheet
-python3 scripts/assemble.py
+# 6. finishing: light sharpen, small grade, text, fine grain, 12-frame fade, phone-safe H.264 (High, level 4.1,
+#    CRF 18), ffprobe check, contact sheet. Step 4 writes to render/final by default; the delivered film was
+#    rendered with `--out render/final_1080`, so it is assembled from there.
+python3 scripts/assemble.py --src render/final_1080
 ```
 
-To render natively at 1080p on a GPU machine, set `render_config.json` to
-`{"res": [1920, 1080], "samples": 128, "noise": 0.02, "bounces": 12}` and run steps 4-6 again.
+`render_config.json` holds the delivered settings: native 1920x1080, 16 samples (24 in shot 6, 48 in shot 7) with
+the denoiser, 8 bounces, apertures stopped down 2.5x for deeper focus, a 0.25 shutter for less motion blur, and no
+lens distortion or dispersion. On a GPU machine raise `samples` to 128 and `noise` to 0.02 and run steps 4-6 again.
+The earlier, faster 1280x720 settings are `{"res": [1280, 720], "samples": 16, "noise": 0.05, "bounces": 8}`.
 
 ## Changing the copy
 
@@ -112,7 +116,7 @@ scripts/
     diorama.py       wet stone, mossy rocks, pebbles, plants, still water with ripple normals, fog cards
     fx.py            clock (time-warp), ballistic droplets, splash crown, liquid / bubble / mist materials
     lighting.py      key / strip / rim rig, dusk gradient world with leaf-shadow gobo, camera with depth of field
-    render.py        Cycles + AgX setup, compositor (bloom, lens distortion, dispersion, vignette), frame writer
+    render.py        Cycles + AgX setup, compositor (bloom, vignette; lens distortion and dispersion are available but set to 0), frame writer
     shots.py         the eight shots
 ```
 
@@ -125,11 +129,19 @@ in shot 6 is done without a fluid simulation.
 - **The label is a crop of the reference photo**, not flat artwork. See the final report in the hand-over message
   and `scripts/make_label.py`. It covers the front 148 degrees; the back is plain label purple, and every camera
   stays within 50 degrees of the front (the ring spin in shot 3 is the one place the plain back is seen, in motion).
-- The 3D frames are rendered at 1280x720 with 16 samples and denoised, then upscaled to 1920x1080 with lanczos.
-  A native 1080p / 64 sample frame took 108-474 s on this CPU, which would be about 45 hours for 912 frames.
-- Measured final render: 912 frames in about 5.8 hours of wall time on 4 CPU cores (4 single-thread workers,
-  22.5 s per frame on average), in four resumable runs. Encode is libx264 preset slow, CRF 18, with light grain
-  (`--grain 3`); each master is about 44 MB.
+- The 3D frames are rendered natively at 1920x1080 (no upscale) with 16 samples (shot 6: 24, shot 7: 48) and the
+  OpenImageDenoise denoiser. That is still a low sample count: fine texture is partly reconstructed by the denoiser.
+  Focus is deeper and motion blur shorter than in the first 720p version, and lens distortion and dispersion are
+  off, so the picture is sharp edge to edge. Fast movers (falling grapes, the can dropping in at the start of shot 8)
+  still carry motion blur. There is no 4K version.
+- Measured final render: 912 frames, about 77 CPU-hours, about 19 hours of wall time on 4 CPU cores (4 single-thread
+  workers) in 13 resumable runs. Per frame on one core: shot 7 about 2 minutes, most shots 4-6 minutes, shot 6 about
+  9 minutes (splash peak frames 12-15 minutes). The first 720p version took about 5.8 hours.
+- Finishing adds a light sharpen (`unsharp=5:5:0.30`), a small grade (`eq=contrast=1.06:saturation=1.18`) and fine
+  grain (`--grain 3`). Encode is libx264 preset slow, CRF 18, High profile, level 4.1, 4 reference frames, peaks
+  capped at 16 Mbit/s, yuv420p, bt709 tags, faststart, so phone hardware decoders play it; each film is about 60 MB.
+- The macro in shot 4 is limited by the label source (a crop of the reference photo): the droplets and the can are
+  sharp, the printed artwork is soft at that zoom. Only the original label print file would fix that.
 - In shot 6 the back lights run at 25 % (key at 55 %) until the cut to the wide, because the close-up looks straight
   down onto the bare lid and the full rim light clipped it to white.
 - The effects track uses 28 sounds from mixkit.co (list and what each is used for: `mixkit_manifest.json`), under the
