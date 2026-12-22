@@ -58,4 +58,26 @@ Swap the bottle top with one word: `BOTTLE_TOP = "dropper"` or `"pump"` at the t
 
 ## Status
 
-Phase A (look-dev) approved. Phase B (animatic) done: `animatic/plumpx_animatic_540p.mp4`. Phase C (final render) waits for approval of the animatic.
+Phase A (look-dev), phase B (animatic) and phase C (final) are done.
+
+- **Final picture (silent):** `final/plumpx_serum_ad_1080p.mp4`: 1920x1080, H.264, yuv420p, 24 fps, 864 frames, 36.0 s, CRF 21 (17 MB).
+- **Master:** the build step writes `out/plumpx_final.mp4` at CRF 16 (about 235 MB because of the film grain). It is larger than GitHub's 100 MB file limit, so it is not in the repo; rebuild it with the phase C commands above.
+- **Sound:** `SFX_cue_sheet.md` lists every cue with its time and frame.
+- **Checks run on the final file:** `ffprobe` (size, frame count, duration), one frame per shot in `stills/C1_final_contact_sheet.jpg`, a filmstrip of every 12th frame read for spelling and for text over the bottle, and a per-frame brightness scan (jumps only at the fades, the cuts and the white flash; no flicker inside a shot).
+
+### Known weak points
+
+- Rendered at 960x540 with 24 samples and upscaled 2x: fine label text and the pipette are softer than a native 1080p render would be.
+- Shot 4: the rice and licorice pass out of focus in the foreground, so their surface detail hardly reads; the props thin out in the last second of the shot.
+- Shot 6: the serum ribbon still reads a little like glass rather than a thick gel.
+- Shot 5: the crown splash is a shaped mesh, not a fluid simulation; it holds up at speed, less so frame by frame.
+- Caustics are faked with a light texture; there is no volumetric haze.
+
+### Deviations from the brief
+
+- The gel spheres swing in arcs instead of a full orbit (the glass slab is in the way).
+- Shot 5: the dropper swings out to the left so the drop falls over clean backdrop.
+- Shot 4 copy is on two lines: `12% Pro-Xylane ·` / `Licorice Root · Purple Rice`.
+- Hero shots are at f/5.6 to f/8 instead of f/2.8 to f/4, to keep the whole label sharp.
+- The pump variant of the bottle is built (`BOTTLE_TOP = "pump"`) but was never rendered.
+- The CRF 16 master is delivered as a rebuildable file; the copy in the repo is CRF 21.
