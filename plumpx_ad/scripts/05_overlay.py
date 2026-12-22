@@ -267,8 +267,9 @@ def overlay_frame(fr, W, H):
                        width=max(2, int(3 * k)))
         if shot == 9:
             cv.fill = (0, 0, 0, int(255 * ease_out((fr - 817) / 22.0)))
-            a = ease_out((fr - 826) / 14.0)                        # white wordmark holds the whole last second
-            tracked(cv.dt, C(64, 600), "BE CLINICAL", W / 2, H * 0.52, 17 * k, WHITE + (int(255 * a),))
+            a = ease_out((fr - 832) / 10.0)        # comes up once the end-card copy has gone; holds the last second
+            if a > 0:                              # (a fully transparent draw would still erase the copy under it)
+                tracked(cv.dt, C(64, 600), "BE CLINICAL", W / 2, H * 0.52, 17 * k, WHITE + (int(255 * a),))
     return cv.result()
 
 

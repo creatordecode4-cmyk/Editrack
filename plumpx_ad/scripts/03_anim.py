@@ -683,19 +683,40 @@ def main():
     right = fwd.cross(Vector((0, 0, 1))).normalized()
     up = right.cross(fwd)
     ing = sorted([o for o in D if o.name.startswith(("Rice_", "Licorice_"))], key=lambda o: o.name)
+    # Paths are laid out on screen (0..1 across, 0..1 up) and then placed at the prop's depth, so that nothing
+    # crosses the copy (top left, on from frame 284) or the bottle. Three kinds of path:
+    #   "early"  falls down the left and is below the copy before it appears
+    #   "column" falls between the copy and the bottle, or to the right of the bottle
+    #   "side"   comes in from the left edge under the copy and drops away to the lower right
+    TXT_R, TXT_BOTTOM = 0.365, 0.745          # right edge and lower edge of the copy block (screen fractions)
+    BOT_L, BOT_R = 0.615, 0.725               # the bottle's sides in this shot
+    fall = lambda u: 0.55 * u + 0.45 * u * abs(u)                  # speeds up as it falls
     for i, o in enumerate(ing):
-        rr = random.Random(40 + i)
+        rr = random.Random(140 + i)
+        kind = ("column", "side", "early", "side", "column", "side")[i % 6]
         near_focus = i % 3 == 0                         # a third fall near the focal plane and read clearly
         d = rr.uniform(1.75, 2.3) if near_focus else rr.uniform(0.85, 1.35)
         half_w, half_h = d * 0.45, d * 0.26             # half the frame at that depth (40 mm lens)
-        x0 = rr.uniform(-0.95, 0.05) * half_w           # left two thirds only: they never cross the bottle
-        drift_x = rr.uniform(-0.22, 0.14) * half_w
-        t0 = a4 - 30 + rr.uniform(0, 78); dur = rr.uniform(52, 78) * (1.15 if near_focus else 1.0)
+        m = (0.058 if o.name.startswith("Licorice") else 0.040) / (2 * half_w) + 0.022     # its size on screen + blur
+        mv = m * 16 / 9
+        if kind == "column":
+            lo, hi = (TXT_R + m, BOT_L - m) if (rr.random() < 0.5 and BOT_L - TXT_R > 2 * m + 0.02) else (BOT_R + m, 0.97)
+            sx0 = rr.uniform(lo, hi); dx = max(lo, min(hi, sx0 + rr.uniform(-0.03, 0.03))) - sx0
+            t0 = a4 - 22 + rr.uniform(0, 86); dur = rr.uniform(52, 78) * (1.15 if near_focus else 1.0)
+            scr = lambda u: (sx0 + dx * u, 1.175 - 1.35 * fall(u))
+        elif kind == "early":
+            sx0 = rr.uniform(0.04, 0.42); dx = rr.uniform(-0.03, 0.05); dur = rr.uniform(50, 70)
+            u_clear = next(u / 200 for u in range(400) if 1.175 - 1.35 * fall(u / 200) < TXT_BOTTOM - mv)
+            t0 = 281 - u_clear * dur - rr.uniform(0, 10)
+            scr = lambda u: (sx0 + dx * u, 1.175 - 1.35 * fall(u))
+        else:
+            sy0 = rr.uniform(0.28, max(0.30, TXT_BOTTOM - mv - 0.04)); vx = min(rr.uniform(0.34, 0.62), BOT_L - m + 0.12)
+            t0 = a4 - 8 + rr.uniform(0, 76); dur = rr.uniform(40, 60) * (1.15 if near_focus else 1.0)
+            scr = lambda u: (-0.12 + vx * u, sy0 + 0.10 * u - (sy0 + 0.30) * u * u)
         axis = Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-1, 1))).normalized(); sp = rr.uniform(0.07, 0.16)
         for f in range(a4 - 1, b4 + 2):
-            u = (f - t0) / dur
-            yy = half_h * (1.35 - 2.7 * (0.55 * u + 0.45 * u * abs(u)))      # speeds up as it falls
-            pos = c0 + fwd * d + right * (x0 + drift_x * u) + up * yy
+            sx, sy = scr((f - t0) / dur)
+            pos = c0 + fwd * d + right * ((sx - 0.5) * 2 * half_w) + up * ((sy - 0.5) * 2 * half_h)
             key(o, "location", Vector((pos.x, pos.y, max(pos.z, 0.02))), f)
             key(o, "rotation_euler", tuple(axis * sp * f), f)
         show_only(o, [(a4, b4)])
