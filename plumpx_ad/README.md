@@ -16,10 +16,10 @@ python3 scripts/04_render.py shots --tag animatic --res 480 270 --samples 8
 python3 scripts/05_overlay.py overlays --tag animatic --res 960 540
 python3 scripts/05_overlay.py build --tag animatic --res 960 540 --crf 20 --out "$PWD/out/plumpx_animatic.mp4"
 
-# phase C final (960x540 at 24 samples, upscaled to 1920x1080)
+# phase C final (960x540 at 24 samples, upscaled to 1920x1080; about 30 s a frame, 7 h on 4 CPU cores)
 python3 scripts/04_render.py shots --tag final --res 960 540 --samples 24
 python3 scripts/05_overlay.py overlays --tag final --res 1920 1080
-python3 scripts/05_overlay.py build --tag final --res 1920 1080 --crf 16 --out "$PWD/out/plumpx_final.mp4"
+python3 scripts/05_overlay.py build --tag final --res 1920 1080 --crf 16 --sharpen --out "$PWD/out/plumpx_final.mp4"
 ```
 
 A render that stops can be started again with the same command: frames already on disk are skipped.
