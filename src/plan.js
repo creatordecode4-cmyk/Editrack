@@ -11,7 +11,11 @@ export function createPlan(svg, layout, meshes) {
   const clip = [new Plane(new Vector3(0, -1, 0), CUT)];
   const caps = new Group(); // inside faces painted dark = solid walls in section
   const dark = new MeshBasicMaterial({ color: 0x23282c, side: BackSide });
-  for (const m of meshes) if (!/water|grass|dirt|asphalt|concrete|marking|floor/.test(m.name)) caps.add(new Mesh(m.geometry, dark));
+  for (const m of meshes) if (/^VIS_(perimeter|warehouse.|office|interior)_/.test(m.name)) {
+    const c = new Mesh(m.geometry, dark);
+    m.matrixWorld.decompose(c.position, c.quaternion, c.scale);
+    caps.add(c);
+  }
   caps.visible = false;
 
   let half = 104;
@@ -26,6 +30,7 @@ export function createPlan(svg, layout, meshes) {
     const text = (x, y, t, o = '') => `<text x="${X(x)}" y="${Y(y)}" font-size="${f}" font-weight="700" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="${f * 0.28}" stroke-linejoin="round" paint-order="stroke" ${o}>${t}</text>`;
     let o = `<rect x="${X(-100)}" y="${Y(100)}" width="${200 * s}" height="${200 * s}" fill="none" stroke="#111" stroke-width="1.5"/>`;
     o += `<rect x="${X(-97)}" y="${Y(100)}" width="${10 * s}" height="${200 * s}" fill="#9c958c55" stroke="#111" stroke-dasharray="6 4"/>`;
+    for (const [x0, x1, y0, y1] of layout.tall) o += `<rect x="${X(x0)}" y="${Y(y1)}" width="${(x1 - x0) * s}" height="${(y1 - y0) * s}" fill="#23282c"/>`;
     for (const l of layout.lanes) o += `<polyline points="${pts(l.path)}" fill="none" stroke="${l.color}" stroke-width="${Math.max(2.5, 1.3 * s)}" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`;
     for (const l of layout.labels) o += text(l.p[0], l.p[1], l.t) + (l.s && s > 2 ? text(l.p[0], l.p[1] - 5, l.s, 'font-weight="400"') : '');
     for (const p of layout.spawns) o += `<circle cx="${X(p.pos[0])}" cy="${Y(p.pos[1])}" r="${Math.max(5, 2.4 * s)}" fill="#fff" stroke="#111" stroke-width="2"/>` + text(p.pos[0] + (p.pos[0] < 0 ? 4 : -4), p.pos[1] - 7, p.name);

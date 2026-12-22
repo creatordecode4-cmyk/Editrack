@@ -1,14 +1,17 @@
 // Automatic checks for the map: can a player walk every lane, reach every room, and not escape?
 import { readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { Worker } from 'node:worker_threads';
 import { Box3, DoubleSide, Line3, Ray, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HEIGHT, Player, RADIUS, WALK_SPEED, makeBVH, toWorld } from '../src/player.js';
 
 const root = new URL('..', import.meta.url);
-const glb = readFileSync(new URL('src/assets/greybox.glb', root));
+const glb = readFileSync(new URL('src/assets/collision.glb', root));
 const L = JSON.parse(readFileSync(new URL('src/layout.json', root)));
 const gltf = await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), '');
 const bvh = makeBVH(gltf.scene.getObjectByName('COL_world').geometry);
+const LIMIT = 130;
 let failed = 0;
 const report = (ok, msg) => { if (!ok) failed++; console.log(ok ? 'ok  ' : 'FAIL', msg); };
 
@@ -83,25 +86,23 @@ const traps = [...seen].filter(([id]) => !home.has(id)).map(([, c]) => c);
 report(traps.length === 0, `no trap spots (${traps.length} cells)` + (traps.length ? ' e.g. ' + traps.slice(0, 6).map((c) => `[${c[0] * S}, ${-c[1] * S}, ${c[2].toFixed(1)}]`).join(' ') : ''));
 console.log(`walkable area about ${(cells.length * S * S).toFixed(0)} m2`);
 
-// 3. Longest open sight line at eye level, per ground spot (rough sniping check).
-const eye = cells.filter((c, i) => i % 23 === 0 && Math.abs(c[2]) < 0.1 && c[0] * S > -78 && -c[1] * S > -62 && -c[1] * S < 72);
-let best = { d: 0 }; const dists = [], all = [];
-for (const c of eye) {
-  let m = 0, dirBest = 0;
-  for (let q = 0; q < 48; q++) {
-    const an = (q / 48) * Math.PI * 2, r = new Ray(new Vector3(c[0] * S, c[2] + 1.65, c[1] * S), new Vector3(Math.cos(an), 0, Math.sin(an)));
-    // only count the part inside the map, views over the river do not matter
-    const cx = Math.cos(an), cz = Math.sin(an), lim = (o, v, lo, hi) => (v > 1e-6 ? (hi - o) / v : v < -1e-6 ? (lo - o) / v : 1e9);
-    const d = Math.min(bvh.raycastFirst(r, DoubleSide)?.distance ?? 1e9, lim(r.origin.x, cx, -98, 94), lim(r.origin.z, cz, -88, 80));
-    if (d > m) { m = d; dirBest = an; }
-  }
-  dists.push(m); all.push([m, c[0] * S, -c[1] * S, (-dirBest * 180) / Math.PI]);
-  if (m > best.d) best = { d: m, x: c[0] * S, y: -c[1] * S, deg: (-dirBest * 180) / Math.PI };
+// 3. Longest open sight line at eye level: every 1.5 m, 120 directions, split over CPU cores.
+const spots = cells.filter((c) => c[0] % 3 === 0 && c[1] % 3 === 0 && Math.abs(c[2]) < 0.1 && c[0] * S > -78 && -c[1] * S > -62 && -c[1] * S < 72);
+const standable = [...new Set(cells.map((c) => `${c[0]},${c[1]}`))];
+const n = Math.min(4, availableParallelism());
+const parts = await Promise.all(Array.from({ length: n }, (_, w) => new Promise((done, fail) => {
+  const job = new Worker(new URL('sightlines.mjs', import.meta.url), { workerData: { eyes: spots.filter((_, i) => i % n === w).map((c) => [c[0] * S, c[2], c[1] * S]), standable } });
+  job.once('message', done); job.once('error', fail);
+})));
+const all = parts.flat().sort((p, q) => q[0] - p[0]);
+const best = all[0];
+if (process.argv.includes('-v')) {
+  const shown = [];
+  for (const v of all) if (v[0] > LIMIT && !shown.some((o) => Math.hypot(o[1] - v[1], o[2] - v[2]) < 12 && Math.abs(o[3] - v[3]) < 8)) shown.push(v);
+  for (const v of shown.slice(0, 30)) console.log('  ', v.map((x) => x.toFixed(1)).join(' '));
 }
-dists.sort((p, q) => p - q);
-console.log(`sight lines: median ${dists[dists.length >> 1].toFixed(0)} m, longest ${best.d.toFixed(0)} m from [${best.x}, ${best.y}] heading ${best.deg.toFixed(0)} deg`);
-if (process.argv.includes('-v')) for (const v of all.sort((p, q) => q[0] - p[0]).slice(0, 40)) console.log('  ', v.map((n) => n.toFixed(0)).join(' '));
-report(best.d < 130, 'no sight line over 130 m');
+console.log(`sight lines: ${all.length} spots, median ${all[all.length >> 1][0].toFixed(0)} m, ${all.filter((v) => v[0] > LIMIT).length} spots over ${LIMIT} m`);
+report(best[0] < LIMIT, `no sight line over ${LIMIT} m (longest ${best[0].toFixed(0)} m from [${best[1]}, ${best[2]}] heading ${best[3].toFixed(0)} deg)`);
 // spawn to spawn must be blocked
 {
   const p = toWorld(...L.spawns[0].pos, 1.65), q = toWorld(...L.spawns[1].pos, 1.65), D = q.clone().sub(p), len = D.length();

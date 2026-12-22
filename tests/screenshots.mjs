@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { preview } from 'vite';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const OUT = 'docs/stage1';
+const OUT = 'docs/stage2';
 mkdirSync(OUT, { recursive: true });
 const SHOTS = {
   '01-aerial-reference-angle': [[118, -136, 78], [-6, -4, 0], 46],
@@ -18,6 +18,14 @@ const SHOTS = {
   '09-drain': [[23.7, -58, -0.55], [23.7, 0, -0.9], 75],
   '10-quay': [[-39, -71, 1.65], [0, -73, 0.6], 78],
   '11-north-lane': [[-62, 53, 1.65], [0, 58, 1.8], 75],
+  '12-dock-close': [[6, -36, 1.9], [-15, -25, 3.4], 70],
+  '13-containers-close': [[60.5, 27.5, 1.65], [70, 22.6, 2.0], 70],
+  '14-pipe-bridge': [[-47, 5, 1.65], [-36, 4, 4.2], 82],
+  '15-under-bridge': [[-80, -22, 1.65], [-93, -52, 3.6], 75],
+  '16-sheet-piles-from-river': [[16, -98, 2.5], [-14, -78, -0.6], 60],
+  '18-office-close': [[41.5, -28.5, 1.8], [52, -20, 3.4], 72],
+  '19-warehouse-b-front': [[18, 23, 1.65], [2, 29, 4], 75],
+  '17-roof-steel': [[-30, -26, 2.85], [-16, -20, 8.2], 80],
 };
 const only = process.argv[2];
 const server = await preview({ preview: { port: 4199 }, logLevel: 'error' });
