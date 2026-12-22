@@ -114,43 +114,68 @@ def mat_podium():
 
 
 def mat_rice():
+    """Purple (black) rice: near-black bran with a violet cast, fine lengthwise ridges, pale germ end."""
     m, nt, b, out = new_mat("MAT_PurpleRice")
     k = NodeKit(nt)
     tc = k.N.new("ShaderNodeTexCoord")
-    nz = k.noise(tc.outputs["Object"], 60, 4, 0.6)
-    col = k.ramp(nz.outputs["Fac"], [(0.30, hex_rgba("#120814")), (0.62, hex_rgba("#22102A")), (0.88, hex_rgba("#3A1D40"))])
-    k.L.new(col, b.inputs["Base Color"])
-    setp(b, Roughness=0.56, Coat_Weight=0.0)
-    wav = k.N.new("ShaderNodeTexWave"); wav.inputs["Scale"].default_value = 26; wav.inputs["Distortion"].default_value = 2.0
-    wav.wave_type = "BANDS"; wav.bands_direction = "Y"
-    k.L.new(tc.outputs["Object"], wav.inputs["Vector"])
-    h = k.math("ADD", k.math("MULTIPLY", wav.outputs["Fac"], 0.5), nz.outputs["Fac"])
-    k.L.new(k.bump(h, 0.35, 0.003), b.inputs["Normal"])
+    nz = k.noise(tc.outputs["Object"], 70, 4, 0.6)
+    col = k.ramp(nz.outputs["Fac"], [(0.28, hex_rgba("#0B050C")), (0.55, hex_rgba("#180B1C")), (0.78, hex_rgba("#2A1330")),
+                                     (0.95, hex_rgba("#3B1A2A"))])
+    sep = k.N.new("ShaderNodeSeparateXYZ"); k.L.new(tc.outputs["Object"], sep.inputs[0])
+    # germ: the notch end (object -Z, +X side) shows the paler kernel
+    germ = k.math("MULTIPLY", k.smooth(sep.outputs["Z"], -0.022, -0.031), k.smooth(sep.outputs["X"], 0.001, 0.007))
+    mixc = k.N.new("ShaderNodeMix"); mixc.data_type = "RGBA"
+    k.L.new(germ, mixc.inputs["Factor"]); k.L.new(col, mixc.inputs["A"]); mixc.inputs["B"].default_value = hex_rgba("#7A6468")
+    k.L.new(mixc.outputs["Result"], b.inputs["Base Color"])
+    setp(b, Roughness=0.40, Coat_Weight=0.0)
+    b.inputs["Specular IOR Level"].default_value = 0.30
+    # ridges run along the grain: stripes around the circumference plus streaky noise
+    ang = k.math("ARCTAN2", sep.outputs["Y"], sep.outputs["X"])
+    ridge = k.math("SINE", k.math("MULTIPLY", ang, 11.0))
+    mp = k.N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.0, 1.0, 0.07)
+    k.L.new(tc.outputs["Object"], mp.inputs["Vector"])
+    streak = k.noise(mp.outputs["Vector"], 520, 3, 0.6)
+    h = k.math("ADD", k.math("MULTIPLY", ridge, 0.35), k.math("ADD", streak.outputs["Fac"], k.math("MULTIPLY", nz.outputs["Fac"], 0.5)))
+    k.L.new(k.bump(h, 0.55, 0.002), b.inputs["Normal"])
     return m
 
 
 def mat_licorice():
-    """Cut licorice root: yellow fibrous wood, darker cambium ring, brown bark."""
+    """Cut dried licorice root: yellow fibrous wood with radial rays, dark cambium line, wrinkled brown bark.
+
+    The slice mesh has radius 1 in object space (the object scale sets the real size)."""
     m, nt, b, out = new_mat("MAT_Licorice")
     k = NodeKit(nt)
     tc = k.N.new("ShaderNodeTexCoord")
     sep = k.N.new("ShaderNodeSeparateXYZ"); k.L.new(tc.outputs["Object"], sep.inputs[0])
     rad = k.math("SQRT", k.math("ADD", k.math("POWER", sep.outputs["X"], 2.0), k.math("POWER", sep.outputs["Y"], 2.0)))
-    r01 = k.math("DIVIDE", rad, 0.045)                       # 0 centre .. 1 bark
     ang = k.math("ARCTAN2", sep.outputs["Y"], sep.outputs["X"])
-    polar = k.N.new("ShaderNodeCombineXYZ")
-    k.L.new(k.math("MULTIPLY", ang, 9.0), polar.inputs["X"]); k.L.new(k.math("MULTIPLY", r01, 1.2), polar.inputs["Y"])
-    fib = k.noise(polar.outputs[0], 6.0, 5.0, 0.65)          # radial rays
-    grain = k.noise(tc.outputs["Object"], 220, 3.0, 0.6)
-    wood = k.ramp(fib.outputs["Fac"], [(0.25, hex_rgba("#8E7436")), (0.55, hex_rgba("#B4964C")), (0.8, hex_rgba("#CDB36E"))])
-    ring = k.ramp(r01, [(0.0, (1, 1, 1, 1)), (0.80, (1, 1, 1, 1)), (0.87, (0.45, 0.38, 0.28, 1)),
-                        (0.93, (0.16, 0.10, 0.06, 1)), (1.0, (0.10, 0.06, 0.04, 1))])
+    wob = k.noise(tc.outputs["Object"], 2.2, 2.0, 0.5)                    # the rings are never perfect circles
+    r01 = k.math("ADD", rad, k.math("MULTIPLY", k.math("SUBTRACT", wob.outputs["Fac"], 0.5), 0.10))
+    rays = k.math("SINE", k.math("ADD", k.math("MULTIPLY", ang, 46.0), k.math("MULTIPLY", wob.outputs["Fac"], 9.0)))
+    rays = k.math("MULTIPLY", k.math("ADD", k.math("MULTIPLY", rays, 0.5), 0.5), k.smooth(r01, 0.10, 0.30))   # none in the pith
+    pores = k.noise(tc.outputs["Object"], 55, 3.0, 0.7)
+    fibre = k.math("ADD", k.math("MULTIPLY", rays, 0.55), k.math("MULTIPLY", pores.outputs["Fac"], 0.6))
+    wood = k.ramp(fibre, [(0.25, hex_rgba("#C98F4C")), (0.5, hex_rgba("#DDAB68")), (0.72, hex_rgba("#EBC68C")),
+                          (0.95, hex_rgba("#F5DEB2"))])    # warm tan: a greener yellow turns olive in the shade
+    ring = k.ramp(r01, [(0.0, (0.80, 0.66, 0.42, 1)), (0.10, (0.86, 0.74, 0.50, 1)), (0.16, (1, 1, 1, 1)), (0.70, (1, 1, 1, 1)),
+                        (0.775, (0.50, 0.34, 0.17, 1)), (0.80, (0.30, 0.17, 0.08, 1)), (0.86, (0.19, 0.10, 0.05, 1)),
+                        (1.0, (0.15, 0.08, 0.04, 1))])
+    barkn = k.noise(tc.outputs["Object"], 16, 4.0, 0.65)
+    bark = k.ramp(barkn.outputs["Fac"], [(0.3, (0.75, 0.75, 0.75, 1)), (0.7, (1.5, 1.35, 1.2, 1))])
+    isbark = k.smooth(r01, 0.80, 0.86)
+    barkmix = k.N.new("ShaderNodeMix"); barkmix.data_type = "RGBA"
+    k.L.new(isbark, barkmix.inputs["Factor"]); barkmix.inputs["A"].default_value = (1, 1, 1, 1); k.L.new(bark, barkmix.inputs["B"])
     mul = k.N.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 1.0
     k.L.new(wood, mul.inputs["A"]); k.L.new(ring, mul.inputs["B"])
-    k.L.new(mul.outputs["Result"], b.inputs["Base Color"])
-    setp(b, Roughness=0.72, Subsurface_Weight=0.08, Subsurface_Scale=0.01)
-    h = k.math("ADD", k.math("MULTIPLY", fib.outputs["Fac"], 0.8), k.math("MULTIPLY", grain.outputs["Fac"], 0.5))
-    k.L.new(k.bump(h, 0.6, 0.004), b.inputs["Normal"])
+    mul2 = k.N.new("ShaderNodeMix"); mul2.data_type = "RGBA"; mul2.blend_type = "MULTIPLY"; mul2.inputs["Factor"].default_value = 1.0
+    k.L.new(mul.outputs["Result"], mul2.inputs["A"]); k.L.new(barkmix.outputs["Result"], mul2.inputs["B"])
+    k.L.new(mul2.outputs["Result"], b.inputs["Base Color"])
+    setp(b, Roughness=0.78, Subsurface_Weight=0.10, Subsurface_Scale=0.02)
+    b.inputs["Specular IOR Level"].default_value = 0.25
+    h = k.math("ADD", k.math("MULTIPLY", fibre, 1.0),
+               k.math("MULTIPLY", k.math("MULTIPLY", barkn.outputs["Fac"], isbark), 2.5))
+    k.L.new(k.bump(h, 0.9, 0.006), b.inputs["Normal"])
     return m
 
 
@@ -328,41 +353,103 @@ def build_spheres(col):
     return obs
 
 
+def rice_grain(name, col, rnd):
+    """One grain, long axis on Z (real size about 6.5 x 2.1 x 1.6 mm): fatter at one end, flattened,
+    slightly bent, with the germ notch at the thin end. No two are alike."""
+    L, R = rnd.uniform(2.9, 3.5) * MM, rnd.uniform(0.95, 1.12) * MM
+    flat, bend, fat = rnd.uniform(0.70, 0.80), rnd.uniform(-0.18, 0.30) * MM, rnd.uniform(0.06, 0.16)
+    nu, nth = 44, 28
+    verts, faces = [], []
+    for i in range(nu + 1):
+        u = -1 + 2 * i / nu
+        prof = max(0.03, (1 - abs(u) ** 2.5)) ** 0.55 * (1 + fat * u)
+        notch = max(0.0, 1 - abs(u + 0.80) / 0.20)                     # germ end
+        for j in range(nth):
+            th = 2 * math.pi * j / nth
+            c, sn = math.cos(th), math.sin(th)
+            x = R * prof * c * (1.0 if c > 0 else 0.86)                # the back is flatter than the belly
+            y = R * prof * sn * flat
+            x -= 0.42 * R * notch * max(0.0, c) ** 2
+            x += bend * (1 - u * u)
+            verts.append((x, y, L * u))
+    for i in range(nu):
+        for j in range(nth):
+            a, b = i * nth + j, i * nth + (j + 1) % nth
+            faces.append((a, b, b + nth, a + nth))
+    faces.append(tuple(range(nth - 1, -1, -1)))
+    faces.append(tuple(nu * nth + j for j in range(nth)))
+    return new_object(name, verts, faces, col)
+
+
+def licorice_slice(name, col, rnd):
+    """One slice of dried root, radius 1 in object space (the material reads the rings from that):
+    uneven outline, bark rim a little proud of the cut face, the face dished and warped by drying."""
+    R = rnd.uniform(4.0, 5.8) * MM                                     # real radius
+    hh = rnd.uniform(0.55, 0.85) * MM / R                                # half thickness in object space
+    ph = rnd.uniform(0, 6.28)
+    seg, nr = 120, 18
+    warp, dish = rnd.uniform(0.04, 0.09), rnd.uniform(0.015, 0.035)
+
+    def outline(th):
+        return 1 + 0.07 * math.sin(2 * th + ph) + 0.045 * math.sin(3 * th + 2 * ph) + 0.03 * math.sin(7 * th + ph) \
+            + 0.007 * math.sin(17 * th) + 0.003 * math.sin(41 * th + ph)
+    prof = [(0.0, hh)] + [(r, hh) for r in [i / nr for i in range(1, nr)]]
+    prof += [(1 - 0.10 * (1 - math.cos(math.radians(a))), hh * math.cos(math.radians(a)) * 1.0) for a in range(0, 181, 15)][1:-1]
+    prof += [(r, -hh) for r in [i / nr for i in range(nr - 1, 0, -1)]] + [(0.0, -hh)]
+    verts, faces, rows = [], [], []
+    for (r, z) in prof:
+        if r == 0.0:
+            rows.append([len(verts)]); verts.append((0, 0, z - math.copysign(dish, z)))
+            continue
+        row = []
+        for j in range(seg):
+            th = 2 * math.pi * j / seg
+            rr = r * (1 + (outline(th) - 1) * r)
+            face_z = z - math.copysign(dish * (1 - r * r), z) if abs(z) > hh * 0.98 else z   # dished cut faces
+            if 0.80 < r and abs(z) > hh * 0.98:
+                face_z += math.copysign(0.02 * (r - 0.80) / 0.20, z)                         # bark stands a little proud
+            row.append(len(verts))
+            verts.append((rr * math.cos(th), rr * math.sin(th), face_z + warp * r * r * math.sin(2 * th + ph)))
+        rows.append(row)
+    for a, b in zip(rows[:-1], rows[1:]):
+        if len(a) == 1:
+            faces += [(a[0], b[j], b[(j + 1) % seg]) for j in range(seg)]
+        elif len(b) == 1:
+            faces += [(a[j], b[0], a[(j + 1) % seg]) for j in range(seg)]
+        else:
+            faces += [(a[j], b[j], b[(j + 1) % seg], a[(j + 1) % seg]) for j in range(seg)]
+    ob = new_object(name, verts, faces, col)
+    ob.scale = (R * rnd.uniform(1.0, 1.22), R * rnd.uniform(0.86, 1.0), R)      # cut slightly on the slant
+    ob["half_thickness"] = hh * R
+    return ob
+
+
 def build_ingredients(col):
     rnd = random.Random(21)
     m_rice, m_lic = mat_rice(), mat_licorice()
-    # rice grain: slim, slightly flattened, one end blunter (real 6.6 x 2.1 x 1.8 mm)
-    prof = [(0, -3.3)] + [(1.05 * math.sin(math.radians(a)) ** 0.5 * (1 + 0.07 * math.cos(math.radians(a))),
-                           -3.3 * math.cos(math.radians(a))) for a in range(6, 175, 6)] + [(0, 3.3)]
     grains = []
-    for i in range(9):
-        g = lathe(f"Rice_{i:02d}", prof, seg=32, collection=col)
-        g.scale = (1.0, 0.86, 1.0)
+    for i in range(12):
+        g = rice_grain(f"Rice_{i:02d}", col, rnd)
         g.data.materials.append(m_rice)
         grains.append(g)
     slices = []
-    for i in range(5):
-        ph = rnd.uniform(0, 6.28)
-
-        def wobble(th, z, r, ph=ph):
-            return 0.0 if r < 1.0 else 0.42 * math.sin(2 * th + ph) + 0.20 * math.sin(5 * th + 2 * ph) + 0.09 * math.sin(13 * th + ph) + 0.04 * math.sin(31 * th)
-        prof_l = rounded([(0, -0.6), (4.5, -0.6, 0.12), (4.5, 0.6, 0.12), (0, 0.6)], n=3)
-        sl = lathe(f"Licorice_{i:02d}", densify(prof_l, 0.8), seg=96, mod=wobble, collection=col)
+    for i in range(6):
+        sl = licorice_slice(f"Licorice_{i:02d}", col, rnd)
         sl.data.materials.append(m_lic)
         slices.append(sl)
     # parked in a loose cluster on the wet floor (front left); shot 4 animates them
-    spots = [(-1.05, -0.75), (-0.92, -0.62), (-1.18, -0.60), (-0.84, -0.86), (-1.26, -0.82),
-             (-0.98, -0.95), (-1.10, -0.46), (-0.76, -0.70), (-1.34, -0.68)]
+    spots = [(-1.05, -0.75), (-0.92, -0.62), (-1.18, -0.60), (-0.84, -0.86), (-1.26, -0.82), (-0.98, -0.95),
+             (-1.10, -0.46), (-0.76, -0.70), (-1.34, -0.68), (-1.00, -0.55), (-0.88, -0.74), (-1.16, -0.88)]
     tight = lambda x, y: (-1.05 + (x + 1.05) * 0.55, -0.70 + (y + 0.70) * 0.55)
     for g, (x, y) in zip(grains, spots):
         x, y = tight(x, y)
-        g.location = (x, y, 0.0105 * 0.86 + 0.001)
-        g.rotation_euler = (math.radians(90), 0, rnd.uniform(0, 6.28))
-    lspots = [(-1.42, -0.40, 0), (-0.66, -0.50, 0), (-1.52, -0.92, 0), (-0.60, -0.98, 0), (-1.38, -0.42, 1)]
+        g.location = (x, y, 0.0085)
+        g.rotation_euler = (math.radians(90), rnd.uniform(-0.4, 0.4), rnd.uniform(0, 6.28))
+    lspots = [(-1.42, -0.40, 0), (-0.66, -0.50, 0), (-1.52, -0.92, 0), (-0.60, -0.98, 0), (-1.38, -0.42, 1), (-0.52, -0.42, 0)]
     for sl, (x, y, lvl) in zip(slices, lspots):
         x, y = tight(x, y)
-        sl.location = (x + (0.035 if lvl else 0), y + (0.02 if lvl else 0), 0.0062 + lvl * 0.016)
-        sl.rotation_euler = (math.radians(14) if lvl else 0, 0, rnd.uniform(0, 6.28))
+        sl.location = (x + (0.035 if lvl else 0), y + (0.02 if lvl else 0), sl["half_thickness"] + 0.003 + lvl * 0.022)
+        sl.rotation_euler = (math.radians(13) if lvl else 0, 0, rnd.uniform(0, 6.28))
     return grains, slices
 
 

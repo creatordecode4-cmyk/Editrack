@@ -101,6 +101,7 @@ FPS, TOTAL = 24, 864
 SHOTS = {1: (1, 96), 2: (97, 168), 3: (169, 264), 4: (265, 360), 5: (361, 456),
          6: (457, 552), 7: (553, 672), 8: (673, 816), 9: (817, 864)}
 FOOTNOTE = "*Brand's own 30-day study on 34 women aged 35 to 65. Individual results vary."
+BLACK_FROM = 840        # same as common.py: the black fade is complete, frames from here are not rendered
 COOL = 8                 # frames for the newest word to cool from teal to its resting colour
 
 
@@ -280,7 +281,7 @@ def make_overlays(tag, W, H):
     return folder
 
 
-def build(tag, W, H, out, crf):
+def build(tag, W, H, out, crf, sharpen=False):
     """frames/<tag>/s1..s9 (+ overlay) -> upscale (lanczos) -> grade -> text -> grain -> H.264."""
     base = os.path.join(ROOT, "frames", tag)
     allf = os.path.join(base, "all")
@@ -289,6 +290,11 @@ def build(tag, W, H, out, crf):
     for shot, (a, b) in SHOTS.items():
         for fr in range(a, b + 1):
             src = os.path.join(base, f"s{shot}", f"f{fr:04d}.png")
+            if not os.path.exists(src) and fr >= BLACK_FROM:        # under the full black fade: not rendered
+                src = os.path.join(base, "black.png")
+                if not os.path.exists(src):
+                    first = Image.open(os.path.join(base, "s1", "f0001.png"))
+                    Image.new("RGB", first.size, (0, 0, 0)).save(src)
             if not os.path.exists(src):
                 missing.append(fr)
                 continue
@@ -298,7 +304,8 @@ def build(tag, W, H, out, crf):
     if missing:
         raise SystemExit(f"{len(missing)} frames missing, first {missing[:5]}: render them before the build")
     g = GRADE.format(sig=round(16 * W / 1920.0, 1))
-    fc = (f"[0]scale={W}:{H}:flags=lanczos,{g}[gr];[gr][1]overlay=format=auto[ov];"
+    sharp = "unsharp=5:5:0.55:5:5:0.0," if sharpen else ""        # the render is upscaled 2x: win back edge contrast
+    fc = (f"[0]scale={W}:{H}:flags=lanczos,{sharp}{g}[gr];[gr][1]overlay=format=auto[ov];"
           f"[ov]{GRAIN},format=yuv420p[v]")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-start_number", "1", "-i", os.path.join(allf, "f%04d.png"),
@@ -358,11 +365,12 @@ if __name__ == "__main__":
         q.add_argument("--tag", default="animatic")
         q.add_argument("--out"); q.add_argument("--crf", type=int, default=16)
         q.add_argument("--frame", type=int); q.add_argument("--in", dest="src"); q.add_argument("--video")
+        q.add_argument("--sharpen", action="store_true")
     a = p.parse_args()
     if a.mode == "overlays":
         make_overlays(a.tag, *a.res)
     elif a.mode == "build":
-        build(a.tag, a.res[0], a.res[1], a.out, a.crf)
+        build(a.tag, a.res[0], a.res[1], a.out, a.crf, a.sharpen)
     elif a.mode == "sheet":
         sheet(a.video, a.out)
     elif a.mode == "preview":

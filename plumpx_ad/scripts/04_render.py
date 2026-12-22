@@ -58,8 +58,13 @@ def _setup_anim(a):
     s.render.resolution_percentage = 100
     s.cycles.samples = a.samples
     s.cycles.use_adaptive_sampling = a.samples > 16
+    if a.threshold is not None:              # noise level at which a pixel stops early (bigger = faster)
+        s.cycles.adaptive_threshold = a.threshold
+        s.cycles.adaptive_min_samples = a.min_samples
     if a.samples <= 16:                      # animatic: timing only, so keep the light paths short
         s.cycles.max_bounces = 6; s.cycles.transmission_bounces = 6; s.cycles.transparent_max_bounces = 6
+    if a.exposure is not None:
+        s.view_settings.exposure = a.exposure
     s.render.use_motion_blur = not a.no_mblur
     s.render.use_persistent_data = True
     s.render.image_settings.file_format = "PNG"
@@ -84,7 +89,7 @@ def render_shots(a):
         os.makedirs(folder, exist_ok=True)
         for f in range(f0, f1 + 1, a.step):
             path = os.path.join(folder, f"f{f:04d}.png")
-            if os.path.exists(path) and os.path.getsize(path) > 0:
+            if f >= BLACK_FROM or (os.path.exists(path) and os.path.getsize(path) > 0):
                 continue
             t = time.time()
             _render_frame(s, f, path)
@@ -126,6 +131,9 @@ if __name__ == "__main__":
         q.add_argument("--res", nargs=2, type=int, default=[480, 270])
         q.add_argument("--samples", type=int, default=8)
         q.add_argument("--no-mblur", action="store_true")
+        q.add_argument("--exposure", type=float, default=None)
+        q.add_argument("--threshold", type=float, default=None)
+        q.add_argument("--min-samples", type=int, default=8)
         if name == "shots":
             q.add_argument("--tag", required=True)
             q.add_argument("--shots", nargs="*", type=int)

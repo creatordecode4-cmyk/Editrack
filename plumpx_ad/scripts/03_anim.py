@@ -20,6 +20,7 @@ from mathutils import Euler, Matrix, Vector
 
 from common import *  # noqa: F401,F403
 
+LOOK_EXPOSURE = -0.9        # the look-dev stills were a stop too bright next to the reference photo
 Z0 = 0.1705                 # bottle base when it stands on the podium
 LIFT = 0.30                 # how far it floats up
 TILT = math.radians(12)
@@ -125,10 +126,10 @@ def top_state(f):
 # ---------------------------------------------------------------- builders
 def make_drop(col, mat):
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=0.042)
+    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=0.05)
     for v in bm.verts:                      # teardrop: pinch the top
         if v.co.z > 0:
-            k = 1 - 0.55 * (v.co.z / 0.042) ** 1.5
+            k = 1 - 0.55 * (v.co.z / 0.05) ** 1.5
             v.co.x *= k; v.co.y *= k; v.co.z *= 1.45
     for fc in bm.faces:
         fc.smooth = True
@@ -138,23 +139,55 @@ def make_drop(col, mat):
     return ob
 
 
-def make_crown(col, mat, points=11, seg=132, rings=14):
-    """Crown splash, unit size: a thin flared wall whose rim rises into beaded points."""
+CROWN_PEAKS = 10
+BEAD_R = 0.02
+
+
+def make_bead(name, col, mat):
+    """Plain solid drop (the gel-sphere props carry inner air bubbles, wrong for a tiny bead)."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=BEAD_R)
+    for fc in bm.faces:
+        fc.smooth = True
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); col.objects.link(ob)
+    me.materials.append(mat)
+    ob["radius"] = BEAD_R
+    return ob
+
+
+def crown_peaks():
+    rnd = random.Random(11)
+    return [(2 * math.pi * (i + rnd.uniform(-0.22, 0.22)) / CROWN_PEAKS, rnd.uniform(0.62, 1.18)) for i in range(CROWN_PEAKS)]
+
+
+def crown_tip(th, h):
+    """Unit-space position of a peak tip (matches make_crown)."""
+    return Vector((1.0 * math.cos(th), 1.0 * math.sin(th), 0.60 + 0.72 * h))
+
+
+def make_crown(col, mat, seg=180, rings=18):
+    """Crown splash, unit size: a bowl-shaped wall, thick at the foot, thin toward a beaded rim that
+    rises into uneven fingers."""
+    peaks = crown_peaks()
     verts, faces = [], []
     prof_n = rings * 2
     for i in range(seg):
         th = 2 * math.pi * i / seg
-        pk = max(0.0, math.cos(points * th)) ** 2
+        pk = 0.0
+        for (pt, ph) in peaks:
+            d = (th - pt + math.pi) % (2 * math.pi) - math.pi
+            pk += ph * math.exp(-(d / 0.15) ** 2)
         ring = []
         for side in (1, -1):
             order = range(rings) if side == 1 else range(rings - 1, -1, -1)
             for k in order:
                 s = k / (rings - 1)
-                R = 0.70 + 0.30 * s ** 0.8
-                H = -0.04 + 1.04 * s * (1 + 0.45 * pk * s * s)
-                t = 0.075 * (1 - 0.55 * s) + 0.07 * math.exp(-((1 - s) / 0.10) ** 2) * (0.5 + pk)
+                R = 0.58 + 0.42 * s ** 0.75                                   # flares outward like a bowl
+                H = -0.03 + 0.63 * s + 0.72 * pk * s ** 3                     # fingers grow out of the rim
+                t = 0.13 * (1 - 0.72 * s) + 0.085 * math.exp(-((1 - s) / 0.09) ** 2) * (0.55 + 0.6 * min(pk, 1.2))
                 r = R + side * t / 2
-                ring.append((r * math.cos(th), r * math.sin(th), H + (0.03 * (0.5 + pk) if s == 1 and side == 1 else 0)))
+                ring.append((r * math.cos(th), r * math.sin(th), H + (0.035 if s == 1 and side == 1 else 0)))
         verts += ring
     for i in range(seg):
         j = (i + 1) % seg
@@ -166,23 +199,72 @@ def make_crown(col, mat, points=11, seg=132, rings=14):
     return ob
 
 
-def make_ribbon(col, mat):
+def make_jet(col, mat):
+    """The column that rebounds from the middle of the crater (unit height)."""
+    prof = [(0.0, 1.0)] + [(0.16 * math.sin(math.radians(a)), 0.84 + 0.16 * math.cos(math.radians(a))) for a in range(15, 151, 15)]
+    prof += [(0.075, 0.66), (0.085, 0.45), (0.11, 0.25), (0.18, 0.10), (0.36, 0.02), (0.60, 0.0), (0.0, 0.0)]
+    verts, faces, seg = [], [], 40
+    rows = []
+    for (r, z) in prof:
+        if r == 0.0:
+            rows.append([len(verts)]); verts.append((0, 0, z)); continue
+        rows.append(list(range(len(verts), len(verts) + seg)))
+        verts += [(r * math.cos(2 * math.pi * j / seg), r * math.sin(2 * math.pi * j / seg), z) for j in range(seg)]
+    for a, b in zip(rows[:-1], rows[1:]):
+        if len(a) == 1:
+            faces += [(a[0], b[j], b[(j + 1) % seg]) for j in range(seg)]
+        elif len(b) == 1:
+            faces += [(a[j], b[0], a[(j + 1) % seg]) for j in range(seg)]
+        else:
+            faces += [(a[j], b[j], b[(j + 1) % seg], a[(j + 1) % seg]) for j in range(seg)]
+    ob = new_object("Splash_Jet", verts, faces, col)
+    ob.data.materials.append(mat)
+    return ob
+
+
+RIBBON_R = 0.034
+
+
+def ribbon_point(t):
+    a = -0.6 + t * 2 * math.pi * 3.1
+    r = 0.305 + 0.022 * math.sin(t * 13.0) - 0.07 * t
+    return Vector((r * math.cos(a), r * math.sin(a), -0.06 + 1.14 * t + 0.02 * math.sin(t * 29.0)))
+
+
+def ribbon_width(t):
+    """Thick-and-thin like a pulled thread of serum, never a constant tube."""
+    w = 0.80 + 0.26 * math.sin(t * 31.0 + 0.7) + 0.16 * math.sin(t * 73.0) + 0.10 * math.sin(t * 151.0 + 2.0)
+    return max(0.34, w) * (0.35 + 0.65 * min(1.0, t / 0.04, (1 - t) / 0.04))
+
+
+def make_ribbon(col, mat, n=420):
     cu = bpy.data.curves.new("Serum_Ribbon", "CURVE")
-    cu.dimensions = "3D"; cu.resolution_u = 10
-    cu.bevel_depth = 0.030; cu.extrude = 0.034      # flat band, not a tube; cu.bevel_resolution = 6; cu.use_fill_caps = True
-    sp = cu.splines.new("NURBS")
-    n = 90
+    cu.dimensions = "3D"
+    cu.bevel_depth = RIBBON_R; cu.bevel_resolution = 8; cu.use_fill_caps = True
+    cu.bevel_factor_mapping_start = cu.bevel_factor_mapping_end = "SPLINE"
+    sp = cu.splines.new("POLY")
     sp.points.add(n - 1)
-    for i in range(n):
-        t = i / (n - 1)
-        a = -0.6 + t * 2 * math.pi * 3.1
-        r = 0.31 + 0.03 * math.sin(t * 11.0) - 0.07 * t
-        sp.points[i].co = (r * math.cos(a), r * math.sin(a), -0.06 + 1.12 * t, 1.0)
-        sp.points[i].radius = (0.22 + 0.78 * math.sin(math.pi * t) ** 0.6) * (1 + 0.28 * math.sin(t * 23.0))
-    sp.use_endpoint_u = True; sp.order_u = 4
+    pts = [ribbon_point(i / (n - 1)) for i in range(n)]
+    for i, p in enumerate(pts):
+        sp.points[i].co = (p.x, p.y, p.z, 1.0)
+        sp.points[i].radius = ribbon_width(i / (n - 1))
     ob = bpy.data.objects.new("Serum_Ribbon", cu); col.objects.link(ob)
     cu.materials.append(mat)
-    return ob
+    cum = [0.0]
+    for p0, p1 in zip(pts[:-1], pts[1:]):
+        cum.append(cum[-1] + (p1 - p0).length)
+
+    def at(frac):
+        """Point and tangent at a fraction of the ribbon's length."""
+        d = c01f(frac) * cum[-1]
+        i = min(n - 2, max(0, next((k for k, c in enumerate(cum) if c >= d), n - 1) - 1))
+        u = (d - cum[i]) / max(1e-9, cum[i + 1] - cum[i])
+        return pts[i].lerp(pts[i + 1], u), (pts[i + 1] - pts[i]).normalized(), ribbon_width((i + u) / (n - 1))
+    return ob, at
+
+
+def c01f(x):
+    return 0.0 if x < 0 else 1.0 if x > 1 else x
 
 
 def add_ripple_nodes():
@@ -407,14 +489,22 @@ def main():
     # ---- static builds
     drop = make_drop(col, serum)
     crown = make_crown(col, serum)
-    ribbon = make_ribbon(col, serum)
+    ribbon, ribbon_at = make_ribbon(col, serum)
     ribbon_rig = bpy.data.objects.new("Ribbon_Rig", None); col.objects.link(ribbon_rig)
     ribbon_rig.rotation_mode = "ZYX"
     set_parent(ribbon, ribbon_rig)
+    jet = make_jet(col, serum)
+    liquids.objects.link(jet)
+    rib_beads = []                       # head, tail, then drips thrown off the ribbon
+    for i in range(18):
+        bd = make_bead(f"Ribbon_Bead_{i:02d}", col, serum); liquids.objects.link(bd)
+        set_parent(bd, ribbon_rig)
+        rib_beads.append(bd)
     plump = D["GelSphere_03"].copy(); plump.name = "PlumpSphere"; col.objects.link(plump)
     beads = []
-    for i in range(11):
-        bd = D["GelSphere_07"].copy(); bd.name = f"Splash_Bead_{i:02d}"; col.objects.link(bd); beads.append(bd)
+    for i in range(CROWN_PEAKS):
+        beads.append(make_bead(f"Splash_Bead_{i:02d}", col, serum))
+    jet_drop = make_bead("Splash_JetDrop", col, serum); liquids.objects.link(jet_drop)
     for o in [drop, crown, ribbon, plump] + beads:
         liquids.objects.link(o)
     cxn, cyn, radn, ampn = add_ripple_nodes()
@@ -497,24 +587,47 @@ def main():
             key(drop, "location", Vector((tip_end.x, tip_end.y, lerp(tip_end.z - 0.04, 0.04, u * u))), f)
             key(drop, "scale", (1 - 0.12 * u, 1 - 0.12 * u, 1 + 0.30 * u), f)
     show_only(drop, [(399, 427)])
-    rnd = random.Random(5)
-    bead_v = [(0.030 + 0.012 * rnd.random(), 0.050 + 0.02 * rnd.random(), rnd.uniform(0.5, 1.0)) for _ in beads]
+    peaks = crown_peaks()
+    bead_r = beads[0]["radius"]
+
+    def crown_scale(f):
+        u = clamp01((f - 428) / 30.0)
+        grow = 1 - (1 - min(1.0, u * 1.5)) ** 2.2
+        rise = math.sin(math.pi * min(1.0, u * 1.12)) ** 0.75 if u < 0.89 else 0.0
+        return 0.07 + 0.25 * grow, max(0.004, 0.25 * rise)
+    DETACH = 439
     for f in range(426, 476):
-        u = clamp01((f - 428) / 42.0)
-        grow = 1 - (1 - min(1.0, u * 1.6)) ** 2
-        rise = math.sin(math.pi * min(1.0, u * 1.15)) ** 0.8 if u < 0.87 else 0.0
+        sx, sz = crown_scale(f)
         key(crown, "location", impact, f)
-        key(crown, "scale", (0.06 + 0.25 * grow, 0.06 + 0.25 * grow, max(0.004, 0.17 * rise)), f)
-        t = f - 430
-        for i, (bd, (vr, vz, sc)) in enumerate(zip(beads, bead_v)):
-            ang = 2 * math.pi * i / len(beads) + 0.3
-            rr = 0.20 + vr * max(0, t)
-            z = 0.12 + vz * t - 0.0032 * t * t
-            key(bd, "location", impact + Vector((rr * math.cos(ang), rr * math.sin(ang), max(-0.1, z))), f)
+        key(crown, "scale", (sx, sx, sz), f)
+        dsx, dsz = crown_scale(DETACH)
+        vx, vz = crown_scale(DETACH)[0] - crown_scale(DETACH - 1)[0], crown_scale(DETACH)[1] - crown_scale(DETACH - 1)[1]
+        for bd, (pt, ph) in zip(beads, peaks):
+            tip = crown_tip(pt, ph)
+            sc = (0.019 + 0.012 * ph) / bead_r
+            if f <= DETACH:                      # the bead rides the tip of its finger
+                pos = impact + Vector((tip.x * sx, tip.y * sx, tip.z * sz))
+            else:                                # then pinches off and flies on
+                t = f - DETACH
+                p0 = Vector((tip.x * dsx, tip.y * dsx, tip.z * dsz))
+                vel = Vector((tip.x * (vx + 0.006), tip.y * (vx + 0.006), tip.z * vz + 0.010 + 0.006 * ph))
+                pos = impact + p0 + vel * t + Vector((0, 0, -0.0026 * t * t))
+            key(bd, "location", Vector((pos.x, pos.y, max(-0.2, pos.z))), f)
             key(bd, "scale", (sc,) * 3, f)
-    show_only(crown, [(428, 472)])
+        # rebound jet from the middle of the crater, with one drop pinching off the top
+        ju = clamp01((f - 446) / 26.0)
+        jh = 0.36 * math.sin(math.pi * ju) ** 0.9
+        key(jet, "location", impact, f)
+        key(jet, "scale", (0.30 * (0.55 + 0.45 * math.sin(math.pi * ju)), 0.30 * (0.55 + 0.45 * math.sin(math.pi * ju)), max(0.003, jh)), f)
+        jt = f - 457
+        jz = 0.33 + 0.022 * jt - 0.0024 * jt * jt if jt >= 0 else jh * 0.9
+        key(jet_drop, "location", impact + Vector((0, 0, max(-0.2, jz))), f)
+        key(jet_drop, "scale", (0.036 / bead_r,) * 3, f)
+    show_only(crown, [(428, 458)])
+    show_only(jet, [(447, 471)])
+    show_only(jet_drop, [(455, 474)])
     for bd in beads:
-        show_only(bd, [(432, 460)])
+        show_only(bd, [(432, 462)])
 
     # ---- ripples (after the impact point is known)
     for f in range(0, TOTAL_FRAMES + 2):
@@ -523,13 +636,37 @@ def main():
             node.outputs[0].default_value = v
             node.outputs[0].keyframe_insert("default_value", frame=f)
 
-    # ---- shot 6 ribbon: runs up the spiral, then lets go from the bottom
+    # ---- shot 6 ribbon: runs up the spiral, then lets go from the bottom; beads at both ends, drips thrown off
     cu = ribbon.data
+    rb = rib_beads[0]["radius"]
+    rnd = random.Random(8)
+    drips = [(rnd.uniform(0.08, 0.92), rnd.uniform(0.35, 0.8), rnd.uniform(-1, 1)) for _ in rib_beads[2:]]
+    head_at = lambda fr: ease(fr, 464, 504)
+    tail_at = lambda fr: ease(fr, 508, 548)
+    release = []
+    for (frac, size, side) in drips:           # a drip leaves when the head passes its place on the ribbon
+        release.append(next(fr for fr in range(464, 506) if head_at(fr) >= frac))
     for f in range(462, 552):
-        cu.bevel_factor_end = ease(f, 464, 504)
-        cu.bevel_factor_start = ease(f, 508, 548)
+        e, st = head_at(f), tail_at(f)
+        cu.bevel_factor_end = e; cu.bevel_factor_start = st
         cu.keyframe_insert("bevel_factor_end", frame=f); cu.keyframe_insert("bevel_factor_start", frame=f)
+        for bd, frac, k in ((rib_beads[0], e, 1.75), (rib_beads[1], st, 1.25)):
+            pnt, tan, w = ribbon_at(frac)
+            key(bd, "location", pnt, f)
+            key(bd, "scale", (RIBBON_R * w * k / rb,) * 3, f)
+        for bd, (frac, size, side), f0 in zip(rib_beads[2:], drips, release):
+            pnt, tan, w = ribbon_at(frac)
+            t = max(0, f - f0)
+            out = Vector((pnt.x, pnt.y, 0)).normalized()
+            pos = pnt + tan * 0.010 * t + out * (0.006 + 0.004 * side) * t + Vector((0, 0, 0.004 * t - 0.0011 * t * t))
+            sc = RIBBON_R * size / rb * (1.0 if t < 26 else max(0.0, 1 - (t - 26) / 8.0))
+            key(bd, "location", pos, f)
+            key(bd, "scale", (max(1e-4, sc),) * 3, f)
     show_only(ribbon, [(466, 546)])
+    show_only(rib_beads[0], [(466, 506)])
+    show_only(rib_beads[1], [(509, 546)])
+    for bd, f0 in zip(rib_beads[2:], release):
+        show_only(bd, [(f0 + 1, min(551, f0 + 34))])
 
     # ---- shot 4: the sphere that swells (plump), rice and licorice tumbling past the lens
     a4, b4 = SHOTS[4]
@@ -545,20 +682,22 @@ def main():
     fwd = (Vector(S4_TGT) - c0).normalized()
     right = fwd.cross(Vector((0, 0, 1))).normalized()
     up = right.cross(fwd)
-    ing = [o for o in D if o.name.startswith(("Rice_", "Licorice_"))]
+    ing = sorted([o for o in D if o.name.startswith(("Rice_", "Licorice_"))], key=lambda o: o.name)
     for i, o in enumerate(ing):
         rr = random.Random(40 + i)
-        d = rr.uniform(0.75, 1.5)
-        span = d * 0.46
-        x0, x1 = (-span - 0.15, span + 0.15) if i % 2 == 0 else (span + 0.15, -span - 0.15)
-        y0 = rr.uniform(-0.20, 0.10) * d
-        t0 = a4 - 20 + rr.uniform(0, 55); dur = rr.uniform(58, 84)
-        axis = (rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-1, 1)); sp = rr.uniform(0.05, 0.11)
+        near_focus = i % 3 == 0                         # a third fall near the focal plane and read clearly
+        d = rr.uniform(1.75, 2.3) if near_focus else rr.uniform(0.85, 1.35)
+        half_w, half_h = d * 0.45, d * 0.26             # half the frame at that depth (40 mm lens)
+        x0 = rr.uniform(-0.95, 0.05) * half_w           # left two thirds only: they never cross the bottle
+        drift_x = rr.uniform(-0.22, 0.14) * half_w
+        t0 = a4 - 30 + rr.uniform(0, 78); dur = rr.uniform(52, 78) * (1.15 if near_focus else 1.0)
+        axis = Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-1, 1))).normalized(); sp = rr.uniform(0.07, 0.16)
         for f in range(a4 - 1, b4 + 2):
             u = (f - t0) / dur
-            pos = c0 + fwd * d + right * lerp(x0, x1, u) + up * (y0 - 0.10 * d * u + 0.03 * math.sin(u * 5))
-            key(o, "location", pos, f)
-            key(o, "rotation_euler", (axis[0] * sp * f, axis[1] * sp * f, axis[2] * sp * f), f)
+            yy = half_h * (1.35 - 2.7 * (0.55 * u + 0.45 * u * abs(u)))      # speeds up as it falls
+            pos = c0 + fwd * d + right * (x0 + drift_x * u) + up * yy
+            key(o, "location", Vector((pos.x, pos.y, max(pos.z, 0.02))), f)
+            key(o, "rotation_euler", tuple(axis * sp * f), f)
         show_only(o, [(a4, b4)])
 
     # ---- what each shot shows
@@ -570,17 +709,27 @@ def main():
             hide_in(o, [SHOTS[3], SHOTS[7]])
     # the window gobo also throws a hard bright pane on the foreground floor; only shot 4 sees that area
     hide_in(D["LGT_Gobo_Window"], [SHOTS[4]])
-    for n in ("Flag_L", "Flag_R"):          # black flags mirror in the wet floor as a hard edge at this low angle
+    for n in ("Flag_L", "Flag_R", "LGT_Rim_Left"):   # they mirror in the wet floor as hard edges at this low angle
         fl = D[n]
         for fr, v in ((0, True), (SHOTS[4][0] - 1, True), (SHOTS[4][0], False), (SHOTS[4][1], False), (SHOTS[4][1] + 1, True)):
             fl.visible_glossy = v
             fl.keyframe_insert("visible_glossy", frame=fr)
+    # ambient spheres that would hang right over the splash are taken out for shots 5 and 6
+    for i, (o, (p0, amp, ph, per, rot0)) in enumerate(zip(spheres, arcs)):
+        q = Matrix.Rotation(amp * math.sin(math.pi * ease(440, 108, 650)), 3, "Z") @ p0
+        if abs(q.x - impact.x) < 0.45 and q.z < 0.9 and q.y < 1.0:      # in front of or behind it, as the camera sees it
+            print("  hidden over the splash:", o.name)
+            for a, b in ((SHOTS[5][0], SHOTS[6][1]),):
+                key(o, "hide_render", True, a); key(o, "hide_render", True, b)
+                if i not in (12, 15):
+                    key(o, "hide_render", True, SHOTS[7][0] - 1)
     for n in ("Podium", "Glass_Slab", "Slab_Gel", "Slab_Gel_Bubbles"):
         hide_in(D[n], [SHOTS[7]])
 
     scene.frame_start, scene.frame_end = 1, TOTAL_FRAMES
     scene.render.use_motion_blur = True
     scene.render.motion_blur_shutter = 0.5
+    scene.view_settings.exposure = LOOK_EXPOSURE
     scene.camera = cams[1][0]
     scene.frame_set(1)
     print("impact point:", tuple(round(v, 3) for v in impact))

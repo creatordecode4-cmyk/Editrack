@@ -29,6 +29,8 @@ TOTAL_FRAMES = 864
 SHOTS = {1: (1, 96), 2: (97, 168), 3: (169, 264), 4: (265, 360), 5: (361, 456),
          6: (457, 552), 7: (553, 672), 8: (673, 816), 9: (817, 864)}
 
+BLACK_FROM = 840      # shot 9 is fully black from here on (only the 2D wordmark shows): nothing to render
+
 F_CORMORANT = os.path.join(FONTS, "CormorantGaramond-VF.ttf")
 F_PLAYFAIR = os.path.join(FONTS, "PlayfairDisplay-VF.ttf")
 F_SANS = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
