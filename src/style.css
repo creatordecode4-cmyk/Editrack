@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #c9d2d6; color: #15191c;
+  font: 15px/1.45 system-ui, Roboto, sans-serif; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+#view, #plan, #touch { position: fixed; inset: 0; width: 100%; height: 100%; }
+#view { display: block; }
+#touch { touch-action: none; }
+#plan { pointer-events: none; font-family: inherit; }
+#stick { position: fixed; width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 50%;
+  background: #15191c40; border: 2px solid #ffffffa0; pointer-events: none; }
+#stick i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px;
+  border-radius: 50%; background: #ffffffd0; }
+#stats { position: fixed; left: 10px; top: 10px; padding: 5px 9px; border-radius: 6px; background: #15191cc8; color: #fff;
+  font-size: 13px; font-variant-numeric: tabular-nums; pointer-events: none; white-space: pre; }
+#bar { position: fixed; right: 10px; top: 10px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 62vw; }
+button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: #15191cd8; color: #fff; font: inherit; font-weight: 600; }
+button:active { background: #000; }
+button:focus-visible { outline: 3px solid #e0803a; outline-offset: 2px; }
+button:disabled { opacity: .6; }
+#place { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; padding: 5px 12px; border-radius: 6px;
+  background: #15191cc8; color: #fff; pointer-events: none; }
+#place:empty { display: none; }
+#intro { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: #eef1f0d9; }
+#intro h1 { margin: 0; font-size: clamp(24px, 5vw, 36px); line-height: 1.1; }
+#intro p { margin: 0; max-width: 42ch; font-size: 16px; }
+#bStart { background: #a84d12; padding: 0 28px; }

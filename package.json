@@ -1,0 +1,23 @@
+{
+  "name": "river-logistics-yard",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "build:single": "vite build --mode single && node tools/single-file.mjs",
+    "preview": "vite preview --host",
+    "model": ".venv/bin/python blender/build_greybox.py",
+    "test:map": "node tests/reachability.mjs",
+    "shots": "node tests/screenshots.mjs",
+    "test:touch": "node tests/touch.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0",
+    "three-mesh-bvh": "^0.10.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  }
+}
