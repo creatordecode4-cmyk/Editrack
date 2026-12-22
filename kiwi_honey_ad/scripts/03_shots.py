@@ -92,23 +92,24 @@ def s4():
     studio(); product_lights()
     P = jar(label=False, lid=False)
     ribbon(r0=.058, r1=.047, z0=.010, z1=.128, turns=1.72, width=.0068, phase=2.3)
-    R = random.Random(8); orbit()
+    R = random.Random(8); P["orbit"] = orbit()
     m = mat_honey(400, "MAT_Drip"); bm = bmesh.new()
     for i in range(60):
         a = R.uniform(0, 6.28); r = R.gauss(.066, .012); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=abs(R.gauss(0, .0011))+.0004, matrix=Matrix.Translation((r*math.cos(a), r*math.sin(a), R.uniform(.02, .14))))
     for f in bm.faces: f.smooth = True
     me = bpy.data.meshes.new("Droplets"); bm.to_mesh(me); me.materials.append(m); link(bpy.data.objects.new("Droplets", me))
-    camera((.012, -.60, .118), (.020, 0, .068), 78, 4.5, focus=(0, -.040, .06))
+    camera((.012, -.60, .118), (.020, 0, .068), 78, 4.5, focus=(0, -.040, .06)); return P
 
 
 def orbit(n=24, seed=21, rmin=(.105, .15, .21), size=(.014, .021), front=True, zspan=(.015, .115)):
-    R = random.Random(seed); fl = flower_set()
+    R = random.Random(seed); fl = flower_set(); L = []
     for i in range(n):
         a = i/n*2*math.pi*2+.4; far = i % 3; r = rmin[far]+R.uniform(-.012, .012); z = zspan[0]+zspan[1]*((i*.618) % 1)
         x, y = r*math.cos(a), r*math.sin(a)*(.85 if far else .6)
         if y < -.05 and abs(x) < .07: x += .11*(1 if x > 0 else -1)
         if not front and y < .06: y = .10+abs(y)
-        o = place(fl[i % len(fl)], (x, y, z), [R.uniform(-1.2, 1.2), R.uniform(-1.2, 1.2), R.uniform(0, 6.28)], R.uniform(*size)/fl[i % len(fl)]["rad"])
+        L.append(place(fl[i % len(fl)], (x, y, z), [R.uniform(-1.2, 1.2), R.uniform(-1.2, 1.2), R.uniform(0, 6.28)], R.uniform(*size)/fl[i % len(fl)]["rad"]))
+    return L
 
 
 def popup(k=1.0):
@@ -127,18 +128,18 @@ def s5():
     """Label art opens like a paper pop-up, camera drifted 20 degrees."""
     a = math.radians(13); studio(aim=a, ring_x=.0)      # camera drifts -7 -> +13 degrees (20 in all) so the art stays in view
     product_lights(.8); bpy.data.objects["LGT_Rim_R"].data.energy *= .16
-    P = jar(label=False, lid=False); P["label"] = label_sheet("layer_0_base.png"); popup(1.12); orbit(16, 5, (.17, .21, .26), front=False, zspan=(.0, .16))
+    P = jar(label=False, lid=False); P["label"] = label_sheet("layer_0_base.png"); P["popup"] = popup(1.12); P["orbit"] = orbit(16, 5, (.17, .21, .26), front=False, zspan=(.0, .16))
     area("LGT_Soft", (-.10, -.32, .20), (0, -.05, .04), .22, .10, color=(1, .92, .80))
     d = .46
-    camera((d*math.sin(-a), -.05-d*math.cos(a), .098), (.004, -.03, .048), 85, 9, focus=(0, -.058, .040))
+    camera((d*math.sin(-a), -.05-d*math.cos(a), .098), (.004, -.03, .048), 85, 9, focus=(0, -.058, .040)); return P
 
 
 def s6():
     """Black lid comes down on the full jar; close on one glass edge."""
     a = math.radians(-23); studio(aim=a, ring_x=.015); product_lights(.9)
     P = jar(); l = P["lid"]; l.location = (.0015, 0, .0185); l.rotation_euler = (math.radians(3), math.radians(-6), math.radians(30))
-    P["root"].rotation_euler = (0, 0, math.radians(-26)); orbit(14, 9, (.17, .21, .26), front=False, zspan=(.0, .17))
-    camera((.13, -.32, .135), (-.030, 0, .080), 80, 4.0, focus=(.006, -.036, .085))
+    P["root"].rotation_euler = (0, 0, math.radians(-26)); P["orbit"] = orbit(14, 9, (.17, .21, .26), front=False, zspan=(.0, .17))
+    camera((.13, -.32, .135), (-.030, 0, .080), 80, 4.0, focus=(.006, -.036, .085)); return P
 
 
 def scatter_moss(rim, n=5200, seed=5):
@@ -217,28 +218,39 @@ def s7(card=False):
     area("LGT_Strip", (.24, -.20, .10), (0, 0, .05), .16, .014, .22, color=(1, .96, .90))
     area("LGT_HoneyGlow", (.02, .20, .06), (0, 0, .045), .055, .16, .12, color=(1, .72, .22), thru=True).visible_glossy = False
     god_rays((-.75, 0, .72), -42, n=9, strength=.12 if card else .30)
-    if not card:
-        d = dipper(); d.rotation_mode = 'QUATERNION'; ax = Vector((.80, .10, .36)).normalized(); d.rotation_quaternion = ax.to_track_quat('Z', 'Y'); d.location = (.004, 0, .1445)
-        m = mat_honey(260, "MAT_Thread", col=(1, .68, .03))
-        # honey coat: slightly larger, lumpy shell on the lower half of the head
-        V, F = [], []; n, k = 72, 46; q = ax.to_track_quat('Z', 'Y')
-        for j in range(k+1):
-            x = -.0212+.0330*j/k
-            for i in range(n):
-                a = 2*math.pi*i/n; e = (.0138*ss(j/k, -.35, .22)+.0004)*(1-.45*ss(j/k, .82, 1))*(1+.035*mnoise.noise((x*160, math.cos(a), math.sin(a))))
-                V.append(q @ Vector((e*math.cos(a), e*math.sin(a), x))+d.location+Vector((0, 0, -.0007)))
-        for j in range(k):
-            for i in range(n): r = (i+1) % n; F.append((j*n+i, j*n+r, (j+1)*n+r, (j+1)*n+i))
-        F.append(tuple(range(n))[::-1]); F.append(tuple(range(k*n, k*n+n))); mesh_obj("Honey_Coat", V, F, m)
-        z0, z1 = .1350, .1015; pts, rad = [], []
-        for i in range(90):
-            u = i/89; pts.append((.0+.0006*math.sin(u*5), -.001, z0+(z1-z0)*u)); rad.append(.0011+.0062*(1-ss(u, 0, .22))+.0004*math.sin(u*9)*u+.0032*ss(u, .955, 1))
-        curve_tube("Honey_Thread", pts, rad, m)
-        puddle((0, -.001, .1016), .013, .011, .0016, seed=4, mat=m)
-        curve_tube("Drip2", [(.0165, -.002, .1445-.024*u/30) for u in range(31)], [.0048*(1-ss(u/30, 0, .5))+.0010+.0016*ss(u/30, .55, .9)*(1-ss(u/30, .93, 1.0)*.8) for u in range(31)], m)
+    if not card: P["dip"] = pour()
     motes(); bpy.context.scene.view_settings.exposure = .30
-    if card: return
-    camera((-.014, -.66, .152), (.010, 0, .0695), 68, 3.2, focus=(0, -.040, .05))
+    if card: return P
+    camera((-.014, -.66, .152), (.010, 0, .0695), 68, 3.2, focus=(0, -.040, .05)); return P
+
+
+POUR = Vector((.083, -.006, .078))                          # centre of the dipper head, above the comb
+def pour():
+    """Dipper pouring a thin honey thread on the comb (the jar stays shut, so nothing lands on the lid)."""
+    root = link(bpy.data.objects.new("DIPPER", None)); root.location = POUR
+    d = dipper(); d.rotation_mode = 'QUATERNION'; ax = Vector((.88, .12, .30)).normalized(); q = ax.to_track_quat('Z', 'Y'); d.rotation_quaternion = q; d.parent = root
+    m = mat_honey(260, "MAT_Thread", col=(1, .68, .03)); V, F = [], []; n, k = 72, 46
+    for j in range(k+1):                                    # honey coat: slightly larger, lumpy shell on the lower half of the head
+        x = -.0212+.0330*j/k
+        for i in range(n):
+            a = 2*math.pi*i/n; e = (.0138*ss(j/k, -.35, .22)+.0004)*(1-.45*ss(j/k, .82, 1))*(1+.035*mnoise.noise((x*160, math.cos(a), math.sin(a))))
+            V.append(q @ Vector((e*math.cos(a), e*math.sin(a), x))+Vector((0, 0, -.0007)))
+    for j in range(k):
+        for i in range(n): r = (i+1) % n; F.append((j*n+i, j*n+r, (j+1)*n+r, (j+1)*n+i))
+    F.append(tuple(range(n))[::-1]); F.append(tuple(range(k*n, k*n+n))); mesh_obj("Honey_Coat", V, F, m).parent = root
+    drip = curve_tube("Drip2", [(.0125, -.002, -.024*u/30) for u in range(31)], [.0048*(1-ss(u/30, 0, .5))+.0010+.0016*ss(u/30, .55, .9)*(1-ss(u/30, .93, 1.0)*.8) for u in range(31)], m); drip.parent = root
+    L = POUR.z-.0095-.0225; N_ = 90                          # thread length down to the comb
+    def shape(ph):
+        P, W = [], []
+        for i in range(N_):
+            u = i/(N_-1); P.append((-.004+.0005*math.sin(u*5), -.001, -L*u)); W.append(.0013+.0062*(1-ss(u, 0, .20))+.0022*ss(u, .95, 1)+(0 if ph is None else .00032*ss(u, .1, .3)*math.sin(u*17+ph)))
+        return P, W
+    t = curve_tube("Honey_Thread", *shape(None), m); t.location = POUR+Vector((0, 0, -.0095)); t.shape_key_add(name="Basis")
+    for nm, ph in (("flowA", 0), ("flowB", math.pi/2)):       # travelling bulges = two fixed shapes mixed by cos and sin
+        g = curve_tube("tmp", *shape(ph), m); kb = t.shape_key_add(name=nm); kb.slider_min = -1
+        c = np.empty(len(g.data.vertices)*3, np.float32); g.data.vertices.foreach_get("co", c); kb.data.foreach_set("co", c); bpy.data.objects.remove(g)
+    p = puddle((POUR.x-.004, POUR.y-.001, .0222), .0085, .0070, .0022, seed=4, mat=m); p.name = "Pour_Puddle"
+    return {"root": root, "thread": t, "puddle": p, "drip": drip}
 
 
 def motes(n=70, seed=4, box=((-.30, .30), (-.22, .5), (.0, .30))):
@@ -250,13 +262,13 @@ def motes(n=70, seed=4, box=((-.30, .30), (-.22, .5), (.0, .30))):
 
 def s8():
     """End frame: jar sharp at the right third, stripe shadow crossing, calm dark left side for the card."""
-    s7(card=True)
+    P = s7(card=True)
     bpy.data.objects["LGT_Key"].data.energy = 1.0; bpy.context.scene.view_settings.exposure = .12
     p = Vector((-.30, -.55, .50)); spot("LGT_StripeKey", p, (0, 0, .03), 23, 38, .004, (1, .84, .58))
-    stripe_gobo(p*.60+Vector((0, 0, .012)), (0, 0, .03), w=.30, h=.15, pitch=.0200, shift=.006, rot=math.radians(24), fat=.24)
+    P["gobo"] = stripe_gobo(p*.60+Vector((0, 0, .012)), (0, 0, .03), w=.30, h=.15, pitch=.0200, shift=.006, rot=math.radians(24), fat=.24)
     for n in bpy.context.scene.world.node_tree.nodes:
         if n.type == 'BACKGROUND' and abs(n.inputs[1].default_value-.62) < 1e-3: n.inputs[1].default_value = .16
-    camera((-.066, -.66, .128), (-.066, 0, .060), 58, 2.8, focus=(0, -.040, .05))
+    camera((-.066, -.66, .128), (-.066, 0, .060), 58, 2.8, focus=(0, -.040, .05)); return P
 
 
 if __name__ == "__main__":

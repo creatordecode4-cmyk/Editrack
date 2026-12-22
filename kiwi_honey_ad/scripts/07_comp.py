@@ -1,0 +1,104 @@
+"""Finish: grade every frame, animate all on-screen text, fades, then encode H.264 with the soundtrack.
+usage: python 07_comp.py <frames_root> <W> <H> <mix.wav> <out.mp4> [--guide] [--crf 17] [--only 3:20,40 out_dir]
+--guide burns a small TEMP VO line at the top left (animatic only). Missing in-between frames are blended from their neighbours."""
+import sys, os, re, math, subprocess, importlib.util, argparse
+import numpy as np
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = HERE+"/fonts/Poppins-%d.ttf"
+AMBER, WHITE, YEL = np.array((232, 146, 12.)), np.array((255, 250, 242.)), np.array((255, 217, 15.)); LEN = [120, 150, 150, 150, 180, 120, 180, 150]
+ap = argparse.ArgumentParser(); [ap.add_argument(x) for x in ("root", "W", "H", "mix", "out")]; ap.add_argument("--guide", action="store_true"); ap.add_argument("--crf", default="17"); ap.add_argument("--only"); A = ap.parse_args(); W, H = int(A.W), int(A.H); u = H/1080; M = .06*W
+_f = {}
+def font(w, px): return _f.setdefault((w, round(px)), ImageFont.truetype(F % w, round(px)))
+def ease(x): x = min(1, max(0, x)); return 1-(1-x)**3
+def sm(x, a, b): x = min(1, max(0, (x-a)/(b-a))); return x*x*(3-2*x)
+yy, xx = np.mgrid[0:H, 0:W]; VIG = (1-.20*np.clip(np.hypot((xx-W/2)/(W/2), (yy-H/2)/(H/2))-.55, 0, 1)**1.6)[..., None].astype(np.float32); CARD = (np.clip(1-np.arange(W)/(W*.58), 0, 1)**.8*.42)[None, :, None].astype(np.float32)
+
+GUIDE = ["Is boond ko zara dhyaan se dekhiye.", "Isme ek poora jungle band hai.", "Woh jungle, jahan raja dikhta kam hai, mehsoos zyada hota hai.", "Phool anek. Shahad ek.", "Pahaad, jungle, aur woh haath jo ise ikattha karte hain.", "Sthaniya madhumakkhi paalakon se.", "Kachcha shahad. Upar se koi cheeni nahi.", "KIWI Kisan Window. Jungle se ghar tak."]
+
+
+def grade(im, seed):
+    a = np.asarray(im, np.float32)/255; q = im.resize((W//4, H//4), Image.BILINEAR); hi = Image.fromarray((np.clip(np.asarray(q, np.float32)/255-.72, 0, 1)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(H*.0055)).resize((W, H), Image.BICUBIC)
+    a = (a+np.asarray(hi, np.float32)/255*.55)*VIG; return a+np.random.default_rng(seed).normal(0, .0045, (H, W, 1)).astype(np.float32)
+
+
+def measure(s, f, tr=0): return sum(f.getlength(c)+tr for c in s)-tr if tr else f.getlength(s)
+def word(buf, x, y, s, f, tr, alpha, heat, shadow=.6, base=WHITE):
+    """One word on float RGB. heat 1 = glowing amber, 0 = settled base colour. Only a cropped box is touched."""
+    if alpha <= .004: return
+    w = measure(s, f, tr); p = int(60*u)+4; x0, y0 = int(x)-p, int(y-f.size*1.1)-p; bw, bh = int(w)+2*p+2, int(f.size*1.5)+2*p; L = Image.new("L", (bw, bh), 0); d = ImageDraw.Draw(L); cx, cy = x-x0, y-y0
+    if tr:
+        for ch in s: d.text((cx, cy), ch, font=f, fill=255, anchor="ls"); cx += f.getlength(ch)+tr
+    else: d.text((cx, cy), s, font=f, fill=255, anchor="ls")
+    B = lambda r: np.asarray(L.filter(ImageFilter.GaussianBlur(r*u)), np.float32)[..., None]/255
+    X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x0+bw), min(H, y0+bh)
+    if X1 <= X0 or Y1 <= Y0: return
+    c = (slice(Y0-y0, Y1-y0), slice(X0-x0, X1-x0)); t = buf[Y0:Y1, X0:X1]; t *= 1-np.minimum(1, B(10)[c]*1.6)*shadow*alpha
+    if heat > .01: t += (np.minimum(1, B(22)[c]*1.3)*.75+B(7)[c]*.55)*(AMBER/255).astype(np.float32)*heat*alpha
+    m = np.asarray(L, np.float32)[..., None][c]/255*alpha; col = (base*(1-heat*.75)+AMBER*heat*.75)/255; t *= 1-m; t += m*col.astype(np.float32)
+
+
+def bar(buf, x, y, w, h, a, col=AMBER):
+    if w < .5 or a <= 0: return
+    x0, x1, y0, y1 = int(round(x)), int(round(x+w)), int(round(y)), int(round(y+max(1, h))); t = buf[y0:y1, x0:x1]; t *= 1-a; t += (col/255*a).astype(np.float32)
+
+
+def words(buf, f, t0, items, slide=70, gap=7, hold_heat=14):
+    """items: (x, y, text, font, tracking, colour). Slides in from the right, one word at a time (9 frames, ease-out); newest word glows amber, then settles."""
+    for i, (x, y, s, fo, tr, col) in enumerate(items):
+        k = (f-t0-i*gap)/9; e = ease(k)
+        if k > 0: word(buf, x+(1-e)*slide*u, y, s, fo, tr, min(1, k*1.6)*OUT, 1-sm(f, t0+i*gap+9, t0+i*gap+9+hold_heat), base=col)
+
+
+OUT = 1.0
+def split(x, y, s, f, tr, col=WHITE):
+    r = []
+    for w in s.split(" "): r.append((x, y, w, f, tr, col)); x += measure(w+" ", f, tr)+tr
+    return r
+
+
+def kicker(buf, f, t0, t1, num, s, x, y):
+    global OUT
+    OUT = 1-sm(f, t1, t1+10); fo, fn, tr = font(600, 40*u), font(500, 26*u), 3.2*u
+    if x is None: x = W-M-measure(s, fo, tr)
+    k = ease((f-t0)/9)
+    if f > t0: word(buf, x+(1-k)*50*u, y-52*u, num+" /", fn, 3*u, k*OUT, 0, base=AMBER)
+    words(buf, f, t0+5, split(x, y, s, fo, tr)); bar(buf, x, y+20*u, 64*u*ease((f-t0-12)/12), 3*u, OUT); OUT = 1.0
+
+
+def finish(s, f, im):
+    global OUT
+    b = grade(im, s*1000+f).copy()
+    if s == 3: kicker(b, f, 20, 132, "01", "JIM CORBETT", None, H*.885)
+    if s == 4: kicker(b, f, 66, 138, "02", "MULTI-FLORAL", None, H*.60)
+    if s == 6: kicker(b, f, 14, 78, "03", "LOCAL BEEKEEPERS", M, H*.60)
+    if s == 7:
+        OUT = 1-sm(f, 164, 176); fo = font(600, 44*u); x = W-M-measure("No added sugar", fo, u); y = .17*H; sep = x-34*u; a = split(sep-34*u-measure("Raw", fo, u), y, "Raw", fo, u)
+        words(b, f, 66, a, gap=8); words(b, f, 80, split(x, y, "No added sugar", fo, u), gap=8); h = 42*u*ease((f-76)/10); bar(b, sep-u, y-36*u+(42*u-h)/2, 3*u, h, OUT*(f > 76)); OUT = 1.0
+    if s == 8:
+        b *= 1-CARD*sm(f, 0, 24); y = .36*H; L = [(8, split(M, y, "KIWI Kisan Window", font(700, 74*u), 0)), (40, split(M, y+112*u, "Organic Jim Corbett Forest Honey", font(500, 40*u), 0, YEL)), (68, split(M, y+180*u, "500 g - Rs 499", font(600, 40*u), 0)), (88, split(M, y+250*u, "kiwikisanwindow.com", font(400, 32*u), .5*u))]
+        for i, (t0, it) in enumerate(L): words(b, f, t0, it, slide=0, gap=6 if i < 1 else 4, hold_heat=22 if i < 1 else 12)
+        bar(b, M+3*u, y+34*u, 107*u*ease((f-26)/14), 4*u, 1.0)
+    if A.guide: word(b, 14*u*1.5, 40*u, "TEMP VO: "+GUIDE[s-1], font(400, 25*u), 0, .8, 0)
+    g = 1.0
+    if s == 1: g = sm(f, 0, 22)
+    if s == 8: g = 1-sm(f, 134, 148)
+    return Image.fromarray((np.clip(b*g, 0, 1)*255).astype(np.uint8))
+
+
+def load(s, f):
+    p = lambda i: f"{A.root}/S{s}/f{i:04d}.png"; g = lambda i: Image.open(p(i)).convert("RGB").resize((W, H), Image.LANCZOS)
+    if os.path.exists(p(f)): return g(f)
+    a = next((i for i in range(f, -1, -1) if os.path.exists(p(i))), None); b = next((i for i in range(f, LEN[s-1]) if os.path.exists(p(i))), None)
+    if a is None or b is None: return g(a if b is None else b)
+    return Image.blend(g(a), g(b), (f-a)/(b-a))
+
+
+if __name__ == "__main__":
+    if A.only:
+        os.makedirs(A.out, exist_ok=True)
+        for q in A.only.split(";"): s, fs = q.split(":"); [finish(int(s), int(f), load(int(s), int(f))).save(f"{A.out}/S{s}_{int(f):03d}.png") for f in fs.split(",")]
+        sys.exit()
+    J = [(s+1, f) for s in range(8) for f in range(LEN[s])]; e = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-i", A.mix, "-c:v", "libx264", "-preset", "slow", "-crf", A.crf, "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:a", "aac", "-b:a", "256k", "-t", "40", "-movflags", "+faststart", A.out], stdin=subprocess.PIPE)
+    for s, f in J: e.stdin.write(finish(s, f, load(s, f)).tobytes())
+    e.stdin.close(); sys.exit(e.wait())

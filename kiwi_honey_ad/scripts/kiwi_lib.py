@@ -1,7 +1,7 @@
 """KIWI honey ad: shared Blender (bpy, Cycles) building blocks. Units are metres, real scale."""
 import bpy, bmesh, math, os, random
 import numpy as np
-from mathutils import Vector, Matrix, noise as mnoise
+from mathutils import Vector, Matrix, Quaternion, noise as mnoise
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEX = os.path.join(HERE, "textures")
@@ -303,7 +303,7 @@ def jar(parent=None, fill=1.0, label=True, lid=True, bubbles=True, honey=True, d
     inn += [(A-t, .0702, 0), (A-t, .040, 0), (A-t, .013, 0)]
     inn += [(a, z, 0) for a, z in arc(A-t-.005, .0098, .005, 0, -90)] + [(.020, .0052, 0), (.008, .0056, 0)]
     prof = out+inn
-    g = hexloft("Jar_Glass", prof, mat_glass()); P["glass"] = g
+    g = hexloft("Jar_Glass", prof, mat_glass()); P["glass"] = g; P["prof_glass"] = prof; P["n_out"] = len(out)
     if honey:
         e = .00008; top = .0100+(.0768-.0100)*fill; H = [(.008, .0056-e, 0), (.020, .0052-e, 0)]
         H += [(a+e, z-e, 0) for a, z in arc(A-t-.005, .0098, .005, -90, 0)]
@@ -315,7 +315,7 @@ def jar(parent=None, fill=1.0, label=True, lid=True, bubbles=True, honey=True, d
             for (a1, z1, r1), (a0, z0, r0) in zip(inn, inn[1:]):
                 if z0 <= top <= z1: f = (top-z0)/(z1-z0); la, lr = a0+(a1-a0)*f+e, r0+(r1-r0)*f
         H += [(la, top, lr), (la-.0008, top-.0006, lr), (la-.0024, top-.0010, lr), (la*.5, top-.0011, lr), (.002, top-.0011, lr)]
-        P["honey"] = hexloft("Jar_Honey", H, mat_honey(density)); P["honey"].parent = root
+        P["honey"] = hexloft("Jar_Honey", H, mat_honey(density)); P["honey"].parent = root; P["prof_honey"] = H
         if bubbles:
             R = random.Random(4); n = N("MAT_Bubble")
             bm = bmesh.new()
