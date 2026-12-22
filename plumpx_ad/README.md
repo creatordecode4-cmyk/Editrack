@@ -82,3 +82,31 @@ Phase A (look-dev), phase B (animatic) and phase C (final) are done.
 - The macro shot is at f/14 (brief: f/4 to f/5.6) for the same reason. Shot 4 uses a 40 mm lens and shots 5 and 6 a 65 mm lens (brief: 85 to 100 mm), to fit the floor action and the splash in frame.
 - The pump variant of the bottle is built (`BOTTLE_TOP = "pump"`) but was never rendered.
 - The CRF 16 master is delivered as a rebuildable file; the copy in the repo is CRF 21.
+
+## Sound (stage 6)
+
+```bash
+pip install numpy scipy soundfile pyloudnorm
+python3 scripts/06_sound.py fetch     # downloads the Mixkit effects and music into audio/mixkit (not in git)
+python3 scripts/06_sound.py build     # stems and mixes in out/, two MP4s in final/, SFX_cue_sheet_built.md
+```
+
+| File | What |
+|---|---|
+| `final/plumpx_serum_ad_1080p_sound.mp4` | picture + voice + effects + music: -14.0 LUFS, peak -1.9 dBFS (measured on the MP4) |
+| `final/plumpx_serum_ad_1080p_sfx_music.mp4` | picture + effects + music, no voice: -18.0 LUFS, peak -2.0 dBFS |
+| `final/plumpx_serum_ad_1080p.mp4` | silent picture (unchanged; the two files above copy its video stream bit for bit) |
+| `VO_script.md` | the voice-over script and how it was produced |
+| `SFX_cue_sheet_built.md` | every sound as placed: time, level, Mixkit id and title |
+| `SFX_cue_sheet.md` | the original plan the sound was built from |
+| `audio/vo/` | the eight generated voice lines |
+
+- Effects: 22 Mixkit sounds, 81 placements (water, glass, soft air; no synth). Each is aligned by its peak
+  or onset to the animation frame. Music: Mixkit "Forest Mist Whispers" (Alejandro Magaña), ducked 8 dB under the voice.
+- Levels: voice -16 LUFS, effects stem about 12 LU under it, music about 11.5 LU under it, limiter 1.6 dB at most.
+- Checked by measurement only (loudness, peaks, cue timing, voice gaps). Nobody has listened to the mix yet:
+  the sounds were chosen from titles and waveform measurements, so a listen on headphones and a phone is the next check.
+- The spoken words were not verified by a reliable speech recogniser (the offline one available here is too
+  rough to confirm the brand name and the numbers).
+- Licence: the Mixkit files are used under Mixkit's free licences and are not redistributed here as files.
+  Read the licence on each item's Mixkit page before running this as a paid ad.

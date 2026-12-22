@@ -1,6 +1,7 @@
+*.blend1
+__pycache__/
+audio/mixkit/
 blend/
 frames/
-stills/raw/
 out/
-__pycache__/
-*.blend1
+stills/raw/
