@@ -79,5 +79,6 @@ Phase A (look-dev), phase B (animatic) and phase C (final) are done.
 - Shot 5: the dropper swings out to the left so the drop falls over clean backdrop.
 - Shot 4 copy is on two lines: `12% Pro-Xylane ·` / `Licorice Root · Purple Rice`.
 - Hero shots are at f/5.6 to f/8 instead of f/2.8 to f/4, to keep the whole label sharp.
+- The macro shot is at f/14 (brief: f/4 to f/5.6) for the same reason. Shot 4 uses a 40 mm lens and shots 5 and 6 a 65 mm lens (brief: 85 to 100 mm), to fit the floor action and the splash in frame.
 - The pump variant of the bottle is built (`BOTTLE_TOP = "pump"`) but was never rendered.
 - The CRF 16 master is delivered as a rebuildable file; the copy in the repo is CRF 21.
