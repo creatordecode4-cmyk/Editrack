@@ -220,7 +220,7 @@ def bake(n, shot):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); [ap.add_argument(x, type=int) for x in ("shot", "w", "h", "spp")]; ap.add_argument("out"); ap.add_argument("--step", type=int, default=1); ap.add_argument("--frames"); ap.add_argument("--draft", action="store_true"); ap.add_argument("--blend")
+    ap = argparse.ArgumentParser(); [ap.add_argument(x, type=int) for x in ("shot", "w", "h", "spp")]; ap.add_argument("out"); ap.add_argument("--step", type=int, default=1); ap.add_argument("--frames"); ap.add_argument("--draft", action="store_true"); ap.add_argument("--blend"); ap.add_argument("--until", type=float, default=0)
     A = ap.parse_args(); reset(A.w, A.h, A.spp); s = bpy.context.scene; t0 = time.time(); bake(LEN[A.shot], A.shot); s.render.use_persistent_data = True; print("BUILT", A.shot, round(time.time()-t0, 1), "s", flush=True)
     if A.draft: c = s.cycles; c.max_bounces = 9; c.transmission_bounces = 8; c.glossy_bounces = 3; c.diffuse_bounces = 2; c.adaptive_threshold = .1
     if A.blend: bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(A.blend), compress=True)
@@ -230,4 +230,5 @@ if __name__ == "__main__":
     for f in fr:
         p = os.path.join(os.path.abspath(A.out), f"f{f:04d}.png")
         if os.path.exists(p) and os.path.getsize(p) > 1000: continue
+        if A.until and time.time() > A.until: break
         t0 = time.time(); s.frame_set(f); render(p+".part.png"); os.replace(p+".part.png", p); print("FRAME", A.shot, f, round(time.time()-t0, 1), "s", flush=True)
