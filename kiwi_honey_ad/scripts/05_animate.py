@@ -180,8 +180,8 @@ def a5():
     ring = D["LGT_Ring"]; glow = D["HoneyGlow"]
     def upd(k, f):
         t = f/FPS; u = 1-out3(f, -4, 26); k.set(pop, "location", (-.24*u, -.055*u-.0004*(f < 24), .012*u)); k.set(pop, "rotation_euler", (0, 0, .55*u)); wrap(k, smoother(f, 20, 50))
-        for o in lay:
-            i = o["i"]; v = smoother(f, 58+i*3, 92+i*3)*(1-smoother(f, 142+(7-i)*1.5, 166+(7-i)*1.5)); by = .0007*math.sin(t*7) if "bees" in o.name else 0
+        for o in lay:                                         # front layers open first and close last, so a layer behind never cuts through one in front
+            i = o["i"]; v = smoother(f, 58+(7-i)*3, 92+(7-i)*3)*(1-smoother(f, 142+i*1.5, 166+i*1.5)); by = .0007*math.sin(t*7) if "bees" in o.name else 0
             k.set(o, "location", (by*v, -o["d"]*v-.00003*(i+1), (.0009*math.sin(t*2+i)+by)*v))
         a = math.radians(lerp(-7, 13, smoother(f, 10, 172))); d = lerp(.49, .455, smoother(f, -10, 190))
         k.set(ring, "location", (.30*math.sin(a), .30*math.cos(a), .085)); k.set(ring, "rotation_euler", (math.pi/2, 0, -a)); k.set(glow, "location", (.11*math.sin(a), .11*math.cos(a), .05)); k.set(glow, "rotation_euler", (0, 0, -a))
