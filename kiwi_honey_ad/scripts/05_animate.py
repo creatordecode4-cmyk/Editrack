@@ -97,17 +97,31 @@ def a3():
     return upd
 
 
+def at_z(seq, h):
+    """Point of an upward profile at height h."""
+    for (a0, z0, r0), (a1, z1, r1) in zip(seq, seq[1:]):
+        if z0 <= h < z1: q = (h-z0)/(z1-z0); return [a0+(a1-a0)*q, h, r0+(r1-r0)*q]
+
+
+def spread(path, n):
+    """n points at equal steps along a polyline of (apothem, z, roundness)."""
+    P = np.array(path, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; x = np.linspace(0, d[-1], n)
+    return [list(r) for r in np.stack([np.interp(x, d, P[:, i]) for i in range(3)], 1)]
+
+
 def cut_profile(prof, n_out, h, n=192):
-    """Jar profile cut level at height h: everything above slides down the wall to the cut."""
-    rows = [list(p) for p in prof]
-    def at(seq):
-        for (a0, z0, r0), (a1, z1, r1) in zip(seq, seq[1:]):
-            if z0 <= h < z1: q = (h-z0)/(z1-z0); return [a0+(a1-a0)*q, h, r0+(r1-r0)*q]
-    o_ = at(rows[2:n_out]); i_ = at(rows[n_out:][::-1])
-    for j, r in enumerate(rows):
-        c = o_ if j < n_out else (i_ or o_)
-        if r[1] > h and c: rows[j] = list(c) if j < n_out or i_ else [min(r[0], c[0]*.98), h, c[2]]
-    return ring_verts(rows, n)
+    """Jar profile cut level at height h. The rows above the cut are laid along a small rounded rim:
+    rows stacked on one spot make zero-area faces, whose random normals flicker as blocks down the wall."""
+    rows = [list(p) for p in prof]; up_o = rows[2:n_out]; up_i = rows[n_out-1:][::-1]
+    j0 = next((j for j in range(2, n_out) if rows[j][1] > h), None)
+    if j0 is None: return ring_verts(rows, n)
+    gap = h-rows[j0-1][1]; s = min(.0010, gap*.8); rho = s*.6; arc_ = [(math.sin(q*math.pi/12), 1-math.cos(q*math.pi/12)) for q in range(7)]
+    o_ = at_z(up_o, h); path = [at_z(up_o, h-s) or o_]+[[o_[0]-rho*c, h-rho+rho*q, o_[2]] for q, c in arc_]
+    if h > .0058:                                             # real wall: over the rim and down the inside
+        i_ = at_z(up_i, h); j1 = max(j for j in range(j0, len(rows)) if rows[j][1] > h and (j < n_out or rows[j][1] > .0058)); w = min(rho, (o_[0]-i_[0])*.4)
+        path = [path[0]]+[[o_[0]-w*c, h-rho+rho*q, o_[2]] for q, c in arc_]+[[i_[0]+w*c, h-rho+rho*q, i_[2]] for q, c in arc_[::-1]]
+    else: j1 = len(rows)-1; path.append([.008, h, 0])         # still a solid slab of glass
+    rows[j0:j1+1] = spread(path, j1-j0+1); return ring_verts(rows, n)
 
 
 def ring_verts(rows, n=192):
@@ -125,10 +139,10 @@ def a4():
         for a, b in zip(hon[:m+1], hon[1:m+2]):
             if a[1] <= h < b[1]: q = (h-a[1])/(b[1]-a[1]); e = [a[0]+(b[0]-a[0])*q, h, a[2]+(b[2]-a[2])*q]; break
         if e:
-            k5 = len(hon)-5
+            k5 = len(hon)-5; j0 = next(j for j, r in enumerate(hon) if j > 2 and (r[1] > h-.0004 or j == k5)); z0 = max(h-.0008, hon[j0-1][1]+(h-hon[j0-1][1])*.2)
             for j, r in enumerate(rows):
                 if j >= k5: s = (1, .978, .93, .5, .06)[j-k5]; rows[j] = [e[0]*s, h-(.0, .0006, .0010, .0011, .0011)[j-k5]*min(1, (h-.0055)/.004), e[2]]
-                elif r[1] > h: rows[j] = list(e)
+                elif j >= j0: z = z0+(h-z0)*(j-j0)/(k5-j0); rows[j] = at_z(hon[2:k5+1], z) or list(e)      # never two rows on one spot
         return ring_verts(rows)
     HH = [max(.0062, h-.0035) for h in H]; honey = coords(P["honey"], [hcut(h) if h < top-.0004 else ring_verts(hon) for h in HH]+[ring_verts(hon)])
     # ribbon grows along its own path
@@ -215,7 +229,8 @@ def a8():
 
 def bake(n, shot):
     bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'; k = Keys(); upd = globals()[f"a{shot}"]()
-    for f in range(-1, n+1): k.f = f; upd(k, f)
+    q = 4 if shot == 4 else 1                                 # the growing jar needs keys inside the shutter too, or motion blur folds its rim
+    for i in range(-q, n*q+1): k.f = f = i/q if q > 1 else i; upd(k, f)
     s = bpy.context.scene; s.frame_start, s.frame_end = 0, n-1
 
 
