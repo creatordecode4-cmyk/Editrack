@@ -18,4 +18,5 @@ for s in 1 8 6 7 4 5 3 2; do for ((a=0; a<LEN[s]; a+=30)); do z=$((a+29)); [ $z 
   m=0; for ((f=a; f<=z; f++)); do [ -s $K/final/S$s/$(printf 'f%04d.png' $f) ] || m=1; done
   [ $m = 1 ] && { $K/bl/bin/python 05_animate.py $s 1280 720 28 $K/final/S$s --frames $a-$z --until $END 2>&1 | grep --line-buffered -E "FRAME|Error|line [0-9]" | grep --line-buffered -v CUEW; }
   save $s $a $z
-done; done; echo "ALL DONE"
+done; done
+n=$(ls $K/final/S*/f????.png | wc -l); [ $n -ge 1200 ] && echo "ALL DONE" || echo "TIME UP ($n of 1200 frames)"
