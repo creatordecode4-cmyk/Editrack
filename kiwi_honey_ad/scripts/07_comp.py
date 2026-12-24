@@ -94,11 +94,19 @@ def load(s, f):
     return Image.blend(g(a), g(b), (f-a)/(b-a))
 
 
+def calm(s, f, im):
+    """Shot 3: tone down honey glints that flash for one frame only (brighter than anything within 4 px in the frames before and after)."""
+    n = [f"{A.root}/S3/f{i:04d}.png" for i in (f-1, f+1)]
+    if s != 3 or not all(map(os.path.exists, n)): return im
+    m = np.maximum(*[np.asarray(load(3, i).filter(ImageFilter.MaxFilter(9)), np.int16) for i in (f-1, f+1)])
+    return Image.fromarray(np.minimum(np.asarray(im, np.int16), m+12).astype(np.uint8))
+
+
 if __name__ == "__main__":
     if A.only:
         os.makedirs(A.out, exist_ok=True)
-        for q in A.only.split(";"): s, fs = q.split(":"); [finish(int(s), int(f), load(int(s), int(f))).save(f"{A.out}/S{s}_{int(f):03d}.png") for f in fs.split(",")]
+        for q in A.only.split(";"): s, fs = q.split(":"); [finish(int(s), int(f), calm(int(s), int(f), load(int(s), int(f)))).save(f"{A.out}/S{s}_{int(f):03d}.png") for f in fs.split(",")]
         sys.exit()
     J = [(s+1, f) for s in range(8) for f in range(LEN[s])]; e = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-i", A.mix, "-c:v", "libx264", "-preset", "slow", "-crf", A.crf, "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:a", "aac", "-b:a", "256k", "-t", "40", "-movflags", "+faststart", A.out], stdin=subprocess.PIPE)
-    for s, f in J: e.stdin.write(finish(s, f, load(s, f)).tobytes())
+    for s, f in J: e.stdin.write(finish(s, f, calm(s, f, load(s, f))).tobytes())
     e.stdin.close(); sys.exit(e.wait())
