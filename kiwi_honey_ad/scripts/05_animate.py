@@ -76,7 +76,7 @@ def a2():
     T1 = Vector((.0005, 0, .0022)); C1 = Vector((-.030, -.088, .006)); cell = Vector((-.0064, -.0007, -.0002))
     def upd(k, f):
         t = f/FPS; u = out3(f, -2, 52); T = vl(cell, T1, u); d = lerp(.19, 1, u)*(1-.06*ss(f, 50, 160)); v = (C1-T1).normalized()*(C1-T1).length
-        g = 1-out3(f, 16, 80); fly = Vector((.040, -.006, .030))*g+up*.013*g+Vector((.003*math.sin(t*9), 0, .002*math.sin(t*13)))*min(1, g*3); land = .0004*math.exp(-max(0, f-80)/7)*math.cos(max(0, f-80)*.8)*(f > 78)
+        g = 1-out3(f, 16, 80); fly = Vector((.040, -.006, .030))*g+up*.013*g+Vector((.003*math.sin(t*9), 0, .002*math.sin(t*13)))*min(1, g*3); land = .0003*ss(f, 78, 84)*math.exp(-max(0, f-78)/8)*math.sin(max(0, f-78)*.5)
         k.set(b, "location", L0+fly+up*land); yaw = .10*math.sin(t*2.6)*ss(f, 84, 100)+.5*g; k.set(b, "rotation_quaternion", Quaternion(up, yaw) @ q0)
         k.cam(T+v*d, T, vl(cell, L0+up*-.001, ss(f, 48, 84)), fstop=lerp(18, 5.6, u))
     return upd
