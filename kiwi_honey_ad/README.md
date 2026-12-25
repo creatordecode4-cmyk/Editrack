@@ -11,6 +11,7 @@
 | 4. Grade and text for stills | `python scripts/04_text.py <clean_dir> <out_dir>` |
 | 5. Animate and render a shot (skips finished frames, so it can resume) | `python scripts/05_animate.py <1-8> 1280 720 28 frames/S1` |
 | 5b. Render the whole film in resumable chunks and save each block to `final_blocks/` | `bash scripts/08_final.sh <work_dir> 110` |
+| 5c. Render the honey and leaf wipes (30 frames each) | `python scripts/09_wipes.py <honey\|leaf> 1280 720 24 frames/W_honey` (or `frames/W_leaf`) |
 | 6. Synthesise the soundtrack | `python scripts/06_sound.py audio [vo.wav]` |
 | 7. Grade, text animation, encode | `python scripts/07_comp.py frames 1280 720 audio/mix.wav out.mp4` |
 
@@ -19,6 +20,8 @@ Voice-over timing: `VO_SHEET.md`.
 - Rendering: Python 3.11, `pip install bpy "numpy<2" pillow`. Image steps, in a separate environment: `pip install opencv-python-headless pillow numpy`.
 - `scripts/kiwi_lib.py` holds the jar, honey, lid, comb, bee, stump, ribbon, dipper and stripe cut-out. Units are metres; the jar is 11 cm tall.
 - One `.blend` per shot (textures packed): `python scripts/05_animate.py <1-8> 1280 720 28 frames/S1 --frames 0-0 --blend S1.blend`. The files are 27-83 MB each, so they are not kept in git.
-- `final_blocks/` holds every rendered frame as near-lossless clips, before grade and text. Get PNGs back: `ffmpeg -i S1_0000.mp4 -start_number 0 f%04d.png`.
+- Transitions (all in `07_comp.py`): through the drop (4 s), whip pan (9 s), tiger-stripe shadows (14 s), jar match push (19 s), tilt up the jar (25 s), honey wipe (29 s), leaf wipe (35 s).
+- Bee (shot 2): jointed body, hover, landing, wing fold and take-off, animated in `05_animate.py`.
+- `final_blocks/` holds every rendered frame as near-lossless clips, before transitions, grade and text (the two wipes are not included; re-render them with step 5c). Get PNGs back: `ffmpeg -i S1_0000.mp4 -start_number 0 f%04d.png`.
 - Label text is never redrawn. The small corner hidden by the comb in the photo is filled with plain label colour.
 - Third-party: Poly Haven models, HDRI and bark texture (CC0); Poppins font (OFL, see `fonts/`).
