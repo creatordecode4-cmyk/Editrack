@@ -46,10 +46,11 @@ def ambience():
 
 
 def bee():
-    """Buzz follows the bee: arrives 4.6 s, lands about 6.7 s, quietens."""
-    k = np.interp(t_, [4.3, 5.4, 6.6, 7.2, 8.6, 9.0], [0, .5, 1, .45, .30, 0]); f = 218+14*np.sin(2*np.pi*3.1*t_)+np.interp(t_, [4.3, 6.4, 6.9], [22, 10, -16])+smooth(rng.normal(0, 60, N), 30)
+    """Buzz follows the bee: in from the right at 4.7 s, hovers, lands at 6.7 s and folds her wings, starts up again at 8.1 s and shoots past the lens at 9.0 s."""
+    k = np.interp(t_, [4.45, 4.9, 5.3, 6.0, 6.65, 6.95, 7.35, 8.02, 8.2, 8.45, 8.85, 9.02, 9.35], [0, .75, .9, .62, .60, .30, 0, 0, .45, .7, 1.45, 1.2, 0])
+    f = 221+9*np.sin(2*np.pi*3.1*t_)+np.interp(t_, [4.45, 5.0, 5.5, 6.7, 7.3, 8.0, 8.3, 8.8, 9.0, 9.3], [40, 24, 6, -4, -70, -60, 22, 46, 10, -46])+smooth(rng.normal(0, 60, N), 30)      # doppler on the pass
     ph = 2*np.pi*np.cumsum(f)/SR; x = sum(np.sin(ph*h)/h**.9*(1 if h % 2 else .7) for h in range(1, 14)); x = filt(x*(1+.25*np.sin(ph*.5)), 160, 3800, 1)
-    return pan(x*k*.045, np.interp(t_, [4.3, 6.7, 9], [.95, .25, .2]))
+    return pan(x*k*.045, np.interp(t_, [4.45, 5.3, 5.7, 6.7, 8.4, 8.8, 9.2], [.95, -.25, -.15, .25, .2, -.3, -.95]))
 
 
 # ---------------------------------------------------------------- spot effects
@@ -85,19 +86,27 @@ def paper(dur=.7, g=1.0):
     n = int(dur*SR); x = filt(rng.normal(0, 1, n), 1800, 9000, 1)*np.clip(smooth(rng.normal(0, 1, n), 9)*9, 0, 1.5); return x*env(n, .08, .3)*g*.35
 
 
+def slosh(dur, g=1.0):
+    """Thick liquid running past: low rumble with slow gulps and a few bubbles."""
+    n = int(dur*SR); q = np.arange(n)/SR; x = filt(rng.normal(0, 1, n), 90, 700, 1)*(.6+.4*np.clip(smooth(rng.normal(0, 1, n), 40)*18, -1, 1)); x /= np.abs(x).max(); r = np.random.default_rng(3)
+    for _ in range(11):
+        at, f0 = r.uniform(.12, dur-.2), r.uniform(170, 520); i = int(at*SR); p = q[:min(n-i, int(.14*SR))]; x[i:i+len(p)] += .30*np.sin(2*np.pi*np.cumsum(f0*(1+1.1*p/.14))/SR)*np.exp(-p*26)*np.minimum(1, p*500)
+    return x*np.sin(np.pi*np.minimum(1, q/dur))**1.3*g*.8
+
+
 def effects():
     b = np.zeros((N, 2)); A = lambda x, at, p=0, g=1: add(b, pan(x, p), at, g)
-    A(drip(.45, 520), .35); A(whoosh(1.0, .82, 200, 2600), 3.05, 0, .40)                                  # into the drop
-    A(whoosh(.55, .3), 8.75, -.3, .16)
+    A(drip(.45, 520), .35); A(whoosh(1.1, .78, 200, 2600), 3.10, 0, .46); A(drip(.30, 380), 3.95)            # through the drop
+    A(whoosh(.62, .52, 350, 4200), 8.68, np.linspace(.5, -.8, int(.62*SR)), .50)                # whip after the bee
     A(whoosh(1.1, .5, 120, 900), 9.3, -.6, .20); A(whoosh(1.2, .5, 120, 900), 10.7, .5, .18)               # the shadow walks
-    A(hit(.95), 14.0); A(whoosh(3.2, .75, 300, 3000), 14.0, .3, .20); A(clink(.50), 17.05, .15)             # ribbon turns, jar complete
+    A(whoosh(.75, .9, 90, 700), 13.35, np.linspace(-.6, .6, int(.75*SR)), .30); A(hit(.95), 14.0); A(whoosh(3.2, .75, 300, 3000), 14.0, .3, .20); A(clink(.50), 17.05, .15)             # ribbon turns, jar complete
     for i, at in enumerate((14.9, 15.7, 16.4, 17.4)): A(drip(.22, 560+70*i), at, (-1)**i*.5)
-    A(whoosh(.8, .55), 18.75, -.5, .24); A(paper(.8, .7), 20.0); A(clink(.18, 2900, .5), 20.65, -.1)
+    A(whoosh(.9, .5), 18.60, -.3, .34); A(paper(.8, .7), 20.0); A(clink(.18, 2900, .5), 20.65, -.1)
     for i in range(8): A(paper(.26, .30), 20.95+i*.10, (i-4)/6)                                             # layers pop
     for i in range(6): A(paper(.22, .22), 23.75+i*.07, (3-i)/6)
-    A(whoosh(.9, .6), 24.7, .4, .24); A(screw(1.0, .9), 25.95, .15); A(click(.95), 27.0, .1); A(clink(.22, 3100, .5), 27.03, .1); A(whoosh(1.9, .5, 500, 5000), 27.0, -.2, .07)
-    A(whoosh(1.0, .6), 28.6, -.3, .22); A(drip(.30, 480), 31.05, .4); A(drip(.18, 540), 32.5, .4); A(drip(.16, 510), 33.9, .4)
-    A(whoosh(.7, .5), 34.75, .2, .18); A(whoosh(2.4, .5, 110, 800), 35.3, np.linspace(-.8, .8, int(2.4*SR)), .24)
+    A(whoosh(.62, .48, 350, 4200), 24.72, .1, .48); A(screw(1.0, .9), 25.95, .15); A(click(.95), 27.0, .1); A(clink(.22, 3100, .5), 27.03, .1); A(whoosh(1.9, .5, 500, 5000), 27.0, -.2, .07)
+    A(slosh(1.25), 28.45, np.linspace(.8, -.8, int(1.25*SR)), .62); A(whoosh(1.0, .5, 120, 1500), 28.5, 0, .26)      # honey wave; A(drip(.30, 480), 31.05, .4); A(drip(.18, 540), 32.5, .4); A(drip(.16, 510), 33.9, .4)
+    A(whoosh(.95, .5, 250, 2600), 34.52, np.linspace(.7, -.7, int(.95*SR)), .32); A(paper(.8, .55), 34.60, .1)                  # leaves brush the lens; A(whoosh(2.4, .5, 110, 800), 35.3, np.linspace(-.8, .8, int(2.4*SR)), .24)
     A(hit(.35), 37.3); A(drip(.62, 500), 39.72)
     return reverb(b, .22, 1.8)
 

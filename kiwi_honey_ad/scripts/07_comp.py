@@ -1,16 +1,20 @@
 """Finish: grade every frame, animate all on-screen text, fades, then encode H.264 with the soundtrack.
-usage: python 07_comp.py <frames_root> <W> <H> <mix.wav> <out.mp4> [--guide] [--crf 17] [--only 3:20,40 out_dir]
+usage: python 07_comp.py <frames_root> <W> <H> <mix.wav> <out.mp4> [--guide] [--crf 17] [--only 3:20,40 out_dir] [--range a-b]
+<frames_root> holds S1..S8 and the lens wipes from 09_wipes.py (W_honey, W_leaf). --only and --range help checking: --range writes just those film frames, without sound.
 --guide burns a small TEMP VO line at the top left (animatic only). Missing in-between frames are blended from their neighbours."""
-import sys, os, re, math, subprocess, importlib.util, argparse
+import sys, os, math, subprocess, argparse
+from functools import lru_cache
+from multiprocessing import Pool
 import numpy as np
-from concurrent.futures import ThreadPoolExecutor
+import cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = HERE+"/fonts/Poppins-%d.ttf"
 AMBER, WHITE, YEL = np.array((232, 146, 12.)), np.array((255, 250, 242.)), np.array((255, 217, 15.)); LEN = [120, 150, 150, 150, 180, 120, 180, 150]
-ap = argparse.ArgumentParser(); [ap.add_argument(x) for x in ("root", "W", "H", "mix", "out")]; ap.add_argument("--guide", action="store_true"); ap.add_argument("--crf", default="17"); ap.add_argument("--only"); A = ap.parse_args(); W, H = int(A.W), int(A.H); u = H/1080; M = .06*W
+ap = argparse.ArgumentParser(); [ap.add_argument(x) for x in ("root", "W", "H", "mix", "out")]; ap.add_argument("--guide", action="store_true"); ap.add_argument("--crf", default="17"); ap.add_argument("--only"); ap.add_argument("--range"); A = ap.parse_args(); W, H = int(A.W), int(A.H); u = H/1080; M = .06*W
 _f = {}
 def font(w, px): return _f.setdefault((w, round(px)), ImageFont.truetype(F % w, round(px)))
 def ease(x): x = min(1, max(0, x)); return 1-(1-x)**3
+def smoother(x): x = min(1, max(0, x)); return x**3*(x*(6*x-15)+10)
 def sm(x, a, b): x = min(1, max(0, (x-a)/(b-a))); return x*x*(3-2*x)
 yy, xx = np.mgrid[0:H, 0:W]; VIG = (1-.20*np.clip(np.hypot((xx-W/2)/(W/2), (yy-H/2)/(H/2))-.55, 0, 1)**1.6)[..., None].astype(np.float32); CARD = (np.clip(1-np.arange(W)/(W*.58), 0, 1)**.8*.42)[None, :, None].astype(np.float32)
 
@@ -102,11 +106,85 @@ def calm(s, f, im):
     return Image.fromarray(np.minimum(np.asarray(im, np.int16), m+12).astype(np.uint8))
 
 
+# ------------------------------------------------------------------------------------------------ transitions: every cut is carried by a movement
+CUT = np.cumsum([0]+LEN)                                      # first film frame of each shot
+@lru_cache(12)
+def shot(s, f): f = min(LEN[s-1]-1, max(0, f)); return np.asarray(finish(s, f, calm(s, f, load(s, f))), np.float32)/255
+def warp(im, zoom=1.0, dx=0.0, dy=0.0, cx=.5, cy=.5, edge=cv2.BORDER_REFLECT_101):
+    """Zoom about (cx, cy) and slide by (dx, dy) in picture widths / heights. Edges mirror, so no border ever shows."""
+    M = np.float32([[1/zoom, 0, cx*W-(cx*W+dx*W)/zoom], [0, 1/zoom, cy*H-(cy*H+dy*H)/zoom]]); return cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=edge)
+def path_blur(fn, a, b, px):
+    """Average fn(q) over the open shutter, q from a to b. px = travel in pixels, sets the number of samples."""
+    n = int(min(28, max(1, px/5))); return fn((a+b)/2) if n < 2 else sum(fn(a+(b-a)*(i+.5)/n) for i in range(n))/n
+
+
+def t_drop(i):
+    """1 -> 2: the camera goes through the drop. The comb is seen inside it, bent like in a glass bead, and the drop opens over the whole frame."""
+    k = i-CUT[1]; q = max(0, k+1)/6; a, b = warp(shot(1, i), 1+.5*q*q, 0, 0, .5, .50), shot(2, k); R = (.300 if k < -8 else .300+.0062*(k+8) if k < -1 else .343+.60*q**1.7)*W*(.93 if k < 0 else 1)
+    X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); ux, uy = (X-.5*W)/R, (Y-.50*H)/R; d = np.sqrt(ux*ux+uy*uy); g = 1-sm(k, -2, 6); bend = 1+g*.55*np.clip(d, 0, 1.2)**3
+    b = cv2.remap(b, np.float32(.5*W+ux*bend*(R*(1-g)+.60*W*g)), np.float32(.5*H+uy*bend*(R*(1-g)+.60*W*g)), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101); m = np.clip((1.02-d)/.30, 0, 1)[..., None]; m = m*m*(3-2*m); m = m*sm(k, -13, -3) if k < 4 else np.maximum(m, sm(k, 3, 7)); return a*(1-m)+b*m
+
+
+def t_whip(i):
+    """2 -> 3: the bee shoots off to the left, the camera whips after her and lands on the stripes."""
+    k = i-CUT[2]; o = lambda x: 1.15*(1-min(1, max(0, (x+4)/13)))**3 if x >= 0 else -.55*max(0, (x+6)/6)**3
+    s, f = (2, LEN[1]+k) if k < 0 else (3, k); im = shot(s, f); a, b = o(k-.35), o(k+.35)
+    return path_blur(lambda q: warp(im, 1, q), -a, -b, abs(b-a)*W)                       # picture runs to the right while the camera turns left
+
+
+rng_ = np.random.default_rng(4); BL = [(x+rng_.uniform(-.02, .02), rng_.uniform(-.22, .22), rng_.uniform(.75, 1.25), rng_.uniform(0, 6.3)) for x in np.linspace(-.08, 1.08, 13)]
+def t_stripes(i):
+    """3 -> 4: tiger stripes of shadow thicken until the frame is black, then thin out on the first jar shot. The deep hit sits on the cut."""
+    k = i-CUT[3]; im = shot(3, LEN[2]+k) if k < 0 else shot(4, k); g = sm(k, -14, 0) if k < 0 else 1-sm(k, 0, 12); y, x = np.mgrid[0:H//2, 0:W//2].astype(np.float32); y = y/(H//2); x = x/(W//2)+.010*k; D = np.zeros_like(x)
+    for c, lean, wd, ph in BL:
+        for wrap in (-1.16, 0, 1.16):
+            e = c+wrap+lean*(y-.5)+.016*np.sin(y*7+ph)+.007*np.sin(y*19+ph*2); w = wd*(.058*g*(.55+.45*np.sin(y*np.pi+ph*.3)**2)+.028*max(0, g-.6)*2.5); D = np.maximum(D, np.clip((w-np.abs(x-e))/(.006+.012*(1-g))+.5, 0, 1)*(g > .01))
+    D = cv2.GaussianBlur(D, (0, 0), 2.2*u*2); D = cv2.resize(D, (W, H))[..., None]; return im*(1-D*min(1, g*3)*.995)*(1-sm(g, .88, 1))
+
+
+def t_push(i):
+    """4 -> 5: one push-in that starts in shot 4 and ends in shot 5, the jar stays under the lens."""
+    k = i-CUT[4]; Z, cx, cy, dx, dy = 1.24, .447, .98, .053, -.055; e = lambda x: smoother((x+11)/20)                     # these numbers lay the jar of shot 4 exactly on the jar of shot 5
+    A_ = path_blur(lambda q: warp(shot(4, LEN[3]+k), 1+(Z-1)*e(q), dx*e(q), dy*e(q), cx, cy), k-.5, k+.5, (e(k+.5)-e(k-.5))*W*.12) if k < 3 else 0
+    def inv(q): r = 1-e(q); z = 1/(1+(Z-1)*r); return warp(shot(5, max(0, k)), z, -dx*r*z, -dy*r*z, cx+dx, cy+dy, cv2.BORDER_REPLICATE)
+    m = sm(k, -5, 2); return A_*(1-m)+(path_blur(inv, k-.5, k+.5, (e(k+.5)-e(k-.5))*W*.12)*m if k > -5 else 0)
+
+
+def t_tilt(i):
+    """5 -> 6: the camera flicks up from the label to the neck, the lid is already on its way down."""
+    k = i-CUT[5]; im = shot(5, LEN[4]+k) if k < 0 else shot(6, k); o = (lambda x: .40*max(0, (x+8)/8)**3) if k < 0 else (lambda x: -.62*max(0, 1-(x+2)/13)**3); a, b = o(k-.4), o(k+.4); return path_blur(lambda q: warp(im, 1, 0, q), a, b, abs(b-a)*H)
+
+
+def wipe(kind, f, blur=0):
+    im = cv2.imread(f"{A.root}/W_{kind}/f{f:04d}.png", cv2.IMREAD_UNCHANGED); im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32)/255; a = im[..., 3:]; c = im[..., 2::-1]*a; q = np.concatenate([c, a], 2); return cv2.GaussianBlur(q, (0, 0), blur*u) if blur else q
+
+
+def t_honey(i):
+    """6 -> 7: a wave of honey runs across the lens and leaves the forest behind it."""
+    k = i-CUT[6]; q = wipe("honey", k+15); al = q[..., 3:]; im = shot(6, LEN[5]+k) if k < 0 else shot(7, k)
+    g = cv2.GaussianBlur(al[..., 0], (0, 0), 30*u); gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=5), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=5); X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); s = 60*u
+    im = cv2.remap(im, np.float32(X+gx*s), np.float32(Y+gy*s), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101); sh = cv2.GaussianBlur(al[..., 0], (0, 0), 26*u)[..., None]; return im*(1-.45*sh*(1-al))*(1-al)+q[..., :3]
+
+
+def t_leaf(i):
+    """7 -> 8: the camera slides past sal leaves close to the lens, from the hero set-up to the end card."""
+    k = i-CUT[7]; q = wipe("leaf", k+15, 9); al = q[..., 3:]; o = (lambda x: .10*max(0, (x+15)/15)**2) if k < 0 else (lambda x: -.10*max(0, 1-(x+1)/18)**3); im = warp(shot(7, LEN[6]+k) if k < 0 else shot(8, k), 1, o(k)); return im*(1-al)+q[..., :3]*np.float32((.80, .92, .70))
+
+
+TR = [(1, -13, 7, t_drop), (2, -6, 9, t_whip), (3, -14, 14, t_stripes), (4, -11, 11, t_push), (5, -8, 10, t_tilt), (6, -15, 14, t_honey), (7, -15, 14, t_leaf)]
+def film(i):
+    for c, a, b, fn in TR:
+        if a <= i-CUT[c] <= b: return (np.clip(fn(i), 0, 1)*255).astype(np.uint8).tobytes()
+    s = int(np.searchsorted(CUT, i, "right")); f = i-CUT[s-1]; return finish(s, f, calm(s, f, load(s, f))).tobytes()
+
+
 if __name__ == "__main__":
     if A.only:
         os.makedirs(A.out, exist_ok=True)
         for q in A.only.split(";"): s, fs = q.split(":"); [finish(int(s), int(f), calm(int(s), int(f), load(int(s), int(f)))).save(f"{A.out}/S{s}_{int(f):03d}.png") for f in fs.split(",")]
         sys.exit()
-    J = [(s+1, f) for s in range(8) for f in range(LEN[s])]; e = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-i", A.mix, "-c:v", "libx264", "-preset", "slow", "-crf", A.crf, "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:a", "aac", "-b:a", "256k", "-t", "40", "-movflags", "+faststart", A.out], stdin=subprocess.PIPE)
-    for s, f in J: e.stdin.write(finish(s, f, calm(s, f, load(s, f))).tobytes())
+    r0, r1 = map(int, A.range.split("-")) if A.range else (0, int(CUT[-1])-1); snd = [] if A.range else ["-i", A.mix]; cv2.setNumThreads(1)
+    e = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", *snd, "-c:v", "libx264", "-preset", "slow", "-crf", A.crf, "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", *([] if A.range else ["-c:a", "aac", "-b:a", "256k", "-t", "40"]), "-movflags", "+faststart", A.out], stdin=subprocess.PIPE)
+    with Pool(4) as P:
+        for b in P.imap(film, range(r0, r1+1), chunksize=6): e.stdin.write(b)
     e.stdin.close(); sys.exit(e.wait())

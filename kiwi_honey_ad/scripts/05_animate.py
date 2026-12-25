@@ -65,20 +65,73 @@ def a1():
     return upd
 
 
+def spline(ks, x):
+    """Natural cubic spline through (frame, point) keys, sampled at x: smooth position, speed and acceleration."""
+    T = np.array([k[0] for k in ks], float); P = np.array([k[1] for k in ks], float); h = np.diff(T); n = len(T); A = np.eye(n); B = np.zeros_like(P)
+    for i in range(1, n-1): A[i, i-1:i+2] = h[i-1], 2*(h[i-1]+h[i]), h[i]; B[i] = 6*((P[i+1]-P[i])/h[i]-(P[i]-P[i-1])/h[i-1])
+    M = np.linalg.solve(A, B); x = np.clip(np.asarray(x, float), T[0], T[-1]); i = np.clip(np.searchsorted(T, x, "right")-1, 0, n-2); a = (T[i+1]-x)[:, None]; b = (x-T[i])[:, None]; H = h[i][:, None]
+    return M[i]*a**3/(6*H)+M[i+1]*b**3/(6*H)+(P[i]/H-M[i]*H/6)*a+(P[i+1]/H-M[i+1]*H/6)*b
+
+
+LAND, LIFT = 82, 131                                          # shot 2: feet touch the comb, feet leave it again
+BEATS = 3                                                     # wing beats per frame: the shutter sees one and a half, so the wing is a soft fan and never a blade
+def fast_keys(o, prop, idx, xs, ys):
+    """Write a whole channel at once (thousands of wing keys)."""
+    o.keyframe_insert(prop, index=idx, frame=float(xs[0])); a = o.animation_data; fc = next(c for c in a.action.layers[0].strips[0].channelbag(a.action_slot).fcurves if c.data_path == prop and c.array_index == idx)
+    fc.keyframe_points.add(len(xs)-1); fc.keyframe_points.foreach_set("co", np.stack([xs, ys], 1).astype(np.float32).ravel()); fc.keyframe_points.foreach_set("interpolation", [1]*len(xs)); fc.update()
+
+
 def a2():
-    S.s2(); b = D["BEE"]; L0 = b.location.copy(); q0 = b.rotation_quaternion.copy(); W = [c for c in b.children if c.name.startswith("wing")]
-    up = Vector((0, -math.sin(math.radians(62)), math.cos(math.radians(62)))); R = random.Random(6)
-    for w in W:
-        w.animation_data_clear(); w["z"] = w.rotation_euler.z; s = 1 if w.location.y > 0 else -1
-        for i in range(-2, 2*(LEN[2]+2)):                     # one full beat per frame; the shutter smears it into a fan
-            f = i/2+.25; a = lerp(1, .42, ss(f, 84, 112))*R.uniform(.85, 1.1)*(1 if i % 2 else -1)
-            w.rotation_euler = (s*(math.radians(26)+math.radians(38)*a), 0, w["z"]); w.keyframe_insert("rotation_euler", frame=f)
+    """The bee flies in on a curve, brakes and hovers, reaches for the comb with her legs, lands, folds her wings, looks into a cell, then shoots off past the lens."""
+    S.s2(); b = D["BEE"]; L0 = b.location.copy(); q0 = b.rotation_quaternion.copy(); up = Vector((0, -math.sin(math.radians(62)), math.cos(math.radians(62)))); fwd = q0 @ Vector((1, 0, 0)); LAST = LEN[2]
     T1 = Vector((.0005, 0, .0022)); C1 = Vector((-.030, -.088, .006)); cell = Vector((-.0064, -.0007, -.0002))
+    vz = (T1-C1).normalized(); vx = vz.cross(Vector((0, 0, 1))).normalized(); vy = vx.cross(vz); r = L0-C1; z0 = r.dot(vz); K_ = .36; h0 = (r.dot(vx)/z0/K_, r.dot(vy)/z0/K_)
+    def scr(x, y, n): z = z0-n; return tuple(C1+vz*z+vx*x*K_*z+vy*y*K_*z-L0)               # picture position (0 = centre, .5 = right edge) and distance in front of the comb
+    path = [(0, scr(1.5, .55, .050)), (15, scr(.80, .30, .034)), (27, scr(.36, .13, .024)), (39, scr(-.13, .00, .016)), (50, scr(-.10, .055, .012)), (61, scr(.10, .035, .011)), (72, scr(.135, .040, .0065)), (LAND, (0, 0, 0))]
+    away = [(LIFT, (0, 0, 0)), (136, scr(h0[0]+.01, h0[1]+.035, .0045)), (141, scr(h0[0]-.03, h0[1]+.05, .011)), (146, scr(-.22, .06, .018)), (151, scr(-.95, .10, .026)), (156, scr(-2.2, .2, .034))]
+    fr = np.arange(-4, LAST+13, dtype=float); P1, P2 = spline(path, fr), spline(away, fr); P = np.where((fr < (LAND+LIFT)/2)[:, None], P1, P2); air = np.array([1-ss(f, LAND-9, LAND)+ss(f, LIFT, LIFT+5) for f in fr])
+    tt = fr/FPS; wob = np.stack([.00075*np.sin(tt*11.3)+.0004*np.sin(tt*23.1+1), .0006*np.sin(tt*9.1+2), .0008*np.sin(tt*13.7+.6)+.0004*np.sin(tt*27+2)], 1); P = P+wob*air[:, None]
+    vel = np.gradient(P, axis=0)*FPS; acc = np.gradient(vel, axis=0)*FPS; ker = np.hanning(9)[1:-1]; ker /= ker.sum(); pad = np.pad(acc, ((3, 3), (0, 0)), "edge"); acc = np.stack([np.convolve(pad[:, i], ker, "valid") for i in range(3)], 1); lag = np.zeros_like(acc)
+    for i in range(1, len(fr)): lag[i] = lag[i-1]*.72+acc[i]*.28                                                       # legs and abdomen follow late, like a pendulum
+    at = lambda arr, f: Vector(arr[min(len(fr)-1, max(0, int(round(f))+4))])
+    # heading: quick little turns (saccades) between straight stretches, as real bees do
+    turns = [(26, -.30), (38, .55), (47, -.45), (58, .30), (68, -.20)]
+    def heading(f):
+        a = sum(d*smoother(f, k, k+5) for k, d in turns)*(1-ss(f, 70, LAND)); d = Vector((-.90, .42, 0)); d = Matrix.Rotation(a, 3, 'Z') @ d
+        return d.lerp(Vector((-.96, -.26, .05)), ss(f, LIFT, LIFT+7)).normalized()
+    def flying(f):
+        a = at(acc, f); a = a*min(1, 7/max(1e-6, a.length)); u = (Vector((0, 0, 9.8))+a*1.0).normalized(); h = heading(f); y = u.cross(h).normalized(); x = y.cross(u); v = at(vel, f).length
+        nose = -math.radians(24)*(1-ss(v, .25, 1.1))+math.radians(8)*ss(v, .5, 1.6)                                    # hovering: nose up, tail hangs. Fast: nose down
+        return Matrix((x, y, u)).transposed().to_quaternion() @ Quaternion((0, 1, 0), nose)
+    def grounded(f): return Quaternion(up, .10*math.sin(f/FPS*2.1)*ss(f, 96, 104)+.22*smoother(f, 108, 122)) @ q0
+    hd, abd = D["BEE_head"], D["BEE_abdomen"]; legs = [(s, i, D[f"BEE_leg_{s}{i}"]) for s in (-1, 1) for i in range(3)]; ants = [(s, D[f"BEE_ant_{s}"]) for s in (-1, 1)]
+    # wings
+    n = 8; xs = np.arange(-2*BEATS*n, (LAST+3)*BEATS*n)/(BEATS*n); R = random.Random(6); am = [R.uniform(.90, 1.06) for _ in range(LAST+12)]
+    fold = np.array([ss(f, LAND+9, LAND+19)*(1-ss(f, LIFT-10, LIFT-5)) for f in xs]); amp = np.array([np.interp(f, range(-4, LAST+8), am)*(1-.55*ss(f, LAND, LAND+10))*(1-ss(f, LAND+8, LAND+15)*(1-ss(f, LIFT-9, LIFT-3))) for f in xs])
+    for s in (-1, 1):
+        for w in (0, 1):
+            E = np.array([wing_rot(s, w, 2*math.pi*BEATS*f+.3*s, fo, a) for f, fo, a in zip(xs, fold, amp)]); [fast_keys(D[f"BEE_wing_{s}{w}"], "rotation_euler", i, xs, E[:, i]) for i in range(3)]; D[f"BEE_wing_{s}{w}"].cycles.motion_steps = 5
+    tr = np.zeros(3); trk = []
+    for i, f in enumerate(fr): tr = tr*.86+P[i]*np.array([1, 0, 1])*.14*ss(f, 34, 48)*(1-ss(f, LIFT+2, LIFT+8)); trk.append(tr.copy())
+    walk = lambda f: smoother(f, 104, 122)
+    dens = bpy.data.materials["MAT_BeeWing"].node_tree.nodes["WING_DENSITY"].inputs[0]                                # a beating wing is spread thin over its whole sweep, so it needs more body to read as a blur
+    rim = area("LGT_BeeRim", (.012, -.012, .085), (0, -.012, .004), .11, .035, color=(1, .90, .72)); col = bpy.data.collections.new("BEE_ONLY"); [col.objects.link(o) for o in D if o.name.startswith("BEE_")]; rim.light_linking.receiver_collection = col
     def upd(k, f):
-        t = f/FPS; u = out3(f, -2, 52); T = vl(cell, T1, u); d = lerp(.19, 1, u)*(1-.06*ss(f, 50, 160)); v = (C1-T1).normalized()*(C1-T1).length
-        g = 1-out3(f, 16, 80); fly = Vector((.040, -.006, .030))*g+up*.013*g+Vector((.003*math.sin(t*9), 0, .002*math.sin(t*13)))*min(1, g*3); land = .0003*ss(f, 78, 84)*math.exp(-max(0, f-78)/8)*math.sin(max(0, f-78)*.5)
-        k.set(b, "location", L0+fly+up*land); yaw = .10*math.sin(t*2.6)*ss(f, 84, 100)+.5*g; k.set(b, "rotation_quaternion", Quaternion(up, yaw) @ q0)
-        k.cam(T+v*d, T, vl(cell, L0+up*-.001, ss(f, 48, 84)), fstop=lerp(18, 5.6, u))
+        t = f/FPS; u = out3(f, -2, 52); T = vl(cell, T1, u); d = lerp(.19, 1, u)*(1-.06*ss(f, 50, 160)); v = C1-T1
+        air_ = 1-ss(f, LAND-7, LAND+1)+ss(f, LIFT, LIFT+5); sett = math.exp(-max(0, f-LAND)/4.5)*math.sin(max(0, f-LAND)*.75)*(f > LAND)              # the body sinks on its legs and comes back
+        crouch = ss(f, LIFT-7, LIFT-2)*(1-ss(f, LIFT-1, LIFT+2)); step = math.sin(walk(f)*math.pi*7)*(0 < walk(f) < 1); pos = L0+at(P, f)+fwd*.0021*walk(f)*(f < 141)*1.0+up*(-.0007*sett-.0006*crouch)
+        if f >= 141: pos = L0+at(P, f)+fwd*.0021
+        k.set(b, "location", pos); w = ss(f, LAND-9, LAND)*(1-ss(f, LIFT, LIFT+5)); q = flying(f).slerp(grounded(f), w); k.set(b, "rotation_quaternion", q)
+        inv = q.inverted(); g = inv @ at(lag, f); g = g*min(1, 6/max(1e-6, g.length))/9.8
+        k.set(abd, "rotation_euler", (0, -(.30+.45*g.x)*air_-.05*math.sin(t*17)*(1-air_)-.10*sett, .35*g.y*air_)); pu = 1+.035*math.sin(t*2*math.pi*3.2)*(1-air_); k.set(abd, "scale", (pu, 1, 1))
+        dip = smoother(f, 108, 116)*(1-smoother(f, 121, 128)); k.set(hd, "rotation_euler", (.10*math.sin(t*3.1)*(1-air_), .18*air_+.32*dip+.05*math.sin(t*5.2), .16*math.sin(t*2.3)*(1-air_)))
+        for s, o in ants: k.set(o, "rotation_euler", (.22*math.sin(t*9+s)*(1-.6*air_), .25*math.sin(t*7.3+s*2)+.25*air_, s*(.20*math.sin(t*6.1+s)-.1)))
+        for s, i, o in legs:
+            reach = ss(f, LAND-15+2*i, LAND-4+i)*(1-ss(f, LIFT+1, LIFT+7)); sh = 1-reach; k.set(o.data.shape_keys.key_blocks["fly"], "value", sh); gait = step*(1 if (i+(s > 0)) % 2 else -1)      # tripod gait
+            sw = sh*(.55*g.x+.10*math.sin(t*8+i*1.3+s)); lft = .16*max(0, gait); hang = ss(f, LAND-15, LAND-6)*(1-ss(f, LAND-4, LAND+1))
+            k.set(o, "rotation_euler", (s*(lft-.10*sett+.10*crouch)+sh*(-.35*g.y+.06*math.sin(t*9+i*2)), sw+.25*hang*(1 if i == 0 else -.5), s*.22*gait))
+        dens.default_value = lerp(.32, .11, ss(f, LAND+8, LAND+16)*(1-ss(f, LIFT-9, LIFT-3))); dens.keyframe_insert("default_value", frame=f)
+        F = vl(cell, pos-up*.001, ss(f, 26, 44)*(1-ss(f, LIFT+6, LIFT+12)*.5)); c = at(trk, f)*.22; wh = in3(f, 140, 152); T = T+c+Vector((-.050, -.004, .003))*wh; k.cam(cell.lerp(T1, u)+c*.5+v*d, T, F, fstop=lerp(18, 10-4*ss(f, 74, 92), u))
     return upd
 
 

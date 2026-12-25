@@ -28,7 +28,6 @@ def s2():
     b.rotation_mode = 'QUATERNION'; X = Vector((-.86, -.1, .42)); X = (X-up*X.dot(up)).normalized(); Y = up.cross(X)
     b.rotation_quaternion = Matrix((X, Y, up)).transposed().to_quaternion()
     camera((-.030, -.088, .006), (.0005, 0, .0022), 100, 5.6, focus=b.location+up*-.001)
-    bpy.context.scene.frame_set(1)
 
 
 def s3():

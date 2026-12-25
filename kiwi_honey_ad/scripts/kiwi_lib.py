@@ -447,42 +447,57 @@ def comb(nx, ny, cell=.0054, depth=.010, mat=None, honey_mat=None, seed=1, fill=
     return root
 
 
-def bee(scale=1.0, wing_phase=0.0, blur=.6, seed=3):
-    """Honey bee, 13 mm. Head points to +X. wing_phase in radians is keyed for real motion blur."""
+def bee(scale=1.0, seed=3):
+    """Honey bee, 13 mm, head points to +X. Every moving part is its own object with its origin on the joint:
+    BEE_abdomen, BEE_head, BEE_ant_*, BEE_leg_<side><0-2> (shape key 'fly' = tucked, knee bent) and BEE_wing_<side><0-1>."""
     root = link(bpy.data.objects.new("BEE", None)); R = random.Random(seed)
-    def ell(name, c, r, mat, tilt=0):
+    WAIST, NECK = Vector((-.0008, 0, .0001)), Vector((.0029, 0, 0))
+    def part(o, name, pivot=(0, 0, 0)):
+        o.name = "BEE_"+name; pv = Vector(pivot); M = Matrix.Translation(-pv)
+        if o.data.shape_keys: o.data.transform(M, shape_keys=True)
+        else: o.data.transform(M)
+        o.location = pv; o.parent = root; return o
+    def ell(c, r, mat, tilt=0):
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=1)
-        me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.polygons.foreach_set("use_smooth", [True]*len(me.polygons))
-        me.transform(Matrix.Translation(c) @ Matrix.Rotation(tilt, 4, 'Y') @ Matrix.Diagonal((*r, 1))); me.materials.append(mat)
-        o = link(bpy.data.objects.new(name, me)); o.parent = root; return o
-    n = N("MAT_BeeAbdomen"); sx = n.a("ShaderNodeSeparateXYZ", {0: n.coord()}).outputs[0]
-    st = n.math('SINE', n.math('MULTIPLY', n.math('ADD', sx, n.math('MULTIPLY', n.noise(900, 2, .5, n.coord()), .0005)), 3200))
+        me = bpy.data.meshes.new("ell"); bm.to_mesh(me); bm.free(); me.polygons.foreach_set("use_smooth", [True]*len(me.polygons))
+        me.transform(Matrix.Translation(c) @ Matrix.Rotation(tilt, 4, 'Y') @ Matrix.Diagonal((*r, 1))); me.materials.append(mat); return link(bpy.data.objects.new("ell", me))
+    n = N("MAT_BeeAbdomen"); geo = n.a("ShaderNodeAttribute", attribute_name="along").outputs["Fac"]; co = n.coord()
+    st = n.math('SINE', n.math('MULTIPLY', n.math('ADD', geo, n.math('MULTIPLY', n.noise(900, 2, .5, co), .0005)), 3200))
     ab = n.surf(n.pbsdf(Base_Color=n.ramp(n.math('ADD', n.math('MULTIPLY', st, .5), .5), [(.42, (.022, .010, .004)), (.62, (.52, .21, .035))]), Roughness=.32, Coat_Weight=.4))
     n = N("MAT_BeeDark"); dk = n.surf(n.pbsdf(Base_Color=(.03, .016, .008, 1), Roughness=.4))
     n = N("MAT_BeeHair"); hr = n.surf(n.pbsdf(Base_Color=(.50, .27, .08, 1), Roughness=.7, Sheen_Weight=.4))
-    ell("abdomen", (-.0043, 0, -.0006), (.0040, .0021, .0020), ab, -.18); ell("thorax", (.0010, 0, .0002), (.0021, .0019, .0018), dk)
-    ell("head", (.0039, 0, -.0003), (.0011, .0015, .0014), dk)
-    for s in (-1, 1): ell("eye", (.0043, s*.0011, -.0001), (.0007, .0005, .0010), dk)
-    V, F = [], []
-    for c, r, cnt, ln in (((.0010, 0, .0002), (.0021, .0019, .0018), 2600, .0011), ((.0039, 0, -.0003), (.0011, .0015, .0014), 500, .0005), ((-.0036, 0, -.0005), (.0036, .0021, .0020), 1200, .0006)):
+    A = ell((-.0043, 0, -.0006), (.0040, .0021, .0020), ab, -.18); at = A.data.attributes.new("along", 'FLOAT', 'POINT'); at.data.foreach_set("value", [v.co.x for v in A.data.vertices])
+    part(A, "abdomen", WAIST); part(ell((.0010, 0, .0002), (.0021, .0019, .0018), dk), "thorax"); H = part(ell((.0039, 0, -.0003), (.0011, .0015, .0014), dk), "head", NECK)
+    def sub(o, par): M = o.location-par.location; o.parent = par; o.location = M; return o
+    for s in (-1, 1): sub(part(ell((.0043, s*.0011, -.0001), (.0007, .0005, .0010), dk), f"eye_{s}", NECK), H)
+    for nm, par, pv, c, r, cnt, ln in (("hair_thorax", None, (0, 0, 0), (.0010, 0, .0002), (.0021, .0019, .0018), 2600, .0011), ("hair_head", H, NECK, (.0039, 0, -.0003), (.0011, .0015, .0014), 500, .0005),
+                                       ("hair_abdomen", A, WAIST, (-.0036, 0, -.0005), (.0036, .0021, .0020), 1200, .0006)):
+        V, F = [], []
         for _ in range(cnt):
             d = Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1))).normalized(); p = Vector(c)+Vector((d.x*r[0], d.y*r[1], d.z*r[2]))
             q = p+(d+Vector((-.45+R.gauss(0, .25), R.gauss(0, .25), R.gauss(0, .25))))*ln*R.uniform(.5, 1); s = d.orthogonal().normalized()*.000022; t = d.cross(s.normalized())*.000022
             b = len(V); V += [p+s, p-s*.5+t, p-s*.5-t, q]; F += [(b, b+1, b+3), (b+1, b+2, b+3), (b+2, b, b+3)]
-    h = mesh_obj("hair", V, F, hr, smooth=False); h.parent = root
+        h = part(mesh_obj(nm, V, F, hr, smooth=False), nm, pv)
+        if par: sub(h, par)
+    def limb(L): return [Vector(L[j]).lerp(Vector(L[j+1]), u/6) for j in range(3) for u in range(6)]+[Vector(L[3])]
     for s in (-1, 1):
         for i, x in enumerate((.0022, .0008, -.0005)):
-            L = [(x, s*.0012, -.0010), (x+.0012*(1-i), s*.0034, .0002), (x+.0020*(1-i), s*.0046, -.0024), (x+.0026*(1-i)-.0004, s*.0052, -.0036)]
-            pts = [Vector(L[j]).lerp(Vector(L[j+1]), u/6) for j in range(3) for u in range(6)]+[Vector(L[3])]
-            curve_tube("leg", pts, [.00026-.00016*k/18 for k in range(19)], dk, 8).parent = root
-        curve_tube("ant", [Vector((.0047, s*.0004, .0005)).lerp(Vector((.0066, s*.0013, .0006)), u/8)+Vector((0, 0, .0009*math.sin(u/8*3.1))) for u in range(9)], [.00009]*9, dk, 6).parent = root
+            hip = (x, s*.0012, -.0010); rad = [.00026-.00016*k/18 for k in range(19)]
+            stand = [hip, (x+.0012*(1-i), s*.0034, .0002), (x+.0020*(1-i), s*.0046, -.0024), (x+.0026*(1-i)-.0004, s*.0052, -.0036)]
+            fly = [[hip, (x+.0016, s*.0019, -.0016), (x+.0007, s*.0015, -.0030), (x-.0004, s*.0012, -.0033)],                    # front pair folded under the chin
+                   [hip, (x+.0004, s*.0024, -.0020), (x-.0018, s*.0022, -.0036), (x-.0032, s*.0019, -.0045)],
+                   [hip, (x-.0012, s*.0023, -.0020), (x-.0036, s*.0022, -.0042), (x-.0050, s*.0019, -.0056)]][i]              # hind pair trails and hangs
+            o = curve_tube("leg", limb(stand), rad, dk, 8); g = curve_tube("leg_fly", limb(fly), rad, dk, 8); co = np.empty(len(g.data.vertices)*3, np.float32); g.data.vertices.foreach_get("co", co); bpy.data.objects.remove(g)
+            o.shape_key_add(name="Basis"); o.shape_key_add(name="fly").data.foreach_set("co", co); part(o, f"leg_{s}{i}", hip)
+        b0 = Vector((.0047, s*.0004, .0005)); o = curve_tube("ant", [b0.lerp(Vector((.0066, s*.0013, .0006)), u/8)+Vector((0, 0, .0009*math.sin(u/8*3.1))) for u in range(9)], [.00009]*9, dk, 6); sub(part(o, f"ant_{s}", b0), H)
     n = N("MAT_BeeWing"); uv = n.coord("UV")
     vein = n.a("ShaderNodeTexVoronoi", {"Vector": uv, "Scale": 5.5}, feature='DISTANCE_TO_EDGE').outputs[0]
     v = n.ramp(vein, [(.015, (.15, .07, .02)), (.05, (1, 1, 1))])
     g = n.pbsdf(Base_Color=(.95, .85, .65, 1), Roughness=.16, Specular_IOR_Level=.8, Thin_Film_Thickness=350)
-    tr = n.a("ShaderNodeBsdfTransparent", {0: v}); wm = n.surf(n.a("ShaderNodeMixShader", {0: .20, 1: tr.outputs[0], 2: g.outputs[0]}))
+    tr = n.a("ShaderNodeBsdfTransparent", {0: v}); lit = n.a("ShaderNodeAddShader", {0: g.outputs[0], 1: n.a("ShaderNodeBsdfTranslucent", {0: (.62, .52, .36, 1)}).outputs[0]})
+    mx = n.a("ShaderNodeMixShader", {0: .20, 1: tr.outputs[0], 2: lit.outputs[0]}); mx.name = "WING_DENSITY"; wm = n.surf(mx)
     for s in (-1, 1):
-        for L, w, x, sw in ((.0092, .0031, .0016, .28), (.0064, .0024, .0004, .75)):
+        for w_, (L, w, x) in enumerate(((.0092, .0031, .0016), (.0064, .0024, .0004))):
             V, F, U = [], [], []
             for i in range(17):
                 u = i/16; ww = w*(math.sin(math.pi*min(1, u*.97+.03)**.72)**.75); lead = .0008*math.sin(u*3.1)
@@ -490,12 +505,16 @@ def bee(scale=1.0, wing_phase=0.0, blur=.6, seed=3):
                     q = j/5; V.append((lead-ww*q, s*L*u, .0004*math.sin(q*3.1)*math.sin(u*3))); U.append((u, q*.35))
             for i in range(16):
                 for j in range(5): F.append((i*6+j, i*6+j+1, i*6+j+7, i*6+j+6))
-            o = mesh_obj("wing", V, F, wm, uvs=U); o.parent = root; o.location = (x, s*.0008, .0017)
-            amp = math.radians(48*blur)
-            for fr, ph in ((0, -1), (1, 1), (2, -1), (3, 1)):
-                o.rotation_euler = (s*(math.radians(26)+amp*math.sin(wing_phase+ph)), 0, s*sw); o.keyframe_insert("rotation_euler", frame=fr)
+            o = mesh_obj("wing", V, F, wm, uvs=U); o.name = f"BEE_wing_{s}{w_}"; o.parent = root; o.location = (x, s*.0008, .0017+(.0002 if w_ == 0 else 0)); o.rotation_euler = wing_rot(s, w_, 0, 1.0)
     root.scale = (scale,)*3
     return root
+
+
+def wing_rot(s, hind, ph, fold, amp=1.0):
+    """Wing joint angles. ph = phase of the beat in radians, fold 1 = laid back over the abdomen, 0 = flying (long fore-aft sweep, up-down lift, twist at each turn)."""
+    q = ph-(.35 if hind else 0); sw = .42+(.18 if hind else 0)-.92*amp*math.sin(q); up = .50+.78*amp*math.sin(q+.45); tw = -.55*amp*math.cos(q)
+    m = lambda a, b: a+(b-a)*fold
+    return (s*m(up, .10 if hind else .16), m(tw, 0), s*m(sw, 1.33 if hind else 1.18))
 
 
 def sal_leaf(L=.13, W=.075, curl=.012, mat=None, name="Sal_Leaf"):
