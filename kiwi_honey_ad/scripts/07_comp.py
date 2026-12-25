@@ -125,11 +125,19 @@ def t_drop(i):
     b = cv2.remap(b, np.float32(.5*W+ux*bend*(R*(1-g)+.60*W*g)), np.float32(.5*H+uy*bend*(R*(1-g)+.60*W*g)), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101); m = np.clip((1.02-d)/.30, 0, 1)[..., None]; m = m*m*(3-2*m); m = m*sm(k, -13, -3) if k < 4 else np.maximum(m, sm(k, 3, 7)); return a*(1-m)+b*m
 
 
+def pan(A_, B_, k, a, b, axis, soft=.16):
+    """A real camera swing: both pictures lie side by side (B left of / above A), the frame slides from A to B and the shutter smears it. Nothing is mirrored."""
+    N = W if axis else H; e = lambda x: smoother((x-a)/(b-a)); n = max(2, int(soft*N*2*math.sqrt(e(k)*(1-e(k))))); m = np.linspace(0, 1, n, dtype=np.float32); m = m*m*(3-2*m); A_, B_ = (A_, B_) if axis else (A_.transpose(1, 0, 2), B_.transpose(1, 0, 2))
+    S = np.concatenate([B_[:, :N-n], B_[:, N-n:]*(1-m[None, :, None])+A_[:, :n]*m[None, :, None], A_[:, n:]], 1); L = S.shape[1]-N                           # the two pictures melt together over a soft seam
+    p0, p1 = (1-e(k-.45))*L, (1-e(k+.45))*L; c = np.concatenate([np.zeros((S.shape[0], 1, 3), np.float64), np.cumsum(S, 1, dtype=np.float64)], 1)
+    w = max(1., abs(p1-p0)); x0 = np.clip(np.arange(N)+(p0+p1)/2-w/2+.5, 0, S.shape[1]); x1 = np.clip(x0+w, 0, S.shape[1])                                      # exact box blur along the swing, so no ghost copies
+    def at(x): i = np.minimum(x.astype(int), S.shape[1]-1); f = (x-i)[None, :, None]; return c[:, i]*(1-f)+c[:, i+1]*f
+    if w < 1.5: x = np.arange(N)+(p0+p1)/2; i = np.minimum(x.astype(int), S.shape[1]-2); f = (x-i)[None, :, None]; r = S[:, i]*(1-f)+S[:, i+1]*f
+    else: r = (at(x1)-at(x0))/np.maximum(1e-6, x1-x0)[None, :, None]
+    r = r.astype(np.float32); return r if axis else r.transpose(1, 0, 2)
 def t_whip(i):
     """2 -> 3: the bee shoots off to the left, the camera whips after her and lands on the stripes."""
-    k = i-CUT[2]; o = lambda x: 1.15*(1-min(1, max(0, (x+4)/13)))**3 if x >= 0 else -.55*max(0, (x+6)/6)**3
-    s, f = (2, LEN[1]+k) if k < 0 else (3, k); im = shot(s, f); a, b = o(k-.35), o(k+.35)
-    return path_blur(lambda q: warp(im, 1, q), -a, -b, abs(b-a)*W)                       # picture runs to the right while the camera turns left
+    k = i-CUT[2]; return pan(shot(2, min(149, LEN[1]+k)), shot(3, max(0, k)), k, -6, 8, 1)
 
 
 rng_ = np.random.default_rng(4); BL = [(x+rng_.uniform(-.02, .02), rng_.uniform(-.22, .22), rng_.uniform(.75, 1.25), rng_.uniform(0, 6.3)) for x in np.linspace(-.08, 1.08, 13)]
@@ -150,9 +158,19 @@ def t_push(i):
     m = sm(k, -5, 2); return A_*(1-m)+(path_blur(inv, k-.5, k+.5, (e(k+.5)-e(k-.5))*W*.12)*m if k > -5 else 0)
 
 
+ramp = lambda n: np.clip(np.minimum(np.arange(n)+.5, n-np.arange(n)-.5)/(.12*n), 0, 1).astype(np.float32); EDGE = np.minimum(ramp(H)[:, None], ramp(W)[None])[..., None]; TILT = (1.165, .447, .394, .187, .46)
+def glide(A_, B_, k, a, b, Z, cx, cy, dx, dy):
+    """One move across the cut: the jar of A_ is carried onto the jar of B_ (zoom Z, slide dx, dy) while one melts into the other. Outside its own picture each shot lends to the other."""
+    e = lambda x: smoother((x-a)/(b-a)); C, R = cv2.BORDER_CONSTANT, cv2.BORDER_REPLICATE
+    def at(q):
+        s = e(q); z = 1+(Z-1)*s; fa, fb = (z, dx*s, dy*s, cx, cy), (z/Z, -dx*(1-s), -dy*(1-s), cx+dx, cy+dy); m = sm(s, .22, .78)
+        va, vb = [v*v*(3-2*v) for v in (1-(1-warp(EDGE, *fa, C)[..., None])*min(1, s*9), 1-(1-warp(EDGE, *fb, C)[..., None])*min(1, (1-s)*9))]
+        r = m*vb+(1-m)*(1-va); return warp(A_, *fa, R)*(1-r)+warp(B_, *fb, R)*r
+    if e(k) <= 0: return A_
+    return B_ if e(k) >= 1 else path_blur(at, k-.45, k+.45, 2.2*abs(e(k+.45)-e(k-.45))*max(abs(dx)*W, abs(dy)*H))
 def t_tilt(i):
     """5 -> 6: the camera flicks up from the label to the neck, the lid is already on its way down."""
-    k = i-CUT[5]; im = shot(5, LEN[4]+k) if k < 0 else shot(6, k); o = (lambda x: .40*max(0, (x+8)/8)**3) if k < 0 else (lambda x: -.62*max(0, 1-(x+2)/13)**3); a, b = o(k-.4), o(k+.4); return path_blur(lambda q: warp(im, 1, 0, q), a, b, abs(b-a)*H)
+    k = i-CUT[5]; return glide(shot(5, min(LEN[4]-1, LEN[4]+k)), shot(6, max(0, k)), k, -8, 9, *TILT)
 
 
 def wipe(kind, f, blur=0):

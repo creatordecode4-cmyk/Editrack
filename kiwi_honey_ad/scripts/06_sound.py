@@ -163,7 +163,7 @@ def lufs(x):
     L = -.691+10*np.log10(p); g = p[L > -70]; r = -.691+10*np.log10(g.mean())-10; return -.691+10*np.log10(p[(L > -70) & (L > r)].mean())
 
 
-def limit(x, ceil=.84):
+def limit(x, ceil=.78):
     pk = np.abs(x).max(1); w = int(.004*SR); m = pk.copy()
     for s in (1, 2, 4, 8, 16, 32, 64, 128): m = np.maximum(m, np.roll(m, s)); m = np.maximum(m, np.roll(m, -s))
     g = np.minimum(1, ceil/np.maximum(m, 1e-9)); return x*smooth(np.r_[g, np.ones(0)], 3)[:, None]
