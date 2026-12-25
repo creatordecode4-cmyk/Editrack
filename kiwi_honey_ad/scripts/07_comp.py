@@ -162,7 +162,7 @@ def wipe(kind, f, blur=0):
 def t_honey(i):
     """6 -> 7: a wave of honey runs across the lens and leaves the forest behind it."""
     k = i-CUT[6]; q = wipe("honey", k+15); al = q[..., 3:]; im = shot(6, LEN[5]+k) if k < 0 else shot(7, k)
-    g = cv2.GaussianBlur(al[..., 0], (0, 0), 30*u); gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=5), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=5); X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); s = 60*u
+    g = cv2.GaussianBlur(al[..., 0], (0, 0), 30*u); gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=5), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=5); X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); s = 11*u
     im = cv2.remap(im, np.float32(X+gx*s), np.float32(Y+gy*s), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101); sh = cv2.GaussianBlur(al[..., 0], (0, 0), 26*u)[..., None]; return im*(1-.45*sh*(1-al))*(1-al)+q[..., :3]
 
 

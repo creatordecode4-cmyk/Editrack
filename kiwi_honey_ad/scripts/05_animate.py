@@ -87,10 +87,11 @@ def a2():
     T1 = Vector((.0005, 0, .0022)); C1 = Vector((-.030, -.088, .006)); cell = Vector((-.0064, -.0007, -.0002))
     vz = (T1-C1).normalized(); vx = vz.cross(Vector((0, 0, 1))).normalized(); vy = vx.cross(vz); r = L0-C1; z0 = r.dot(vz); K_ = .36; h0 = (r.dot(vx)/z0/K_, r.dot(vy)/z0/K_)
     def scr(x, y, n): z = z0-n; return tuple(C1+vz*z+vx*x*K_*z+vy*y*K_*z-L0)               # picture position (0 = centre, .5 = right edge) and distance in front of the comb
-    path = [(0, scr(1.5, .55, .050)), (15, scr(.80, .30, .034)), (27, scr(.36, .13, .024)), (39, scr(-.13, .00, .016)), (50, scr(-.10, .055, .012)), (61, scr(.10, .035, .011)), (72, scr(.135, .040, .0065)), (LAND, (0, 0, 0))]
-    away = [(LIFT, (0, 0, 0)), (136, scr(h0[0]+.01, h0[1]+.035, .0045)), (141, scr(h0[0]-.03, h0[1]+.05, .011)), (146, scr(-.22, .06, .018)), (151, scr(-.95, .10, .026)), (156, scr(-2.2, .2, .034))]
+    path = [(0, scr(1.5, .55, .050)), (15, scr(.80, .30, .034)), (27, scr(.36, .13, .024)), (39, scr(-.13, .00, .016)), (50, scr(-.085, .040, .0125)), (62, scr(.055, .040, .0105)), (73, scr(.125, .038, .0060)), (LAND, (0, 0, 0))]
+    away = [(LIFT, (0, 0, 0)), (136, scr(h0[0]+.01, h0[1]+.035, .0045)), (141, scr(h0[0]-.03, h0[1]+.05, .011)), (146, scr(-.30, .06, .018)), (151, scr(-1.55, .12, .026)), (156, scr(-3.6, .25, .034))]
     fr = np.arange(-4, LAST+13, dtype=float); P1, P2 = spline(path, fr), spline(away, fr); P = np.where((fr < (LAND+LIFT)/2)[:, None], P1, P2); air = np.array([1-ss(f, LAND-9, LAND)+ss(f, LIFT, LIFT+5) for f in fr])
-    tt = fr/FPS; wob = np.stack([.00075*np.sin(tt*11.3)+.0004*np.sin(tt*23.1+1), .0006*np.sin(tt*9.1+2), .0008*np.sin(tt*13.7+.6)+.0004*np.sin(tt*27+2)], 1); P = P+wob*air[:, None]
+    tt = fr/FPS; wob = np.stack([.00042*np.sin(tt*6.1), .00035*np.sin(tt*5.0+2), .00040*np.sin(tt*7.7+.6)+.00010*np.sin(tt*15+2)], 1)          # a calm hover: small slow drift, no shaking
+    P = P+wob*air[:, None]
     vel = np.gradient(P, axis=0)*FPS; acc = np.gradient(vel, axis=0)*FPS; ker = np.hanning(9)[1:-1]; ker /= ker.sum(); pad = np.pad(acc, ((3, 3), (0, 0)), "edge"); acc = np.stack([np.convolve(pad[:, i], ker, "valid") for i in range(3)], 1); lag = np.zeros_like(acc)
     for i in range(1, len(fr)): lag[i] = lag[i-1]*.72+acc[i]*.28                                                       # legs and abdomen follow late, like a pendulum
     at = lambda arr, f: Vector(arr[min(len(fr)-1, max(0, int(round(f))+4))])
@@ -130,7 +131,7 @@ def a2():
             reach = ss(f, LAND-15+2*i, LAND-4+i)*(1-ss(f, LIFT+1, LIFT+7)); sh = 1-reach; k.set(o.data.shape_keys.key_blocks["fly"], "value", sh); gait = step*(1 if (i+(s > 0)) % 2 else -1)      # tripod gait
             sw = sh*(.55*g.x+.10*math.sin(t*8+i*1.3+s)); lft = .16*max(0, gait); hang = ss(f, LAND-15, LAND-6)*(1-ss(f, LAND-4, LAND+1))
             k.set(o, "rotation_euler", (s*(lft-.10*sett+.10*crouch)+sh*(-.35*g.y+.06*math.sin(t*9+i*2)), sw+.25*hang*(1 if i == 0 else -.5), s*.22*gait))
-        dens.default_value = lerp(.32, .11, ss(f, LAND+8, LAND+16)*(1-ss(f, LIFT-9, LIFT-3))); dens.keyframe_insert("default_value", frame=f)
+        dens.default_value = lerp(.30, .06, ss(f, LAND+2, LAND+13)*(1-ss(f, LIFT-5, LIFT+3))); dens.keyframe_insert("default_value", frame=f)
         F = vl(cell, pos-up*.001, ss(f, 26, 44)*(1-ss(f, LIFT+6, LIFT+12)*.5)); c = at(trk, f)*.22; wh = in3(f, 140, 152); T = T+c+Vector((-.050, -.004, .003))*wh; k.cam(cell.lerp(T1, u)+c*.5+v*d, T, F, fstop=lerp(18, 10-4*ss(f, 74, 92), u))
     return upd
 
