@@ -1,8 +1,10 @@
-"""Original, fully synthesised soundtrack (no samples, no third-party audio). 48 kHz stereo WAV stems + mix.
-usage: python 06_sound.py <out_dir> [vo.wav]   (vo.wav: optional 40 s voice track; music and ambience duck under it)
+"""Soundtrack: original synthesised music, plus effects that are either synthesised (default) or recorded ones from Mixkit. 48 kHz stereo WAV stems + mix.
+usage: python 06_sound.py <out_dir> [vo.wav] [--mixkit <folder of <id>.wav>]   (see mixkit_sfx.py for the list; vo.wav: optional 40 s voice track; music and ambience duck under it)
 Without a voice file the bed still dips where the lines are planned, so the timing can be judged."""
 import sys, os, wave
 import numpy as np
+MK = None
+if "--mixkit" in sys.argv: _i = sys.argv.index("--mixkit"); MK = sys.argv[_i+1]; del sys.argv[_i:_i+2]
 SR = 48000; T = 40.0; N = int(SR*T); OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); rng = np.random.default_rng(11)
 t_ = np.arange(N)/SR
 VO = [(.9, 3.3), (4.9, 7.2), (9.5, 13.4), (14.8, 17.2), (19.8, 24.0), (25.5, 28.0), (29.8, 33.2), (35.8, 39.0)]      # planned line windows, seconds
@@ -105,8 +107,8 @@ def effects():
     for i in range(8): A(paper(.26, .30), 20.95+i*.10, (i-4)/6)                                             # layers pop
     for i in range(6): A(paper(.22, .22), 23.75+i*.07, (3-i)/6)
     A(whoosh(.62, .48, 350, 4200), 24.72, .1, .48); A(screw(1.0, .9), 25.95, .15); A(click(.95), 27.0, .1); A(clink(.22, 3100, .5), 27.03, .1); A(whoosh(1.9, .5, 500, 5000), 27.0, -.2, .07)
-    A(slosh(1.25), 28.45, np.linspace(.8, -.8, int(1.25*SR)), .62); A(whoosh(1.0, .5, 120, 1500), 28.5, 0, .26)      # honey wave; A(drip(.30, 480), 31.05, .4); A(drip(.18, 540), 32.5, .4); A(drip(.16, 510), 33.9, .4)
-    A(whoosh(.95, .5, 250, 2600), 34.52, np.linspace(.7, -.7, int(.95*SR)), .32); A(paper(.8, .55), 34.60, .1)                  # leaves brush the lens; A(whoosh(2.4, .5, 110, 800), 35.3, np.linspace(-.8, .8, int(2.4*SR)), .24)
+    A(slosh(1.25), 28.45, np.linspace(.8, -.8, int(1.25*SR)), .62); A(whoosh(1.0, .5, 120, 1500), 28.5, 0, .26); A(drip(.30, 480), 31.05, .4); A(drip(.18, 540), 32.5, .4); A(drip(.16, 510), 33.9, .4)
+    A(whoosh(.95, .5, 250, 2600), 34.52, np.linspace(.7, -.7, int(.95*SR)), .32); A(paper(.8, .55), 34.60, .1); A(whoosh(2.4, .5, 110, 800), 35.3, np.linspace(-.8, .8, int(2.4*SR)), .24)
     A(hit(.35), 37.3); A(drip(.62, 500), 39.72)
     return reverb(b, .22, 1.8)
 
@@ -175,7 +177,10 @@ def save(name, x):
 
 
 if __name__ == "__main__":
-    amb, bz, fx, mu = ambience(), bee(), effects(), drone()*1.0+flute()+tabla(); vo = np.zeros((N, 2)); duck = np.zeros(N)
+    mu = drone()*1.0+flute()+tabla()
+    if MK: import mixkit_sfx; amb, bz, fx = mixkit_sfx.build(MK, filt, pan, add, reverb)
+    else: amb, bz, fx = ambience(), bee(), effects()
+    vo = np.zeros((N, 2)); duck = np.zeros(N)
     if len(sys.argv) > 2:
         with wave.open(sys.argv[2]) as w: a = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels()).astype(float)/32768; assert w.getframerate() == SR; vo[:min(N, len(a))] = a[:N, [0, -1]]
         duck = np.clip(smooth(np.abs(vo).max(1), 250)*14, 0, 1)

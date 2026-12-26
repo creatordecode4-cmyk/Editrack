@@ -12,7 +12,7 @@
 | 5. Animate and render a shot (skips finished frames, so it can resume) | `python scripts/05_animate.py <1-8> 1280 720 28 frames/S1` |
 | 5b. Render the whole film in resumable chunks and save each block to `final_blocks/` | `bash scripts/08_final.sh <work_dir> 110` |
 | 5c. Render the honey and leaf wipes (30 frames each) | `python scripts/09_wipes.py <honey\|leaf> 1280 720 24 frames/W_honey` (or `frames/W_leaf`) |
-| 6. Synthesise the soundtrack | `python scripts/06_sound.py audio [vo.wav]` |
+| 6. Make the soundtrack (synthesised music, recorded Mixkit effects) | `python scripts/06_sound.py audio [vo.wav] --mixkit <folder>` (without `--mixkit`: synthesised effects) |
 | 7. Grade, text animation, encode | `python scripts/07_comp.py frames 1280 720 audio/mix.wav out.mp4` |
 
 Voice-over timing: `VO_SHEET.md`.
@@ -24,4 +24,5 @@ Voice-over timing: `VO_SHEET.md`.
 - Bee (shot 2): jointed body, hover, landing, wing fold and take-off, animated in `05_animate.py`.
 - `final_blocks/` holds every rendered frame as near-lossless clips, before transitions, grade and text (the two wipes are not included; re-render them with step 5c). Get PNGs back: `ffmpeg -i S1_0000.mp4 -start_number 0 f%04d.png`.
 - Label text is never redrawn. The small corner hidden by the comb in the photo is filled with plain label colour.
+- Sound effects: Mixkit, under the Mixkit Sound Effects Free License (free in commercial ads, raw files may not be passed on). The raw files are therefore not in this repo; ids and names are listed in `scripts/mixkit_sfx.py`. Do not register the ad's soundtrack on a rights management service such as Content ID.
 - Third-party: Poly Haven models, HDRI and bark texture (CC0); Poppins font (OFL, see `fonts/`).
