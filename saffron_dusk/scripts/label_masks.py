@@ -31,4 +31,4 @@ yy,xx=np.mgrid[0:HH,0:WW]
 top=nd.map_coordinates(t,[np.polyval(ky,yy+Y0),np.polyval(kx,xx+X0)],order=1,cval=0)
 b=Y(f(crop('08.jpg',(2685+X0,2631+Y0,2685+X0+WW,2631+Y0+HH)))); b=nd.median_filter(b,41)-b; b=np.clip(b/np.percentile(b[330:],99.3),0,1)
 J=np.where(xx+X0>492,660,688)-Y0; k=np.clip((yy-(J-3))/6,0,1); s=top*(1-k)+b*k; s[:,:14]=0; s[:,400:]*=(yy[:,400:]<250)
-finish(s,.36,'flower',sig=4,minarea=70,soft=.3)
+finish(s,.30,'flower',sig=4,minarea=70,soft=.3)

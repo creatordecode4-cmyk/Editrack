@@ -25,6 +25,8 @@ area('Back',(.2,1.9,1.5),(0,.4,.3),(2.2,1.2),34)
 area('Fill',(2.2,-1.6,.9),(0,0,.5),(.6,1.6),9)
 for sx in(-1,1):                      # black flags give the glass its dark edges
     bm=bmesh.new(); bm.faces.new([bm.verts.new(p) for p in((sx*.62,-.5,0),(sx*.62,.35,0),(sx*.62,.35,.75),(sx*.62,-.5,.75))]); bottle.link('SET_Flag',bm,bottle.mat('Flag',Base_Color=(.02,.02,.02,1),Roughness=1.),False)
+bm=bmesh.new(); bm.faces.new([bm.verts.new(q) for q in((-1.6,-3.4,.50),(1.6,-3.4,.50),(1.6,-3.4,3.2),(-1.6,-3.4,3.2))])   # dark studio behind the camera
+bottle.link('SET_Studio',bm,bottle.mat('Studio',Base_Color=(.03,.03,.03,1),Roughness=1.),False)
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('CAM',cam); s.collection.objects.link(co); s.camera=co
 # framing: crop box of ref 08 is 1219x2438 px, bottle height 2233 px
 d=2.45; co.location=(0,-d,.78); co.rotation_euler=(math.pi/2,0,0); cam.sensor_fit='VERTICAL'; cam.sensor_height=24
@@ -33,6 +35,10 @@ s.render.resolution_x,s.render.resolution_y=W,W*2; cam.shift_y=-(.78-.483)/(2438
 if os.environ.get('VIEW')=='open':       # check view: 3/4 angle, cap lifted by the Shot 6 distance
     for n in('CAP_Stone','CAP_Hollow'): bpy.data.objects[n].location.z=.22
     co.location=(1.5,-2.3,1.15); co.rotation_euler=(Vector((0,0,.6))-co.location).to_track_quat('-Z','Y').to_euler(); cam.shift_x=cam.shift_y=0; cam.lens=46
+if os.environ.get('VIEW','')[:2]=='s5':    # Shot 5 start / end camera, 100 mm
+    x,z=(.05,.30) if os.environ['VIEW']=='s5a' else (0,.72)
+    co.location=(x,-1.75,z); co.rotation_euler=(Vector((0,0,z))-co.location).to_track_quat('-Z','Y').to_euler(); cam.sensor_fit='HORIZONTAL'; cam.sensor_width=36; cam.lens=100; cam.shift_x=cam.shift_y=0
+    s.render.resolution_y=W*9//16
 s.render.filepath=f'{R}/out/{os.environ.get("VIEW","match")}.png'; t=time.time(); bpy.ops.render.render(write_still=True); print('RENDER_S',round(time.time()-t,1))
 if len(sys.argv)>3: bpy.ops.wm.save_as_mainfile(filepath=f'{R}/bottle.blend',compress=True)
 if os.environ.get('VIEW'): sys.exit()
