@@ -1,0 +1,6 @@
+ref/
+tex/
+out/
+*.blend1
+__pycache__/
+bottle.blend
