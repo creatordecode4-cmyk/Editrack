@@ -55,4 +55,4 @@ def dust(f,W,cam,lens,col):
     lump=np.clip(.5+.5*np.sin(p@np.array([19.,11,23])+1.+.02*t)+.4*np.sin(p@np.array([-37.,29,41])-.015*t),0,1.5); w=lump*np.clip((p[:,0]-.21)/.07,0,1)*r.exponential(1,n)
     c,at=cam; fw=at-c; fw=fw/np.linalg.norm(fw); rt=np.cross(fw,(0,0,1)); rt/=np.linalg.norm(rt); up=np.cross(rt,fw); v=p-c; z=v@fw; fx=lens/36*W; x=W/2+fx*(v@rt)/z; y=H/2-fx*(v@up)/z; m=W//8
     h,_,_=np.histogram2d(y,x,bins=(H+2*m,W+2*m),range=((-m,H+m),(-m,W+m)),weights=w); s=W/1920; out=.45*GF(h,(5+7*e)*s)+.55*GF(h,(16+26*e)*s); fine=GF(h*(r.random(h.shape)<.05),max(.55,1.1*s))*1.2
-    env=min(1,t/2.5)*(math.exp(-t/20.)*.85+.15*max(0,1-t/82.)); return ((out*1.0+fine*.10*(1 if t<50 else max(0,1-(t-50)/25)))*env/s**2)[m:m+H,m:m+W,None]*np.array(col)*.0075
+    env=min(1,t/2.5)*(math.exp(-t/20.)*.85+.15*max(0,1-t/82.)); return ((out*1.0+fine*.10*(1 if t<50 else max(0,1-(t-50)/25)))*env/s**2)[m:m+H,m:m+W,None]*np.array(col)*.0135

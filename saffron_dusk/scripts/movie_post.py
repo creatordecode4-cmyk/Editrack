@@ -18,24 +18,24 @@ Y,X=np.mgrid[0:H,0:W]; VIG=(1-.16*((((X-W/2)/(W/2))**2*.6+((Y-H/2)/(H/2))**2*.4)
 def rd(p): return np.asarray(Image.open(p).convert('RGB')).astype(float)
 def shot(f): return rd(f'{SP}/{f:04d}.png') if 313<=f<=420 else rd(f'{D}/{f:04d}.png')
 def frame(f):
-    if f<49: im=rd(f'{D}/S1/{f:04d}.png')
+    if f<49: im=rd(f'{D}/S1/{f:04d}.png')*(1-seg(f,40,49,(.4,0,.7,1)))      # everything but the line goes dark, so two bottles are never seen at once
     else: im=shot(f)
-    if 49<=f<=64: k=seg(f,48,65,(.4,0,.4,1)); im=im*k+rd(f'{D}/S1/{f:04d}.png')*(1-k)
+    if 49<=f<=64: im=im*seg(f,48,66,(.35,0,.4,1))
     if 34<=f<=72:                                                   # the lit glass edge runs out of the frame and becomes the horizon
-        s=seg(f,34,51); half=(131+(360-131)*s)*W/640; y=(189.5-9.5*s)*W/640; on=min(1,(f-33)/9)*(1-seg(f,53,72,(.4,0,.6,1))); e=1/(1+np.exp((np.abs(X-W/2+(0 if s>.99 else -1)*K)-half)/(7*K+22*K*s))); d=np.abs(Y-y+.5)
+        s=seg(f,34,51); half=(131+(360-131)*s)*W/640; y=(189.2-9.2*seg(f,45,54))*W/640; on=min(1,(f-33)/9)*(1-seg(f,53,72,(.4,0,.6,1))); e=1/(1+np.exp((np.abs(X-W/2+(0 if s>.99 else -1)*K)-half)/(7*K+22*K*s))); d=np.abs(Y-y+.5)
         if f>=49: e=e*(1-seg(f,48,60)*np.exp(-((X-W/2)/(75*K*1.4))**4))
         L=(np.exp(-(d/(2.0*K+.45))**2)*1.0+np.exp(-(d/(11*K))**2)*.30+np.exp(-(d/(46*K))**2)*.13)*e*on; im=255-(255-im)*(1-(L[...,None]*np.array([1,.80,.50])).clip(0,1))
     if 303<=f<=312: im=im*(1-.62*seg(f,303,313,(.5,0,.9,.6)))      # we tilt up into the shaded side
     im=im*VIG
-    if f>624 and MASK is not None: im=im*(1-.35*seg(f,625,664)*(1-MASK))
+    if f>624 and MASK is not None: l=(im@np.array([.2126,.7152,.0722]))[...,None]/255; im=im*(1-.35*seg(f,625,664)*(1-MASK)*(1-.85*l.clip(0,1)**5))      # the sun keeps its glow
     for a,b,m in TXT:
         if a<=f<=b: al=min(seg(f,a-1,a+12,E2),1 if b==720 else 1-seg(f,b-12,b)); im=im*(1-m*al)+np.array([255,244,226])*m*al
     im=im+np.random.default_rng(f).normal(0,1.1,(H,W,1)); return im.clip(0,255).astype('uint8')
 def job(f): o=frame(f); return f,o
 if __name__=='__main__':
     for a,b,m in MASKS: q=m.getbbox(); print('text',a,b,'x',q[0],q[2],'inside 660-1260:',q[0]>=660 and q[2]<=1260)
-    if len(sys.argv)>3:
-        fs=[int(x) for x in sys.argv[3].split(',')]; c=4; w=480; S=Image.new('RGB',(c*w,270*((len(fs)+c-1)//c)))
+    if len(sys.argv)>2:
+        fs=[int(x) for x in sys.argv[2].split(',')]; c=4; w=480; S=Image.new('RGB',(c*w,270*((len(fs)+c-1)//c)))
         for i,f in enumerate(fs): m=Image.fromarray(frame(f)).resize((w,270)); ImageDraw.Draw(m).text((5,4),str(f),fill=(255,255,255)); S.paste(m,(i%c*w,i//c*270))
         S.save(f'{R}/out/movie/post_sheet.jpg',quality=90); sys.exit()
     out=f'{R}/out/movie/saffron_dusk_preview.mp4'; p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-','-i',f'{R}/out/movie/sound.wav','-c:v','libx264','-crf','15','-preset','slow','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','320k','-t','30','-movflags','+faststart',out],stdin=subprocess.PIPE)

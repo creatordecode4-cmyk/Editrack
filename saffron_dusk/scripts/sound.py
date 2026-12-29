@@ -70,7 +70,7 @@ def crack():
     for k in range(26): i=int(SR*(.012+g.exponential(.10))); d=g.uniform(.004,.016); s=bp(noise(.06),g.uniform(500,1800),g.uniform(3500,9000))*env(int(.06*SR),.0002,d); a=g.uniform(.12,.55)*np.exp(-i/SR/.22); j=min(len(s),n-i); x[i:i+j]+=norm(s)[:j]*a*(1 if j>0 else 0)
     return x
 put('hits',wet(crack(),SMALL,.10),434,-1.0,.16,'dry wood crack: loudest hit')
-for f,l,p in((447,-17,.18),(451.5,-13,.24),(456,-20,.2)): x=modes(.3,np.array([205,390,640,1100])*g.uniform(.9,1.1),[1,.7,.4,.25],[.035,.025,.016,.01])+norm(bp(noise(.3),600,4500)*env(int(.3*SR),.0004,.012))*.5; put('hits',x,f,l,p,'wood piece lands')
+for f,l,p in((441.6,-19,.18),(444.1,-16,.22),(448.3,-12,.26),(453.4,-20,.24)): x=modes(.3,np.array([205,390,640,1100])*g.uniform(.9,1.1),[1,.7,.4,.25],[.035,.025,.016,.01])+norm(bp(noise(.3),600,4500)*env(int(.3*SR),.0004,.012))*.5; put('hits',x,f,l,p,'wood piece lands')
 for k in range(15): f=441+g.gamma(2.,4.2); x=modes(.09,[g.uniform(1100,2600),g.uniform(2800,5200)],[1,.6],[.007,.004])+norm(tick(.09,1500,8000))*.4; put('hits',x,f,g.uniform(-33,-26),g.uniform(-.1,.45),'chip')
 x=np.concatenate([norm(bp(noise(.10),500,2400)*env(int(.10*SR),.003,.02))]); put('hits',wet(x,SMALL,.4),452,-30,.3,'chip drops in the water')
 put('hits',np.stack([swell(1.6,160,900,.7)]*2,1),500,-30,name='breath before the pad returns')

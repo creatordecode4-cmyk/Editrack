@@ -118,7 +118,11 @@ class Movie:
         bpy.context.view_layer.update()
         for i in range(3):
             o=B[f'ING_Cedar{i}']; m=o.matrix_world.copy(); p1,R1=np.array(m.translation),np.array(m.to_3x3()); s.key(o,lambda f,i=i,p1=p1,R1=R1:M4(*I.piece(i,f,p1,R1,s.g)) if f>=I.HIT else None,421,516)
-        ripple(s,[(p,f) for p,f in s.wet if p[1]<.2][:3]); side=s.area('Side',(2.3,-.55,.62),(.52,.0,.12),(.5,.6),46,hexc('#FF7A2F')); s.area('WoodFill',(-.4,-2.6,.9),(.5,0,.1),(.9,.6),12,hexc('#FFB080'))
+        SPL=((.50,-1.42,18),(.86,-1.30,22))                        # two chips fly forward into the open water in front of the rock, where the rings can be seen
+        for j,(x,y,n) in enumerate(SPL):
+            src=B[f'ING_Chip{j}']; o=bpy.data.objects.new(f'ING_ChipW{j}',src.data); s.sc.collection.objects.link(o); vz=(look.WATER-.10+I.G/2*n*n)/n
+            s.key(o,lambda f,x=x,y=y,n=n,vz=vz,j=j:M4((.46+(x-.46)*(f-I.HIT)/n,-.12+(y+.12)*(f-I.HIT)/n,.10+vz*(f-I.HIT)-I.G/2*(f-I.HIT)**2),I.rotm((.5*(f-I.HIT),.33*(f-I.HIT),j))) if 0<=f-I.HIT<=n else None,421,516)
+        ripple(s,[((x,y),I.HIT+n) for x,y,n in SPL]); side=s.area('Side',(2.3,-.55,.62),(.52,.0,.12),(.5,.6),46,hexc('#FF7A2F')); s.area('WoodFill',(-.4,-2.6,.9),(.5,0,.1),(.9,.6),12,hexc('#FFB080')).visible_glossy=False; side.visible_glossy=False; B['LGT_NotesFill'].visible_glossy=False      # they must not wash out the label plate
         sun=B['LGT_Sun']; keep={n:B[n].data.energy for n in('LGT_LabelFill','LGT_Rim','LGT_NotesFill')}
         def go(f):
             k=seg(f,469,516); st=lerpstage('amber','violet',k); look.world(st,S7AZ,1.0-.58*seg(f,421,516,(.33,.33,.66,.8))); w=[x for x in bpy.data.worlds if x!=s.sc.world]; [bpy.data.worlds.remove(x) for x in w]; warm=hexc(st['light'])
@@ -139,10 +143,10 @@ def ripple(s,hits):
     t=bpy.data.objects['SET_Water'].data.materials[0].node_tree; A=PL.add; P=t.nodes['Principled BSDF']; prev=P.inputs['Normal'].links[0].from_socket; ge=A(t,'ShaderNodeNewGeometry')
     for p,f0 in hits:
         d=A(t,'ShaderNodeVectorMath',operation='DISTANCE'); d.inputs[1].default_value=(p[0],p[1],look.WATER); t.links.new(ge.outputs['Position'],d.inputs[0]); x=A(t,'ShaderNodeMath',operation='SUBTRACT'); t.links.new(d.outputs['Value'],x.inputs[0])
-        sn=A(t,'ShaderNodeMath',operation='MULTIPLY'); sn.inputs[1].default_value=2*math.pi/.045; t.links.new(x.outputs[0],sn.inputs[0]); si=A(t,'ShaderNodeMath',operation='SINE'); t.links.new(sn.outputs[0],si.inputs[0])
-        w=A(t,'ShaderNodeMath',operation='DIVIDE'); w.inputs[1].default_value=.055; t.links.new(x.outputs[0],w.inputs[0]); sq=A(t,'ShaderNodeMath',operation='MULTIPLY'); t.links.new(w.outputs[0],sq.inputs[0]); t.links.new(w.outputs[0],sq.inputs[1]); ng=A(t,'ShaderNodeMath',operation='MULTIPLY'); ng.inputs[1].default_value=-1; t.links.new(sq.outputs[0],ng.inputs[0]); ex=A(t,'ShaderNodeMath',operation='EXPONENT'); t.links.new(ng.outputs[0],ex.inputs[0]); hh=A(t,'ShaderNodeMath',operation='MULTIPLY'); t.links.new(si.outputs[0],hh.inputs[0]); t.links.new(ex.outputs[0],hh.inputs[1])
-        bu=A(t,'ShaderNodeBump'); bu.inputs['Distance'].default_value=.02; t.links.new(hh.outputs[0],bu.inputs['Height']); t.links.new(prev,bu.inputs['Normal']); prev=bu.outputs[0]
-        s.static.append(lambda f,x=x,bu=bu,f0=f0:(setattr(x.inputs[1],'default_value',.0125*max(0,f-f0)),setattr(bu.inputs['Strength'],'default_value',0. if f<=f0 else .55*math.exp(-(f-f0)/24)*min(1,(f-f0)/3))))
+        sn=A(t,'ShaderNodeMath',operation='MULTIPLY'); sn.inputs[1].default_value=2*math.pi/.085; t.links.new(x.outputs[0],sn.inputs[0]); si=A(t,'ShaderNodeMath',operation='SINE'); t.links.new(sn.outputs[0],si.inputs[0])
+        w=A(t,'ShaderNodeMath',operation='DIVIDE'); w.inputs[1].default_value=.13; t.links.new(x.outputs[0],w.inputs[0]); sq=A(t,'ShaderNodeMath',operation='MULTIPLY'); t.links.new(w.outputs[0],sq.inputs[0]); t.links.new(w.outputs[0],sq.inputs[1]); ng=A(t,'ShaderNodeMath',operation='MULTIPLY'); ng.inputs[1].default_value=-1; t.links.new(sq.outputs[0],ng.inputs[0]); ex=A(t,'ShaderNodeMath',operation='EXPONENT'); t.links.new(ng.outputs[0],ex.inputs[0]); hh=A(t,'ShaderNodeMath',operation='MULTIPLY'); t.links.new(si.outputs[0],hh.inputs[0]); t.links.new(ex.outputs[0],hh.inputs[1])
+        bu=A(t,'ShaderNodeBump'); bu.inputs['Distance'].default_value=.16; t.links.new(hh.outputs[0],bu.inputs['Height']); t.links.new(prev,bu.inputs['Normal']); prev=bu.outputs[0]
+        s.static.append(lambda f,x=x,bu=bu,f0=f0:(setattr(x.inputs[1],'default_value',.015*max(0,f-f0)),setattr(bu.inputs['Strength'],'default_value',0. if f<=f0 else 1.0*math.exp(-(f-f0)/26)*min(1,(f-f0)/3))))
     t.links.new(prev,P.inputs['Normal'])
 def mask(W):
     """white bottle on black at the end-card camera, for the 35% background dim"""

@@ -125,4 +125,26 @@ Results at 640x360, frames 346-370: version 1 background mean 10/255 (target bel
 Version 2 background mean is 100/255, so it misses the dark target by design. No single-frame jumps in either. No droplet passes in front of the glass. The cap returns to exactly 0 at 414.
 1080p stills, 28 samples, 2 of 4 cores each: version 1 about 260 s a frame, version 2 about 135 s.
 Weak points: the petal is plain and pale; the thread is very dark in version 1; the rock wall is only in this shot; the droplets are not reflected in the glass.
-DECIDED: version 1 (dark beam) is final. Next: full low-res preview with sound on the new timeline.
+DECIDED by the client: version 1 (dark beam) is final.
+
+## Full low-res preview with sound (Step B timeline)
+Run order: `movie_all.sh 640 10` (all shots, restartable; S6 is reused from `out/spray/v1_640`), `movie.py MASK 640 16`, `sound.py`, `movie_post.py 640`. Checks: `check_film.py SHOT STEP`, `tile.py`, `try.sh`.
+Files: `movie.py` (cameras, lights, motion per shot), `impact.py` (cedar, chips, dust), `movie_post.py` (joins, text, line-to-horizon, end-card dim), `sound.py` (cue table, mix).
+
+| What | Brief | Used | Why |
+|---|---|---|---|
+| S1 to S2 | line to horizon | S1 goes black under the line by 49, the line stands alone, then the world fades up | a plain dissolve showed two bottles at once |
+| S2 end | push down to saffron | last 14 frames push toward the flowers | brief gives only the main move |
+| S3 | one thread sharp | one new thread falls onto the pile, 145-188 | gives the shot an action |
+| S5 end | tilt up to cap | tilt in the last 13 frames, light drops 62% | leads into the dark S6 |
+| S7/S8 camera | (.3,-3.2,.18) to (.3,0,.3) | (.62,-4.25,.30) to (.27,0,.40) | the cap was cropped and the bottle sat outside x 660 |
+| Cedar | settles by 462 | settled by 461; top piece thrown 0.30 H high | the break was hidden behind the neroli |
+| Chips | 30-60 | 45, plus 2 that land in open water and make the rings | rings were hidden behind the rock |
+| S9 arc | 8 deg | 2 deg, 4.28 to 2.28 | approved: 2-3 deg. The sun slides behind the cap |
+| S8 to S9 | sun position | sun matches in x, not in height | low camera and hero camera see the horizon at different heights |
+| Neroli bud | - | turned on its side | end-on it looked like a white ball |
+
+Checks on the MP4: 720 frames, 30.0 s, 24 fps, 640x360. No single-frame jumps outside the cuts. Text inside x 660-1260. Nothing touches the bottle in S3, S4, S7; no keys on bottle parts there.
+Sound: -18.5 LUFS, -2.0 dBTP. All built in code, nothing sampled; measured, not heard. Silence 480-508 is about 23 dB under the hero music. The atomizer must still be replaced by a CC0 or own recording (brief).
+Open points: frames 1-3 are almost black; label is dark in S6; dust is subtle; gap in height at the S8/S9 cut; S7 cedar reaches about x 1420.
+WAITING FOR: OK on the preview. Next step: time one 1080p test frame per shot type and give the total estimate.
