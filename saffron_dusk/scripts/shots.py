@@ -97,12 +97,12 @@ def scale(cam,p): return 1920*cam[2]/36/((np.asarray(p)-cam[0])@basis(cam)[2])
 # ---- light
 def sun(f):
     a=keys(f,[(1,-90,LIN),(168,-67,LIN),(253,-67,LIN),(300,A_NEROLI,E1),(469,A_NEROLI,LIN),(482,84,E2)])
-    e=keys(f,[(1,14,LIN),(169,13,LIN),(252,12,LIN),(253,10,LIN),(468,10,LIN),(469,8,LIN),(516,7,LIN),(564,3,E1)])
+    e=keys(f,[(1,14,LIN),(169,13,LIN),(238,12,LIN),(278,10,E1),(468,10,LIN),(469,8,LIN),(516,7,LIN),(564,3,E1)])
     return a,e
 def exposure(f): return keys(f,[(1,0,LIN),(165,0,LIN),(168,-4,LIN),(171,0,LIN)])
 def strip(f):                                    # x,y,z of LGT_Strip
     return mix((-1.4+2.7*seg(f,1,48),-.8,.8),(1.3,.6,.8),seg(f,62,90))
-def sky(f): return keys(f,[(66,0,LIN),(98,.55,E1),(168,.50,LIN),(252,.42,LIN),(253,.36,LIN),(516,.32,LIN),(564,.15,E1),(640,.15,LIN),(656,.05,E1)])
+def sky(f): return keys(f,[(66,0,LIN),(98,.55,E1),(168,.50,LIN),(238,.43,LIN),(278,.36,E1),(516,.32,LIN),(564,.15,E1),(640,.15,LIN),(656,.05,E1)])
 def key(f): return keys(f,[(64,0,LIN),(92,1,E1),(516,.85,LIN),(564,.35,E1),(720,.35,LIN)])
 # ---- S3 thread -> S4 stem
 def rotm(ax,ang):

@@ -32,7 +32,7 @@ white flash, spinning. The bottle never moves.
 | S1 to S2 | hard cut, line to horizon | `/cam-pullback-open`: no cut. Camera stays level with the gold edge, so the edge and the horizon are both at y=540 |
 | S2 to S3 | exposure dip | `/cam-fly-through`: camera dives into the shadow; hidden cut in the dark, same screen speed |
 | S3 to S4 | thread matches stem | no cut: one crane down with the falling blossom. The falling thread is gone |
-| S4 to S5 | match cut | push into the blossom, 6-frame match dissolve into the sun, soft `/cam-light-leak` |
+| S4 to S5 | match cut | push into the blossom, 4-frame match dissolve into the sun, soft `/cam-light-leak` |
 | S5 to S6 | cut, same speed | no cut: one rise and pull-back from the glass to the cap |
 | S6 to S7 | cut on downward motion | vertical whip with motion blur, lands with the cedar; small ground shake at frame 482 |
 | S7 to S10 | cut at 565 | no cut: slow push in the silence, then `/cam-arc-dolly` 20 deg to the hero view |
@@ -67,7 +67,7 @@ Open for 9:16: plate lettering is cut in S5 (x 553-1367) and slightly in the las
 - `shots.py` holds all choreography as functions of the frame number.
 - `check_motion.py`, all 720 frames: bottle parts never move, cap returns to 0, no overlaps.
   It first found cedar slabs 2 and 3 crossing in frames 483-489; fixed.
-- Render: 656 unique frames, 640x360, 5 samples, about 1.9 s per frame overall. Frames 657-720 hold frame 656.
-- `post.py`: MP4 has 720 frames, 24 fps, 30.0 s. Frames 1-7 have mean luma below 8 (S1 opens from dark, min 1.1);
-  shadow dive passes. Outside the cuts the only brightness spike is frame 166, the planned dive.
-- To fix with real lighting in Phase 3: lift frames 1-7 above luma 8. The thread is faint against the cap in frames 240-252.
+- v2 render: 656 unique frames, 640x360, 5 samples with motion blur, about 1.7 s per frame. Frames 657-720 hold frame 656.
+- `check_flow.py` on the MP4: no single-frame glitches. The one join that still reads as a cut is 468 to 469 (whip).
+- Frames 1-4 have mean luma below 8 (film opens from dark, min about 5); the shadow dive passes. Lift them in Phase 3.
+- Tried and removed: a two-frame overlap in the whip. It showed two bottles at once.

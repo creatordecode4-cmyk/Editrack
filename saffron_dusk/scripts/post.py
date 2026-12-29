@@ -1,5 +1,7 @@
 """Animatic post: text layer, end-card hold and dim, burned-in frame numbers, encode, checks. usage: post.py [still f,f,...]"""
-import sys,os,subprocess,numpy as np
+import os; os.environ.setdefault('OMP_NUM_THREADS','1')
+import sys,subprocess,numpy as np
+from multiprocessing import Pool
 from PIL import Image,ImageDraw,ImageFont
 from scipy.ndimage import gaussian_filter,uniform_filter1d
 import shots as K
@@ -24,7 +26,7 @@ PAL=[(1,'#050302','#7a4a22','#ffc27a'),(66,'#050302','#7a4a22','#ffc27a'),(98,'#
 def tint(im,f):
     P=np.array([[rgb(c) for c in p[1:]] for p in PAL]); F=[p[0] for p in PAL]; q=[[np.interp(f,F,P[:,i,c]) for c in range(3)] for i in range(3)]
     l=(im@[.2126,.7152,.0722]).clip(0,255); t=np.stack([np.interp(l,[10,98,190],[q[i][c] for i in range(3)]) for c in range(3)],-1)
-    warm=((im[...,0]-im[...,2])/70).clip(0,1)[...,None]; return t*(1-warm)+(im*np.array([1.12,.93,.62])).clip(0,255)*warm,warm
+    warm=((im[...,0]-im[...,2])/70).clip(0,1)[...,None]; return t*(1-warm)+(im*np.array([1.15,.82,.50])).clip(0,255)*warm,warm
 def blur(a,s): return np.stack([gaussian_filter(a[...,c],s) for c in range(3)],-1)
 def screen(a,b): return 255-(255-a)*(255-b.clip(0,255))/255
 Y,X=np.mgrid[0:360,0:640]; VIG=(1-.30*(((X-320)/320)**2*.6+((Y-180)/180)**2*.4)**1.4)[...,None]
@@ -36,9 +38,9 @@ def frame(f,numbers=True):
     im=raw(f)
     if f in WHIP: im=uniform_filter1d(im,WHIP[f],axis=0,mode='nearest')              # drop: a little extra vertical streak
     im,warm=tint(im,f)
-    if 325<=f<=330:                                                                   # flower to sun: the push carries on while the blossom turns into the sun
+    if 325<=f<=328:                                                                   # flower to sun: the push carries on while the blossom turns into the sun
         z=GROW**(f-324); w,h=640/z,360/z; px,py=K.P/S; o=Image.open(f'{SRC}/0324.png').convert('RGB').resize((640,360),Image.BICUBIC,box=(px-px/z,py-py/z,px-px/z+w,py-py/z+h))
-        a=1-K.bez((.4,0,.6,1),(f-324)/7); im=im*(1-a)+tint(np.asarray(o).astype(float),324)[0]*a
+        a=1-K.bez((.4,0,.6,1),(f-324)/5); im=im*(1-a)+tint(np.asarray(o).astype(float),324)[0]*a
     b=im*warm; im=screen(im,(blur(b,7)*.45+blur(b,26)*.60))
     e=lambda a,m,c:float(K.bez((.4,0,.6,1),(f-a)/(m-a)) if f<m else 1-K.bez((.4,0,.6,1),(f-m)/(c-m))) if a<f<c else 0.
     k=e(60,80,112);  im=screen(im,np.exp(-((Y-180)/16.)**2)[...,None]*rgb('#ffb060')*.42*k+np.exp(-((Y-180)/60.)**2)[...,None]*rgb('#ff8c46')*.20*k) if k else im     # the line opens into a horizon
@@ -50,9 +52,12 @@ def frame(f,numbers=True):
         if a<=f<=b:
             k=np.asarray(m.resize((640,360),Image.LANCZOS)).astype(float)[...,None]/255*alpha(f,a,b); im=im*(1-k)+np.array([255,244,226])*k
     o=Image.fromarray(im.clip(0,255).astype('uint8'))
-    if numbers:
+    return stamp(o,f) if numbers else o
+def stamp(o,f):
         d=ImageDraw.Draw(o); t=f'{K.shot(f)}  f{f:03d}  {(f-1)/24:05.2f}s'; d.rectangle((4,342,4+d.textlength(t,font=F("sans",12))+8,357),fill=(0,0,0)); d.text((8,349),t,font=F('sans',12),fill=(255,220,120),anchor='lm')
-    return o
+        return o
+def job(f):
+    o=frame(f,False); return (np.asarray(o).astype(float)@[.2126,.7152,.0722]).astype('float32'),stamp(o,f)
 if __name__=='__main__':
     for a,b,m in MASKS: print('text box px',m.getbbox(),'width',m.getbbox()[2]-m.getbbox()[0])
     if len(sys.argv)>1:
@@ -60,20 +65,20 @@ if __name__=='__main__':
         for i,f in enumerate(fs): W.paste(frame(f),(i%2*640,i//2*360))
         W.save(ROOT+'/out/z_post.png'); sys.exit()
     p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','640x360','-r','24','-i','-','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',ROOT+'/out/phase2_animatic.mp4'],stdin=subprocess.PIPE)
-    prev=None; luma=[]; diff=[0]
-    for f in range(1,721):
-        c=np.asarray(frame(f,False)).astype(float)@[.2126,.7152,.0722]; luma.append(c.mean())
+    prev=None; luma=[]; diff=[0]; pool=Pool(4); done={}
+    for f,(c,o) in enumerate(pool.imap(job,range(1,721),chunksize=6),1):
+        luma.append(c.mean()); done[f]=o
         if prev is not None: diff.append(np.abs(c-prev).mean())
-        prev=c; p.stdin.write(np.asarray(frame(f)).tobytes())
-    p.stdin.close(); p.wait(); luma,diff=np.array(luma),np.array(diff); np.savez(ROOT+'/out/anim_stats.npz',luma=luma,diff=diff)
+        prev=c; p.stdin.write(np.asarray(o).tobytes())
+    pool.close(); pool.join(); p.stdin.close(); p.wait(); luma,diff=np.array(luma),np.array(diff); np.savez(ROOT+'/out/anim_stats.npz',luma=luma,diff=diff)
     print('frames below luma 8:',[i+1 for i in np.where(luma<8)[0]],'min %.1f at f%d'%(luma.min(),luma.argmin()+1))
     cuts={a for _,a,_ in K.SHOTS}; med=np.array([np.median(diff[max(0,i-4):i+5]) for i in range(720)])
     print('spikes outside cuts:',[(i+1,round(diff[i],1),round(med[i],1)) for i in range(720) if diff[i]>3*med[i]+1.5 and i+1 not in cuts])
     # contact sheet: one frame per second
     W=Image.new('RGB',(320*6,180*5))
-    for i in range(30): W.paste(frame(i*24+13).resize((320,180)),(i%6*320,i//6*180))
+    for i in range(30): W.paste(done[i*24+13].resize((320,180)),(i%6*320,i//6*180))
     W.save(ROOT+'/out/phase2_sheet.png')
     # 9:16 crop, one frame per shot
     C=Image.new('RGB',(203*10,360))
-    for i,(n,a,b) in enumerate(K.SHOTS): C.paste(frame({'S3':240,'S4':310,'S5':380,'S6':440,'S7':505,'S10':700}.get(n,(a+b)//2)).crop((219,0,421,360)),(i*203,0))
+    for i,(n,a,b) in enumerate(K.SHOTS): C.paste(done[{'S3':240,'S4':310,'S5':380,'S6':440,'S7':505,'S10':700}.get(n,(a+b)//2)].crop((219,0,421,360)),(i*203,0))
     C.save(ROOT+'/out/phase2_9x16.png')
