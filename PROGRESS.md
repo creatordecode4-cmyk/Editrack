@@ -71,3 +71,34 @@ Open for 9:16: plate lettering is cut in S5 (x 553-1367) and slightly in the las
 - `check_flow.py` on the MP4: no single-frame glitches. The one join that still reads as a cut is 468 to 469 (whip).
 - Frames 1-4 have mean luma below 8 (film opens from dark, min about 5); the shadow dive passes. Lift them in Phase 3.
 - Tried and removed: a two-frame overlap in the whip. It showed two bottles at once.
+
+## Fix pass, Step A: look (stills only)
+The client's fix brief replaces the four continuous takes above with a ten-shot cut timeline (Step B). The old table is history.
+Order now: Step A stills, spray test, full low-res preview with sound, timing estimate, final render. Stop after each.
+
+- Files: `plants.py` (ingredients), `look.py SHOT WIDTH SAMPLES [out]` (lit scene), `look_sheet.sh` (quick previews),
+  `look_final.sh` (1080p, resumable), `look_check.py` (next to product_ref, plus measurements).
+- Glass IOR 1.45; liquid IOR 1.36 with a deeper amber absorption; dip tube IOR raised from 1.022 to 1.10 so it can be seen.
+- Name lettering: less metallic (0.75 to 0.30), because pure metal mirrored the dark water and disappeared.
+- Two strip lights and one dark flag on each side. Label fill is hidden from reflections (it left a square glint in the glass).
+- Sun is part of the sky, so glass bends the real disc. It is weaker in water reflections: no lamp-like column.
+- Rock: height field with ledges, crags and puddles, flat seat under the bottle, roughness patches; CC0 rock texture. The 8-bit height map
+  drew contour lines in the macro, so the 16-bit PNG is used for the relief.
+- Cedar: the all-procedural version looked like cardboard. Now the shape is built in code and the grain comes from a CC0 photo texture, recoloured to cedar.
+- Textures are not in git. Get them again from Poly Haven into `tex/cc0`: `dark_rock_02` 4K (diff jpg, rough jpg, disp jpg and png), `rough_wood` 2K (diff, disp jpg).
+
+Frames shown, and why they differ from "100, 230, 360, 570": 360 is the spray in the new timeline and has its own test step.
+In its place: S5 glass (frame 276), plus S3 saffron (frame 175) and one extra cedar close-up.
+
+| Item | Fix brief | Now | Why |
+|---|---|---|---|
+| Crocus | (-.48,-.20) | standing (-.60,0), open bloom (-.62,-.05), threads around (-.46,-.22) | bloom covered the threads in the macro |
+| Cedar | not given | (.52,.05), .44 long | neroli hid it |
+| S3 saffron light | 8 deg | 17 deg | tested at 640 px: at 8 deg a ridge shadow covers most of the threads |
+| S9 sun against the 8 deg arc | sun partly behind the bottle | holds only near one camera angle | a fixed sun slides about 8 deg across the frame, the bottle is about 4 deg wide. Suggest a 2 to 3 deg arc |
+
+Checks on the six 1080p stills (40 samples): nothing clipped (no pixel above 250), 1 to 11 percent below 8. The whole cap is in frame in S2 and S9.
+OCR reads "Saffron Dusk Parfum | 50ml" in S9, "Saffron Dusk" in S2 and "CLEAN PERFUMERY" in S5. It misreads "SECRET ALCHEMIST"; by eye it is correct.
+Render time per still: 160 to 300 s with 2 of 4 cores, two at a time. Not the film estimate; that has its own step.
+Known weak points: threads are a little thick and even; steep rock faces are smooth; the flower ink is rough in the S5 macro;
+the dip tube runs behind the printed stem and is hard to see; the pump under the cap is still the old black one (spray step).

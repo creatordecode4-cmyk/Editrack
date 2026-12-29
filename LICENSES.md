@@ -1,6 +1,6 @@
 # Licences
 
-Only the two fonts below are third-party assets in the film so far. The bottle design, name and label art belong to Secret Alchemist;
+Third-party assets in the film so far: two fonts and two CC0 texture sets. The bottle design, name and label art belong to Secret Alchemist;
 they are used here only for an unofficial portfolio concept ad, without permission from the brand so far.
 
 | Item | Use | Licence | Source |
@@ -10,3 +10,7 @@ they are used here only for an unofficial portfolio concept ad, without permissi
 | tesseract | QC tool only | Apache-2.0 | apt |
 | Cormorant Garamond (`@fontsource/cormorant-garamond` 6.0.1) | text | OFL-1.1 | npm |
 | Jost (`@fontsource/jost` 6.0.0) | text | OFL-1.1 | npm |
+| Dark Rock 02 (colour, height, roughness; 4K), by Amal Kumar | rock surface | CC0 1.0 (Poly Haven) | polyhaven.com/a/dark_rock_02 |
+| Rough Wood (colour, height; 2K), by Rob Tuytel | cedar grain, recoloured | CC0 1.0 (Poly Haven) | polyhaven.com/a/rough_wood |
+
+Crocus, saffron threads, neroli, leaves, cedar shape, rock shape, water and sky are built in code (`plants.py`, `look.py`), no third-party models.
