@@ -6,7 +6,7 @@ from mathutils import Matrix
 F=film.Film(); vl=bpy.context.view_layer
 def bvh(o): m=o.matrix_world; return BVHTree.FromPolygons([m@v.co for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons])
 O=bpy.data.objects; body=[o for o in O if o.type=='MESH' and o.name[:4]=='BTL_' ]; still={o.name:bvh(o) for o in body}
-mov=[F.thread,F.neroli,F.ced0,F.ced1,F.ced2,F.chip,*F.petals]; hits={}; moved=[]; low={}; x=[1e9,-1e9]; capz=[]
+mov=[F.neroli,F.ced0,F.ced1,F.ced2,F.chip,*F.petals]; hits={}; moved=[]; low={}; x=[1e9,-1e9]; capz=[]
 from bpy_extras.object_utils import world_to_camera_view as w2c
 for f in range(1,721):
     F.pose(min(f,656)); vl.update()

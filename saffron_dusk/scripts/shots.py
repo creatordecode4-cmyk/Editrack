@@ -1,6 +1,7 @@
 """All choreography for the film as pure functions of the frame number (1-720). No bpy here.
 Units: H = 1. Screen space: 1920x1080, origin top left. Every change against the brief is marked CHANGE."""
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 from math import *
 SHOTS=[('S1',1,72),('S2',73,168),('S3',169,252),('S4',253,324),('S5',325,408),('S6',409,468),('S7',469,516),('S8',517,564),('S9',565,648),('S10',649,720)]
 def shot(f): return next(n for n,a,b in SHOTS if a<=f<=b)
@@ -28,25 +29,64 @@ NEROLI=V(.27,-.40,0)       # CHANGE from (.42,-.35): it hid the cedar in S7-S9 a
 CEDAR=V(.42,-.04,0)        # CHANGE from (.52,-.05): block centre was at x=1263 in S7
 A_NEROLI=degrees(atan2(NEROLI[0],-NEROLI[1]))   # sundial angle follows the flower
 NR=.065                    # neroli blossom radius
-# ---- camera: loc, target, lens mm, f-number, focus point
-def camera(f):
-    s=shot(f)
-    if s=='S1': return V(0,-2.5,ZE),V(0,0,ZE),100,4,V(0,FRONT,ZE)
-    if s=='S2':
-        t=seg(f,73,150); loc=mix((0,-4.2,.6),(0,-5.8,1.25),t); tg=mix((0,0,.6),(0,0,.5),t)   # CHANGE end z 1.35->1.25: horizon ran through the text
-        if f>150: tg=mix(tg,(-.2,-.15,0),seg(f,150,168,E3))
-        return loc,tg,50,5.6,V(0,FRONT,.45)
-    if s=='S3': return mix((-.7,-6.2,2.6),(-.3,-6.2,2.6),seg(f,169,252,E2)),V(-.2,-.15,.17),105,4,CROCUS+V(0,0,.18)   # CHANGE lens 85->105: the saffron was only about 110 px tall
-    if s=='S4':
-        fo=mix((0,FRONT,.45),NEROLI+V(0,0,.06),seg(f,262,288)); return V(.1,-5,1.2),V(.03,-.15,.21),85,2.8,fo   # CHANGE target (.15,.35)->(.03,.21): new flower position, sun point near y=720
-    if s=='S5':
-        # CHANGE: z .30->.72 left the glass (ends at .586), so the sunset would have been on the cap.
-        # Now: slow rise on the glass, then the camera accelerates up over the label into the cut.
-        z=.30+.045*seg(f,325,388); T=20; z+=.0119*max(0,f-388)**2/(2*T); x=.05*(1-seg(f,325,388))
-        return V(x,-1.75,z),V(0,0,z),100,3.5,V(0,FRONT,z)
-    if s=='S6': z=.83+.12*seg(f,409,424,E2); return V(0,-4,z),V(0,0,z),100,4,V(0,-.13,z)
-    if s in('S7','S8'): return V(0,-6,.5),V(0,0,.5),65,4,V(0,FRONT,.5)
-    y=-5.6+.6*seg(f,565,648,E2); return V(0,y,.5),V(0,0,.5),50,5.6,V(0,FRONT,.5)
+# ---- camera: four continuous takes (v2, camera-led transitions). C1-smooth splines, so the camera never stops and restarts.
+# columns: frame | camera azimuth deg, distance from the target axis, z | target x,y,z | lens mm | f-number | focus x,y,z
+_N=NEROLI+V(0,0,.06); _C=CROCUS+V(0,0,.18)
+TAKES={
+ 'A':[ # S1+S2: /cam-pullback-open, then a rising arc, then /cam-fly-through into the shadow
+  (1,   0,2.56,ZE,  0,0,ZE,  100,4,  0,FRONT,ZE),
+  (54,  0,2.42,ZE,  0,0,ZE,  100,4,  0,FRONT,ZE),
+  (72,  0,2.90,ZE,  0,0,ZE,  80,4.6, 0,FRONT,ZE),
+  (88,  0,4.10,ZE,  0,0,ZE,  54,5.4, 0,FRONT,.5),
+  (100, 1.5,4.75,.70,0,0,.585,50,5.6, 0,FRONT,.45),
+  (124, 7,5.55,1.10,0,0,.52, 50,5.6, 0,FRONT,.45),
+  (150, 12,5.75,1.25,0,0,.50, 50,5.6, 0,FRONT,.45),
+  (159, 11,5.40,1.12,-.06,-.04,.36,50,5.6,-.1,FRONT,.3),
+  (168, 5,4.10,.78, -.24,-.16,.06,50,5.6,-.3,-.18,.1)],
+ 'B':[ # S3+S4: the dive comes out over the saffron, then one crane down with the falling blossom, then a push into it
+  (169,-9,7.90,3.15,-.20,-.15,.44,105,4, *_C),
+  (174,-8.4,7.05,2.84,-.20,-.15,.24,105,4,*_C),
+  (180,-7.8,6.68,2.70,-.20,-.15,.18,105,4,*_C),
+  (190,-7,6.45,2.62,-.20,-.15,.17,105,4, *_C),
+  (238,-2.5,6.10,2.45,-.18,-.15,.18,105,4,*_C),
+  (262, 0,5.45,1.75,-.06,-.15,.24,94,3.4, .1,FRONT,.40),
+  (284, 1.4,4.95,1.20,.04,-.15,.22,86,2.8, *_N),
+  (304, 2.0,4.80,1.13,.05,-.15,.21,85,2.8, *_N),
+  (315, 2.6,4.35,.98,.08,-.18,.18,85,2.8, *_N),
+  (324, 4.0,3.55,.74,.125,-.24,.135,85,2.8, *_N)],
+ 'C':[ # S5+S6: the push settles on the glass, then one rise and pull-back from the sunset to the cap, then a drop
+  (325, 1.5,2.16,.300,0,0,.300,100,3.5, 0,FRONT,.30),
+  (334, 1.0,1.90,.306,0,0,.306,100,3.5, 0,FRONT,.31),
+  (384, 0,1.74,.345,0,0,.345,100,3.5, 0,FRONT,.35),
+  (394, 0,1.86,.40, 0,0,.40, 100,3.5, 0,FRONT,.40),
+  (410, 0,3.10,.74, 0,0,.74, 100,3.8, 0,-.15,.74),
+  (424, 0,3.92,.935,0,0,.935,100,4,  0,-.13,.93),
+  (444, 0,4.00,.95, 0,0,.95, 100,4,  0,-.13,.95),
+  (459, 0,3.97,.948,0,0,.947,100,4,  0,-.13,.92),
+  (463, 0,3.98,.94, 0,0,.925,100,4,  0,-.13,.9),
+  (466, 0,4.0,.93, 0,0,.835,99,4,  0,-.13,.85),
+  (468, 0,4.03,.92, 0,0,.70, 98,4,  0,-.13,.8)],
+ 'D':[ # S7-S10: the drop lands with the cedar, a very slow push in the silence, then /cam-arc-dolly to the hero view
+  (469, 0,6.05,.52, 0,0,1.20, 65,4,  0,FRONT,.5),
+  (471, 0,6.03,.515,0,0,.89, 65,4,  0,FRONT,.5),
+  (474, 0,6.01,.505,0,0,.655,65,4,  0,FRONT,.5),
+  (478, 0,6.0,.50, 0,0,.53, 65,4,  0,FRONT,.5),
+  (483, 0,6.0,.50, 0,0,.50, 65,4,  0,FRONT,.5),
+  (517, 0,5.94,.50, 0,0,.50, 65,4,  0,FRONT,.5),
+  (558,-2,5.76,.50, 0,0,.50, 64,4,  0,FRONT,.5),
+  (600,-12,5.36,.50, 0,0,.50, 55,5,  0,FRONT,.5),
+  (634,-19,5.04,.50,0,0,.50, 50.4,5.6,0,FRONT,.5),
+  (648,-20,5.0,.50,0,0,.50, 50,5.6,0,FRONT,.5)]}
+TAKE_OF=dict(S1='A',S2='A',S3='B',S4='B',S5='C',S6='C',S7='D',S8='D',S9='D',S10='D')
+_SP={k:(v[0][0],v[-1][0],PchipInterpolator([r[0] for r in v],[r[1:] for r in v])) for k,v in TAKES.items()}
+_D1={k:sp.derivative() for k,(_,_,sp) in _SP.items()}
+def camera(f,take=None):
+    """take: evaluate that take slightly outside its range (motion blur at the joins)"""
+    a,b,sp=_SP[take or TAKE_OF[shot(f)]]; g=min(max(f,a),b); q=sp(g)
+    if g!=f and b!=648: q=q+_D1[take](g)*(f-g)
+    az=radians(q[0]); tg=V(*q[3:6]); loc=V(tg[0]*0+sin(az)*q[1],-cos(az)*q[1],q[2])
+    if (take or TAKE_OF[shot(f)])=='D' and 482<=f<500: tg=tg+V(0,0,.016*exp(-(f-482)/3.2)*sin((f-482)*1.9))   # the hit shakes the ground a little
+    return loc,tg,float(q[6]),float(q[7]),V(*q[8:11])
 def basis(cam):
     d=cam[1]-cam[0]; d=d/np.linalg.norm(d); r=np.cross(d,V(0,0,1)); r/=np.linalg.norm(r); return r,np.cross(r,d),d
 def project(cam,p):
@@ -61,9 +101,9 @@ def sun(f):
     return a,e
 def exposure(f): return keys(f,[(1,0,LIN),(165,0,LIN),(168,-4,LIN),(171,0,LIN)])
 def strip(f):                                    # x,y,z of LGT_Strip
-    return V(-1.4+2.7*seg(f,1,48),-.8,.8) if f<=72 else V(1.3,.6,.8)
-def sky(f): return keys(f,[(72,0,LIN),(73,.55,LIN),(168,.50,LIN),(252,.42,LIN),(253,.36,LIN),(516,.32,LIN),(564,.15,E1),(640,.15,LIN),(656,.05,E1)])
-def key(f): return 0. if f<=72 else keys(f,[(73,1,LIN),(516,.85,LIN),(564,.35,E1),(720,.35,LIN)])
+    return mix((-1.4+2.7*seg(f,1,48),-.8,.8),(1.3,.6,.8),seg(f,62,90))
+def sky(f): return keys(f,[(66,0,LIN),(98,.55,E1),(168,.50,LIN),(252,.42,LIN),(253,.36,LIN),(516,.32,LIN),(564,.15,E1),(640,.15,LIN),(656,.05,E1)])
+def key(f): return keys(f,[(64,0,LIN),(92,1,E1),(516,.85,LIN),(564,.35,E1),(720,.35,LIN)])
 # ---- S3 thread -> S4 stem
 def rotm(ax,ang):
     ax=np.asarray(ax,float); ax=ax/np.linalg.norm(ax); K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]); return np.eye(3)+sin(ang)*K+(1-cos(ang))*K@K
@@ -79,34 +119,26 @@ def slerp(A,B,t):
     if ang<1e-6: return A
     ax=V(R[2,1]-R[1,2],R[0,2]-R[2,0],R[1,0]-R[0,1])/(2*sin(ang)); return A@rotm(ax,ang*t)
 FALL=(.4,.13,1,1)          # CHANGE: E3 with a small start speed, so it picks up the thread's drift without a stop
+Z0=1.02                    # CHANGE from .70: starts above the frame, the crane follows it down
 def neroli(f):
     if f<253: return None
-    rest=NEROLI+V(0,0,NR*cos(radians(24))+.002); t=seg(f,253,290,FALL); p=mix((NEROLI[0],NEROLI[1],.70),rest,t); R=slerp(START,REST,min(1,t*1.0))
+    rest=NEROLI+V(0,0,NR*cos(radians(24))+.002); t=seg(f,253,290,FALL); p=mix((NEROLI[0],NEROLI[1],Z0),rest,t); R=slerp(START,REST,min(1,t*1.0))
     if 290<f<306:
         k=(f-290)/16; w=radians(15)*sin(k*4*pi)*(1-bez(E2,k))**.8; R=rotm(_r,w)@R; p=p+V(0,0,abs(w)*NR*.35)
     return p,R
 STEM=(.012,.105)           # stem runs along -normal, from r to r
-def stem_px(f): p,R=neroli(f); return [project(camera(f),p-R[:,2]*s) for s in STEM]
-_a,_b=stem_px(253); _a2,_=stem_px(254); VEL=_a2-_a
-def thread(f):
-    """falling saffron thread in S3: its two ends in world space, a little in front of the bottle"""
-    if not 205<=f<=252: return None
-    c=camera(f); k=253-f; mid=(_a+_b)/2-V(-.4*k,max(VEL[1],5.)*k); h=(_a-_b)/2; an=radians(.55*k); h=V(h[0]*cos(an)-h[1]*sin(an),h[0]*sin(an)+h[1]*cos(an))
-    out=[]
-    for q in(mid+h,mid-h):
-        r=ray(c,q); out.append(c[0]+r*((-.42-c[0][1])/r[1]))
-    return out
 # ---- flower -> sun in the glass
-P=project(CAM4,neroli(324)[0]); D=2*NR*scale(CAM4,neroli(324)[0])
+CAM5=camera(324); P=project(CAM5,neroli(324)[0]); D=2*NR*scale(CAM5,neroli(324)[0]); DISC=125.
 def sunset(f):
-    """centre (on the front glass plane) and radius of the refracted sun"""
-    if shot(f)!='S5': return None
-    c0,c1=camera(325),camera(388); on=lambda c,xy:c[0]+ray(c,xy)*((FRONT-c[0][1])/ray(c,xy)[1])
-    a,b=on(c0,P),on(c1,V(960,428)); return mix(a,b,seg(f,325,388)),D/2/scale(c0,a)
+    """centre (on the front glass plane), radius and strength of the refracted sun"""
+    if not 325<=f<=416: return None
+    c0,c1=camera(325),camera(384); on=lambda c,xy:c[0]+ray(c,xy)*((FRONT-c[0][1])/ray(c,xy)[1])
+    a,b=on(c0,P),on(c1,V(960,452)); return mix(a,b,seg(f,325,384)),D/2/scale(c0,a),1-seg(f,396,416)
 def disc(f):
     """visible sun: screen centre and diameter"""
     if f<469 or f>720: return None
-    y=keys(f,[(469,415,LIN),(516,425,LIN),(564,540,E1)]); return V(1180,y),D       # CHANGE: starts above the horizon, otherwise it has nowhere to sink in S8
+    y=keys(f,[(469,415,LIN),(516,425,LIN),(564,540,E1)]); c=camera(f)       # CHANGE: starts above the horizon, otherwise it has nowhere to sink in S8
+    lv=(c[0],V(c[1][0],c[1][1],c[0][2]),*c[2:]); return project(c,c[0]+ray(lv,V(1180,y))*1000),DISC   # placed on a level view, so it stays in the world when the camera tilts
 # ---- cap, spray
 def cap(f): return .22*(seg(f,417,432) if f<450 else 1-seg(f,450,466))
 NOZ=V(.034,.0,.722)

@@ -1,6 +1,7 @@
 """Animatic post: text layer, end-card hold and dim, burned-in frame numbers, encode, checks. usage: post.py [still f,f,...]"""
 import sys,os,subprocess,numpy as np
 from PIL import Image,ImageDraw,ImageFont
+from scipy.ndimage import gaussian_filter,uniform_filter1d
 import shots as K
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC=os.environ.get('SRC',ROOT+'/out/anim'); S=3   # 640x360 -> 1920x1080 units
 F=lambda n,px:ImageFont.truetype(f'{ROOT}/tex/fonts/{n}.ttf',px)
@@ -16,9 +17,35 @@ MASKS=[(a,b,layer(l)) for a,b,l in CARDS]
 # exact bottle mask from hero_mask.py: only the background dims on the end card
 HERO=np.asarray(Image.open(ROOT+'/tex/hero_mask.png').getchannel('A').resize((640,360),Image.LANCZOS)).astype(float)[...,None]/255
 def alpha(f,a,b): return min(K.seg(f,a-1,a+11), 1 if b==720 else 1-K.seg(f,b-12,b))
+def rgb(h): return np.array([int(h[i:i+2],16) for i in(1,3,5)],float)
+# preview tint only (shadow, middle, light); the real colour comes from the lights in Phase 3
+PAL=[(1,'#050302','#7a4a22','#ffc27a'),(66,'#050302','#7a4a22','#ffc27a'),(98,'#1a1016','#a5683c','#ffe6b8'),(168,'#160c12','#96552e','#ffd9a0'),(252,'#170b10','#96502c','#ffd096'),
+     (408,'#1b0d14','#a3553a','#ffc89a'),(516,'#1c0e18','#9c5444','#ffc4a0'),(564,'#130c22','#66477f','#ffb99a'),(720,'#0d0919','#523b70','#ffc0a4')]
+def tint(im,f):
+    P=np.array([[rgb(c) for c in p[1:]] for p in PAL]); F=[p[0] for p in PAL]; q=[[np.interp(f,F,P[:,i,c]) for c in range(3)] for i in range(3)]
+    l=(im@[.2126,.7152,.0722]).clip(0,255); t=np.stack([np.interp(l,[10,98,190],[q[i][c] for i in range(3)]) for c in range(3)],-1)
+    warm=((im[...,0]-im[...,2])/70).clip(0,1)[...,None]; return t*(1-warm)+(im*np.array([1.12,.93,.62])).clip(0,255)*warm,warm
+def blur(a,s): return np.stack([gaussian_filter(a[...,c],s) for c in range(3)],-1)
+def screen(a,b): return 255-(255-a)*(255-b.clip(0,255))/255
+Y,X=np.mgrid[0:360,0:640]; VIG=(1-.30*(((X-320)/320)**2*.6+((Y-180)/180)**2*.4)**1.4)[...,None]
+def glow(cx,cy,r,k,col): return np.exp(-(((X-cx/S)/(r*1.5))**2+((Y-cy/S)/r)**2))[...,None]*rgb(col)*k
+def raw(f): return np.asarray(Image.open(f'{SRC}/{min(f,656):04d}.png').convert('RGB')).astype(float)
+GROW=2*K.NR*K.scale(K.camera(324),K.neroli(324)[0])/(2*K.NR*K.scale(K.camera(323),K.neroli(323)[0]))
+WHIP={466:3,467:7,468:13,469:13,470:8,471:4}
 def frame(f,numbers=True):
-    im=np.asarray(Image.open(f'{SRC}/{min(f,656):04d}.png').convert('RGB')).astype(float)
-    if f>640: im=im*(1-.40*K.dim(f)*(1-HERO))*(1+.35*K.dim(f)*HERO)
+    im=raw(f)
+    if f in WHIP: im=uniform_filter1d(im,WHIP[f],axis=0,mode='nearest')              # drop: a little extra vertical streak
+    im,warm=tint(im,f)
+    if 325<=f<=330:                                                                   # flower to sun: the push carries on while the blossom turns into the sun
+        z=GROW**(f-324); w,h=640/z,360/z; px,py=K.P/S; o=Image.open(f'{SRC}/0324.png').convert('RGB').resize((640,360),Image.BICUBIC,box=(px-px/z,py-py/z,px-px/z+w,py-py/z+h))
+        a=1-K.bez((.4,0,.6,1),(f-324)/7); im=im*(1-a)+tint(np.asarray(o).astype(float),324)[0]*a
+    b=im*warm; im=screen(im,(blur(b,7)*.45+blur(b,26)*.60))
+    e=lambda a,m,c:float(K.bez((.4,0,.6,1),(f-a)/(m-a)) if f<m else 1-K.bez((.4,0,.6,1),(f-m)/(c-m))) if a<f<c else 0.
+    k=e(60,80,112);  im=screen(im,np.exp(-((Y-180)/16.)**2)[...,None]*rgb('#ffb060')*.42*k+np.exp(-((Y-180)/60.)**2)[...,None]*rgb('#ff8c46')*.20*k) if k else im     # the line opens into a horizon
+    k=e(312,325,346); im=screen(im,glow(*K.P,85,.50*k,'#ffa050')) if k else im          # /cam-light-leak, soft
+    k=e(520,575,656); im=screen(im,glow(1240,540,130,.30*k,'#ff8c5a')) if k else im
+    im=im*VIG
+    if f>640: im=im*(1-.40*K.dim(f)*(1-HERO))*(1+.25*K.dim(f)*HERO)
     for a,b,m in MASKS:
         if a<=f<=b:
             k=np.asarray(m.resize((640,360),Image.LANCZOS)).astype(float)[...,None]/255*alpha(f,a,b); im=im*(1-k)+np.array([255,244,226])*k

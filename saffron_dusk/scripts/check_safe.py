@@ -7,7 +7,7 @@ for n,a,b in K.SHOTS[:9]:
         c=camera(f); 
         for s in(-1,1):
             p,t=project(c,V(s*.136,-.166,.456)),project(c,V(s*.120,-.166,.456))
-            if 0<p[1]<1080: P.append(p[0]); T.append(t[0])
+            if 60<p[1]<1020: P.append(p[0]); T.append(t[0])
         g=K.sunset(f); d=K.disc(f)
         if g is not None: x=project(c,g[0])[0]; Z+=[x-K.D/2,x+K.D/2]
         if d is not None: Z+=[d[0][0]-d[1]/2,d[0][0]+d[1]/2]

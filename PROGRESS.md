@@ -22,25 +22,36 @@
   (08 = main match, 11/07/05/03 = label, cap outline, flower, depth). Kept out of git: brand copyright, public repo.
 - Optional and not supplied: `ref_perfume`, `ref_can`.
 
-## Spec changes (Phase 2, all tested in the grey animatic)
+## Spec changes (Phase 2 v2, tested in the grey animatic)
+Client asked for cooler, more aesthetic camera transitions (skill `camera-transitions`). The film is now four continuous
+camera takes. This overrides the locked cameras of the brief in S1, S4 and S7-S9. Still kept out: glitch, RGB split,
+white flash, spinning. The bottle never moves.
+
+| Join | Brief | Now |
+|---|---|---|
+| S1 to S2 | hard cut, line to horizon | `/cam-pullback-open`: no cut. Camera stays level with the gold edge, so the edge and the horizon are both at y=540 |
+| S2 to S3 | exposure dip | `/cam-fly-through`: camera dives into the shadow; hidden cut in the dark, same screen speed |
+| S3 to S4 | thread matches stem | no cut: one crane down with the falling blossom. The falling thread is gone |
+| S4 to S5 | match cut | push into the blossom, 6-frame match dissolve into the sun, soft `/cam-light-leak` |
+| S5 to S6 | cut, same speed | no cut: one rise and pull-back from the glass to the cap |
+| S6 to S7 | cut on downward motion | vertical whip with motion blur, lands with the cedar; small ground shake at frame 482 |
+| S7 to S10 | cut at 565 | no cut: slow push in the silence, then `/cam-arc-dolly` 20 deg to the hero view |
+
 | Item | Brief | Now | Why |
 |---|---|---|---|
-| Crocus | (-.48,-.20) | (-.42,-.18) | left the 9:16 crop in S9 |
-| Neroli | (.42,-.35) | (.27,-.40) | hid the cedar, left the 9:16 crop |
-| Cedar | (.52,-.05) | (.42,-.04) | centre was at x=1263 in S7 |
-| Shadow end angle S4-S6 | 50 deg | 34 deg | follows the new neroli position (sundial) |
-| S2 end camera z | 1.35 | 1.25 | horizon ran through the text |
-| Text 1 centre | y about 150 | y about 120 | same reason |
-| S3 lens and target z | 85 mm, .15 | 105 mm, .17 | saffron was only about 110 px tall |
-| S3 thread | rests on a diagonal | falls in front of the scene, frames 205-252 | drift and angle carry into the falling neroli stem |
-| S4 target | (.15,-.15,.35) | (.03,-.15,.21) | new neroli position |
-| S5 camera z | .30 to .72 | .30 to .345 by frame 388, then speeds up to .464 | .72 shows only cap and collar; the glass ends at .586 |
-| S7 sun disc | y=540 | y=415, sinks to 540 in S8 | at 540 it had nowhere to sink |
-| Depth of field | f-numbers as given | aperture scaled x4 | H is 1 m for Blender, about 12 cm in reality |
+| Crocus, neroli, cedar | x -.48, .42, .52 | x -.42, .27, .42 | 9:16 crop, neroli hid the cedar |
+| Shadow end angle S4-S6 | 50 deg | 34 deg | follows the neroli |
+| S2 end camera z, text 1 | 1.35, y about 150 | 1.25, y about 120 | horizon ran through the text |
+| S3 lens | 85 mm | 105 mm | saffron was too small |
+| Neroli start height | .70 | 1.02 | enters from above the frame |
+| S5 glass shot | z .30 to .72 | z .30 to .345, then the rise to the cap | the glass ends at z=.586 |
+| S7 sun disc | y=540 | y=415, sinks to 540 in S8 | it had nowhere to sink |
+| Motion blur | S7 only | all moving frames, 180 deg shutter | needed by the camera moves; costs render time |
+| Depth of field | as given | aperture scaled x4 | H is 1 m for Blender, about 12 cm in reality |
 
-Open: in S5 the plate lettering spans x=541-1364, so a 9:16 crop cuts it. Caused by the 100 mm macro.
-S1 plate edge is 11 px outside, its lettering is inside. All other shots are inside 660-1260.
-Not in the grey version: colour, glass, motion blur in S7, sound.
+The sun disc keeps its screen position during the arc (allowed by the brief: set per shot, independent of the light).
+The colours in the animatic are a post tint for mood only. Exact camera keys: `TAKES` in `shots.py`.
+Open for 9:16: plate lettering is cut in S5 (x 553-1367) and slightly in the last frames of S4 (636).
 
 ## Phase 1 results
 - Run order: `label_masks.py`, `trace_cap.py`, `match.py WIDTH SAMPLES save`, `check_cap.py` (in `saffron_dusk/scripts`).

@@ -84,7 +84,6 @@ class Film:
         rg=np.random.default_rng(3)
         for i in range(9): x,y,a=rg.uniform(-.09,.14),rg.uniform(-.17,-.05),rg.uniform(0,6.28); th.append(tube([(x,y,.003),(x+.03*math.cos(a),y+.03*math.sin(a),.007),(x+.06*math.cos(a+.4),y+.06*math.sin(a+.4),.003)],.0034))
         o=obj('ING_Threads',*join(th),g['dark'],True); o.location=c
-        s.thread=obj('ING_ThreadFall',[(0,0,0)]*3,[(0,1,2)],g['dark'],True)
         ps=[(v,f) for v,f in flower(5,K.NR,.022,.35,.12,8)]+[(np.array(v),f) for v,f in [tube([(0,0,0),(0,0,.022)],[.006,.009])]]
         stem=tube([(0,0,-K.STEM[0]),(0,0,-K.STEM[1])],.0038); s.neroli=obj('ING_Neroli',*join(ps+[stem]),g['petal'],True); s.neroli.data.materials.append(g['dark'])
         nf=len(s.neroli.data.polygons)
@@ -96,7 +95,7 @@ class Film:
         a=np.linspace(0,2*math.pi,97)[:-1]; n=len(a); s.ringu=np.c_[np.cos(a),np.sin(a),0*a]; s.ring=obj('FX_Ripple',list(s.ringu*.97)+list(s.ringu*1.03),[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],emit('RING',(1,1,1),.6))
         s.spray=obj('FX_Spray',[(0,0,0)]*3,[(0,1,2)],g['spray'])
         # light markers
-        warm=(1.,.62,.20); s.edge=obj('FX_EdgeLine',*tube([(-.196,K.FRONT-.001,K.ZE-.001),(.196,K.FRONT-.001,K.ZE-.001)],.0016),emit('EDGE',warm,2.2))
+        warm=(1.,.62,.20); s.edge=obj('FX_EdgeLine',*tube([(-.196,K.FRONT-.001,K.ZE-.001),(.196,K.FRONT-.001,K.ZE-.001)],.0016),emit('EDGE',warm,2.2)); t=s.edge.data.materials[0].node_tree; mx=t.nodes.new('ShaderNodeMixShader'); tr=t.nodes.new('ShaderNodeBsdfTransparent'); e=t.nodes['Emission']; t.links.new(tr.outputs[0],mx.inputs[1]); t.links.new(e.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],t.nodes['Material Output'].inputs[0]); s.emix=mx
         N=64; cv=[(0,0,0)]+[(math.cos(2*math.pi*i/N),math.sin(2*math.pi*i/N),0) for i in range(N)]; cf=[(0,i+1,(i+1)%N+1) for i in range(N)]
         s.sundisc=obj('FX_SunDisc',cv,cf,emit('SUN',(1.,.55,.16),2.6)); s.gsun=obj('FX_GlassSun',cv,cf,emit('GSUN',(1.,.45,.12),1.8))
         for o in(s.edge,s.gsun,s.ring): o.visible_shadow=False; o.visible_diffuse=False
@@ -111,22 +110,20 @@ class Film:
         e=ra.color_ramp.elements; e[0].position=0; e[0].color=(1,1,1,1); e[1].position=.55; e[1].color=(.25,.25,.25,1); m=e.new(.12); m.color=(.62,.62,.62,1); s.bg=bg
         cd=bpy.data.cameras.new('CAM'); s.cam=bpy.data.objects.new('CAM',cd); sc.collection.objects.link(s.cam); sc.camera=s.cam; cd.sensor_width=36; cd.sensor_fit='HORIZONTAL'; cd.clip_end=5000; cd.dof.use_dof=True
         c=sc.cycles; sc.render.engine='CYCLES'; c.device='CPU'; c.samples=5; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.max_bounces=3; c.diffuse_bounces=2; c.glossy_bounces=2; c.transparent_max_bounces=6; c.seed=11
+        sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.5; sc.render.motion_blur_position='CENTER'
         sc.render.use_persistent_data=True; sc.render.resolution_x,sc.render.resolution_y=640,360; sc.view_settings.view_transform='AgX'; sc.render.image_settings.file_format='PNG'
         s.rest={o.name:(o.matrix_world.copy()) for o in sc.collection.all_objects if o.name[:4] in('BTL_','LBL_')}
     def aim(s,o,loc,at): loc,at=Vector(map(float,loc)),Vector(map(float,at)); o.location=loc; o.rotation_euler=(at-loc).to_track_quat('-Z','Y').to_euler()
     def remesh(s,o,V,F): me=o.data; me.clear_geometry(); me.from_pydata([tuple(map(float,v)) for v in V],[],F); me.update()
     def show(s,o,v): o.hide_render=not v
     def pose(s,f):
-        sc=s.sc; loc,tg,lens,fn,fp=K.camera(f); s.aim(s.cam,loc,tg); cd=s.cam.data; cd.lens=lens; cd.dof.aperture_fstop=fn*DOFK; cd.dof.focus_distance=float((fp-loc)@K.basis(K.camera(f))[2])
+        sc=s.sc; loc,tg,lens,fn,fp=K.camera(f); s.cam.rotation_mode='XYZ'; s.aim(s.cam,loc,tg); cd=s.cam.data; cd.lens=lens; cd.dof.aperture_fstop=fn*DOFK; cd.dof.focus_distance=float((fp-loc)@K.basis(K.camera(f))[2])
         a,e=map(math.radians,K.sun(f)); s.key.rotation_euler=Vector((-math.sin(a)*math.cos(e),math.cos(a)*math.cos(e),math.sin(e))).to_track_quat('Z','Y').to_euler(); s.key.data.energy=3.4*K.key(f)
         dm=1-.75*K.dim(f); s.bg.inputs[1].default_value=K.sky(f)
-        s.aim(s.stripl,K.strip(f),(0,0,.6)); s.stripl.data.energy=(9*min(1,(f-1)/22)**1.5 if f<=72 else 7 if f<565 else 16)
-        s.fill.data.energy=0 if f<=72 else 22*(.5+K.sky(f)); sc.view_settings.exposure=K.exposure(f)
+        s.aim(s.stripl,K.strip(f),(0,0,.6)); s.stripl.data.energy=((9*min(1,(f+2)/22)**1.2-2*K.seg(f,62,90)) if f<565 else 7+9*K.seg(f,565,600))
+        s.fill.data.energy=22*(.5+K.sky(f))*K.seg(f,60,90); sc.view_settings.exposure=K.exposure(f)
         s.wnoise.inputs['W'].default_value=f*.012
-        s.show(s.edge,f<=72); dz=K.cap(f); s.cap.location.z=dz; s.show(s.pcap[0],f>72)
-        t=K.thread(f); s.show(s.thread,t is not None)
-        if t is not None:
-            p,q=t; m=(p+q)/2; n=np.cross(q-p,(0,1,0)); n=n/np.linalg.norm(n); u=np.linspace(0,1,9); s.remesh(s.thread,*tube([p+(q-p)*k+n*.0*math.sin(math.pi*k) for k in u],np.linspace(.0052,.0026,9)))
+        s.show(s.edge,f<=90); s.edge.scale.x=1+11*K.seg(f,60,80); s.emix.inputs[0].default_value=1-K.seg(f,76,90); s.show(s.crocus,not 325<=f<=468); dz=K.cap(f); s.cap.location.z=dz; s.show(s.pcap[0],f>62)
         t=K.neroli(f); s.show(s.neroli,t is not None)
         if t: s.neroli.matrix_world=M4(*t)
         for i,o in enumerate(s.petals):
@@ -146,9 +143,23 @@ class Film:
         t=K.disc(f); s.show(s.sundisc,t is not None)
         if t: cam=K.camera(f); xy,dia=t; L=1500.; r,u,d=K.basis(cam); s.sundisc.matrix_world=M4(cam[0]+K.ray(cam,xy)*L,np.c_[r,u,-d]*(dia/2*L*36/1920/cam[2])); s.sundisc.data.materials[0].node_tree.nodes['Emission'].inputs[1].default_value=2.6*dm
         t=K.sunset(f); s.show(s.gsun,t is not None)
-        if t: p,r=t; s.gsun.matrix_world=M4(p+np.array([0,-.0004,0]),np.array([[1,0,0],[0,0,1],[0,1,0]],float)*r)
+        if t: p,r,q=t; s.gsun.data.materials[0].node_tree.nodes['Emission'].inputs[1].default_value=1.8*q; s.show(s.gsun,q>.02); s.gsun.matrix_world=M4(p+np.array([0,-.0004,0]),np.array([[1,0,0],[0,0,1],[0,1,0]],float)*r)
         sc.frame_set(f)
-    def render(s,f,path): s.pose(f); s.sc.render.filepath=path+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(path+'.tmp.png',path)
+    def blur(s,f):
+        """180-degree shutter for camera, cedar, chip and blossom"""
+        take=K.TAKE_OF[K.shot(f)]; mv=[s.cam]; h=.25
+        for o in(s.cam,s.neroli,s.ced0,s.ced1,s.ced2,s.chip): o.animation_data_clear()
+        s.cam.data.animation_data_clear()
+        def put(o,m,t):
+            o.rotation_mode='QUATERNION'; l,q,_=m.decompose(); 
+            if t>f and q.dot(o.rotation_quaternion)<0: q.negate()
+            o.location=l; o.rotation_quaternion=q; o.keyframe_insert('location',frame=t); o.keyframe_insert('rotation_quaternion',frame=t)
+        for t in(f-h,f+h):
+            c=K.camera(t,take); d=Vector(map(float,c[1]-c[0])); put(s.cam,Matrix.Translation(Vector(map(float,c[0])))@d.to_track_quat('-Z','Y').to_matrix().to_4x4(),t)
+            s.cam.data.lens=c[2]; s.cam.data.keyframe_insert('lens',frame=t)
+            for o,q in((s.neroli,K.neroli(t) if 254<=f<=310 else None),(s.chip,K.chip(t) if 484<=f<=495 else None),*zip((s.ced0,s.ced1,s.ced2),(K.cedar(t) if 470<=f<=505 else (None,)*3))):
+                if q is not None: put(o,M4(*q),t)
+    def render(s,f,path): s.pose(f); s.blur(f); s.sc.frame_set(f); s.sc.render.filepath=path+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(path+'.tmp.png',path)
 if __name__=='__main__':
     out,th,part=sys.argv[1],int(sys.argv[2]),sys.argv[3]; i,n=map(int,part.split('/')); os.makedirs(out,exist_ok=True)
     fr=range(1,657) if len(sys.argv)<5 else sum([list(range(int(a.split('-')[0]),int(a.split('-')[-1])+1)) for a in sys.argv[4].split(',')],[])
