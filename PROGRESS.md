@@ -102,3 +102,27 @@ OCR reads "Saffron Dusk Parfum | 50ml" in S9, "Saffron Dusk" in S2 and "CLEAN PE
 Render time per still: 160 to 300 s with 2 of 4 cores, two at a time. Not the film estimate; that has its own step.
 Known weak points: threads are a little thick and even; steep rock faces are smooth; the flower ink is rough in the S5 macro;
 the dip tube runs behind the printed stem and is hard to see; the pump under the cap is still the old black one (spray step).
+
+## Spray test (S6, frames 313-420)
+Approved before this: the Step A look, and a hero arc of 2-3 degrees instead of 8 (S9).
+- Pump rebuilt from an official photo with the cap off (product page image 2, `ref/02_pump.jpg`, not in git): gloss black, collar, sleeve, actuator.
+  The brief says "white or clear" and "follow product_ref"; the photo shows black, so it is black. The orifice is not visible in the photo, so its size and height are a guess.
+- `mist.py`: 12,000 droplets, fixed seed 613, drawn with motion blur and focus blur, then added to the render in linear light. `spray.py`: scene, cap, press, notes, focus. `spray_all.sh`: all renders, restartable.
+- Two versions: 1 = dark beam, 2 = violet sunset. Same droplets, camera and notes.
+- `check_notes.py` found the saffron thread inside the glass from frame 381; its path was moved to the front of the bottle. Now nothing touches on any frame.
+
+| What | Brief | Used | Why |
+|---|---|---|---|
+| Beam aim | x 0.18 | x 0.24 | the beam covers the cloud, and all three notes cross it |
+| f-stop | 2.8 | 0.95 in scene units | the bottle is built at 1 unit = 12 cm; 2.8 would keep everything sharp |
+| Background | dark wet rock | an extra rock wall behind, only in version 1 | the island has nothing tall enough behind the nozzle |
+| Note size | - | thread 0.21 H, petal 0.155 H, shaving about 0.2 H | readable at this distance; larger than life |
+| Notes in x 660-1260 | yes | up to about x 1355 | closer would hit the bottle |
+| Focus | rack through the notes 362-392 | droplets sharp to 362, then petal, then shaving by 392 | the thread is "near, soft" in the brief; focusing on it turned the mist into a blur |
+| Cap lift | leaves 317-334 | 0.68 H, last seen at 328 | the first try (0.80 H) was gone by 325 |
+
+Results at 640x360, frames 346-370: version 1 background mean 10/255 (target below 40), brightest droplet never below 228 (target 200).
+Version 2 background mean is 100/255, so it misses the dark target by design. No single-frame jumps in either. No droplet passes in front of the glass. The cap returns to exactly 0 at 414.
+1080p stills, 28 samples, 2 of 4 cores each: version 1 about 260 s a frame, version 2 about 135 s.
+Weak points: the petal is plain and pale; the thread is very dark in version 1; the rock wall is only in this shot; the droplets are not reflected in the glass.
+WAITING FOR: which version to use, and OK for the full low-res preview with sound.

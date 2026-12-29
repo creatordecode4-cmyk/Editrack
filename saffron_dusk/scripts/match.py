@@ -35,6 +35,9 @@ s.render.resolution_x,s.render.resolution_y=W,W*2; cam.shift_y=-(.78-.483)/(2438
 if os.environ.get('VIEW')=='open':       # check view: 3/4 angle, cap lifted by the Shot 6 distance
     for n in('CAP_Stone','CAP_Hollow'): bpy.data.objects[n].location.z=.22
     co.location=(1.5,-2.3,1.15); co.rotation_euler=(Vector((0,0,.6))-co.location).to_track_quat('-Z','Y').to_euler(); cam.shift_x=cam.shift_y=0; cam.lens=46
+if os.environ.get('VIEW')=='pump':       # same view as ref/02_pump.jpg: cap off, seen a little from below, rolled about 9 deg
+    for n in('CAP_Stone','CAP_Hollow'): bpy.data.objects[n].location.z=3
+    co.location=(-.75,-3.0,.42); q=(Vector((0,0,.70))-co.location).to_track_quat('-Z','Y'); from mathutils import Quaternion; co.rotation_euler=(q@Quaternion((0,0,1),math.radians(4))).to_euler(); cam.shift_x=cam.shift_y=0; cam.lens=120; s.render.resolution_y=W
 if os.environ.get('VIEW','')[:2]=='s5':    # Shot 5 start / end camera, 100 mm
     x,z=(.05,.30) if os.environ['VIEW']=='s5a' else (0,.72)
     co.location=(x,-1.75,z); co.rotation_euler=(Vector((0,0,z))-co.location).to_track_quat('-Z','Y').to_euler(); cam.sensor_fit='HORIZONTAL'; cam.sensor_width=36; cam.lens=100; cam.shift_x=cam.shift_y=0

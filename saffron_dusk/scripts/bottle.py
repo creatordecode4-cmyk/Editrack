@@ -5,6 +5,7 @@ from mathutils import Vector, noise
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W,D,ZE,CH=.428,.330,.586,.042          # glass width, depth, shoulder height, corner cut
 ZR0,ZR1,RR=.606,.660,.1325             # black collar
+SLV,ACT,NOZ_Z,NOZ_AZ=.754,.841,.806,12.  # top of sleeve, top of actuator, orifice height, spray direction (deg from +X toward the back)
 FRONT=-D/2
 # ---------- materials
 def mat(name,**k):
@@ -58,7 +59,7 @@ def build():
     M['collar']=mat('Collar',Base_Color=(.008,.006,.008,1),Roughness=.10,Coat_Weight=.5,Coat_Roughness=.04)
     M['gold']=mat('Gold',Base_Color=(.34,.195,.045,1),Metallic=1.,Roughness=.22)
     M['tube']=mat('Tube',Base_Color=(1,1,1,1),Roughness=.03,IOR=1.022,Transmission_Weight=1.)
-    M['pump']=mat('Pump',Base_Color=(.012,.012,.014,1),Roughness=.25)
+    M['pump']=mat('Pump',Base_Color=(.009,.008,.010,1),Roughness=.10,Coat_Weight=.6,Coat_Roughness=.04)
     M['t_name']=decal('NameText','name_text',(.47,.255,.050),.75,.36)
     M['t_flower']=decal('Flower','flower',(.022,.020,.018),0,.9)
     # glass shell: octagonal block with the cavity as an inner surface (normals face the air inside)
@@ -77,7 +78,13 @@ def build():
     lathe('BTL_Neck',[(.102,ZE-.004),(.108,ZE+.003),(.108,ZE+.009),(.104,ZE+.012),(.104,ZR0+.003)],M['glass'])
     # collar stays with the bottle; the cap lifts off it and shows the pump
     c=lathe('BTL_Collar',[(.100,ZR0),(RR,ZR0),(RR,ZR1),(.100,ZR1)],M['collar']); bevel(c,.0045,5,40)
-    p=lathe('BTL_Pump',[(.060,ZR1-.004),(.060,.688),(.036,.690),(.036,.742),(.033,.745)],M['pump']); bevel(p,.003,3,40)
+    # pump measured from ref/02_pump.jpg (cap off): gloss black, collar : sleeve : actuator width = 604 : 377 : 295 px
+    arc=lambda r,z,rad:[(r-rad+rad*math.cos(t*math.pi/16),z-rad+rad*math.sin(t*math.pi/16)) for t in range(9)]
+    lathe('BTL_Sleeve',[(.060,ZR1-.004),(.0845,ZR1-.004),(.0845,ZR1+.004),(.0828,ZR1+.007)]+arc(.0828,SLV,.013)+[(.0668,SLV),(.0662,SLV-.006),(.060,SLV-.006)],M['pump'])
+    act=lathe('BTL_Actuator',[(.050,SLV-.030),(.0648,SLV-.030)]+arc(.0648,ACT,.005)+[(.050,ACT-.0012),(.020,ACT-.0022)],M['pump'])
+    # the orifice faces the spray direction; it is not visible in the photo, so size and height are a guess
+    a=math.radians(NOZ_AZ); lathe('BTL_Orifice',[(.0022,-.004),(.0022,.0012),(.0030,.0020),(.0088,.0020),(.0098,.0010),(.0098,-.004)],M['pump'],48)
+    o=bpy.data.objects['BTL_Orifice']; o.location=(.0640*math.cos(a),.0640*math.sin(a),NOZ_Z); o.rotation_euler=(0,math.pi/2,a)
     lathe('BTL_Gasket',[(.030,ZR0-.005),(.099,ZR0-.005),(.099,ZR0+.0005),(.030,ZR0+.0005)],mat('Gasket',Base_Color=(.8,.8,.78,1),Roughness=.45))
     lathe('BTL_PumpBody',[(.012,.520),(.018,.523),(.018,.575),(.022,.578),(.022,ZE)],M['tube'],48)
     cu=bpy.data.curves.new('BTL_SprayTube','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.0062; cu.bevel_resolution=6
@@ -144,9 +151,9 @@ def build_cap(m):
     for q in bm.verts:
         if q.co.y>=0: continue
         dx,dz=q.co.x-C.x,q.co.z-C.y; rr=math.hypot((dx*u[0]+dz*u[1])/.132,(-dx*u[1]+dz*u[0])/.080)
-        k=1/(1+math.exp((rr-.93)/.105)); target=-.055-.35*(rr*.08)**2*8      # shallow dish with a soft lip
+        k=1/(1+math.exp((rr-.93)/.105)); target=-.080-.35*(rr*.08)**2*8      # shallow dish with a soft lip
         q.co.y+=(max(q.co.y,target)-q.co.y)*k
     o=link('CAP_Stone',bm,m); s=o.modifiers.new('sm','SMOOTH'); s.iterations=14; s.factor=.5
     # hollow underside so the cap clears the pump when it lifts
-    h=lathe('CAP_Hollow',[(.066,ZR1-.02),(.066,.697),(.042,.700),(.042,.754)],m); h.hide_render=h.hide_viewport=True
+    h=lathe('CAP_Hollow',[(.0875,ZR1-.02),(.0875,SLV+.004),(.0682,SLV+.007),(.0682,ACT+.004)],m); h.hide_render=h.hide_viewport=True
     b=o.modifiers.new('hollow','BOOLEAN'); b.object=h; b.operation='DIFFERENCE'; b.solver='EXACT'; return o
