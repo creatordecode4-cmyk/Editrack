@@ -56,3 +56,7 @@ Not in the grey version: colour, glass, motion blur in S7, sound.
 - `shots.py` holds all choreography as functions of the frame number.
 - `check_motion.py`, all 720 frames: bottle parts never move, cap returns to 0, no overlaps.
   It first found cedar slabs 2 and 3 crossing in frames 483-489; fixed.
+- Render: 656 unique frames, 640x360, 5 samples, about 1.9 s per frame overall. Frames 657-720 hold frame 656.
+- `post.py`: MP4 has 720 frames, 24 fps, 30.0 s. Frames 1-7 have mean luma below 8 (S1 opens from dark, min 1.1);
+  shadow dive passes. Outside the cuts the only brightness spike is frame 166, the planned dive.
+- To fix with real lighting in Phase 3: lift frames 1-7 above luma 8. The thread is faint against the cap in frames 240-252.
