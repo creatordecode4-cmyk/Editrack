@@ -83,8 +83,10 @@ def world(st,az,disc,show=True):
     k=A(t,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); k.inputs['From Min'].default_value=.50; k.inputs['From Max'].default_value=.72; k.inputs['To Max'].default_value=.62; t.links.new(nt.outputs[0],k.inputs[0]); hz=A(t,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); hz.inputs['From Min'].default_value=.012; hz.inputs['From Max'].default_value=.06; t.links.new(sp.outputs[2],hz.inputs[0]); km=A(t,'ShaderNodeMath',operation='MULTIPLY'); t.links.new(k.outputs[0],km.inputs[0]); t.links.new(hz.outputs[0],km.inputs[1])
     cl=A(t,'ShaderNodeMix',data_type='RGBA'); t.links.new(km.outputs[0],cl.inputs['Factor']); t.links.new(cur,cl.inputs['A']); lit=PL.ramp(t,mx.outputs[0],[(.80,tuple(c*.30 for c in hexc(st['shadow']))),(.97,tuple(c*.62 for c in hexc(st['glow']))),(1,tuple(c*.9 for c in hexc(st['glow'])))]); t.links.new(lit,cl.inputs['B']); cur=cl.outputs['Result']
     t.links.new(cur,bg.inputs[0]); bg.inputs[1].default_value=1.; w.cycles.sampling_method='MANUAL'; w.cycles.sample_map_resolution=1024; return D
+KIT=dict(world='crocus',saffron='crocus',neroli='neroli',hero='crocus neroli cedar',cedar='crocus neroli cedar')
 def scene(name,width,spp):
-    C=SHOT[name]; st=STAGE[C['stage']]; bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; M=bottle.build(); bot=[o for o in s.collection.all_objects if o.type in('MESH','CURVE')]
+    C=SHOT[name]; kit=C.get('kit',KIT.get(name,'')).split(); name=C.get('like',name)      # like: borrow the lights of another set-up
+    st=STAGE[C['stage']]; bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; M=bottle.build(); bot=[o for o in s.collection.all_objects if o.type in('MESH','CURVE')]
     # glass per the fix prompt, amber liquid, readable dip tube; clear parts let tinted light through instead of a black shadow
     M['glass'].node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value=1.45; M['tube'].node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value=1.10; M['tube'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.93,.95,.96,1)
     v=[n for n in M['liquid'].node_tree.nodes if n.bl_idname=='ShaderNodeVolumeAbsorption'][0]; v.inputs['Color'].default_value=(.995,.83,.42,1); v.inputs['Density'].default_value=9
@@ -100,17 +102,17 @@ def scene(name,width,spp):
         h=bu.outputs[0]
     t.links.new(h,P.inputs['Normal']); PL.mesh('SET_Water',[(-4000,-60,WATER),(4000,-60,WATER),(4000,4000,WATER),(-4000,4000,WATER)],[(0,1,2,3)],wm)
     # ingredients
-    if name in('world','saffron','hero','cedar'):
+    if 'crocus' in kit:
         a=PL.crocus('ING_CrocusA',m,.31,.42,1); a.location=(CRO[0],CRO[1],g(*CRO)+.150); a.rotation_euler=(.16,-.12,.3)
         q=(CRO[0]-.15,CRO[1]+.11); c=PL.crocus('ING_CrocusC',m,.25,.20,4); c.location=(*q,g(*q)+.115); c.rotation_euler=(-.02,-.30,1.1)
         b=PL.crocus('ING_CrocusB',m,.185,.92,9,stem=False); b.location=(*CRB,g(*CRB)+.016); b.rotation_euler=(.42,-.12,.55)          # a fallen open bloom beside the threads
         PL.threads('ING_ThreadPile',m,g,(-.462,-.218),46,(.044,.026),5); PL.threads('ING_ThreadStray',m,g,(-.43,-.235),9,(.075,.035),21)
-    if name in('neroli','hero','cedar'):
+    if 'neroli' in kit:
         a=PL.neroli('ING_Neroli',m,.135); a.rotation_euler=(math.radians(58),0,math.radians(-8)); a.location=(NER[0],NER[1],g(*NER)+.108)
         b=PL.neroli('ING_NeroliB',m,.105,6); b.rotation_euler=(math.radians(34),math.radians(28),.6); b.location=(NER[0]+.165,NER[1]+.075,g(NER[0]+.165,NER[1]+.075)+.070)
-        for i,(x,y,z,rx,ry,rz) in enumerate(((.135,-.035,.030,1.25,.55,.2),(-.115,-.01,.024,1.35,-.75,-.2))): b=PL.bud(f'ING_Bud{i}',m); b.location=(NER[0]+x,NER[1]+y,g(NER[0]+x,NER[1]+y)+z); b.rotation_euler=(rx,ry,rz)
+        for i,(x,y,z,rx,ry,rz) in enumerate(((.135,-.035,.030,1.25,.55,.2),(-.115,-.01,.024,.35,-1.35,.35))): b=PL.bud(f'ING_Bud{i}',m); b.location=(NER[0]+x,NER[1]+y,g(NER[0]+x,NER[1]+y)+z); b.rotation_euler=(rx,ry,rz)
         for i,(x,y,rot,tl,L) in enumerate(((.03,.055,.25,.06,.27),(-.03,.06,2.85,.10,.23),(.05,.09,1.25,-.25,.24))): l=PL.leaf(f'ING_Leaf{i}',m,L,.055,i+3); l.location=(NER[0]+x,NER[1]+y,g(NER[0]+x,NER[1]+y)+.026); l.rotation_euler=(0,tl,rot)
-    if name in('hero','cedar'):
+    if 'cedar' in kit:
         w=.080
         for i,(poly,sp,L,loc,rot) in enumerate((
             ([(-w,-w),(-.010,-w),(-.002,w),(-w,w)],[0,1,0,0],.44,(CED[0]+.05,CED[1]+.06,w),(0,0,.30)),

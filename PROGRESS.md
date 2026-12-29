@@ -125,4 +125,4 @@ Results at 640x360, frames 346-370: version 1 background mean 10/255 (target bel
 Version 2 background mean is 100/255, so it misses the dark target by design. No single-frame jumps in either. No droplet passes in front of the glass. The cap returns to exactly 0 at 414.
 1080p stills, 28 samples, 2 of 4 cores each: version 1 about 260 s a frame, version 2 about 135 s.
 Weak points: the petal is plain and pale; the thread is very dark in version 1; the rock wall is only in this shot; the droplets are not reflected in the glass.
-WAITING FOR: which version to use, and OK for the full low-res preview with sound.
+DECIDED: version 1 (dark beam) is final. Next: full low-res preview with sound on the new timeline.
