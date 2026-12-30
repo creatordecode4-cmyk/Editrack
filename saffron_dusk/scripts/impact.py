@@ -13,7 +13,7 @@ BW=.105; BH=.080                                                   # half width 
 YAW=.20
 def block(f,g):
     """pose of the solid block while it falls; it lands on its front left corner first, then slaps flat"""
-    c=np.array([CED[0]+.05,CED[1]+.045]); z1=g(*c)+BH+.004; t=min(1,max(0,(f-421)/(HIT-421))); z=z1+(1-bez((.5,0,1,1),t))*1.12
+    c=np.array([CED[0]+.05,CED[1]+.045]); z1=g(*c)+BH+.004; t=min(1,max(0,(f-415)/(HIT-415))); z=z1+(1-bez((.5,0,1,1),t))*1.9
     return np.array([*c,z]),rotm((math.radians(16)*(1-t)**1.0,math.radians(-13)*(1-t)**.8,YAW+.22*(1-t)))
 SLOT=((-.030,.0),(.040,.0),(.074+.036,.0))                         # where each piece sits inside the block (across, up)
 def piece(i,f,p1,R1,g):

@@ -58,9 +58,9 @@ def render(f,ver,W,cam,dist,focus,level=3.4,haze=.30,sub=None):
         for i in range(16): k=r.normal(0,1,2); k/=np.hypot(*k); wl=np.geomspace(.22,.03,16)[i]; n=n+np.sin(2*np.pi*(xx*k[0]+yy*k[1]*1.3)/wl+r.uniform(0,7)+f*r.uniform(-.05,.05))*wl**.6
         n=np.clip(.55+n/n.std()*.30,0.05,1.6); out+=h*n[...,None]*haze*.055*(1920/W)**0
     return np.maximum(out[M:-M,M:-M],0)
-def shaft(f,W,cam):
+def shaft(f,W,cam,lens=100):
     """the beam itself, barely visible in the damp air (dark version only)"""
     from scipy.ndimage import gaussian_filter as G
     H=W*9//16; r=np.random.default_rng(21); n=60000; s=r.uniform(.0,1.25,n); d=BEAM_AIM-BEAM_A; L=np.linalg.norm(d); d=d/L; u=np.cross(d,(0,0,1)); u/=np.linalg.norm(u); w=np.cross(u,d); q=BEAM_R*s*np.sqrt(r.uniform(0,1,n)); a=r.uniform(0,2*np.pi,n); p=BEAM_A+d*(s*L)[:,None]+(u*np.cos(a)[:,None]+w*np.sin(a)[:,None])*q[:,None]
-    e=1.7*s*ss(.02,.45,s)*(1-ss(.85,1.25,s))*(.75+.25*np.sin(p@np.array([9.,4,13])+f*.03)); c,t=cam(f); fw=t-c; fw=fw/np.linalg.norm(fw); rt=np.cross(fw,(0,0,1)); up=np.cross(rt,fw); v=p-c; z=v@fw; fx=100/36*W; x=W/2+fx*(v@rt)/z; y=H/2-fx*(v@up)/z
+    e=1.7*s*ss(.02,.45,s)*(1-ss(.85,1.25,s))*(.75+.25*np.sin(p@np.array([9.,4,13])+f*.03)); c,t=cam(f); fw=t-c; fw=fw/np.linalg.norm(fw); rt=np.cross(fw,(0,0,1)); up=np.cross(rt,fw); v=p-c; z=v@fw; fx=lens/36*W; x=W/2+fx*(v@rt)/z; y=H/2-fx*(v@up)/z
     h,_,_=np.histogram2d(y,x,bins=(H+400*W//1920,W+400*W//1920),range=((-200*W//1920,H+200*W//1920),(-200*W//1920,W+200*W//1920)),weights=e); h=G(h,W*.007); m=200*W//1920; h=h[m:m+H,m:m+W]; return h[...,None]*(W/1920)**2*np.array([1,.40,.24])*.12

@@ -148,3 +148,8 @@ Checks on the MP4: 720 frames, 30.0 s, 24 fps, 640x360. No single-frame jumps ou
 Sound: -18.5 LUFS, -2.0 dBTP. All built in code, nothing sampled; measured, not heard. Silence 480-508 is about 23 dB under the hero music. The atomizer must still be replaced by a CC0 or own recording (brief).
 Open points: frames 1-3 are almost black; label is dark in S6; dust is subtle; gap in height at the S8/S9 cut; S7 cedar reaches about x 1420.
 WAITING FOR: OK on the preview. Next step: time one 1080p test frame per shot type and give the total estimate.
+
+## One-take version (client: "make the transitions cinematic, it should not feel like separate scenes")
+`path.py` is now the only camera from frame 49: six flights (118-160, 186-232, 250-278, 298-326, 410-436, 500-546) join the shots. Neighbouring set-ups are both rendered on that path and mixed for about 12 frames (`BLEND`), so only the light changes. No cuts are left. This replaces the brief's hard cuts and the round-to-round cut S4/S5.
+Also: the cedar block now starts higher (it hung in view before falling); one sun for S8 and S9; two CC0 recordings in the mix (spray, wood crack); soft air under each flight.
+Checked: bottle not moved and not touched in S4 and S7; nothing nearer than 0.70 H to the lens in S3, S5, S7. NOT yet checked: the joined film (640 px render still running). S6 frames 326-409 are the approved ones.

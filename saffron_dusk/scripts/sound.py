@@ -1,4 +1,4 @@
-"""Preview sound, frame-locked to the fix brief's cue table. Everything is built here from filtered noise, resonances and soft pads; no samples.
+"""Preview sound, frame-locked to the fix brief's cue table. Two real CC0 recordings (perfume spray, wood crack; see LICENSES.md); the rest is built here from filtered noise, resonances and soft pads.
 usage: sound.py -> out/movie/sound.wav + stems + cue_sheet.txt"""
 import numpy as np,os,sys
 from scipy.signal import butter,sosfilt,sosfiltfilt,fftconvolve,resample_poly
@@ -50,17 +50,22 @@ def tick(sec=.02,lo=1500,hi=9000): n=noise(sec); return bp(n,lo,hi)*env(len(n),.
 x=glass(1.1,1650,.8)*.55; x[:len(tk:=tick(.03))]+=norm(tk)*.5; put('hits',wet(x,HALL,.35),24,-21,.05,'glass tick')
 def swell(sec,lo,hi,peak): n=noise(sec); u=np.linspace(0,1,len(n)); e=np.where(u<peak,(u/peak)**2.2,np.exp(-(u-peak)/(1-peak)*5)); return bp(n,lo,hi)*e
 put('hits',np.stack([swell(1.5,180,1400,.55),swell(1.5,180,1400,.55)],1),36,-20,name='air swell: line opens into the horizon')
-put('hits',np.stack([swell(.8,140,900,.75),swell(.8,140,900,.75)],1),131,-22,name='soft push down to the saffron')
+# air of the camera flights: each one peaks where the camera is fastest and leans the way it moves
+for a,b,lo,hi,l,p,n in((118,160,140,1000,-22,-.25,'dive to the saffron'),(186,232,200,1500,-25,.25,'glide past the bottle to the neroli'),(250,278,180,1300,-26,-.2,'glide back to the bottle'),(298,326,90,600,-22,0,'pull back into the dark'),(410,436,160,1100,-25,.15,'pull back into the light')):
+    d=(b-a)/FPS+.5; x=swell(d,lo,hi,.5*(b-a)/FPS/d); u=np.linspace(-1,1,len(x))*p; put('hits',np.stack([x*(1-u),x*(1+u)],1),a,l,name='air: '+n)
 x=bp(noise(.35),900,5200)*env(int(.35*SR),.05,.08); put('hits',x,184,-34,-.05,'thread settles (paper-dry)')
 for k,(f,m,l) in enumerate(((236,86,-22),(238.5,90,-25),(241,93,-27),(245,98,-30))): put('hits',wet(modes(2.6,M(m)*np.array([1,2.005,2.76,5.40]),[1,.22,.30,.12],[.75,.4,.35,.10])*np.r_[np.linspace(0,1,150),np.ones(int(2.6*SR)-150)],HALL,.7),f,l,.12,'airy chime, note %d'%(k+1))
 x=lp(noise(.25),700)*env(int(.25*SR),.004,.045); put('hits',x,236,-27,.08,'petals touch the rock')
 x=np.r_[bp(noise(.42),2200,8200)*np.linspace(0,1,int(.42*SR))**1.5]; x=np.r_[x,np.zeros(int(1.1*SR))]; gl=glass(1.1,980,.7); x[int(.40*SR):int(.40*SR)+len(gl)]+=gl*.55*np.abs(x).max(); put('hits',wet(x,SMALL,.3),317,-23,0,'soft glass lift (cap)')
 def click(lo,hi,body,sec=.12): a=tick(.012,lo,hi); x=np.zeros(int(sec*SR)); x[:len(a)]+=norm(a); m=modes(sec,body,[.6,.35,.2],[.012,.008,.005]); return x+m
 x=np.r_[click(1800,9000,[620,1450,2900],.09),click(2400,10000,[880,1900,3600],.09)*.6]; put('hits',wet(x,SMALL,.12),340,-15,.0,'actuator click')
-# atomizer: pressure hiss, sharp start, turbulent flutter, then a slowed airy tail to 400
-n=int(2.6*SR); u=np.arange(n)/SR; q=g.normal(0,1,n); fl=1+.35*lp(g.normal(0,1,n),38)/lp(g.normal(0,1,n),38).std()*.6; b1=(1-np.exp(-u/.004))*np.where(u<.25,1,np.exp(-(u-.25)/.045)); jet=(.55*bp(q,2600,7000)+.75*hp(q,6000)+.22*bp(q,700,1800))*b1*fl; tail=np.zeros((n,2))
-for c in(0,1): z=g.normal(0,1,n); tail[:,c]=(.8*bp(z,1500,5200)+.35*hp(z,6500))*(np.clip((u-.10)/.35,0,1)*np.exp(-np.clip(u-.35,0,9)/.62)*np.clip((2.38-u)/.5,0,1))*(1+.25*np.sin(2*np.pi*(2.1-.4*u)*u+c))
-pan=.5+.28*np.clip(u/.5,0,1); s=np.stack([jet*(1-pan),jet*pan],1)*1.6+tail*.17; put('hits',wet(s,SMALL,.10),343,-9.5,name='atomizer spray, slowed tail to 400 (placeholder for a real recording)')
+# atomizer: a real perfume spray at true speed, then the same recording slowed and stretched into the airy tail to 400
+def rec(i,a,b): sr,x=wavfile.read(f'{R}/tex/cc0/snd/{i}.wav'); x=x[int(a*sr):int(b*sr)]/32768.; k=int(.003*sr); x[:k]*=np.linspace(0,1,k); x[-k*4:]*=np.linspace(1,0,k*4); return norm(x)
+jet=rec(734602,.70,1.02); src=np.r_[rec(734602,.29,.41),rec(734602,.80,.93)]; slow=np.interp(np.arange(0,len(src)-1,.55),np.arange(len(src)),src); n=int(2.6*SR); u=np.arange(n)/SR; tail=np.zeros((n,2)); L=int(.09*SR); win=np.hanning(L)
+for c in(0,1):
+    for k in range(0,n-L,L//4): q=g.integers(0,len(slow)-L); z=slow[q:q+L]; tail[k:k+L,c]+=z/np.sqrt((z**2).mean())*win
+    tail[:,c]=lp(tail[:,c],6500)
+tail*=(np.clip((u-.06)/.30,0,1)*np.exp(-np.clip(u-.30,0,9)/.62)*np.clip((2.38-u)/.5,0,1)*(1+.2*np.sin(2*np.pi*(2.1-.4*u)*u)))[:,None]; s=tail*.052; pan=.5+.25*np.clip(np.arange(len(jet))/SR/.3,0,1); s[:len(jet)]+=np.stack([jet*(1-pan),jet*pan],1)*1.6; put('hits',wet(s,SMALL,.10),343-.9,-9.5,name='real perfume spray, slowed tail to 400')
 x=np.r_[click(900,6000,[310,720,1650],.2)]; x=x+norm(lp(noise(.2),500)*env(int(.2*SR),.002,.03))*.5; put('hits',wet(x,SMALL,.18),414,-14,0,'cap click')
 put('hits',swell(.62,220,1700,.93),421,-24,.22,'cedar falls')
 # wood crack: dry, no hall. thud + fibre snaps + splitting tail
@@ -69,7 +74,7 @@ def crack():
     sn=norm(bp(noise(.05),700,9500)*env(int(.05*SR),.0002,.009)); x[:len(sn)]+=sn*1.15
     for k in range(26): i=int(SR*(.012+g.exponential(.10))); d=g.uniform(.004,.016); s=bp(noise(.06),g.uniform(500,1800),g.uniform(3500,9000))*env(int(.06*SR),.0002,d); a=g.uniform(.12,.55)*np.exp(-i/SR/.22); j=min(len(s),n-i); x[i:i+j]+=norm(s)[:j]*a*(1 if j>0 else 0)
     return x
-put('hits',wet(crack(),SMALL,.10),434,-1.0,.16,'dry wood crack: loudest hit')
+x=crack()*.62; w=rec(183453,.045,.40); q=int(np.argmax(np.abs(w)>.5)); w=w[max(0,q-60):]; x[:len(w)]+=w*np.abs(crack()).max()*.9; put('hits',wet(x,SMALL,.10),434,-1.0,.16,'dry wood crack: loudest hit')
 for f,l,p in((441.6,-19,.18),(444.1,-16,.22),(448.3,-12,.26),(453.4,-20,.24)): x=modes(.3,np.array([205,390,640,1100])*g.uniform(.9,1.1),[1,.7,.4,.25],[.035,.025,.016,.01])+norm(bp(noise(.3),600,4500)*env(int(.3*SR),.0004,.012))*.5; put('hits',x,f,l,p,'wood piece lands')
 for k in range(15): f=441+g.gamma(2.,4.2); x=modes(.09,[g.uniform(1100,2600),g.uniform(2800,5200)],[1,.6],[.007,.004])+norm(tick(.09,1500,8000))*.4; put('hits',x,f,g.uniform(-33,-26),g.uniform(-.1,.45),'chip')
 x=np.concatenate([norm(bp(noise(.10),500,2400)*env(int(.10*SR),.003,.02))]); put('hits',wet(x,SMALL,.4),452,-30,.3,'chip drops in the water')

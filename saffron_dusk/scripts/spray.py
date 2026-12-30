@@ -2,12 +2,13 @@
 usage: spray.py VERSION WIDTH SAMPLES FRAME[ FRAME | A-B ...]    VERSION 1 = dark beam, 2 = violet sunset.  MIST=1 only adds the mist again to cached backgrounds
 The scene is rendered without mist to out/spray/bg*, then mist.py is added in linear light and the view transform is applied last."""
 import bpy,sys,os,math,time,numpy as np
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import look,mist,plants as PL
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import look,mist,plants as PL,path
 from shots import seg,E1,E2
 from mathutils import Vector
 R,ZN=look.R,mist.ZN; F0,F1=313,420; FST=.95; APER=1/FST                       # f/2.8 scaled to the small bottle
+path.ZN=ZN; A0,A1=path.span('S6')                               # frames before 326 and after 410 are the flights in and out
 mixv=lambda a,b,t:np.asarray(a,float)*(1-t)+np.asarray(b,float)*t
-def cam(f): return np.array([0,-5.0+.4*seg(f,F0,F1),ZN]),np.array([.08,0,ZN])
+def cam(f): return path.pose(f)[:2]
 def cap(f): return .68*seg(f,317,334) if f<366 else .68*(1-seg(f,398,414,E2))
 def press(f): return -.015*(seg(f,340,343) if f<350 else 1-seg(f,356,362))
 NOTE={'thread':(347,398,(.16,-.23,1.36),(.30,-.23,.24)),'petal':(355,409,(.25,.02,1.38),(.345,.02,.26)),'shaving':(363,420,(.27,.20,1.42),(.36,.20,.26))}
@@ -53,24 +54,26 @@ def build(ver,W,spp):
     V,F,U=PL.petal(.155,.040,1.05,.55,.42,5,peak=.52,tip=.2,ruffle=.008); N['petal']=PL.mesh('ING_Petal1',V-np.mean(V,0),F,m['neroli'],U); q=N['petal'].modifiers.new('t','SOLIDIFY'); q.thickness=.0030; N['shaving']=shaving(m)
     # animation: only the cap, the actuator, the notes and the camera move
     B=bpy.data.objects; still={n:tuple(B[n].location) for n in('CAP_Stone','CAP_Hollow','BTL_Actuator','BTL_Orifice') if n in B}; cd=s.camera
-    for f in range(F0-1,F1+2):
-        q=min(max(f,F0),F1)
+    for f in range(A0-1,A1+2):
+        q=f
         for n,l in still.items(): B[n].location=(l[0],l[1],l[2]+(cap(q) if n[:3]=='CAP' else press(q))); B[n].keyframe_insert('location',frame=f)
         for n,o in N.items():
+            o.hide_render=f>NOTE[n][1]; o.keyframe_insert('hide_render',frame=f)
             a,b=NOTE[n][:2]; p,r=note(n,f); o.location=p; o.rotation_euler=r; o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_euler',frame=f)
-        c,a=cam(q); cd.location=c; cd.rotation_euler=Vector(a-c).to_track_quat('-Z','Y').to_euler(); cd.keyframe_insert('location',frame=f); cd.keyframe_insert('rotation_euler',frame=f); cd.data.dof.focus_distance=focus(q); cd.data.dof.keyframe_insert('focus_distance',frame=f)
+        c,a=cam(q); cd.location=c; cd.rotation_euler=Vector(a-c).to_track_quat('-Z','Y').to_euler(); cd.keyframe_insert('location',frame=f); cd.keyframe_insert('rotation_euler',frame=f); _,_,l,fo,ap=path.pose(f); cd.data.lens=float(l); cd.data.keyframe_insert('lens',frame=f); cd.data.dof.aperture_fstop=float(ap); cd.data.dof.keyframe_insert('aperture_fstop',frame=f)
+        w=float((fo-c)@(a-c)/np.linalg.norm(a-c)); cd.data.dof.focus_distance=focus(q) if 326<=f<=410 else w if f<326 else w+(focus(410)-float((path.pose(410)[3]-cam(410)[0])@(cam(410)[1]-cam(410)[0])/np.linalg.norm(cam(410)[1]-cam(410)[0])))*max(0,1-(f-410)/10); cd.data.dof.keyframe_insert('focus_distance',frame=f)
     s.cycles.adaptive_threshold=.08 if W<900 else .04
     s.render.use_motion_blur=True; s.render.motion_blur_shutter=.5; s.render.motion_blur_position='CENTER'; s.render.use_persistent_data=True
     s.render.image_settings.file_format='OPEN_EXR'; s.render.image_settings.color_depth='16'; return s
 def finish(s,ver,W,f,src,out):
     H=W*9//16; i=bpy.data.images.load(src); a=np.empty(W*H*4,np.float32); i.pixels.foreach_get(a); a=a.reshape(H,W,4); bpy.data.images.remove(i)
     if mist.T0<=f<=mist.T1: a[...,:3]+=mist.render(f,ver,W,cam,APER,focus(f))[::-1]
-    if ver==1: a[...,:3]+=mist.shaft(f,W,cam)[::-1]
+    if ver==1: a[...,:3]+=mist.shaft(f,W,cam,path.pose(f)[2])[::-1]
     a[...,3]=1; j=bpy.data.images.new('o',W,H,float_buffer=True,alpha=False); j.pixels.foreach_set(a.ravel()); r=s.render.image_settings; r.file_format='PNG'; r.color_depth='8'; r.color_mode='RGB'; j.save_render(out,scene=s); bpy.data.images.remove(j); r.file_format='OPEN_EXR'; r.color_depth='16'
 if __name__=='__main__':
     ver,W,spp=map(int,sys.argv[1:4]); fr=[]
     for a in sys.argv[4:]: x=a.split('-'); fr+=range(int(x[0]),int(x[-1])+1)
-    d=f'{R}/out/spray'; bg=f'{d}/bg{ver}_{W}'; od=f'{d}/v{ver}_{W}'; os.makedirs(bg,exist_ok=True); os.makedirs(od,exist_ok=True); only=os.environ.get('MIST')
+    d=os.environ.get('OUT',f'{R}/out/spray'); bg=f'{d}/bg{ver}_{W}'; od=os.environ.get('PNG',f'{d}/v{ver}_{W}'); os.makedirs(bg,exist_ok=True); os.makedirs(od,exist_ok=True); only=os.environ.get('MIST')
     if only: bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - Medium High Contrast'; s.view_settings.exposure=look.SHOT[f'spray{ver}']['expo']
     else:
         s=build(ver,W,spp)
