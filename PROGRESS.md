@@ -162,4 +162,18 @@ APPROVED by the client ("go ahead, in HD, use Mixkit for the sound effects").
 - `qc.py FILE OUT`: format, black frames, flicker plot, loudness, label OCR, contact sheet, 9:16 crops. Tried on the 640 preview. The spike at 401 is the cap coming down, as planned.
 - `sound.py`: recordings in `tex/mixkit/` named after the cue replace the built sound (names are in the file header); without them the approved mix is unchanged, sample for sample.
 - Mixkit refuses automated downloads (bot check), so the client has to download the files. Not worked around. -14 LUFS needs 10 dB of limiting on the wood crack: lower the crack before the final master.
-WAITING FOR: the timing result; Mixkit files from the client.
+### Timing, one 1920 px frame per shot type (4 cores)
+| Shot | 48 samples | 24 samples |
+|---|---|---|
+| S1 | 55 s | - |
+| S2 | 121 s | - |
+| S3 | 220 s | 103 s |
+| S4 | 198 s | 105 s |
+| S5 | 149 s | - |
+| S6 spray | 167 s | - |
+| S7 | 118 s | 66 s |
+| S9 | 105 s | 59 s |
+
+48 samples: about 31 h, over the 20 h limit. 24 samples: about 16-18 h; mean difference 0.8 to 1.8 of 255, no difference seen side by side. Chosen: 24 samples, noise threshold 0.02 (brief), OpenImageDenoise, seed 7.
+STARTED: `python scripts/final.py 1920 24 .02`. The same command resumes it. Still to check on the first chunks: shimmer in motion.
+WAITING FOR: Mixkit files from the client (list given in chat).
