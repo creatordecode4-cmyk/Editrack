@@ -39,7 +39,7 @@ if __name__=='__main__':
         fs=[int(x) for x in sys.argv[2].split(',')]; c=4; w=480; S=Image.new('RGB',(c*w,270*((len(fs)+c-1)//c)))
         for i,f in enumerate(fs): m=Image.fromarray(frame(f)).resize((w,270)); ImageDraw.Draw(m).text((5,4),str(f),fill=(255,255,255)); S.paste(m,(i%c*w,i//c*270))
         S.save(f'{R}/out/movie/post_sheet.jpg',quality=90); sys.exit()
-    out=f'{R}/out/movie/saffron_dusk_preview.mp4'; p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-','-i',f'{R}/out/movie/sound.wav','-c:v','libx264','-crf','15','-preset','slow','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','320k','-t','30','-movflags','+faststart',out],stdin=subprocess.PIPE)
+    out=f'{R}/out/movie/'+('saffron_dusk_30s_1080p.mp4' if W==1920 else 'saffron_dusk_preview.mp4'); p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-','-i',f'{R}/out/movie/sound.wav','-c:v','libx264','-crf','15','-preset','slow','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','320k','-t','30','-movflags','+faststart',out],stdin=subprocess.PIPE)
     prev=None; lum=[];dif=[0.]
     with Pool(4) as P:
         for f,o in P.imap(job,range(1,721),chunksize=6):

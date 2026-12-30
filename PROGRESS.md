@@ -176,4 +176,7 @@ APPROVED by the client ("go ahead, in HD, use Mixkit for the sound effects").
 
 48 samples: about 31 h, over the 20 h limit. 24 samples: about 16-18 h; mean difference 0.8 to 1.8 of 255, no difference seen side by side. Chosen: 24 samples, noise threshold 0.02 (brief), OpenImageDenoise, seed 7.
 STARTED: `python scripts/final.py 1920 24 .02`. The same command resumes it. Still to check on the first chunks: shimmer in motion.
+CLIENT OK (30 Dec): HD clip f49-108 approved, let the render finish. No jumps found in the first chunks; 9 more frames viewed, clean.
+FINAL MASTER: `LUFS=-14 CEIL=-2.5 CRACK=-6.5 python scripts/sound.py` (crack at -6: limiter 5.4 dB instead of 10.2; built sounds, measured, not heard). Set again after the Mixkit files are in.
+AFTER THE LAST FRAME: `movie.py MASK 1920 16`, sound master, `movie_post.py 1920` -> `out/movie/saffron_dusk_30s_1080p.mp4`, `qc.py`, `check_film.py` for S3 S4 S6 S7.
 WAITING FOR: Mixkit files from the client (list given in chat).

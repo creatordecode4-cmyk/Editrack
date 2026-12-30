@@ -1,7 +1,7 @@
 """Preview sound, frame-locked to the fix brief's cue table. Two real CC0 recordings (perfume spray, wood crack; see LICENSES.md); the rest is built here from filtered noise, resonances and soft pads.
 Own recordings (Mixkit): put them in tex/mixkit/ named after the cue and they replace the built sound, onset on the cue frame:
 tick chime click spray cap crack pieces splash whoosh1-5 (a whoosh peaks where the camera is fastest) water (looped bed). wav or mp3. NOMIX=1 ignores them.
-usage: [LUFS=-14] [CEIL=-2.5] sound.py -> out/movie/sound.wav + stems + cue_sheet.txt"""
+usage: [LUFS=-14] [CEIL=-2.5] [CRACK=-6] sound.py -> out/movie/sound.wav + stems + cue_sheet.txt"""
 import numpy as np,os,sys,glob,subprocess
 from scipy.signal import butter,sosfilt,sosfiltfilt,fftconvolve,resample_poly
 from scipy.io import wavfile
@@ -97,7 +97,7 @@ def crack():
     sn=norm(bp(noise(.05),700,9500)*env(int(.05*SR),.0002,.009)); x[:len(sn)]+=sn*1.15
     for k in range(26): i=int(SR*(.012+g.exponential(.10))); d=g.uniform(.004,.016); s=bp(noise(.06),g.uniform(500,1800),g.uniform(3500,9000))*env(int(.06*SR),.0002,d); a=g.uniform(.12,.55)*np.exp(-i/SR/.22); j=min(len(s),n-i); x[i:i+j]+=norm(s)[:j]*a*(1 if j>0 else 0)
     return x
-x=crack()*.62; w=rec(183453,.045,.40); q=int(np.argmax(np.abs(w)>.5)); w=w[max(0,q-60):]; x[:len(w)]+=w*np.abs(crack()).max()*.9; put('hits',wet(use('crack',x,1.4),SMALL,.10),434,-1.0,.16,'dry wood crack: loudest hit','crack','CC0: Freesound 183453 + built thud')
+x=crack()*.62; w=rec(183453,.045,.40); q=int(np.argmax(np.abs(w)>.5)); w=w[max(0,q-60):]; x[:len(w)]+=w*np.abs(crack()).max()*.9; put('hits',wet(use('crack',x,1.4),SMALL,.10),434,float(os.environ.get('CRACK',-1.)),.16,'dry wood crack: loudest hit','crack','CC0: Freesound 183453 + built thud')
 pc=mk('pieces',2.5)
 if pc is not None: put('hits',pc,441.6,-12,.2,'wood pieces land','pieces')
 for f,l,p in () if pc is not None else ((441.6,-19,.18),(444.1,-16,.22),(448.3,-12,.26),(453.4,-20,.24)): x=modes(.3,np.array([205,390,640,1100])*g.uniform(.9,1.1),[1,.7,.4,.25],[.035,.025,.016,.01])+norm(bp(noise(.3),600,4500)*env(int(.3*SR),.0004,.012))*.5; put('hits',x,f,l,p,'wood piece lands')
