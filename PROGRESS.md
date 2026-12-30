@@ -153,4 +153,13 @@ WAITING FOR: OK on the preview. Next step: time one 1080p test frame per shot ty
 `path.py` is now the only camera from frame 49: six flights (118-160, 186-232, 250-278, 298-326, 410-436, 500-546) join the shots. Neighbouring set-ups are both rendered on that path and mixed for about 12 frames (`BLEND`), so only the light changes. No cuts are left. This replaces the brief's hard cuts and the round-to-round cut S4/S5.
 Also: the cedar block now starts higher (it hung in view before falling); one sun for S8 and S9; two CC0 recordings in the mix (spray, wood crack); soft air under each flight.
 Checked: bottle not moved and not touched in S4 and S7; nothing nearer than 0.70 H to the lens in S3, S5, S7. Joined film checked: 720 frames, 30.0 s, no single-frame jump anywhere, no cuts, -18.5 LUFS, sound on its frames. S6 frames 326-409 are the approved ones.
-WAITING FOR: OK on the one-take preview. Next step: time one 1080p test frame per shot type and give the total estimate (the overlaps add about 72 frames).
+APPROVED by the client ("go ahead, in HD, use Mixkit for the sound effects").
+
+## Final render in HD: in progress
+- `final.py [1920 SPP NOISE]`: one command that starts or resumes; chunks of 24 frames, 4 workers, broken frames are made again, progress in `out/movie/1920/progress.json`. 798 frames in all (720 + 78 for the overlaps).
+- One 1920 px test frame per shot type is being timed at 48 samples; first numbers on 4 cores: S1 55 s, S2 121 s.
+- `movie_post.py`: faint plum haze over the opening, because 21 frames were below the QC limit of 8/255 (darkest frame now 11).
+- `qc.py FILE OUT`: format, black frames, flicker plot, loudness, label OCR, contact sheet, 9:16 crops. Tried on the 640 preview. The spike at 401 is the cap coming down, as planned.
+- `sound.py`: recordings in `tex/mixkit/` named after the cue replace the built sound (names are in the file header); without them the approved mix is unchanged, sample for sample.
+- Mixkit refuses automated downloads (bot check), so the client has to download the files. Not worked around. -14 LUFS needs 10 dB of limiting on the wood crack: lower the crack before the final master.
+WAITING FOR: the timing result; Mixkit files from the client.

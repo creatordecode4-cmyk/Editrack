@@ -43,7 +43,7 @@ class Movie:
         for f in range(a-1,b+2):
             c,t,l,fo,n=cam(sh,min(max(f,a),720)); o.location=c; o.rotation_euler=Vector(t-c).to_track_quat('-Z','Y').to_euler('XYZ',o.rotation_euler); d.lens=float(l); d.dof.aperture_fstop=float(n); d.dof.focus_distance=float((fo-c)@(t-c)/np.linalg.norm(t-c))
             for w,k in((o,'location'),(o,'rotation_euler'),(d,'lens'),(d.dof,'aperture_fstop'),(d.dof,'focus_distance')): w.keyframe_insert(k,frame=f)
-        sc.cycles.adaptive_threshold=.07 if W<900 else .03; sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.5; sc.render.motion_blur_position='CENTER'; sc.render.use_persistent_data=True; sc.render.image_settings.file_format='OPEN_EXR'; sc.render.image_settings.color_depth='16'
+        sc.cycles.adaptive_threshold=.07 if W<900 else float(os.environ.get('NOISE',.03)); sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.5; sc.render.motion_blur_position='CENTER'; sc.render.use_persistent_data=True; sc.render.image_settings.file_format='OPEN_EXR'; sc.render.image_settings.color_depth='16'
     def key(s,o,fn,a,b):
         """fn(frame) -> 4x4 matrix or None (hidden)"""
         o.rotation_mode='QUATERNION'; last=None
@@ -134,7 +134,7 @@ class Movie:
     def finish(s,f,e,out):
         W,H=s.W,s.W*9//16; i=bpy.data.images.load(e); a=np.empty(W*H*4,np.float32); i.pixels.foreach_get(a); a=a.reshape(H,W,4); bpy.data.images.remove(i)
         if s.sh=='S7': c,t,l=cam('S7',f)[:3]; k=seg(f,469,516); d=I.dust(f,W,(c,t),l,mix((1.,.42,.16),(.75,.42,.62),k)); a[...,:3]+=(d[::-1] if not np.isscalar(d) else 0)
-        a[...,3]=1; j=bpy.data.images.new('o',W,H,float_buffer=True,alpha=False); j.pixels.foreach_set(a.ravel()); r=s.sc.render.image_settings; r.file_format='PNG'; r.color_depth='8'; r.color_mode='RGB'; j.save_render(out,scene=s.sc); bpy.data.images.remove(j); r.file_format='OPEN_EXR'; r.color_depth='16'
+        a[...,3]=1; j=bpy.data.images.new('o',W,H,float_buffer=True,alpha=False); j.pixels.foreach_set(a.ravel()); r=s.sc.render.image_settings; r.file_format='PNG'; r.color_depth='8'; r.color_mode='RGB'; j.save_render(out+'.part.png',scene=s.sc); os.replace(out+'.part.png',out); bpy.data.images.remove(j); r.file_format='OPEN_EXR'; r.color_depth='16'
 def ripple(s,hits):
     """rings on the water where chips drop in: a travelling wave packet added to the water's bump"""
     t=bpy.data.objects['SET_Water'].data.materials[0].node_tree; A=PL.add; P=t.nodes['Principled BSDF']; prev=P.inputs['Normal'].links[0].from_socket; ge=A(t,'ShaderNodeNewGeometry')

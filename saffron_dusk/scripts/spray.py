@@ -62,14 +62,14 @@ def build(ver,W,spp):
             a,b=NOTE[n][:2]; p,r=note(n,f); o.location=p; o.rotation_euler=r; o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_euler',frame=f)
         c,a=cam(q); cd.location=c; cd.rotation_euler=Vector(a-c).to_track_quat('-Z','Y').to_euler(); cd.keyframe_insert('location',frame=f); cd.keyframe_insert('rotation_euler',frame=f); _,_,l,fo,ap=path.pose(f); cd.data.lens=float(l); cd.data.keyframe_insert('lens',frame=f); cd.data.dof.aperture_fstop=float(ap); cd.data.dof.keyframe_insert('aperture_fstop',frame=f)
         w=float((fo-c)@(a-c)/np.linalg.norm(a-c)); cd.data.dof.focus_distance=focus(q) if 326<=f<=410 else w if f<326 else w+(focus(410)-float((path.pose(410)[3]-cam(410)[0])@(cam(410)[1]-cam(410)[0])/np.linalg.norm(cam(410)[1]-cam(410)[0])))*max(0,1-(f-410)/10); cd.data.dof.keyframe_insert('focus_distance',frame=f)
-    s.cycles.adaptive_threshold=.08 if W<900 else .04
+    s.cycles.adaptive_threshold=.08 if W<900 else float(os.environ.get('NOISE',.04))
     s.render.use_motion_blur=True; s.render.motion_blur_shutter=.5; s.render.motion_blur_position='CENTER'; s.render.use_persistent_data=True
     s.render.image_settings.file_format='OPEN_EXR'; s.render.image_settings.color_depth='16'; return s
 def finish(s,ver,W,f,src,out):
     H=W*9//16; i=bpy.data.images.load(src); a=np.empty(W*H*4,np.float32); i.pixels.foreach_get(a); a=a.reshape(H,W,4); bpy.data.images.remove(i)
     if mist.T0<=f<=mist.T1: a[...,:3]+=mist.render(f,ver,W,cam,APER,focus(f))[::-1]
     if ver==1: a[...,:3]+=mist.shaft(f,W,cam,path.pose(f)[2])[::-1]
-    a[...,3]=1; j=bpy.data.images.new('o',W,H,float_buffer=True,alpha=False); j.pixels.foreach_set(a.ravel()); r=s.render.image_settings; r.file_format='PNG'; r.color_depth='8'; r.color_mode='RGB'; j.save_render(out,scene=s); bpy.data.images.remove(j); r.file_format='OPEN_EXR'; r.color_depth='16'
+    a[...,3]=1; j=bpy.data.images.new('o',W,H,float_buffer=True,alpha=False); j.pixels.foreach_set(a.ravel()); r=s.render.image_settings; r.file_format='PNG'; r.color_depth='8'; r.color_mode='RGB'; j.save_render(out+'.part.png',scene=s); os.replace(out+'.part.png',out); bpy.data.images.remove(j); r.file_format='OPEN_EXR'; r.color_depth='16'
 if __name__=='__main__':
     ver,W,spp=map(int,sys.argv[1:4]); fr=[]
     for a in sys.argv[4:]: x=a.split('-'); fr+=range(int(x[0]),int(x[-1])+1)

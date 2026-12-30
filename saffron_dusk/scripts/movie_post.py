@@ -15,6 +15,7 @@ def layer(L):
 MASKS=[(a,b,layer(l)) for a,b,l in CARDS]; TXT=[(a,b,np.asarray(m.resize((W,H),Image.LANCZOS)).astype(float)[...,None]/255) for a,b,m in MASKS]
 mp=f'{R}/tex/end_mask_{W}.png'; MASK=np.asarray(Image.open(mp).convert('L')).astype(float)[...,None]/255 if os.path.exists(mp) else None
 Y,X=np.mgrid[0:H,0:W]; VIG=(1-.16*((((X-W/2)/(W/2))**2*.6+((Y-H/2)/(H/2))**2*.4)**1.5))[...,None]
+HAZE=(np.array([26,15,31])/255*.52*(.42+1.05*np.exp(-(((X-W/2)/(W*.36))**2+((Y-H*.52)/(H*.50))**2)))[...,None]).clip(0,1)
 def rd(p): return np.asarray(Image.open(p).convert('RGB')).astype(float)
 def shot(f): return sum(rd(f'{D}/{n}/{f:04d}.png')*w for n,w in path.weights(f))      # one camera path, so only the light changes in the overlap
 def frame(f):
@@ -25,6 +26,7 @@ def frame(f):
         s=seg(f,34,51); half=(131+(360-131)*s)*W/640; y=(189.2-9.2*seg(f,45,54))*W/640; on=min(1,(f-33)/9)*(1-seg(f,53,72,(.4,0,.6,1))); e=1/(1+np.exp((np.abs(X-W/2+(0 if s>.99 else -1)*K)-half)/(7*K+22*K*s))); d=np.abs(Y-y+.5)
         if f>=49: e=e*(1-seg(f,48,60)*np.exp(-((X-W/2)/(75*K*1.4))**4))
         L=(np.exp(-(d/(2.0*K+.45))**2)*1.0+np.exp(-(d/(11*K))**2)*.30+np.exp(-(d/(46*K))**2)*.13)*e*on; im=255-(255-im)*(1-(L[...,None]*np.array([1,.80,.50])).clip(0,1))
+    if f<=66: im=255-(255-im)*(1-HAZE*(1-seg(f,50,66)))                 # a breath of plum dusk instead of pure black, so no frame is empty (QC limit: mean luma 8)
     im=im*VIG
     if f>624 and MASK is not None: l=(im@np.array([.2126,.7152,.0722]))[...,None]/255; im=im*(1-.35*seg(f,625,664)*(1-MASK)*(1-.85*l.clip(0,1)**5))      # the sun keeps its glow
     for a,b,m in TXT:
