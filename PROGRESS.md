@@ -152,4 +152,5 @@ WAITING FOR: OK on the preview. Next step: time one 1080p test frame per shot ty
 ## One-take version (client: "make the transitions cinematic, it should not feel like separate scenes")
 `path.py` is now the only camera from frame 49: six flights (118-160, 186-232, 250-278, 298-326, 410-436, 500-546) join the shots. Neighbouring set-ups are both rendered on that path and mixed for about 12 frames (`BLEND`), so only the light changes. No cuts are left. This replaces the brief's hard cuts and the round-to-round cut S4/S5.
 Also: the cedar block now starts higher (it hung in view before falling); one sun for S8 and S9; two CC0 recordings in the mix (spray, wood crack); soft air under each flight.
-Checked: bottle not moved and not touched in S4 and S7; nothing nearer than 0.70 H to the lens in S3, S5, S7. NOT yet checked: the joined film (640 px render still running). S6 frames 326-409 are the approved ones.
+Checked: bottle not moved and not touched in S4 and S7; nothing nearer than 0.70 H to the lens in S3, S5, S7. Joined film checked: 720 frames, 30.0 s, no single-frame jump anywhere, no cuts, -18.5 LUFS, sound on its frames. S6 frames 326-409 are the approved ones.
+WAITING FOR: OK on the one-take preview. Next step: time one 1080p test frame per shot type and give the total estimate (the overlaps add about 72 frames).
