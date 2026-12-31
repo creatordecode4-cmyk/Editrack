@@ -1,5 +1,5 @@
 // Claude's side: one question per round holds a separate private section for each character; the answer is checked here. Asks through the viewer's own Claude account and never more than the limit.
-import { SHELVES } from './items.js'; import { JOBS, LIMIT, MACHINES } from './rules.js'; import { CREW, whoIs } from './crew.js';
+import { SHELVES } from './items.js'; import { JOBS, LIMIT, MACHINES, MINE, SITE } from './rules.js'; import { CREW, whoIs } from './crew.js';
 export const MAX_CALLS = 20;
 const cut = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; }, name = i => CREW[i]?.name || i;
 const KIND = ['idea', 'ask', 'answer', 'agree', 'disagree', 'info'];
@@ -15,13 +15,14 @@ Answer with only one JSON object, no other text, in this order:
 "goal":"the team goal for now, as ${name(ids[0])} would write it on the board",
 "plan":{${ids.map(i => `"${i}":{"agla":"next action","kyun":"why","steps":[],"yaad":"one thing to remember"}`).join(',')}}}
 - talk: 2 to ${Math.min(8, ids.length * 2)} lines in the order they are spoken; a later line can answer an earlier one the speaker heard. A line to one id is a quiet talk heard by that person only. At most 95 characters each.
-- steps: 0 to 2 jobs per person: {"do":"job","at":"machine","use":[{"id":"item id","qty":1}],"care":"fast|normal|careful"}. Extra fields when they fit: "wafer":"W1", "design":"D1", "feature_nm":180, "days":3, "who":"teammate id" for help or watch, "after":"teammate id" to start only when that teammate has finished this round (use it to hand over a wafer). The second job is skipped if the first fails.
+- steps: 0 to 2 jobs per person: {"do":"job","at":"machine","use":[{"id":"item id","qty":1}],"care":"fast|normal|careful"}. Extra fields when they fit: "wafer":"W1", "design":"D1", "feature_nm":180, "days":3, "who":"teammate id" for help or watch, "bench":"A" for survey or dig, "to":"mine" for travel, "after":"teammate id" to start only when that teammate has finished this round (use it to hand over a wafer). The second job is skipped if the first fails.
+- There are two places: lab and mine (see who_is_where). A person can only use machines where they are now; travel takes most of a day and costs a little money. The second job of the same day may already be at the new place. help and watch only work in the same place. Talking to somebody at the other place is a phone call and works as usual.
 - One round is one working day. Everybody works at the same time. One machine and one wafer serve one person at a time, others queue, so split the work. If everybody uses only wait, days are skipped.
 - To end the run because it makes no sense to go on, give everybody "steps":[].
 - All texts in simple Hinglish in Roman letters, short and natural, like real colleagues. soch, agla, kyun, yaad: at most 110 characters each. Never use he or she words for each other's gender; use names.
 - Use only item ids, jobs and machines from the lists. qty is sealed packs, 1 to 3, at most 2 items per job. To start a new wafer put {"id":"wafer","qty":1} first in "use".
 - Keep chemistry high level. Never give temperatures, concentrations, mixing ratios, volumes or real procedures.`;
-const jobs = Object.entries(JOBS).map(([k, j]) => `${k}${j.at ? ` @ ${[].concat(j.at).length > 2 ? 'any lab machine' : [].concat(j.at).join(' or ')}` : ''}: ${j.en}${j.wafer ? ' [needs wafer]' : ''}`).join('\n');
+const jobs = Object.entries(JOBS).map(([k, j]) => `${k}${j.at ? ` @ ${[].concat(j.at).length > 2 ? 'the machine itself (lab or mine)' : [].concat(j.at).join(' or ')}` : ''}: ${j.en}${j.wafer ? ' [needs wafer]' : ''}`).join('\n');
 const TAG = { in: 'made in India', imp: 'import', pur: 'Indian, not chip pure', unk: 'not checked' };
 const shelf = s => SHELVES.flat().map(i => `${i.id}: ${i.n}, ${TAG[i.st]}, purity ${s.grade[i.id]}N, stock ${s.stock[i.id]}`).join('\n'), list = (a, n, none) => a.length ? a.slice(-n).map(x => '- ' + x).join('\n') : '- ' + none;
 export function question(lab, ids, know, log, call, max, msg) {
@@ -31,9 +32,10 @@ export function question(lab, ids, know, log, call, max, msg) {
 PUBLIC: everybody can see this
 Jobs
 ${jobs}
-Machines: ${Object.entries(MACHINES).map(([k, v]) => `${k} (${v})`).join(', ')}
+At the lab (${SITE.lab}): ${Object.entries(MACHINES).filter(([k]) => !MINE.includes(k)).map(([k, v]) => `${k} (${v})`).join(', ')}, the material rack and the wafer tray
+At the mine (${SITE.mine}): ${MINE.map(k => `${k} (${MACHINES[k]})`).join(', ')}. Runs on its own diesel. Chain: survey, dig, crush, wash, grade, send. The sand arrives at the lab as item quartz.
 A working test transistor needs an oxide, a pattern from a design, open windows (etch), doping inside the windows and a metal contact, in a sensible order. Dirt and rough lines kill devices. A design can hide a mistake.
-Total time ${LIMIT.days} days. Facts: this lab has no EUV scanner. India's running government fab works at 180 nm. An Nvidia H100 has 80 billion transistors on a TSMC 4N process.
+Total time ${LIMIT.days} days. Facts: this lab has no EUV scanner. India's running government fab works at 180 nm. In this simulation washed sand reaches at most 2.8N; silicon for chips needs 9N to 11N, and India has no commercial polysilicon plant. An Nvidia H100 has 80 billion transistors on a TSMC 4N process.
 Rack labels
 ${shelf(lab.s)}
 Lab notice board (JSON): ${JSON.stringify(lab.shared())}

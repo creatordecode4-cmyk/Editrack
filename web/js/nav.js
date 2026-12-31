@@ -19,10 +19,10 @@ export class Nav {
     return null;
   }
   clear(a, b) { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / (this.c * .4)); for (let k = 0; k <= n; k++) { const t = n ? k / n : 0; if (!this.free(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return false; } return true; }
-  // shortest way on the grid. The work arrays are shared, so nothing is allocated per search
+  // shortest way on the grid. The work arrays are shared by all grids of one size, so nothing is allocated per search
   path(a, b) {
     const s = this.nearest(a.x, a.z), g = this.nearest(b.x, b.z); if (!s || !g) return null;
-    const { w, h, solid } = this, N = w * h; if (!B || B.N !== N) B = { N, G: new Float32Array(N), P: new Int32Array(N), D: new Uint8Array(N), F: new Float32Array(N * 9), Q: new Int32Array(N * 9) }; const { G, P, D, F, Q } = B; G.fill(1e9); P.fill(-1); D.fill(0);
+    const { w, h, solid } = this, N = w * h; const B = W[N] = W[N] || { N, G: new Float32Array(N), P: new Int32Array(N), D: new Uint8Array(N), F: new Float32Array(N * 9), Q: new Int32Array(N * 9) }; const { G, P, D, F, Q } = B; G.fill(1e9); P.fill(-1); D.fill(0);
     const S = s[1] * w + s[0], E = g[1] * w + g[0], gx = g[0], gy = g[1]; let L = 0;
     const push = (f, n) => { let i = L++; while (i) { const p = (i - 1) >> 1; if (F[p] <= f) break; F[i] = F[p]; Q[i] = Q[p]; i = p; } F[i] = f; Q[i] = n; };
     const pop = () => { const t = Q[0]; if (--L > 0) { const f = F[L], n = Q[L]; let i = 0; for (;;) { let m = 2 * i + 1; if (m >= L) break; if (m + 1 < L && F[m + 1] < F[m]) m++; if (F[m] >= f) break; F[i] = F[m]; Q[i] = Q[m]; i = m; } F[i] = f; Q[i] = n; } return t; };
@@ -59,7 +59,7 @@ export class Nav {
   // a few steps sideways along the same bench or shelf
   short(a, b) { const m = { x: (a.x + b.x) / 2 - Math.sin(b.yaw) * .12, z: (a.z + b.z) / 2 - Math.cos(b.yaw) * .12 }; const c = curve([{ x: a.x, z: a.z }, m, { x: b.x, z: b.z }], .08, .05); if (!c) return null; for (const p of c) if (this.gap(p.x, p.z) < .16) return null; return c; }
 }
-let B = null; const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const W = {}, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // polyline -> points every 4 cm, rounded with a gaussian of width sig (metres); both ends stay in place
 function curve(raw, sig, min = .3) {
   const st = .04, L = [0]; for (let i = 1; i < raw.length; i++) L.push(L[i - 1] + Math.hypot(raw[i].x - raw[i - 1].x, raw[i].z - raw[i - 1].z)); const len = L[L.length - 1]; if (len < min) return null; const n = Math.max(8, Math.round(len / st)), P = [];

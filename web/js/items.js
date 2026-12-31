@@ -35,5 +35,7 @@ export const SHELVES = [
    I('gallium', 'Gallium', 'imp', 'metal', '#b9c3cf', 5, 1, 1.5, 20, .14, 'GaN, GaAs', 'India mein haal mein utpadan shunya (S21)', 1)]
 ];
 export const ITEMS = Object.fromEntries(SHELVES.flat().map(i => [i.id, i]));
+// things that are carried but do not live on the rack
+export const EXTRA = { sample: { id: 'sample', n: 'Ret ka sample', st: 'pur', kind: 'ore', col: '#e2d6bb' } }, itemOf = id => ITEMS[id] || EXTRA[id];
 export const PACK = { metal: 'jar', ore: 'jar', bottle: 'bottle', gas: 'cylinder', wafer: 'case' };
 export const qtyText = (id, q) => `${q} ${PACK[ITEMS[id].kind]}`;

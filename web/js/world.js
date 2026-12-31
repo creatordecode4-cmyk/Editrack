@@ -11,12 +11,12 @@ function glowTex() {   // hot tube seen through a round window
 }
 export class World {
   constructor(renderer) {
-    this.r = renderer; this.scene = new T.Scene(); this.scene.fog = new T.FogExp2(0xffffff, .011); this.time = 8.4; this.lampMode = 'auto'; this.lamp = 1; this.door = 0; this.doorV = 0;
+    this.r = renderer; this.T = []; this.off = 0; this.door01 = true; this.scene = new T.Scene(); this.scene.fog = new T.FogExp2(0xffffff, .011); this.time = 8.4; this.lampMode = 'auto'; this.lamp = 1; this.door = 0; this.doorV = 0;
     this.u = { uDay: { value: new T.Vector3() }, uLamp: { value: new T.Vector3() }, uGlow: { value: new T.Vector3() }, uCube: { value: Array.from({ length: 6 }, () => new T.Vector3()) }, uSpec: { value: 1 }, bakeMap: { value: null }, uBox: { value: 1 } };
   }
   async load(low, progress) {
     const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); const tl = new T.TextureLoader(); let n = 0; const N = low ? 16 : 17, tick = x => { progress(++n / N); return x; };
-    const tex = (f, srgb, o = {}) => tl.loadAsync(A + f + '.webp').then(t => { t.flipY = false; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; if (o.wrap) t.wrapS = t.wrapT = T.RepeatWrapping; if (o.near) { t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; } else if (o.nomip) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } else t.anisotropy = 4; return tick(t); });
+    const tex = (f, srgb, o = {}) => tl.loadAsync(A + f + '.webp').then(t => { this.T.push(t); t.flipY = false; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; if (o.wrap) t.wrapS = t.wrapT = T.RepeatWrapping; if (o.near) { t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; } else if (o.nomip) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } else t.anisotropy = 4; return tick(t); });
     const suf = low ? '_low' : '';
     const [manLow, lab, man, info, pal, palO, gfx, floor, floorO, ceil, pd, pn, pr, light, sky] = await Promise.all([low ? null : L.loadAsync(A + 'mannequin_low.glb').then(tick), L.loadAsync(A + 'lab' + suf + '.glb').then(tick), L.loadAsync(A + 'mannequin' + suf + '.glb').then(tick), fetch(A + 'lab.json').then(r => r.json()).then(tick), tex('pal', 1, { near: 1 }), tex('pal_orm', 0, { near: 1 }), tex('gfx', 1), tex('floor', 1, { wrap: 1 }), tex('floor_orm', 0, { wrap: 1 }), tex('ceil', 1, { wrap: 1 }), tex('props_d', 1), tex('props_n', 0), tex('props_r', 0), tex('light', 0, { nomip: 1 }), tex('sky', 1, { nomip: 1 })]);
     this.info = info; this.man = man; this.manLow = manLow; this.u.bakeMap.value = light; this.probe = Uint8Array.from(atob(info.probe.data), c => c.charCodeAt(0)); floor.anisotropy = 8;
@@ -44,16 +44,19 @@ export class World {
     bars.push([0, 3.34, 0, 15.6, .44, 10.4]);   // thick roof, stops sun leaks along the ceiling edge
     const im = new T.InstancedMesh(bg, bar, bars.length), M = new T.Matrix4(); bars.forEach((b, i) => im.setMatrixAt(i, M.makeScale(b[3], b[4], b[5]).setPosition(b[0], b[1], b[2]))); im.castShadow = true; im.frustumCulled = false; this.scene.add(im); this.bars = im;
     this.mBack = new T.MeshBasicMaterial({ color: 0x777777 }); const bk = new T.InstancedMesh(bg, this.mBack, 5); [[0, 3.32, 0, 15.6, .42, 10.4], [7.15, 1.6, 4.65, .3, 3.4, .3], [-7.15, 1.6, 4.65, .3, 3.4, .3], [7.15, 1.6, -4.65, .3, 3.4, .3], [-7.15, 1.6, -4.65, .3, 3.4, .3]].forEach((b, i) => bk.setMatrixAt(i, M.makeScale(b[3], b[4], b[5]).setPosition(b[0], b[1], b[2]))); bk.frustumCulled = false; this.scene.add(bk);   // closes hairline seams so the bright sky never leaks through
-    // sky dome from the HDRI
-    this.sky = new T.Mesh(new T.SphereGeometry(60, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { map: { value: sky }, tint: { value: new T.Vector3(1, 1, 1) }, hor: { value: new T.Vector3() }, night: { value: 0 } },
-      vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 d;uniform sampler2D map;uniform vec3 tint,hor;uniform float night;
-      void main(){vec3 n=normalize(d);vec2 uv=vec2(fract(atan(n.z,n.x)*.15915494+.72),.5-asin(clamp(n.y,-1.,1.))*.31830989);vec3 c=textureLod(map,uv,0.).rgb;c=c*c*1.6+c*.35;float g=exp(-abs(n.y)*7.);vec3 o=c*tint+hor*g*smoothstep(-.02,.05,n.y);
-      vec2 q=floor(vec2(atan(n.z,n.x)*90.,n.y*140.));float h=fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);vec2 b=fract(vec2(atan(n.z,n.x)*90.,n.y*140.));if(n.y<.02&&n.y>-.05&&h>.93)o+=night*vec3(1.6,1.05,.5)*smoothstep(.5,.1,length(b-.5));
-      gl_FragColor=vec4(o,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); this.sky.position.y = 1.5; this.sky.renderOrder = -1; this.scene.add(this.sky);
+    this.dome(sky, 60);
     this.sun = new T.DirectionalLight(0xffffff, 0); this.sun.castShadow = true; const c = this.sun.shadow.camera; c.left = -8.6; c.right = 8.6; c.top = 6; c.bottom = -6; c.near = 1; c.far = 34; this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .025; this.scene.add(this.sun, this.sun.target);
     this.envRT = new T.WebGLCubeRenderTarget(128, { type: T.HalfFloatType, generateMipmaps: false }); this.cube = new T.CubeCamera(.05, 80, this.envRT); this.cube.position.set(0, 1.55, 0); this.pm = new T.PMREMGenerator(this.r); this.face = -1; this.envKey = null;
     this.people = []; this.light(); this.screens.draw(this, true); for (let i = 0; i < 2; i++) this.envNow(); return this;
+  }
+  // sky dome from an HDRI
+  dome(tex, size) {
+    this.sky = new T.Mesh(new T.SphereGeometry(size, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { map: { value: tex }, rot: { value: .72 }, tint: { value: new T.Vector3(1, 1, 1) }, hor: { value: new T.Vector3() }, night: { value: 0 } },
+      vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec3 d;uniform sampler2D map;uniform vec3 tint,hor;uniform float night,rot;
+      void main(){vec3 n=normalize(d);vec2 uv=vec2(fract(atan(n.z,n.x)*.15915494+rot),.5-asin(clamp(n.y,-1.,1.))*.31830989);vec3 c=textureLod(map,uv,0.).rgb;c=c*c*1.6+c*.35;float g=exp(-abs(n.y)*7.);vec3 o=c*tint+hor*g*smoothstep(-.02,.05,n.y);
+      vec2 q=floor(vec2(atan(n.z,n.x)*90.,n.y*140.));float h=fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);vec2 b=fract(vec2(atan(n.z,n.x)*90.,n.y*140.));if(n.y<.02&&n.y>-.05&&h>.93)o+=night*vec3(1.6,1.05,.5)*smoothstep(.5,.1,length(b-.5));
+      gl_FragColor=vec4(o,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); this.sky.position.y = 1.5; this.sky.renderOrder = -1; this.scene.add(this.sky);
   }
   glassPatch(m) { m.onBeforeCompile = s => { s.uniforms.uBox = this.u.uBox; this.boxEnv(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a = clamp( .05 + .55 * pow( 1. - abs( dot( normalize( vViewPosition ), normal ) ), 4. ) + dot( totalSpecular, vec3( .33 ) ) * .5, 0., .85 );\n#include <opaque_fragment>'); }; }
   boxEnv(s) {   // parallax-corrected reflections: the probe is the room box
@@ -88,6 +91,8 @@ export class World {
     const P = this.info.probe, fx = T.MathUtils.clamp((x - P.x0) / P.step, 0, P.nx - 1.001), fz = T.MathUtils.clamp((z - P.z0) / P.step, 0, P.nz - 1.001), i = fx | 0, j = fz | 0, s = fx - i, t = fz - j, D = this.u.uDay.value, L = this.u.uLamp.value, G = this.u.uGlow.value;
     for (let k = 0; k < 6; k++) { const c = [0, 0, 0]; for (const [di, dj, w] of [[0, 0, (1 - s) * (1 - t)], [1, 0, s * (1 - t)], [0, 1, (1 - s) * t], [1, 1, s * t]]) { const o = (((j + dj) * P.nx + i + di) * 6 + k) * 3; for (let q = 0; q < 3; q++) { const v = this.probe[o + q] / 255; c[q] += v * v * w; } } out[k].set(0, 0, 0).addScaledVector(D, c[0]).addScaledVector(L, c[1]).addScaledVector(G, c[2]); }
   }
+  // give every texture, buffer and shader of this place back to the phone before the next one is loaded
+  free() { const M = new Set(); this.scene.traverse(o => { o.geometry?.dispose(); o.skeleton?.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of [].concat(o.material || [])) M.add(m); }); for (const m of M) { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); } for (const t of this.T) t.dispose(); this.screens.tex.dispose(); this.sun.dispose(); this.env?.dispose(); this.envRT.dispose(); this.pm.dispose(); this.scene.clear(); }
   sunDir(h) {   // Bengaluru, late December (assumption): lat 13 N, declination -23. East = -z, south = +x
     const f = 13 * Math.PI / 180, d = -23.1 * Math.PI / 180, H = (h - 12.2) * Math.PI / 12, y = Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H), e = -Math.cos(d) * Math.sin(H), n = Math.sin(d) * Math.cos(f) - Math.cos(d) * Math.sin(f) * Math.cos(H); return new T.Vector3(-n, y, -e).normalize();
   }
@@ -103,10 +108,10 @@ export class World {
   }
   envFace(i) { const p = this.r, t = p.getRenderTarget(), tm = p.toneMapping, sh = p.shadowMap.autoUpdate; p.toneMapping = T.NoToneMapping; p.shadowMap.autoUpdate = false; if (this.cube.coordinateSystem !== p.coordinateSystem) { this.cube.coordinateSystem = p.coordinateSystem; this.cube.updateCoordinateSystem(); } this.cube.updateMatrixWorld(true); p.setRenderTarget(this.envRT, i); p.clear(); p.render(this.scene, this.cube.children[i]); p.setRenderTarget(t); p.toneMapping = tm; p.shadowMap.autoUpdate = sh; }
   envDone() { const old = this.env; this.env = this.pm.fromCubemap(this.envRT.texture); this.scene.environment = this.env.texture; old?.dispose(); this.envKey = this.key; }
-  hide(v) { for (const a of this.people) { a.h.root.visible = v && !a.out; a.blob.visible = v; } this.mGlass.visible = v; }
+  hide(v) { for (const a of this.people) { a.h.root.visible = v && !a.out; a.blob.visible = v && !a.away; } this.mGlass.visible = v; }
   envNow() { this.hide(false); if (this.env) this.r.shadowMap.needsUpdate = true; for (let i = 0; i < 6; i++) this.envFace(i); this.envDone(); this.hide(true); }
   update(dt, now) {   // spreads probe refresh over several frames
     this.light(); if (this.face >= 0) { this.hide(false); this.envFace(this.face); this.hide(true); if (++this.face === 6) { this.face = -1; this.envDone(); this.envAt = now; } } else if (Math.abs(this.key - this.envKey) > .14 && now - (this.envAt || 0) > 1.5) this.face = 0;
-    this.doorV = T.MathUtils.clamp((this.doorOpen ? 1 : 0) - this.door, -dt * 1.5, dt * 1.5); this.door += this.doorV; const e = S(this.door, 0, 1) * 1.34; for (const o of this.doors) o.position.z = o.userData.z + e;
+    this.door = this.gate ?? this.door; const e = S(this.door, 0, 1) * 1.34; for (const o of this.doors) o.position.z = o.userData.z + e;
   }
 }

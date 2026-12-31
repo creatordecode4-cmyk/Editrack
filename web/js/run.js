@@ -1,7 +1,7 @@
 // A team run: one Claude answer per round holds four separate minds; the characters talk, share machines, wait for each other and work with real objects; the world rules answer.
 // The same code plays a saved run without any Claude call.
 import * as T from 'three';
-import { ITEMS, qtyText } from './items.js'; import { Lab, MACHINES, POWERED, JOBS } from './rules.js'; import { CREW, IDS } from './crew.js'; import { Actor, traffic, near } from './actor.js';
+import { ITEMS, qtyText, itemOf } from './items.js'; import { Lab, MACHINES, POWERED, JOBS, START, HEAVY, SITE } from './rules.js'; import { CREW, IDS, PIT } from './crew.js'; import { SITES, ROAD, siteOf, infoOf } from './places.js'; import { Actor, traffic, near } from './actor.js';
 import { Brain, question, reportQuestion, clean, cleanReport, why } from './brain.js'; import { save } from './store.js';
 const PI = Math.PI, FAR = 3.2, WAIT = 260;
 // put: where things are set down, load: he stands here to load the furnace, door: things go inside the machine
@@ -16,19 +16,39 @@ export const PLACES = {
   desk: { x: 2.20, z: -3.42, yaw: PI, l: [2.11, .985, -3.8, .1], r: [2.29, .985, -3.8, .1], eye: [[2.25, 1.12, -4.2], [2.2, .93, -3.92]], put: { l: [1.9, .905, -3.85], r: [2.6, .905, -3.85] } },
   board: { x: .55, z: 3.90, yaw: 0, l: null, r: [.40, 1.38, 4.30, -.5], eye: [[.4, 1.5, 4.44], [.9, 1.35, 4.44]], put: { l: [.7, 1, 4.2], r: [.4, 1, 4.2] } }
 };
+// the same for the mine, in metres of the mine; the whole mine lies MX metres along x in the shared simulation
+const MX = SITES.mine.off, STONE = {
+  face: { x: 1.5, z: -10.72, yaw: PI, l: [1.31, 1.16, -11.16, .2], r: [1.69, 1.16, -11.16, .2], eye: [[1.5, 1.15, -11.27], [1.3, 1.9, -12.9], [2.1, 1.4, -12.9]] },
+  dig: { x: -6.03, z: -1.9, yaw: -PI / 2, l: [-6.41, 1.17, -1.68, .1], r: [-6.41, 1.17, -2.12, .1], eye: [[-6.75, 1.15, -1.9], [-14, 1.6, -7], [-14, 2.4, -5]] },
+  crusher: { x: 10.6, z: -3.73, yaw: PI, l: [10.38, 1.17, -4.11, .1], r: [10.82, 1.17, -4.11, .1], eye: [[10.6, 1.15, -4.45], [6.3, 2.6, -6.9], [10.6, 1.5, -7]] },
+  washer: { x: 10.4, z: 3.03, yaw: 0, l: [10.62, 1.17, 3.41, .1], r: [10.18, 1.17, 3.41, .1], eye: [[10.4, 1.15, 3.75], [11.5, 1.6, 5.6], [8, 1.5, 5.6]] },
+  bench: { x: -.2, z: 7.53, yaw: 0, l: [.02, 1.04, 7.92, .2], r: [-.42, 1.04, 7.92, .2], eye: [[-.35, .98, 8.2], [.15, 1.1, 8.3], [-.8, 1, 8.3]], put: { l: [.05, .915, 8.08], r: [-.12, .915, 8.08] } },
+  office: { x: -5.7, z: 7.33, yaw: 0, l: [-5.61, 1.0, 7.86, .1], r: [-5.79, 1.0, 7.86, .1], eye: [[-5.7, 1.1, 8.2], [-5.7, .97, 8.0], [-5.25, .98, 8.1]] },
+  barrel: { x: 3.15, z: 2.84, yaw: 0, eye: [[3.15, .9, 3.5]] }
+};
+for (const k in STONE) { const p = STONE[k], X = a => a && [a[0] + MX, ...a.slice(1)]; PLACES[k] = { in: 'mine', x: p.x + MX, z: p.z, yaw: p.yaw, l: X(p.l), r: X(p.r), eye: p.eye.map(X), put: p.put && { l: X(p.put.l), r: X(p.put.r) } }; }
+const TOP = [3.15 + MX, .885, 3.42], door = id => { const s = SITES[id], e = s.exit; return { x: e.x + s.off, z: e.z, yaw: e.yaw }; };
+const homeOf = (id, at) => at === 'mine' ? [PIT[id][0] + MX, PIT[id][1], PIT[id][2]] : CREW[id].home;
+export const TRIP = 13;   // seconds a journey takes to watch
 const TRAY = { x: 3.34, z: -1.04, yaw: 0, slot: i => [3.62 - (i % 4) * .15, .905, -.58] };
-const ROUND = ['hood', 'furnace', 'coater', 'probe', 'sem', 'scope', 'pc', 'board'], AT = { hood: 'Fume hood par kaam', furnace: 'Furnace dekh raha hai', coater: 'Coating machine par', probe: 'Transistor test par', sem: 'SEM par', scope: 'Microscope par', pc: 'Design computer par', board: 'Whiteboard par' };
+const ROUND = ['hood', 'furnace', 'coater', 'probe', 'sem', 'scope', 'pc', 'board'], AT = { hood: 'Fume hood par kaam', furnace: 'Furnace dekh raha hai', coater: 'Coating machine par', probe: 'Transistor test par', sem: 'SEM par', scope: 'Microscope par', pc: 'Design computer par', board: 'Whiteboard par', face: 'Patthar ki jaanch', dig: 'Excavator chala raha hai', crusher: 'Crusher par', washer: 'Dhulai machine par', bench: 'Sample table par', office: 'Office desk par' }, ROUND_MINE = ['face', 'dig', 'crusher', 'washer', 'bench', 'office'];
 export class Run {
   constructor(ctx, ui) { this.c = ctx; this.ui = ui; this.on = false; this.ids = IDS; this.team = []; this.a = {}; this.reset(); }
   get rack() { return this.c.rack; } get nav() { return this.c.nav; } get focus() { return this.a[this.follow] || this.team[0]; }
   reset() { this.lock = {}; this.line = {}; this.rackAt = {}; this.wafers = {}; this.loose = []; this.done = {}; this.wantDone = {}; this.speaker = null; this.phase = ''; this.turn = null; this.msg = ''; this.early = []; }
   // make the bodies. After a quality change everyone keeps place, work and what they carry
-  people(world, man, low) { for (const id of this.ids) { const a = this.a[id] = this.a[id] || new Actor(id); a.body(world, man, low); } this.team = this.ids.map(i => this.a[i]); world.people = this.team; this.follow = this.follow || this.ids[0]; if (this.on) this.rebuilt(); else this.wander(); }
+  people(world, man, low) { for (const id of this.ids) { const a = this.a[id] = this.a[id] || new Actor(id); if (!a.h) a.start = homeOf(id, START[id]); a.floor = infoOf(a.h ? siteOf(a.x) || 'lab' : START[id]).colliders; a.body(world, man, low); } this.team = this.ids.map(i => this.a[i]); world.people = this.team; this.follow = this.follow || this.ids[0]; if (this.on) this.rebuilt(); else this.wander(); }
   crew(ids) { this.ids = ids; }
-  wander() { this.halt(); this.team.forEach((a, i) => { a.job = this.round(a, i); }); }
-  live(max, seed = (Math.random() * 2 ** 32) >>> 0) { this.begin(); this.brain = new Brain(max); this.lab = new Lab(seed); this.rec = { v: 2, id: 'r' + Date.now().toString(36), at: Date.now(), max: this.brain.max, seed, team: this.ids.slice(), calls: 0, log: [], end: '', report: null }; this.replaying = false; this.know = Object.fromEntries(this.ids.map(i => [i, { heard: [], saw: [], notes: [] }])); this.start(); }
-  replay(rec) { this.begin(); this.lab = new Lab(rec.seed); this.rec = rec; this.replaying = true; this.brain = null; this.start(); }
-  start() { this.on = true; this.stat = { h: this.lab.s.h, money: this.lab.s.money, power: true }; this.clock = this.stat.h; this.stockNow = { ...this.lab.s.stock }; this.rack.stock(this.stockNow); this.sent = { ...this.stockNow }; this.job = this.play(); this.ui.begin(this); }
+  // where somebody is: 'lab', 'mine' or null while travelling
+  at(a) { return siteOf(a.x); }
+  // put a person down somewhere: at the start of a run, or when a journey is broken off
+  settle(a, at) { const [x, z, yaw] = homeOf(a.id, at); a.road = null; a.h.path = null; a.h.goalYaw = yaw; a.h.place(x, z, yaw); this.ground(a, at); this.c.moved?.(a); }
+  ground(a, at) { a.floor = a.h.rects = infoOf(at).colliders; }
+  wander() { this.halt(); this.mineNow = { rock: 180, sand: 120, wash: 70, store: 0, trucks: 0 }; for (const a of this.team) if (!this.at(a)) this.settle(a, a.road?.to || 'lab'); this.team.forEach((a, i) => { a.job = this.round(a, i); }); }
+  live(max, seed = (Math.random() * 2 ** 32) >>> 0) { this.begin(); this.brain = new Brain(max); const start = Object.fromEntries(this.ids.map(i => [i, START[i]])); this.lab = new Lab(seed, start); this.rec = { v: 2, start, id: 'r' + Date.now().toString(36), at: Date.now(), max: this.brain.max, seed, team: this.ids.slice(), calls: 0, log: [], end: '', report: null }; this.replaying = false; this.know = Object.fromEntries(this.ids.map(i => [i, { heard: [], saw: [], notes: [] }])); this.start(); }
+  replay(rec) { this.begin(); this.lab = new Lab(rec.seed, rec.start); this.rec = rec; this.replaying = true; this.brain = null; this.start(); }
+  start() { this.on = true; for (const a of this.team) { const at = this.rec.start?.[a.id] || 'lab'; if (this.at(a) !== at) this.settle(a, at); } this.mineNow = this.rec.start ? this.pit() : null; this.stat = { h: this.lab.s.h, money: this.lab.s.money, power: true }; this.clock = this.stat.h; this.stockNow = { ...this.lab.s.stock }; this.rack.stock(this.stockNow); this.sent = { ...this.stockNow }; this.job = this.play(); this.ui.begin(this); }
+  pit() { const m = this.lab.s.mine; return { rock: m.rock[0], sand: m.sand[0], wash: m.wash[0], store: m.store[0], trucks: m.trucks.length }; }
   begin() { this.halt(); this.ended = false; this.c.power(true); }
   halt() { this.brain?.stop(); this.on = false; this.job = null; this.ans = null; this.gen = (this.gen || 0) + 1; for (const a of this.team) { a.job = null; a.clear(); a.h.path = null; a.wantTo = null; a.status = ''; a.stop = null; a.spot = null; a.key = null; } for (const o of this.loose) o.o.removeFromParent(); for (const k in this.wafers) this.wafers[k].o?.removeFromParent(); this.reset(); }
   stop() { if (!this.on) return; if (this.replaying) { this.halt(); this.ui.end(this, 'Replay band kiya'); return; } this.finish('Aapne run roka'); }
@@ -67,8 +87,8 @@ export class Run {
   *aside(b, s) { yield* this.go(b, s); }
   // a free place to stand: not in front of a machine or the rack, not next to somebody
   spot(c, { min = .9, max = 2.4, from = null, not = null, face = c, gap = .85 } = {}) {
-    let best = null; const keep = [...Object.values(PLACES), TRAY, PLACES.furnace.load, { x: -3.62, z: 1.7 }, { x: -3.62, z: 2.5 }, { x: -3.62, z: 3.3 }];
-    for (let r = min; r <= max; r += .25) for (let i = 0; i < 20; i++) { const t = i / 20 * 2 * PI, x = c.x + Math.sin(t) * r, z = c.z + Math.cos(t) * r; if (x < -4.1 || !this.nav.open(x, z)) continue; const p = { x, z }; if (this.nav.gap(x, z) < .4 || keep.some(k => near(k, p) < .72)) continue; let bad = false, push = 0; for (const b of this.team) if (b !== not) { const d = Math.min(near(b, p), b.wantTo ? near(b.wantTo, p) : 9); if (d < gap) bad = true; push += Math.max(0, 1.3 - d); } if (bad) continue; const cost = r * .6 + (from ? near(from, p) * .5 : 0) + push * .8; if (!best || cost < best.cost) best = { x, z, yaw: Math.atan2(face.x - x, face.z - z), any: true, cost }; }
+    let best = null; const lab = c.x < 150, keep = [...Object.values(PLACES), door('mine'), TRAY, PLACES.furnace.load, { x: -3.62, z: 1.7 }, { x: -3.62, z: 2.5 }, { x: -3.62, z: 3.3 }];
+    for (let r = min; r <= max; r += .25) for (let i = 0; i < 20; i++) { const t = i / 20 * 2 * PI, x = c.x + Math.sin(t) * r, z = c.z + Math.cos(t) * r; if (lab && x < -4.1 || !this.nav.open(x, z)) continue; const p = { x, z }; if (this.nav.gap(x, z) < .4 || keep.some(k => near(k, p) < .72)) continue; let bad = false, push = 0; for (const b of this.team) if (b !== not) { const d = Math.min(near(b, p), b.wantTo ? near(b.wantTo, p) : 9); if (d < gap) bad = true; push += Math.max(0, 1.3 - d); } if (bad) continue; const cost = r * .6 + (from ? near(from, p) * .5 : 0) + push * .8; if (!best || cost < best.cost) best = { x, z, yaw: Math.atan2(face.x - x, face.z - z), any: true, cost }; }
     return best;
   }
   // ---- sharing machines: one user, the others queue at a distance ----
@@ -95,13 +115,13 @@ export class Run {
     const paper = ['order', 'repair', 'design', 'check'].includes(x.do), fresh = x.use.some(u => u.id === 'wafer');
     if (live) {
       if (J?.wafer && !fresh) { const coming = () => this.team.some(b => b !== a && !this.done[b.id] && this.wantDone[b.id] !== me && turn.steps[b.id]?.some(s => s.ok == null && !s.refused && s.x.use.some(u => u.id === 'wafer') && JOBS[s.x.do]?.wafer)); w = this.pickWafer(x, me); let t = 0; while (!w && coming() && (t += this.dt) < WAIT) { this.say1(a, 'Naye wafer ka intezaar'); yield; w = this.pickWafer(x, me); } }
-      const no = L.refuse(me, x, w); r.what = J ? L.label(x, w) : x.do || 'kuch nahi'; if (no) { r.refused = true; r.ok = false; r.text = no; L.cur[me] += .3; }
+      L.fit(me, x); const no = L.refuse(me, x, w); r.what = J ? L.label(x, w) : x.do || 'kuch nahi'; if (no) { r.refused = true; r.ok = false; r.text = no; L.cur[me] += .3; }
     }
     const card = ui.step(a, r); if (r.refused) { this.say1(a, 'Kaam ruk gaya'); yield* this.wait(1.4); if (live) this.close(a, r, card); else yield* this.close2(a, r, card); return false; }
     if (live) { if (!paper) for (const u of x.use) L.take(u.id, u.qty); if (fresh) { w = L.newWafer(); r.what = L.label(x, w); } r.w = w; r.at = x.at; } else w = r.w;
-    if (this.heldWafer(a) && this.heldWafer(a) !== w) yield* this.toTray(a);
+    if (x.do === 'travel') return yield* this.travel(a, r, card); if (this.heldWafer(a) && this.heldWafer(a) !== w) yield* this.toTray(a);
     if (w && !this.lock[w] && fresh) this.lock[w] = { by: me }; else if (w && !(yield* this.claim(a, w, TRAY, w))) return this.late(a, r, card, w);
-    const P = PLACES[x.at], mats = paper ? [] : x.use.filter(u => u.id !== 'wafer'), placed = []; let todo = mats.map(u => ({ ...u })); if (w && this.heldWafer(a) !== w) todo.push({ id: 'wafer', qty: 1, w }); if (fresh) todo.reverse(); let got = false;
+    const P = PLACES[x.at], mats = paper ? [] : x.use.filter(u => u.id !== 'wafer'), placed = []; let todo = mats.map(u => ({ ...u })); if (w && this.heldWafer(a) !== w) todo.push({ id: 'wafer', qty: 1, w }); if (fresh) todo.reverse(); let got = false; if (x.do === 'grade') yield* this.scoop(a, card);
     do {   // two hands, so a third thing means a second trip
       while (todo.length) {
         const u = todo[0], s = u.w ? 'l' : !a.held.r ? 'r' : !a.held.l && !(todo.some(q => q.w)) ? 'l' : null; if (!s || (u.w && a.held.l)) break; todo.shift(); const n = `${ITEMS[u.id].n}${u.w ? ' ' + u.w : ''}, ${qtyText(u.id, u.qty)}`;
@@ -109,14 +129,24 @@ export class Run {
         else { ui.row(a, card, 'Rack se le raha hai', n, ITEMS[u.id].st); this.say1(a, `Rack se: ${ITEMS[u.id].n}`); const S = this.rack.stand(u.id, s === 'l' ? 1 : -1); yield* this.rackTurn(a, S); yield* this.go(a, S); yield* this.pick(a, u.id, s); for (let i = 1; i < u.qty; i++) this.stockNow[u.id]--; this.rack.stock(this.stockNow); if (u.w) this.wafers[u.w] = { id: 'wafer', o: a.obj.l, by: me }; ui.row(a, card, 'Uthaya', n, ITEMS[u.id].st); this.leftRack = a; delete this.rackAt[me]; }
       }
       const has = ['r', 'l'].filter(s => a.held[s]); if (!got) { if (!live) yield* this.turnOf(r); if (!(yield* this.claim(a, x.at, P, MACHINES[x.at]))) return this.late(a, r, card, w); got = true; if (live) r.q = ++turn.q; else this.q = Math.max(this.q, r.q || 0); }
-      ui.row(a, card, 'Le ja raha hai', `${has.length ? has.map(s => ITEMS[a.held[s]].n).join(' + ') + ' → ' : ''}${MACHINES[x.at]}`); this.say1(a, `${MACHINES[x.at]} ki taraf`);
+      ui.row(a, card, 'Le ja raha hai', `${has.length ? has.map(s => itemOf(a.held[s]).n).join(' + ') + ' → ' : ''}${MACHINES[x.at]}`); this.say1(a, `${MACHINES[x.at]} ki taraf`);
       yield* this.go(a, P.load && has.length ? P.load : P); for (const s of has) { const isW = a.held[s] === 'wafer'; const e = yield* this.put(a, s, P.put[s], P.door, isW ? this.wafers[w] : null); if (!isW) placed.push(e); }
     } while (todo.length);
     if (P.load) yield* this.go(a, P); a.h.hands = P; a.key = x.at; a.stop = null; let i = 0, eye = 0; const H = live ? L.hours(x) : r.h, secs = 9 + Math.min(6, H / 6); if (mats.length || x.do === 'test' || x.do === 'inspect') ui.row(a, card, 'Saath mein istemal', [...mats.map(u => ITEMS[u.id].n), w].filter(Boolean).join(' + ')); ui.row(a, card, 'Kar raha hai', `${r.what}, lagbhag ${ui.dur(H)}`); this.say1(a, `${MACHINES[x.at]}: ${J.t}`);
     if (live && !L.s.power && POWERED.includes(x.at)) a.stop = 'Bijli nahi hai, kaam shuru nahi hua'; for (let t = 0; t < secs && !a.stop; t += this.dt) { if ((eye -= this.dt) <= 0) { a.look(P.eye[i++ % P.eye.length]); eye = 2.8; } yield; }
-    a.h.hands = null; a.look(null); if (live) { const helper = this.team.some(b => b.helping === me && near(b, a) < 2.2), o = L.run(me, x, w, { helper, stop: a.stop }); Object.assign(r, { ok: o.ok, text: o.text, h: o.h, cost: o.cost, chance: o.chance, roll: o.roll }); if (helper) r.helped = this.team.filter(b => b.helping === me).map(b => b.id); this.clockTo = Math.max(this.clockTo || 0, L.s.h + Math.max(...Object.values(L.cur))); this.close(a, r, card); } else yield* this.close2(a, r, card);
+    a.h.hands = null; a.look(null); if (live) { const helper = this.team.some(b => b.helping === me && near(b, a) < 2.2), o = L.run(me, x, w, { helper, stop: a.stop, sample: x.do === 'grade' ? a.sand : null }); Object.assign(r, { ok: o.ok, text: o.text, h: o.h, cost: o.cost, chance: o.chance, roll: o.roll }); if (helper) r.helped = this.team.filter(b => b.helping === me).map(b => b.id); this.clockTo = Math.max(this.clockTo || 0, L.s.h + Math.max(...Object.values(L.cur))); this.close(a, r, card); } else yield* this.close2(a, r, card);
     a.key = null; a.stop = null; yield* this.wait(1); for (const q of placed) { q.o.removeFromParent(); this.loose = this.loose.filter(k => k !== q); }
     if (w) { const W = this.wafers[w]; if (P.load) yield* this.go(a, P.load); yield* this.pick(a, 'wafer', 'l', W); W.by = me; } this.free(x.at); return r.ok;
+  }
+  // a handful of sand from the barrel, carried to the table
+  *scoop(a, card) { this.ui.row(a, card, 'Barrel se le raha hai', 'Ret ka sample', 'pur'); this.say1(a, 'Ret ka sample le raha hai'); if (!(yield* this.claim(a, 'barrel', PLACES.barrel, 'Sample barrel'))) return; yield* this.go(a, PLACES.barrel); const o = this.rack.make('sample'); o.position.set(...TOP); this.c.scene.add(o); if (!this.replaying) a.sand = this.lab.sample(); yield* this.pick(a, 'sample', 'r', { id: 'sample', o }); this.free('barrel'); }
+  // to another place: walk to the gate, some time on the road where nobody can be seen, walk in at the other end
+  *travel(a, r, card) {
+    const live = !this.replaying, L = this.lab, x = r.x, from = this.at(a), ui = this.ui; if (live) r.at = null; yield* this.toTray(a); ui.row(a, card, 'Ja raha hai', `${SITE[from]} → ${SITE[x.to]}`); this.say1(a, 'Safar ke liye nikal raha hai'); yield* this.go(a, { ...door(from), any: true }); if (!live) yield* this.turnOf(r);
+    a.h.path = null; a.road = { from, to: x.to, k: 0 }; a.h.place(ROAD - 10 * this.team.indexOf(a), 0, 0); a.wantTo = null; this.c.moved?.(a); this.say1(a, `Raste mein: ${SITES[from].name} → ${SITES[x.to].name}`); ui.row(a, card, 'Raste mein', `lagbhag ${ui.dur(live ? L.hours(x) : r.h)}`); for (let t = 0; t < TRIP; t += this.dt) { a.road.k = Math.min(1, t / TRIP); yield; }
+    const d = door(x.to); let q = this.spot({ x: d.x, z: d.z }, { min: 0, max: 2.4, not: a }) || d; const g = this.nav.near(d.x, d.z); if (!this.team.some(b => b !== a && near(b, d) < .7)) q = g || d; a.h.place(q.x, q.z, d.yaw + PI); a.h.goalYaw = d.yaw + PI; a.road = null; this.ground(a, x.to); this.c.moved?.(a);
+    if (live) { const o = L.run(a.id, x, null, {}); Object.assign(r, { ok: o.ok, text: o.text, h: o.h, cost: o.cost }); this.clockTo = Math.max(this.clockTo || 0, L.s.h + Math.max(...Object.values(L.cur))); this.close(a, r, card); } else yield* this.close2(a, r, card);
+    const [hx, hz] = homeOf(a.id, x.to), s = this.spot({ x: hx, z: hz }, { min: 0, max: 2.4, not: a }); this.say1(a, `${SITES[x.to].name} mein aa gaya`); if (s) yield* this.go(a, s); return r.ok;
   }
   late(a, r, card, w) { if (w && this.wafers[w]?.by !== a.id && this.lock[w]?.by === a.id) this.unlock(w); delete this.rackAt[a.id]; for (const s of 'lr') if (a.held[s] && a.held[s] !== 'wafer') a.drop(s); if (this.lock[r.x.at]?.by === a.id) this.free(r.x.at); r.ok = false; r.text = r.text || 'Bahut der intezaar kiya, jagah khaali nahi hui'; if (!this.replaying) this.close(a, r, card); return false; }
   heldWafer(a) { return Object.keys(this.wafers).find(k => this.wafers[k].by === a.id); }
@@ -133,12 +163,12 @@ export class Run {
   // ---- the result of a job: who saw it, what changed ----
   close(a, r, card, quiet) { const t = this.turn, seen = quiet ? [a.id] : this.team.filter(b => b === a || b.helping === a.id || near(a, b) < FAR).map(b => b.id); r.seen = seen; r.n = ++t.n; r.after = this.snap(); const res = `${CREW[a.id].name}: ${r.what} -> ${r.refused ? 'NOT POSSIBLE' : r.ok ? 'OK' : 'FAILED'}: ${r.text}`; for (const i of seen) this.saw(i, (i === a.id ? 'I did it. ' : 'I saw it. ') + res); this.apply(r); this.ui.result(a, card, r); this.persist(); }
   *close2(a, r, card) { let k = 0; while (r.n && this.turn.n < r.n - 1 && (k += this.dt) < 90) yield; this.turn.n = Math.max(this.turn.n, r.n || 0); this.apply(r); this.ui.result(a, card, r); }
-  snap() { const s = this.lab.s, d = {}; for (const k in s.stock) if (s.stock[k] !== this.sent[k]) d[k] = this.sent[k] = s.stock[k]; return { h: Math.round((s.h + Math.max(...Object.values(this.lab.cur))) * 10) / 10, money: s.money, stock: d, ...(s.power ? {} : { power: false }) }; }
-  apply(r) { const f = r.after; if (!f) return; this.stat = { h: Math.max(f.h, this.stat.h), money: f.money, power: f.power !== false }; if (f.h > (this.clockTo || 0)) this.clockTo = f.h; if (this.replaying) { for (const k in f.stock) this.truth[k] = f.stock[k]; } this.c.power(this.stat.power); this.ui.stat(this); }
+  snap() { const s = this.lab.s, d = {}; for (const k in s.stock) if (s.stock[k] !== this.sent[k]) d[k] = this.sent[k] = s.stock[k]; return { h: Math.round((s.h + Math.max(...Object.values(this.lab.cur))) * 10) / 10, money: s.money, stock: d, ...(this.rec.start ? { m: this.pit() } : {}), ...(s.power ? {} : { power: false }) }; }
+  apply(r) { const f = r.after; if (!f) return; this.stat = { h: Math.max(f.h, this.stat.h), money: f.money, power: f.power !== false }; if (f.m) this.mineNow = { ...f.m }; if (r.x?.do === 'send' && r.ok) this.c.lorry?.(); if (f.h > (this.clockTo || 0)) this.clockTo = f.h; if (this.replaying) { for (const k in f.stock) this.truth[k] = f.stock[k]; } this.c.power(this.stat.power); this.ui.stat(this); }
   saw(id, t) { const k = this.know?.[id]; if (k) k.saw.push(`Day ${this.lab.day}: ${t}`); }
   // ---- events and the viewer's message ----
   event(kind) {
-    if (!this.on || this.replaying) return null; const L = this.lab, busy = this.team.filter(a => a.key && ['hood', 'furnace', 'coater', 'probe', 'sem', 'scope'].includes(a.key)), hit = kind === 'break' && busy.length ? busy[Math.floor(Math.random() * busy.length)] : null, e = L.event(kind, hit?.key); if (!e) return null; const who = e.know === 'all' ? this.ids.slice() : e.know === 'near' ? this.team.filter(a => a.key === e.machine || near(a, PLACES[e.machine]) < FAR).map(a => a.id) : e.know.filter(i => this.ids.includes(i));
+    if (!this.on || this.replaying) return null; const L = this.lab, busy = this.team.filter(a => a.key && ['hood', 'furnace', 'coater', 'probe', 'sem', 'scope', ...HEAVY].includes(a.key)), hit = kind === 'break' && busy.length ? busy[Math.floor(Math.random() * busy.length)] : null, e = L.event(kind, hit?.key); if (!e) return null; const who = e.know === 'all' ? this.ids.slice() : e.know === 'lab' ? this.team.filter(a => this.at(a) === 'lab').map(a => a.id) : e.know === 'near' ? this.team.filter(a => a.key === e.machine || near(a, PLACES[e.machine]) < FAR).map(a => a.id) : e.know.filter(i => this.ids.includes(i));
     if (!who.length && e.know !== 'near') who.push(this.ids[0]); const E = { kind: e.kind, text: e.text, machine: e.machine, know: who, n: this.turn && this.turn === this.rec.log.at(-1) ? this.turn.n : 0, after: this.snap() }; if (this.turn && this.phase !== 'think') (this.turn.ev = this.turn.ev || []).push(E); else this.early.push(E); this.happen(E); for (const i of who) this.saw(i, e.text); this.persist(); return E;
   }
   happen(E) { E.shown = this.gen; if (E.kind === 'power') { for (const a of this.team) if (POWERED.includes(a.key)) a.stop = 'Bijli chali gayi, kaam adhoora raha'; } if (E.kind === 'break') for (const a of this.team) if (a.key === E.machine) a.stop = `${MACHINES[E.machine]} beech mein kharab ho gayi`; if (E.after) this.apply(E); this.ui.event(this, E); }
@@ -146,16 +176,16 @@ export class Run {
   // ---- talk ----
   *talk(turn) {
     const live = !this.replaying; for (const l of turn.talk) {
-      const a = this.a[l.who], b = this.a[l.to]; if (!a) continue; if (b && near(a, b) > 1.9) { const s = this.spot(b, { min: 1, max: 1.7, from: a, not: a, gap: .8 }); if (s) { this.say1(a, `${b.c.name} se baat karne ja raha hai`); yield* this.go(a, s); } }
-      const T2 = b || { x: 0, z: 0 }; for (const c of this.team) if (c !== a && (!b || c === b)) c.look([a.x, 1.62, a.z]); a.look(b ? [b.x, 1.62, b.z] : null); if (!a.h.path) a.h.goalYaw = b ? Math.atan2(b.x - a.x, b.z - a.z) : a.h.goalYaw ?? a.h.yaw; if (b && !b.h.path) b.h.goalYaw = Math.atan2(a.x - b.x, a.z - b.z); a.h.base = 'talk'; for (const c of this.team) if (c !== a) c.h.base = !b || c === b ? 'listen' : 'idle';
+      const a = this.a[l.who], b = this.a[l.to]; if (!a) continue; const here = c => this.at(c) === this.at(a), far = b ? !here(b) : this.team.some(c => !here(c)); if (b && here(b) && near(a, b) > 1.9) { const s = this.spot(b, { min: 1, max: 1.7, from: a, not: a, gap: .8 }); if (s) { this.say1(a, `${b.c.name} se baat karne ja raha hai`); yield* this.go(a, s); } }
+      for (const c of this.team) if (c !== a && here(c) && (!b || c === b)) c.look([a.x, 1.62, a.z]); a.look(b && here(b) ? [b.x, 1.62, b.z] : null); if (!a.h.path) a.h.goalYaw = b && here(b) ? Math.atan2(b.x - a.x, b.z - a.z) : a.h.goalYaw ?? a.h.yaw; if (b && here(b) && !b.h.path) b.h.goalYaw = Math.atan2(a.x - b.x, a.z - b.z); a.h.base = 'talk'; for (const c of this.team) if (c !== a) c.h.base = !b || c === b ? 'listen' : 'idle';
       if (live) { l.heard = b ? this.team.filter(c => c !== a && (c === b || near(a, c) < 2)).map(c => c.id) : this.ids.filter(i => i !== a.id); for (const i of l.heard) this.know[i].heard.push(`Day ${this.lab.day}: ${a.c.name} said${l.to === 'all' ? ' to everybody' : l.to === i ? ' to me' : ` to ${CREW[l.to]?.name} (I overheard)`}: "${l.text}"`); this.know[a.id].heard.push(`Day ${this.lab.day}: I said to ${l.to === 'all' ? 'everybody' : CREW[l.to]?.name}: "${l.text}"`); }
-      this.speaker = a; this.say1(a, b ? `${b.c.name} se baat` : 'Team se baat'); this.ui.speak(a, l, turn); yield* this.wait(1.5 + l.text.length * .05); this.ui.hush(a); a.h.base = 'idle'; yield* this.wait(.35);
+      this.speaker = a; this.say1(a, b ? `${b.c.name} se ${far ? 'phone par ' : ''}baat` : far ? 'Team call par' : 'Team se baat'); this.ui.speak(a, l, turn); yield* this.wait(1.5 + l.text.length * .05); this.ui.hush(a); a.h.base = 'idle'; yield* this.wait(.35);
     } this.speaker = null; for (const a of this.team) { a.look(null); a.h.base = 'idle'; }
   }
   *work(a, steps) {
     const live = !this.replaying; let go = true; if (steps.length > 1 && live) { const [p, q] = steps, me = this.team.indexOf(a), busy = this.lock[p.x.at] && this.lock[p.x.at].by !== a.id || this.team.some((b, i) => i < me && this.turn.steps[b.id]?.[0]?.x.at === p.x.at && JOBS[this.turn.steps[b.id][0].x.do]?.at); if (busy && JOBS[p.x.do]?.at && !p.x.after && JOBS[q.x.do]?.at && !JOBS[q.x.do].wafer && !JOBS[p.x.do]?.wafer && q.x.at !== p.x.at && !this.lock[q.x.at] && !q.x.after) steps.reverse(); }   // first machine is busy and the second job does not depend on it: do that one first
-    for (const r of steps) { if (!go) { if (live) { r.skipped = true; r.ok = false; r.what = JOBS[r.x.do] ? this.lab.label(r.x) : r.x.do; r.text = 'Pehla kaam nahi hua, isliye chhoda'; r.n = ++this.turn.n; this.saw(a.id, `I skipped: ${r.what}`); } else if (r.n) this.turn.n = Math.max(this.turn.n, r.n); this.ui.result(a, this.ui.step(a, r), r); continue; } if (!live && r.ok == null && !r.refused) continue; go = yield* this.act(a, r); }
-    yield* this.toTray(a); if (Object.values(PLACES).some(p => near(p, a) < .8) || near(a, TRAY) < .8 || a.x < -3.2) { const home = { x: a.c.home[0], z: a.c.home[1] }, s = this.spot(home, { min: 0, max: 1.6, from: a, not: a, face: { x: .5, z: .8 } }); this.say1(a, 'Kaam ke baad jagah khaali kar raha hai'); if (s) { this.done[a.id] = true; yield* this.go(a, s); } } this.done[a.id] = true; this.say1(a, steps.length ? 'Aaj ka kaam poora' : 'Aaj koi kaam nahi');
+    for (const r of steps) { if (!go) { if (live) { r.skipped = true; r.ok = false; r.what = this.lab.label(r.x); r.text = 'Pehla kaam nahi hua, isliye chhoda'; r.n = ++this.turn.n; this.saw(a.id, `I skipped: ${r.what}`); } else if (r.n) this.turn.n = Math.max(this.turn.n, r.n); this.ui.result(a, this.ui.step(a, r), r); continue; } if (!live && r.ok == null && !r.refused) continue; go = yield* this.act(a, r); }
+    yield* this.toTray(a); if (Object.values(PLACES).some(p => near(p, a) < .8) || near(a, TRAY) < .8 || a.x < -3.2 || near(a, door('mine')) < 1.2) { const at = this.at(a), H = homeOf(a.id, at), home = { x: H[0], z: H[1] }, s = this.spot(home, { min: 0, max: at === 'mine' ? 2.4 : 1.6, from: a, not: a, face: at === 'mine' ? { x: MX - 1.5, z: 0 } : { x: .5, z: .8 } }); this.say1(a, 'Kaam ke baad jagah khaali kar raha hai'); if (s) { this.done[a.id] = true; yield* this.go(a, s); } } this.done[a.id] = true; this.say1(a, steps.length ? 'Aaj ka kaam poora' : 'Aaj koi kaam nahi');
   }
   *ask(prompt, fix, part) {   // null when Claude gave nothing usable; the viewer decides whether to spend another call
     for (;;) {
@@ -185,7 +215,7 @@ export class Run {
   }
   // without a run: everybody does a plain round of the machines. No AI there
   *round(a, i) {
-    yield* this.wait(.6 + i * 1.7); let last = null; for (;;) { const k = ROUND.filter(k => k !== last && !this.lock[k] && !(this.line[k]?.length)), key = i === 0 && !last ? 'hood' : k[Math.floor(Math.random() * k.length)]; last = key; this.lock[key] = { by: a.id }; this.say1(a, `${MACHINES[key]} ki taraf`); yield* this.go(a, PLACES[key]); a.h.hands = PLACES[key]; this.say1(a, AT[key]); let e = 0, j = 0; for (let t = 9 + Math.random() * 9; t > 0; t -= this.dt) { if ((e -= this.dt) <= 0) { const E = PLACES[key].eye; a.look(E[j++ % E.length]); e = 2.8 + Math.random() * 2; } yield; } a.h.hands = null; a.look(null); yield* this.wait(.75); this.free(key); }
+    yield* this.wait(.6 + i * 1.7); let last = null; for (;;) { const mine = this.at(a) === 'mine', k = (mine ? ROUND_MINE : ROUND).filter(k => k !== last && !this.lock[k] && !(this.line[k]?.length)), key = i === 0 && !last && !mine ? 'hood' : k[Math.floor(Math.random() * k.length)]; last = key; this.lock[key] = { by: a.id }; this.say1(a, `${MACHINES[key]} ki taraf`); yield* this.go(a, PLACES[key]); a.h.hands = PLACES[key]; this.say1(a, AT[key]); let e = 0, j = 0; for (let t = 9 + Math.random() * 9; t > 0; t -= this.dt) { if ((e -= this.dt) <= 0) { const E = PLACES[key].eye; a.look(E[j++ % E.length]); e = 2.8 + Math.random() * 2; } yield; } a.h.hands = null; a.look(null); yield* this.wait(.75); this.free(key); }
   }
 }
 // a Step 2 run (one character) shown with the team engine
