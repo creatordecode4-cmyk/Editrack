@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Calling Agent</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Calling Agent</h1>
+    <span class="tag">Practice mode</span>
+  </header>
+  <p id="error" class="notice bad" role="alert" hidden></p>
+
+  <form id="login" class="panel" hidden>
+    <h2>Login</h2>
+    <label>Password
+      <input id="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="primary">Andar jao</button>
+    <p class="hint">Yeh wahi password hai jo aapne .env file mein DASHBOARD_PASSWORD mein likha hai.</p>
+  </form>
+
+  <section id="home" hidden>
+    <p id="problems" class="notice bad" hidden></p>
+    <details id="missing" class="notice" hidden>
+      <summary></summary>
+      <p>Inke baare mein agent bolegi "main confirm karke bataungi". Bharne ke liye config/agency.yaml kholo.</p>
+      <ul></ul>
+    </details>
+
+    <form id="setup" class="panel">
+      <fieldset class="roles">
+        <legend>Kaun kisko bech raha hai?</legend>
+        <label><input type="radio" name="role" value="agent" checked>
+          <span><b>AI mujhe beche</b><small>Aap client bano aur agent ko test karo</small></span></label>
+        <label><input type="radio" name="role" value="client">
+          <span><b>Main AI ko bechu</b><small>AI client banega, phir aapki pitch ko score dega</small></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Awaaz chuno</legend>
+        <div id="voices"></div>
+      </fieldset>
+
+      <fieldset id="moodBox" hidden>
+        <legend>Client ka mood</legend>
+        <div id="moods" class="chips"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend id="leadTitle"></legend>
+        <div class="grid">
+          <label>Naam <input name="name" maxlength="60" placeholder="Rahul"></label>
+          <label>Business <input name="business" maxlength="200" placeholder="Kapdon ki online dukaan"></label>
+          <label id="serviceBox">Kis service ke baare mein poocha tha? <select name="service"></select></label>
+        </div>
+      </fieldset>
+
+      <button class="primary" id="start">Practice call shuru karo</button>
+      <p class="hint">Headphone lagao. Speaker par AI apni hi awaaz sun sakta hai.</p>
+    </form>
+
+    <section class="panel">
+      <h2>Purani practice calls</h2>
+      <ul id="history"></ul>
+    </section>
+  </section>
+
+  <section id="live" class="panel" hidden>
+    <div class="bar">
+      <div><b id="state" role="status">Connect ho raha hai</b><span id="speed" class="hint"></span></div>
+      <time id="timer">0:00</time>
+    </div>
+    <ol id="talk" class="talk" aria-live="polite"></ol>
+    <p id="partial" class="partial"></p>
+    <button id="end" class="danger">Call kaato</button>
+  </section>
+
+  <section id="result" class="panel" hidden>
+    <button id="back" type="button">Wapas jao</button>
+    <div id="report"></div>
+  </section>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>

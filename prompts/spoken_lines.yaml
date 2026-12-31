@@ -1,0 +1,27 @@
+# Fixed lines jo agent hamesha isi tarah bolti hai. Aap inhe badal sakte ho.
+# {lead_name} {agent} {agency} {service} {owner} apne aap bhar jaate hain.
+# ZAROORI: Hindi shabd Devanagari mein likho aur English shabd English mein.
+# Roman Hindi ("Aapka") likhne se Sarvam ka uchcharan kharab ho jaata hai.
+
+# Jab lead ne khud inquiry ki thi
+opening_inquiry: >-
+  नमस्ते {lead_name} जी, मैं {agent} बोल रही हूँ {agency} से। मैं एक AI assistant हूँ,
+  और यह call quality के लिए record होती है। आपने हमसे {service} के बारे में पूछा था।
+  क्या अभी दो मिनट बात कर सकते हैं?
+
+# Jab lead ne sirf call ki sehmati di thi, inquiry nahi ki thi
+opening_explicit: >-
+  नमस्ते {lead_name} जी, मैं {agent} बोल रही हूँ {agency} से। मैं एक AI assistant हूँ,
+  और यह call quality के लिए record होती है। आपने हमें इस number पर call करने की सहमति दी थी।
+  क्या अभी दो मिनट बात कर सकते हैं?
+
+# Role-play mein, jab AI client banta hai
+client_opening: "Hello? हाँ जी, कौन बोल रहा है?"
+client_time_over: "अच्छा, अभी मुझे जाना है। बाद में बात करते हैं।"
+
+do_not_call: "माफ़ कीजियेगा, आपको परेशानी हुई। अब हमारी तरफ़ से आपको call नहीं आएगी। धन्यवाद।"
+goodbye: "आपका समय देने के लिए बहुत धन्यवाद। आपका दिन शुभ हो!"
+time_over: "मैंने आपका काफ़ी समय ले लिया। बाकी बात {owner} जी आपसे कर लेंगे। बहुत धन्यवाद!"
+filler: "जी, एक second।"
+still_there: "Hello, क्या आप मेरी आवाज़ सुन पा रहे हैं?"
+service_error: "माफ़ कीजियेगा, line में थोड़ी दिक्कत आ रही है। हम आपको बाद में call करते हैं। धन्यवाद।"

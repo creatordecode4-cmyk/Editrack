@@ -1,0 +1,39 @@
+# Aapki agency ki details. Agent sirf wahi price/fact bolegi jo yahan likha hai.
+# Jo khaali (null) hai, uske liye agent bolegi "main confirm karke bataungi".
+# Numbers bina comma ke likho: 15000
+
+agency_name: null          # jaise: "Pixel Studio"
+owner_name: null           # aapka naam
+owner_phone: null          # jaise: "+919812345678" (Phase 3 mein kaam aayega)
+agent_name: Riya
+
+services:
+  - id: ad_video
+    name: Ad videos
+    spoken_name: ad videos
+    price_from: null       # rupaye mein, jaise: 15000
+    good_for: jise zyada reach chahiye, ya launch ya festival campaign karna hai
+  - id: product_ad
+    name: D2C product ads (AI/3D/UGC style)
+    spoken_name: product ads
+    price_from: null
+    good_for: jiske paas product hai lekin ads ya creatives kamzor hain
+  - id: website
+    name: Websites
+    spoken_name: website
+    price_from: null
+    good_for: jiski website nahi hai, ya slow ya purani hai
+
+portfolio_link: null
+meeting_slots: null        # jaise: "Somvaar se Shanivaar, shaam 4 se 7 baje"
+
+call:
+  max_minutes: 6
+  recording_days: 30       # itne din baad recording apne aap delete
+
+# Voice picker mein yahi awaazein dikhengi (Sarvam bulbul:v4-flash, sab female)
+voices:
+  - {id: aparna_hi_customer, label: "Aparna (Hindi, sales ke liye Sarvam ki pasand)"}
+  - {id: simran_enhi_customer, label: "Simran (Hinglish)"}
+  - {id: ishita_enhi_customer, label: "Ishita (Hinglish)"}
+  - {id: ritu_hi_customer, label: "Ritu (Hindi)"}
