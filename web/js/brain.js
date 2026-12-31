@@ -1,55 +1,76 @@
-// Claude's side: builds the question, asks through the viewer's own Claude account, checks the answer. Never asks more than the limit.
-import { ITEMS, SHELVES } from './items.js'; import { JOBS, LIMIT, MACHINES } from './rules.js';
-export const MAX_CALLS = 15;
-const cut = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
-const RULES = `You control one character in a simulated research lab in India. He is the Lead Scientist: curious, impatient, honest about failure, thinks from first principles, likes a cheap test before an expensive one. His mission: get as close as he can to an Nvidia-class AI chip with this lab. A world engine, not you, decides what succeeds. Failure is normal. Nobody has planned the story: decide for yourself what to try, change plans when results surprise you, and stop if it makes no sense to go on.
+// Claude's side: one question per round holds a separate private section for each character; the answer is checked here. Asks through the viewer's own Claude account and never more than the limit.
+import { SHELVES } from './items.js'; import { JOBS, LIMIT, MACHINES } from './rules.js'; import { CREW, whoIs } from './crew.js';
+export const MAX_CALLS = 20;
+const cut = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; }, name = i => CREW[i]?.name || i;
+const KIND = ['idea', 'ask', 'answer', 'agree', 'disagree', 'info'];
+const rules = ids => `You play ${ids.length} separate people who work together in a simulated research lab in India: ${ids.map(i => `${i} = ${name(i)}, ${CREW[i].role}`).join('; ')}. Shared mission: get as close as they can to an Nvidia-class AI chip with this lab. A world engine, not you, decides what succeeds. Failure is normal and the ending is open: nobody has planned the story.
 
-Rules for your answer
-- Reply with only one JSON object, no other text:
-{"soch":"what he is thinking now","agla":"what he will do next","kyun":"why","steps":[{"do":"job","at":"machine","use":[{"id":"item id","qty":1}],"care":"fast|normal|careful"}],"yaad":"one thing to remember"}
-- steps: 1 or 2 jobs. The second job is skipped if the first fails. Add "feature_nm" for pattern and "days" for wait. To end the run early use "steps":[] and say why in "kyun".
-- soch, agla, kyun, yaad: simple Hinglish in Roman letters, short and natural, like a person talking to himself. At most 130 characters each. Be specific to this moment.
-- Use only item ids, jobs and machines from the lists. qty is sealed packs, 1 to 3. A job takes at most 2 items. To start on a new wafer include {"id":"wafer","qty":1} with the job; the wafer in hand is replaced.
+Separate minds, the most important rule
+- Each person has a PRIVATE section below. A person may only think, say or do things based on their own private section, the public lab information, and lines spoken to them in this round's talk. If only one person knows something, the others must not act on it or mention it until it is told to them.
+- They are not one voice. Let each follow their own role, goal and nature. They split work, ask for help, refuse, bargain, change their minds, and disagree when their goals or knowledge really differ. Do not force a quarrel and do not force harmony.
+
+Answer with only one JSON object, no other text, in this order:
+{"soch":{${ids.map(i => `"${i}":"private thought"`).join(',')}},
+"talk":[{"who":"${ids[0]}","to":"all or one id","kind":"idea|ask|answer|agree|disagree|info","text":"what is said"}],
+"goal":"the team goal for now, as ${name(ids[0])} would write it on the board",
+"plan":{${ids.map(i => `"${i}":{"agla":"next action","kyun":"why","steps":[],"yaad":"one thing to remember"}`).join(',')}}}
+- talk: 2 to ${Math.min(8, ids.length * 2)} lines in the order they are spoken; a later line can answer an earlier one the speaker heard. A line to one id is a quiet talk heard by that person only. At most 95 characters each.
+- steps: 0 to 2 jobs per person: {"do":"job","at":"machine","use":[{"id":"item id","qty":1}],"care":"fast|normal|careful"}. Extra fields when they fit: "wafer":"W1", "design":"D1", "feature_nm":180, "days":3, "who":"teammate id" for help or watch, "after":"teammate id" to start only when that teammate has finished this round (use it to hand over a wafer). The second job is skipped if the first fails.
+- One round is one working day. Everybody works at the same time. One machine and one wafer serve one person at a time, others queue, so split the work. If everybody uses only wait, days are skipped.
+- To end the run because it makes no sense to go on, give everybody "steps":[].
+- All texts in simple Hinglish in Roman letters, short and natural, like real colleagues. soch, agla, kyun, yaad: at most 110 characters each. Never use he or she words for each other's gender; use names.
+- Use only item ids, jobs and machines from the lists. qty is sealed packs, 1 to 3, at most 2 items per job. To start a new wafer put {"id":"wafer","qty":1} first in "use".
 - Keep chemistry high level. Never give temperatures, concentrations, mixing ratios, volumes or real procedures.`;
-const jobs = Object.entries(JOBS).map(([k, j]) => `${k} @ ${[].concat(j.at).length > 2 ? 'any machine' : [].concat(j.at).join(' or ')}: ${j.en}${j.wafer ? ' [needs wafer]' : ''}`).join('\n');
+const jobs = Object.entries(JOBS).map(([k, j]) => `${k}${j.at ? ` @ ${[].concat(j.at).length > 2 ? 'any lab machine' : [].concat(j.at).join(' or ')}` : ''}: ${j.en}${j.wafer ? ' [needs wafer]' : ''}`).join('\n');
 const TAG = { in: 'made in India', imp: 'import', pur: 'Indian, not chip pure', unk: 'not checked' };
-const shelf = s => SHELVES.flat().map(i => `${i.id}: ${i.n}, ${TAG[i.st]}, purity ${s.grade[i.id]}N, stock ${s.stock[i.id]}, order ${i.cost} lakh / about ${i.days} days`).join('\n');
-export function question(lab, log, call, max, notes) {
-  const past = log.flatMap(t => [`Call ${t.call}. Plan: ${t.d.agla} | Why: ${t.d.kyun}`, ...t.steps.map(s => `   ${s.what} -> ${s.refused ? 'REFUSED' : s.skipped ? 'SKIPPED' : s.ok ? 'OK' : 'FAILED'}: ${s.text}`)]).slice(-34).join('\n');
-  return `${RULES}
+const shelf = s => SHELVES.flat().map(i => `${i.id}: ${i.n}, ${TAG[i.st]}, purity ${s.grade[i.id]}N, stock ${s.stock[i.id]}`).join('\n'), list = (a, n, none) => a.length ? a.slice(-n).map(x => '- ' + x).join('\n') : '- ' + none;
+export function question(lab, ids, know, log, call, max, msg) {
+  const last = log.at(-1);
+  return `${rules(ids)}
 
+PUBLIC: everybody can see this
 Jobs
 ${jobs}
 Machines: ${Object.entries(MACHINES).map(([k, v]) => `${k} (${v})`).join(', ')}
-A working test transistor needs an oxide, a pattern, open windows, doping inside the windows and a metal contact. Dirt and rough lines kill devices.
-Budget: ${LIMIT.money} lakh rupees and ${LIMIT.days} days in total. Facts: this lab has no EUV scanner. India's running government fab works at 180 nm. An Nvidia H100 has 80 billion transistors on a TSMC 4N process.
-
-Rack now
+A working test transistor needs an oxide, a pattern from a design, open windows (etch), doping inside the windows and a metal contact, in a sensible order. Dirt and rough lines kill devices. A design can hide a mistake.
+Total time ${LIMIT.days} days. Facts: this lab has no EUV scanner. India's running government fab works at 180 nm. An Nvidia H100 has 80 billion transistors on a TSMC 4N process.
+Rack labels
 ${shelf(lab.s)}
-
-Lab now
-${JSON.stringify(lab.view())}
-
-His memory notes
-${notes.length ? notes.slice(-6).map(n => '- ' + n).join('\n') : '- none yet'}
-
-What happened so far
-${past || 'Nothing yet. This is the first decision.'}
-
-This is decision ${call} of at most ${max - 1}. Decide now.`;
+Lab notice board (JSON): ${JSON.stringify(lab.shared())}
+Team goal on the board: ${last?.goal || 'nothing written yet'}
+${ids.map(i => { const k = know[i], p = last?.plan[i]; return `
+PRIVATE: only ${name(i)} (${i}) knows this
+Role: ${CREW[i].role}. Goal: ${CREW[i].goal} Nature: ${CREW[i].nature}
+${lab.own(i)}
+Own last plan: ${p ? `${p.agla} (${p.kyun})` : 'none, first day'}
+Did or saw with own eyes:
+${list(k.saw, 9, 'nothing yet')}
+Said or heard:
+${list(k.heard, 9, 'nothing yet')}
+Own memory notes:
+${list(k.notes, 6, 'none yet')}`; }).join('\n')}
+${msg ? `\nThe visitor who watches this experiment (friendly, not their boss) has just told the whole team, as JSON text: ${JSON.stringify(msg)}\nEverybody heard it. Each person decides freely whether to follow, question, answer or ignore it, and somebody should react to it in the talk.\n` : ''}
+This is round ${call} of at most ${max - 1}, day ${lab.day}. Decide now for all ${ids.length} people, each from inside their own head.`;
 }
-export function reportQuestion(lab, log, end) {
-  return `You were the Lead Scientist in a simulated Indian chip lab. The run is over (${end}). Look back honestly.
+export function reportQuestion(lab, ids, rec, end) {
+  const L = rec.log.map(t => [`Round ${t.call}, day ${t.day}. Goal: ${t.goal}${t.msg ? ` | Visitor said: ${JSON.stringify(t.msg)}` : ''}`, ...t.talk.map(l => `  ${name(l.who)} to ${l.to === 'all' ? 'all' : name(l.to)} [${l.kind}]: ${l.text}`), ...(t.ev || []).map(e => `  EVENT: ${e.text}`), ...ids.flatMap(i => (t.steps[i] || []).filter(s => s.what).map(s => `  ${name(i)}: ${s.what} -> ${s.refused ? 'NOT POSSIBLE' : s.skipped ? 'SKIPPED' : s.ok ? 'OK' : 'FAILED'}: ${s.text}`))].join('\n'));
+  return `You watched ${ids.length} AI characters work in a simulated Indian chip lab (${ids.map(i => `${i} = ${name(i)}, ${CREW[i].role}`).join('; ')}). The run is over (${end}). Report honestly to the person who set up the experiment. Do not make the result look better than it is.
 
 Log
-${log.flatMap(t => [`${t.call}. ${t.d.soch} | ${t.d.agla} | ${t.d.kyun}`, ...t.steps.map(s => `   ${s.what} -> ${s.refused ? 'REFUSED' : s.skipped ? 'SKIPPED' : s.ok ? 'OK' : 'FAILED'}: ${s.text}`)]).join('\n')}
-Final state: ${JSON.stringify(lab.view())}
+${L.join('\n')}
+Final notice board: ${JSON.stringify(lab.shared())}. Money left: ${Math.round(lab.s.money * 10) / 10} lakh. Best test: ${lab.s.best ? `${lab.s.best.n} of 100 devices at ${lab.s.best.nm} nm` : 'no working transistor'}.
 
-Reply with only one JSON object. Simple Hinglish in Roman letters, each string at most 160 characters:
-{"kiya":"what he did","atka":"where he got stuck","surprise":"what surprised him","facts":["things the log really shows, max 3"],"andaze":["his guesses or simulation assumptions, max 3"]}`;
+Reply with only one JSON object. Simple Hinglish in Roman letters, each string at most 170 characters, no he or she words:
+{"kiya":"what the team achieved","atka":"where they got stuck","disagree":[{"who":"id","with":"id","about":"what they disagreed about and how it ended"}],"surprise":"what surprised you as the observer","facts":["things the log really shows, max 3"],"andaze":["your guesses or simulation assumptions, max 3"]}
+Use "disagree":[] if nobody really disagreed.`;
 }
-export const clean = d => { if (!d || typeof d !== 'object' || Array.isArray(d)) return null; const o = { soch: cut(d.soch, 170), agla: cut(d.agla, 150), kyun: cut(d.kyun, 170), yaad: cut(d.yaad, 150), steps: (Array.isArray(d.steps) ? d.steps : []).slice(0, 2) }; return o.soch || o.agla ? o : null; };
-export const cleanReport = d => { if (!d || typeof d !== 'object') return null; const L = a => (Array.isArray(a) ? a : a ? [a] : []).slice(0, 3).map(x => cut(x, 190)).filter(Boolean); return { kiya: cut(d.kiya, 220), atka: cut(d.atka, 220), surprise: cut(d.surprise, 220), facts: L(d.facts), andaze: L(d.andaze) }; };
+// keep only what the world can use; one person's missing part never breaks the others
+export const clean = (d, ids) => {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null; const P = d.plan && typeof d.plan === 'object' ? d.plan : {}, S = d.soch && typeof d.soch === 'object' ? d.soch : {}, o = { goal: cut(d.goal, 120), soch: {}, plan: {}, steps: {}, talk: [] }; let some = false;
+  for (const i of ids) { const p = P[i] && typeof P[i] === 'object' ? P[i] : {}; if (P[i] && typeof P[i] === 'object') some = true; o.soch[i] = cut(S[i], 150); o.plan[i] = { agla: cut(p.agla, 130), kyun: cut(p.kyun, 130), yaad: cut(p.yaad, 130) }; o.steps[i] = (Array.isArray(p.steps) ? p.steps : []).slice(0, 2); }
+  for (const l of (Array.isArray(d.talk) ? d.talk : []).slice(0, 8)) { const who = whoIs(l?.who), to = /^(all|team|sab)/i.test(l?.to || 'all') ? 'all' : whoIs(l.to), text = cut(l?.text, 120); if (ids.includes(who) && text && who !== to) o.talk.push({ who, to: ids.includes(to) ? to : 'all', kind: KIND.includes(l.kind) ? l.kind : 'info', text }); } return some ? o : null;
+};
+export const cleanReport = (d, ids) => { if (!d || typeof d !== 'object') return null; const L = a => (Array.isArray(a) ? a : a ? [a] : []).slice(0, 3).map(x => cut(x, 190)).filter(Boolean); return { kiya: cut(d.kiya, 220), atka: cut(d.atka, 220), surprise: cut(d.surprise, 220), facts: L(d.facts), andaze: L(d.andaze), disagree: (Array.isArray(d.disagree) ? d.disagree : []).slice(0, 5).map(x => ({ who: whoIs(x?.who), with: whoIs(x?.with), about: cut(x?.about, 200) })).filter(x => ids.includes(x.who) && ids.includes(x.with) && x.about) }; };
 const MSG = { not_granted: 'Aapne Claude ki ijazat nahi di, isliye run ruk gaya.', sampling_disabled: 'Is account mein Claude calls band hain.', rate_limited: 'Claude ki limit abhi poori ho gayi. Thodi der baad naya run chalao.', session_expired: 'Claude mein dobara sign in karo.', refused: 'Claude ne is sawal ka jawab nahi diya.', cancelled: 'Run roka gaya.' };
 export const why = e => MSG[e?.code] || 'Claude se jawab nahi aaya. Internet dekho aur naya run chalao.';
 export class Brain {
@@ -58,8 +79,8 @@ export class Brain {
   get left() { return this.max - this.used; }
   // the only place that talks to Claude. It counts before it sends, so no path can pass the limit.
   async ask(prompt, onPart) {
-    if (this.left <= 0) throw { code: 'limit' }; const fn = await Brain.ready(); if (!fn) throw { code: 'not_here' }; this.used++; this.ctl = new AbortController();
-    try { return await fn.json(prompt, { cache: false, signal: this.ctl.signal, onText: ({ text }) => { const m = /"(?:soch|kiya)"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(text); if (m && onPart) onPart(cut(m[1].replace(/\\n/g, ' ').replace(/\\(.)/g, '$1'), 170)); } }); } finally { this.ctl = null; }
+    if (this.left <= 0) throw { code: 'limit' }; const fn = await Brain.ready(); if (!fn) throw { code: 'not_here' }; if (this.left <= 0) throw { code: 'limit' }; this.used++; this.ctl = new AbortController();
+    try { return await fn.json(prompt, { cache: false, signal: this.ctl.signal, onText: ({ text }) => { const m = /"soch"\s*:\s*\{([^}]*)/.exec(text), o = {}; if (m && onPart) { for (const q of m[1].matchAll(/"(\w+)"\s*:\s*"((?:[^"\\]|\\.)*)/g)) o[q[1]] = cut(q[2].replace(/\\n/g, ' ').replace(/\\(.)/g, '$1'), 150); onPart(o); } } }); } finally { this.ctl = null; }
   }
   stop() { this.ctl?.abort(); }
 }
