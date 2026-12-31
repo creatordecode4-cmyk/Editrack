@@ -56,7 +56,7 @@ export class Run {
   async persist() { const ok = await save(this.rec); this.ui.saved(ok); }
   rebuilt() { this.rack.stock(this.stockNow); const re = q => { const o = this.rack.make(q.id); o.position.copy(q.o.position); o.rotation.copy(q.o.rotation); o.visible = q.o.visible; o.userData.turn = q.o.userData.turn; this.c.scene.add(o); return o; }; for (const q of this.loose) q.o = re(q); for (const k in this.wafers) if (this.wafers[k].o) this.wafers[k].o = re({ id: 'wafer', o: this.wafers[k].o }); for (const a of this.team) for (const s of 'lr') if (a.held[s]) { const w = Object.values(this.wafers).find(w => w.by === a.id), o = a.held[s] === 'wafer' && w ? w.o : re({ id: a.held[s], o: a.obj[s] }); a.obj[s] = o; a.h.hold(s, o); } this.c.power(this.stat.power !== false); }
   // ---- time ----
-  tick(dt) {
+  tick(dt) { this.secs = (this.secs || 0) + dt;
     this.dt = dt; for (const q of this.loose) if (q.to) q.o.position.lerp(q.to, 1 - Math.exp(-dt * 9)); for (const k in this.wafers) { const w = this.wafers[k]; if (w.to && w.o) w.o.position.lerp(w.to, 1 - Math.exp(-dt * 9)); }
     for (const k in this.lock) { const L = this.lock[k]; if (L.leaving && near(this.a[L.by], k === 'tray' ? TRAY : PLACES[k]) > .85) delete this.lock[k]; }
     const g = this.gen; for (const a of this.team) if (a.job) { const r = a.job.next(); if (g !== this.gen) return; if (r.done) a.job = null; }
@@ -69,6 +69,7 @@ export class Run {
   *route(a, p) { while (this.planning && this.planning !== a) yield; this.planning = a; const it = this.legs(a, p, this.bodies(a, p)), g = this.gen; try { for (;;) { while (performance.now() > this.c.until()) { yield; if (g !== this.gen) return null; } const r = it.next(); if (r.done) return r.value; } } finally { it.return(); this.planning = null; } }
   // an open standing place can be reached from any side: arrive the way the path comes, then turn
   *legs(a, p, B) { const A = { x: a.x, z: a.z, yaw: a.h.yaw, atWork: true }; if (!p.any) return yield* this.nav.plan(A, p, B); const w = this.nav.path(A, p), n = w && w.length, y0 = n > 1 ? Math.atan2(p.x - w[n - 2].x, p.z - w[n - 2].z) : Math.atan2(p.x - a.x, p.z - a.z); for (const t of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.4, -2.4, PI]) { const r = yield* this.nav.plan(A, { x: p.x, z: p.z, yaw: y0 + t }, B); if (r) return r; } return null; }
+  // two who block each other: both replanning in step would last for ever, so from the second time one steps aside and gives the other time to go
   *go(a, p) {
     let bad = 0, still = 0; a.wantTo = p;
     for (;;) {
@@ -79,7 +80,7 @@ export class Run {
           const sq = this.team.find(b => b !== a && near(b, p) < .5); if (sq) { this.nudge(sq); still += this.dt; if (still < 25) { yield; continue; } }   // somebody stands there: ask the idle one to step aside, wait for the busy one
           const r = d < .32 ? null : yield* this.route(a, p); if (r) { a.h.follow(r); a.stuck = 0; } else { const q = d < .8 && this.nav.short({ x: h.x, z: h.z, yaw: h.yaw }, p); if (q) h.follow(q); else { bad++; for (const b of this.team) if (b !== a && near(a, b) < 1.6) this.nudge(b); yield* this.wait(.5); if (bad > 6) { const r2 = this.nav.route({ x: a.x, z: a.z, yaw: a.h.yaw, atWork: true }, p, []); if (r2) a.h.follow(r2); else if (p.any) return; else if (bad > 12 && !this.team.some(b => b !== a && near(b, p) < .6)) { a.h.place(p.x, p.z, p.yaw); this.jumps = (this.jumps || 0) + 1; } } } }
         }
-      } else if (a.stuck > .8 && h.v < .02) { const b = a.wait; h.path = null; a.stuck = 0; if (b?.h) { this.nudge(b); if (b.wait === a && this.team.indexOf(a) > this.team.indexOf(b)) { const s = this.spot(b, { min: .9, max: 2, from: a, not: a }); if (s) { const r = yield* this.route(a, s); if (r) { a.h.follow(r); while (a.h.path && a.stuck < 1.2) yield; a.h.path = null; } } } } yield* this.wait(.2); }
+      } else if (a.stuck > .8 && h.v < .02) { const b = a.wait; h.path = null; a.stuck = 0; if (b?.h) { this.nudge(b); const J = a.jam, n = J && J.b === b && this.secs - J.t < 5 ? J.n + 1 : 1, low = this.team.indexOf(a) > this.team.indexOf(b); a.jam = { b, n, t: this.secs }; if (low ? b.wait === a || n > 1 : n > 5) { const s = this.spot(b, { min: .9, max: 2, from: a, not: a }), r = s && (yield* this.route(a, s)); if (r) { a.h.follow(r); while (a.h.path && a.stuck < 1.2) yield; a.h.path = null; } yield* this.wait(n > 1 ? .5 + n % 4 * .5 : 0); a.jam.t = this.secs; } } yield* this.wait(.2); }
       yield;
     }
   }
