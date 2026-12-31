@@ -179,4 +179,9 @@ STARTED: `python scripts/final.py 1920 24 .02`. The same command resumes it. Sti
 CLIENT OK (30 Dec): HD clip f49-108 approved, let the render finish. No jumps found in the first chunks; 9 more frames viewed, clean.
 FINAL MASTER: `LUFS=-14 CEIL=-2.5 CRACK=-6.5 python scripts/sound.py` (crack at -6: limiter 5.4 dB instead of 10.2; built sounds, measured, not heard). Set again after the Mixkit files are in.
 AFTER THE LAST FRAME: `movie.py MASK 1920 16`, sound master, `movie_post.py 1920` -> `out/movie/saffron_dusk_30s_1080p.mp4`, `qc.py`, `check_film.py` for S3 S4 S6 S7.
-WAITING FOR: Mixkit files from the client (list given in chat).
+
+
+## FINISHED (31 Dec)
+All 798 frames rendered, no broken frame. `out/movie/saffron_dusk_30s_1080p.mp4`: 720 frames, 30.00 s, -14.0 LUFS, -2.4 dBTP. Results and open points: `saffron_dusk/QC_REPORT.md`.
+New: `check_spray.py` (touch test for S6), `save_blend.py SHOT FRAME OUT.blend` (one shot as a .blend; S6 with `SAVE=file check_spray.py`).
+Open: Mixkit sounds not received (swap = `sound.py` + `movie_post.py 1920`, no new render); a 9:16 version needs its own framing in S5 and S7.
