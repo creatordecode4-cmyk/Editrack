@@ -49,11 +49,13 @@ export class Nav {
     }
     return best;
   }
+  // a few steps sideways along the same bench or shelf
+  short(a, b) { const m = { x: (a.x + b.x) / 2 - Math.sin(b.yaw) * .12, z: (a.z + b.z) / 2 - Math.cos(b.yaw) * .12 }; const c = curve([{ x: a.x, z: a.z }, m, { x: b.x, z: b.z }], .08, .05); if (!c) return null; for (const p of c) if (this.gap(p.x, p.z) < .16) return null; return c; }
 }
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // polyline -> points every 4 cm, rounded with a gaussian of width sig (metres); both ends stay in place
-function curve(raw, sig) {
-  const st = .04, L = [0]; for (let i = 1; i < raw.length; i++) L.push(L[i - 1] + Math.hypot(raw[i].x - raw[i - 1].x, raw[i].z - raw[i - 1].z)); const len = L[L.length - 1]; if (len < .3) return null; const n = Math.max(8, Math.round(len / st)), P = [];
+function curve(raw, sig, min = .3) {
+  const st = .04, L = [0]; for (let i = 1; i < raw.length; i++) L.push(L[i - 1] + Math.hypot(raw[i].x - raw[i - 1].x, raw[i].z - raw[i - 1].z)); const len = L[L.length - 1]; if (len < min) return null; const n = Math.max(8, Math.round(len / st)), P = [];
   for (let i = 0, j = 0; i <= n; i++) { const d = len * i / n; while (j < L.length - 2 && L[j + 1] < d) j++; const u = L[j + 1] > L[j] ? (d - L[j]) / (L[j + 1] - L[j]) : 0; P.push([raw[j].x + (raw[j + 1].x - raw[j].x) * u, raw[j].z + (raw[j + 1].z - raw[j].z) * u]); }
   const w = Math.ceil(sig * 3 / st), K = Array.from({ length: 2 * w + 1 }, (_, i) => Math.exp(-(((i - w) * st / sig) ** 2) / 2)), sum = K.reduce((a, b) => a + b), get = (i, c) => i < 0 ? 2 * P[0][c] - P[Math.min(n, -i)][c] : i > n ? 2 * P[n][c] - P[Math.max(0, 2 * n - i)][c] : P[i][c];
   const out = P.map((_, i) => { let x = 0, z = 0; for (let k = -w; k <= w; k++) { x += get(i + k, 0) * K[k + w]; z += get(i + k, 1) * K[k + w]; } return { x: x / sum, z: z / sum, s: 0, yaw: 0, k: 0 }; });

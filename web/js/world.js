@@ -64,11 +64,11 @@ export class World {
   }
   patch(m, kind) {
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, this.u); this.boxEnv(s);
+      Object.assign(s.uniforms, this.u); if (m.userData.cube) s.uniforms.uCube = m.userData.cube; this.boxEnv(s); const probe = kind === 'cube' || kind === 'probe';
       if (kind === 'map') s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 uv1;\ncentroid varying vec2 vBk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBk = uv1;');
       if (kind === 'vert') s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 bake;\nvarying vec3 vBk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBk = bake.rgb;');
-      const src = { map: 'vec3 bk = texture2D( bakeMap, vBk ).rgb; bk *= bk;', vert: 'vec3 bk = vBk * vBk;', cube: '' }[kind];
-      const L = kind === 'cube' ? 'vec3 wn = transformNormalByInverseViewMatrix( geometryNormal, viewMatrix ); vec3 n2 = wn * wn; vec3 bL = n2.x * ( wn.x > 0. ? uCube[0] : uCube[1] ) + n2.y * ( wn.y > 0. ? uCube[2] : uCube[3] ) + n2.z * ( wn.z > 0. ? uCube[4] : uCube[5] );' : src + ' vec3 bL = bk.r * uDay + bk.g * uLamp + bk.b * uGlow;';
+      const src = { map: 'vec3 bk = texture2D( bakeMap, vBk ).rgb; bk *= bk;', vert: 'vec3 bk = vBk * vBk;' }[kind] || '';
+      const L = probe ? 'vec3 wn = transformNormalByInverseViewMatrix( geometryNormal, viewMatrix ); vec3 n2 = wn * wn; vec3 bL = n2.x * ( wn.x > 0. ? uCube[0] : uCube[1] ) + n2.y * ( wn.y > 0. ? uCube[2] : uCube[3] ) + n2.z * ( wn.z > 0. ? uCube[4] : uCube[5] );' : src + ' vec3 bL = bk.r * uDay + bk.g * uLamp + bk.b * uGlow;';
       const chunk = `${L}\nirradiance += bL * PI;\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\nradiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * clamp( dot( bL, vec3( .33 ) ) * uSpec, .3, 1.1 );\n#endif\n`;
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uDay, uLamp, uGlow, uCube[6]; uniform float uSpec; uniform sampler2D bakeMap;\n${kind === 'map' ? 'centroid varying vec2 vBk;' : kind === 'vert' ? 'varying vec3 vBk;' : ''}`).replace('#include <lights_fragment_maps>', chunk);
       if (kind === 'cube') s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( .21, .72, .07 ) ) ), diffuseColor.rgb, .74 ) * 1.4;');   // soft pastel like the reference
@@ -82,8 +82,12 @@ export class World {
   }
   shadeHuman(h) {
     const [a, b] = h.feet, u = this.blob.material.uniforms; for (const [f, k] of [[a, 'a'], [b, 'b']]) u[k].value.set(f.out.x + Math.sin(f.yawOut || 0) * .055, f.out.z + Math.cos(f.yawOut || 0) * .055, f.yawOut || 0, Math.max(0, f.out.y - h.ankleY)); u.c.value.set(h.x, h.z, 0, 0); this.blob.position.x = h.x; this.blob.position.z = h.z;
-    const P = this.info.probe, fx = T.MathUtils.clamp((h.x - P.x0) / P.step, 0, P.nx - 1.001), fz = T.MathUtils.clamp((h.z - P.z0) / P.step, 0, P.nz - 1.001), i = fx | 0, j = fz | 0, s = fx - i, t = fz - j, D = this.u.uDay.value, L = this.u.uLamp.value, G = this.u.uGlow.value;
-    for (let k = 0; k < 6; k++) { const c = [0, 0, 0]; for (const [di, dj, w] of [[0, 0, (1 - s) * (1 - t)], [1, 0, s * (1 - t)], [0, 1, (1 - s) * t], [1, 1, s * t]]) { const o = (((j + dj) * P.nx + i + di) * 6 + k) * 3; for (let q = 0; q < 3; q++) { const v = this.probe[o + q] / 255; c[q] += v * v * w; } } this.u.uCube.value[k].set(0, 0, 0).addScaledVector(D, c[0]).addScaledVector(L, c[1]).addScaledVector(G, c[2]); }
+    this.probeAt(h.x, h.z, this.u.uCube.value);
+  }
+  // light arriving from six sides at a place in the room, from the baked probe grid
+  probeAt(x, z, out) {
+    const P = this.info.probe, fx = T.MathUtils.clamp((x - P.x0) / P.step, 0, P.nx - 1.001), fz = T.MathUtils.clamp((z - P.z0) / P.step, 0, P.nz - 1.001), i = fx | 0, j = fz | 0, s = fx - i, t = fz - j, D = this.u.uDay.value, L = this.u.uLamp.value, G = this.u.uGlow.value;
+    for (let k = 0; k < 6; k++) { const c = [0, 0, 0]; for (const [di, dj, w] of [[0, 0, (1 - s) * (1 - t)], [1, 0, s * (1 - t)], [0, 1, (1 - s) * t], [1, 1, s * t]]) { const o = (((j + dj) * P.nx + i + di) * 6 + k) * 3; for (let q = 0; q < 3; q++) { const v = this.probe[o + q] / 255; c[q] += v * v * w; } } out[k].set(0, 0, 0).addScaledVector(D, c[0]).addScaledVector(L, c[1]).addScaledVector(G, c[2]); }
   }
   sunDir(h) {   // Bengaluru, late December (assumption): lat 13 N, declination -23. East = -z, south = +x
     const f = 13 * Math.PI / 180, d = -23.1 * Math.PI / 180, H = (h - 12.2) * Math.PI / 12, y = Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H), e = -Math.cos(d) * Math.sin(H), n = Math.sin(d) * Math.cos(f) - Math.cos(d) * Math.sin(f) * Math.cos(H); return new T.Vector3(-n, y, -e).normalize();

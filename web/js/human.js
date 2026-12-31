@@ -11,11 +11,13 @@ export class Human {
     this.w = Object.fromEntries(Object.keys(this.act).map(k => [k, 0])); this.w.idle = 1; this.base = 'idle'; this.x = 0; this.z = 0; this.yaw = 0; this.v = 0; this.yawV = 0; this.path = null; this.pi = 1; this.cruise = 1.02; this.look = null; this.lookYaw = 0; this.lookPitch = 0; this.walked = 0; this.phase = 0;
     this.root.updateMatrixWorld(true); const g = n => this.bones[n].getWorldPosition(V()); this.feet = ['l', 'r'].map(s => ({ s, thigh: this.bones['thigh_' + s], calf: this.bones['calf_' + s], foot: this.bones['foot_' + s], L1: g('thigh_' + s).distanceTo(g('calf_' + s)), L2: g('calf_' + s).distanceTo(g('foot_' + s)), mode: 'free', k: 0, pos: V(), yaw: 0, from: V(), t: 0, slip: 0, out: V() }));
     const rest = this.bones.head.getWorldQuaternion(Q()).invert(); this.headFwd = new T.Vector3(0, 0, 1).applyQuaternion(rest); this.arms = ['l', 'r'].map(s => ({ s, side: s === 'l' ? 1 : -1, up: this.bones['upperarm_' + s], low: this.bones['lowerarm_' + s], hand: this.bones['hand_' + s], mid: this.bones['middle_01_' + s], idx: this.bones['index_01_' + s], pin: this.bones['pinky_01_' + s], fingers: Object.values(this.bones).filter(b => /^(index|middle|ring|pinky)_0[123]_/.test(b.name) && b.name.endsWith('_' + s)).map(b => ({ b, q: b.quaternion.clone() })), L1: g('upperarm_' + s).distanceTo(g('lowerarm_' + s)), L2: g('lowerarm_' + s).distanceTo(g('hand_' + s)) }));
-    this.rects = []; const fa = g('foot_l'), fb = g('ball_leaf_l'); this.toe = Math.hypot(fb.x - fa.x, fb.z - fa.z); this.ankleY = fa.y; this.stats = { slipMax: 0, slipSum: 0, slipT: 0 }; this.hands = null; this.reach = 0; this.lean = 0; this.tapT = 0;
+    this.rects = []; const fa = g('foot_l'), fb = g('ball_leaf_l'); this.toe = Math.hypot(fb.x - fa.x, fb.z - fa.z); this.ankleY = fa.y; this.stats = { slipMax: 0, slipSum: 0, slipT: 0 }; this.hands = null; this.held = { l: null, r: null }; this.grab = { l: null, r: null }; this.reach = 0; this.lean = 0; this.tapT = 0;
     // the standing clips turn hips and shoulders about 20 degrees away from the root: measure it and turn the root back, so that yaw is where the chest points
     this.off = {}; for (const n in this.act) { if (n.startsWith('turn')) { this.off[n] = 0; continue; } const d = this.act[n].getClip().duration; let sum = 0; for (let i = 0; i < 8; i++) { for (const k in this.act) this.act[k].setEffectiveWeight(k === n ? 1 : 0); this.act[n].time = d * i / 8; this.mixer.update(0); this.root.updateMatrixWorld(true); const l = g('upperarm_l'), r = g('upperarm_r'), a = g('thigh_l'), b = g('thigh_r'); sum += Math.atan2(r.z - l.z, l.x - r.x) * .6 + Math.atan2(b.z - a.z, a.x - b.x) * .4; } this.off[n] = Math.abs(sum / 8) < .06 ? 0 : -sum / 8; }
     this.saved = Object.values(this.bones).map(b => ({ b, q: b.quaternion.clone() }));
   }
+  // things in the hands. grab: a wrist target in the room while he picks up or puts down
+  hold(s, obj) { this.held[s] = obj; if (obj) obj.userData.fresh = true; } grabAt(s, t) { this.grab[s] = t; }
   place(x, z, yaw) { this.x = x; this.z = z; this.yaw = yaw; for (const f of this.feet) f.mode = 'new'; }
   follow(path) { this.path = path; this.pi = 0; this.s = 0; this.going = false; this.goalYaw = null; }
   get moving() { return !!this.path; }
@@ -36,7 +38,7 @@ export class Human {
     this.steer(dt, blocked); const wk = T.MathUtils.smoothstep(this.v, .05, .5); let sum = 0;
     for (const n in this.w) { const g = n === 'walk' ? wk : n === this.base ? 1 - wk : 0; this.w[n] = damp(this.w[n], g, n === 'walk' ? 9 : 5.5, dt); if (this.w[n] < .002) this.w[n] = 0; sum += this.w[n]; }
     for (const n in this.act) { const a = this.act[n], d = a.getClip().duration; if (n === 'walk') { if (this.v > .02) a.time = (a.time + dt * Math.max(this.v, .35) / this.meta.walk.speed) % d; } else if (this.w[n] > 0 || n === this.base) a.time = (a.time + dt * (this.rate || 1)) % d; else a.time = 0; a.setEffectiveWeight(this.w[n] / sum); }
-    this.reach = T.MathUtils.clamp(this.reach + (this.hands ? dt / .95 : -dt / .7), 0, 1); this.tapT += dt; this.turnOff = 0; for (const n in this.w) this.turnOff += this.w[n] / sum * (this.off[n] || 0);
+    this.reach = T.MathUtils.clamp(this.reach + (this.hands || this.grab.l || this.grab.r ? dt / .95 : -dt / .7), 0, 1); for (const a of this.arms) a.k = T.MathUtils.clamp((a.k || 0) + (this.grab[a.s] || this.held[a.s] || (this.hands && this.hands[a.s]) ? dt / .95 : -dt / .7), 0, 1); this.tapT += dt; this.turnOff = 0; for (const n in this.w) this.turnOff += this.w[n] / sum * (this.off[n] || 0);
   }
   // pose for the frame that is drawn
   pose(dt, fast) {
@@ -61,19 +63,23 @@ export class Human {
   }
   // hands to the controls: 2-bone IK, elbow low, palm down, small working movement
   arm(a, dt) {
-    const k = this.ease; if (k <= 0) { a.last = null; return; } const H = this.hands && this.hands[a.s]; if (H) a.last = H; const h = a.last; if (!h) return;
-    const W = a.hand.getWorldPosition(V()), F = V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), R = V().set(-F.z, 0, F.x), t = this.tapT + (a.side > 0 ? 0 : 1.7), busy = T.MathUtils.smoothstep(Math.sin(t * .9), -.2, .5) * k;
-    const P = V().set(h[0], h[1] + Math.max(0, Math.sin(t * 5.2)) * .012 * busy, h[2]).addScaledVector(R, Math.sin(t * .8) * .012 * k).addScaledVector(F, Math.sin(t * 1.3) * .008 * k), tilt = h[3];
+    const e = a.k || 0, k = e * e * e * (e * (e * 6 - 15) + 10), F = V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), R = V().set(-F.z, 0, F.x), G = this.grab[a.s], H = this.held[a.s], M0 = !G && !H && this.hands && this.hands[a.s];
+    // target in body space [right, up, forward, tilt, grip]; it glides from one job to the next. Carrying: forearm forward at waist height.
+    let g = null; if (G || M0) { const h = G || M0, dx = h[0] - this.x, dz = h[2] - this.z; g = [dx * R.x + dz * R.z, h[1], dx * F.x + dz * F.z, h[3], G ? 1 : 0]; } else if (H) g = [-a.side * .2, 1.03, .3, -.05, 1];
+    if (k <= 0) { a.cur = g && g.slice(); return; } if (g) { a.cur = a.cur || g.slice(); const q = e < .3 ? 1 : 1 - Math.exp(-dt * 6.5); for (let i = 0; i < 5; i++) a.cur[i] += (g[i] - a.cur[i]) * q; } const h = a.cur; if (!h) return;
+    const W = a.hand.getWorldPosition(V()), t = this.tapT + (a.side > 0 ? 0 : 1.7), wk = M0 ? k : 0, busy = T.MathUtils.smoothstep(Math.sin(t * .9), -.2, .5) * wk, grip = h[4];
+    const P = V().set(this.x, h[1] + Math.max(0, Math.sin(t * 5.2)) * .012 * busy, this.z).addScaledVector(R, h[0] + Math.sin(t * .8) * .012 * wk).addScaledVector(F, h[2] + Math.sin(t * 1.3) * .008 * wk), tilt = h[3];
     P.lerpVectors(W, P, k); P.y += Math.sin(Math.PI * k) * .09; const S = a.up.getWorldPosition(V()), d = P.clone().sub(S), D = Math.min(d.length(), (a.L1 + a.L2) * .985); d.normalize(); P.copy(S).addScaledVector(d, D);
     const E = a.low.getWorldPosition(V()), pole = E.clone().sub(S).normalize().multiplyScalar(1 - k).add(V().set(0, -.86, 0).addScaledVector(R, -a.side * .42).addScaledVector(F, -.28).multiplyScalar(k)); pole.addScaledVector(d, -pole.dot(d)).normalize();
     const c = T.MathUtils.clamp((a.L1 * a.L1 + D * D - a.L2 * a.L2) / (2 * a.L1 * D), -1, 1), E2 = S.clone().addScaledVector(d, a.L1 * c).addScaledVector(pole, a.L1 * Math.sqrt(1 - c * c));
-    for (const f of a.fingers) f.b.quaternion.slerp(f.q, .5 * k); a.hand.updateMatrixWorld(true);   // open the curled idle hand
+    for (const f of a.fingers) f.b.quaternion.slerp(f.q, .5 * k * (1 - grip * .55)); a.hand.updateMatrixWorld(true);   // open the curled idle hand
     this.turn(a.up, q2.setFromUnitVectors(E.clone().sub(S).normalize(), E2.clone().sub(S).normalize()).clone()); a.low.getWorldPosition(E); a.hand.getWorldPosition(W); this.turn(a.low, q2.setFromUnitVectors(W.clone().sub(E).normalize(), P.clone().sub(E).normalize()).clone());
     // wanted hand frame: fingers forward and a little down, thumb side inward
-    const fd = F.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(UP, -Math.sin(tilt)).addScaledVector(R, a.side * .16).normalize(), sd = R.clone().multiplyScalar(a.side); const M = (x, y) => { const X = x.clone().normalize(), Y = y.clone().addScaledVector(X, -y.dot(X)).normalize(); return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, V().crossVectors(X, Y))); };
+    const fd = F.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(UP, -Math.sin(tilt)).addScaledVector(R, a.side * .16 * (1 - grip)).normalize(), sd = R.clone().multiplyScalar(a.side * (1 - grip)).addScaledVector(UP, grip * 1.001).normalize(); const M = (x, y) => { const X = x.clone().normalize(), Y = y.clone().addScaledVector(X, -y.dot(X)).normalize(); return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, V().crossVectors(X, Y))); };
     const cur = () => { const w = a.hand.getWorldPosition(V()); return M(a.mid.getWorldPosition(V()).sub(w), a.idx.getWorldPosition(V()).sub(a.pin.getWorldPosition(V()))); }, goal = M(fd, sd);
     const axis = P.clone().sub(a.low.getWorldPosition(E)).normalize(), dq = goal.clone().multiply(cur().invert()); let tw = 2 * Math.atan2(dq.x * axis.x + dq.y * axis.y + dq.z * axis.z, dq.w); tw = wrap(tw); this.turn(a.low, q2.setFromAxisAngle(axis, tw * .6 * k).clone());
     const full = goal.multiply(cur().invert()); this.turn(a.hand, Q().slerp(full, k));
+    if (H) { a.hand.getWorldPosition(W); const m = a.mid.getWorldPosition(V()).sub(W).normalize(); const O = H.userData, at = V().copy(W).addScaledVector(m, .098).addScaledVector(R, a.side * .042), ry = this.yaw - Math.PI / 2 + (O.turn || 0); at.y -= .062; if (O.fresh) { O.fresh = false; O.dp = H.position.clone().sub(at); O.dr = wrap(H.rotation.y - ry); } const q = Math.exp(-dt * 7); O.dp.multiplyScalar(q); O.dr *= q; H.position.copy(at).add(O.dp); H.rotation.y = ry + O.dr; }   // the thing sits in the palm, upright
   }
   turn(b, dq) { b.getWorldQuaternion(q3); q3.premultiply(dq); b.parent.getWorldQuaternion(t4q); b.quaternion.copy(t4q.invert().multiply(q3)); b.updateMatrixWorld(true); }
   heading(f) { const a = f.foot.getWorldPosition(t1), b = this.bones['ball_' + f.s].getWorldPosition(t2); return Math.atan2(b.x - a.x, b.z - a.z); }

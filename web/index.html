@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>India Chip Lab</title>
-<meta name="claude:search" content="Step 1 of a watch-only 3D world: one realistic materials research lab in India with a colour-block mannequin that walks between machines. Day and night light, follow, cinematic and free cameras, 1x 5x 20x speed, Low Medium High quality. Hinglish controls.">
+<meta name="claude:search" content="A 3D research lab in India where one mannequin scientist makes his own decisions through Claude. Watch him take labelled minerals and chemicals from a rack, work at six machines and succeed or fail by world rules. Side panels show what he does and what he thinks in Hinglish. Walk around with a joystick, replay saved runs, and open an India map of minerals.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10171b">
 <style>
@@ -36,36 +36,95 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #sheet .seg button{flex:1}
 #sheet p{margin:6px 0 0;color:var(--dim);font-size:13.5px}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--on)}
-#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#10171b;padding:24px;text-align:center;transition:opacity .6s}
+#top button{pointer-events:auto;margin-top:8px;width:100%;background:var(--on);color:var(--on-ink);font-weight:700}
+#top button.stop{position:absolute;top:0;right:0;margin:0;width:auto;height:44px;padding:0 13px;background:none;color:#ffb8a8;font-size:14px}#top:has(.stop){width:min(calc(100vw - 20px),380px)}
+.side{position:fixed;bottom:calc(var(--dock,118px) + 16px + var(--sb));width:calc(50vw - 13px);max-width:300px;display:flex;flex-direction:column;max-height:min(33dvh,330px);overflow:hidden;transition:none}
+#act{left:calc(8px + var(--sl))}#mind{right:calc(8px + var(--sr))}
+.side>button{display:flex;align-items:center;gap:7px;justify-content:space-between;width:100%;flex:none;font-weight:700;font-size:14.5px;padding:0 10px;border-radius:0}
+.side>button svg{width:18px;height:18px;flex:none;transition:transform .2s}
+.side>button[aria-expanded=true] svg{transform:rotate(180deg)}
+.side.shut{width:auto}
+.side .list{overflow-y:auto;padding:0 10px 10px;font-size:13.5px;line-height:1.36;overscroll-behavior:contain;overflow-wrap:break-word}
+.side.shut .list{display:none}
+.side article{padding:8px 0 9px;border-top:1px solid var(--line)}
+.side h3{margin:0 0 3px;font-size:13.5px;line-height:1.3}
+.side p{margin:0 0 4px}.side p:last-child{margin:0}
+.side b{font-weight:700;color:var(--on)}
+.side .plain{width:100%;background:rgba(255,255,255,.1);margin-top:6px;white-space:normal;padding:0 8px}
+.side small,.meta{color:var(--dim);font-size:12.5px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:5px;padding:0 6px;line-height:1.5}
+.good{color:#8fe3b0;font-weight:700}.bad{color:#ffaf9f;font-weight:700}
+.empty{color:var(--dim);margin:0}
+#joy{position:fixed;left:calc(18px + var(--sl));bottom:calc(var(--dock,118px) + 26px + var(--sb));width:128px;height:128px;border-radius:50%;background:rgba(13,20,23,.42);border:1.5px solid rgba(255,255,255,.35);touch-action:none;display:none}
+#joy i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:rgba(238,244,242,.86)}
+.walk #joy{display:block}
+.walk .side{bottom:auto;top:calc(var(--hud,130px) + 18px + var(--st));max-height:26dvh}
+.wide{position:fixed;inset:0;margin:auto;width:min(520px,calc(100vw - 20px));height:max-content;max-height:calc(100dvh - 24px);overflow:auto;padding:18px 18px 20px;background:#141d21;border:1px solid var(--line);border-radius:18px;color:var(--ink)}
+.wide[hidden]{display:none}
+.wide h2{margin:0 0 6px;font-size:21px;line-height:1.2;letter-spacing:-.01em}.wide h3{margin:18px 0 4px;font-size:15.5px}.wide p{margin:0 0 8px}
+.wide .go{width:100%;background:var(--on);color:var(--on-ink);font-weight:700;margin-top:10px;white-space:normal}
+.wide .plain{background:rgba(255,255,255,.09)}
+.wide .seg{background:rgba(255,255,255,.07);border-radius:10px;margin:8px 0}.wide .seg button{flex:1}
+.runs{list-style:none;margin:6px 0 0;padding:0}.runs li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.runs span{flex:1;min-width:0;font-size:14px}.runs button{background:rgba(255,255,255,.1);flex:none}
+.wide ul.pts{margin:4px 0 8px;padding-left:18px}
+.close{position:sticky;top:0;float:right;width:44px;padding:0;margin:-8px -8px 0 6px;background:#141d21}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--hud,130px) + 20px + var(--st));max-width:calc(100vw - 32px);width:max-content;padding:9px 14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:3}#toast.on{opacity:1}.walk #toast{top:auto;bottom:calc(var(--dock,118px) + 172px)}
+#map{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#10171b;padding:var(--st) var(--sr) var(--sb) var(--sl)}#map[hidden]{display:none}
+#map header{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 0 14px}#map h2{margin:0;font-size:19px;line-height:1.2}#map .icon{font-size:24px}
+#map .fil{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 8px;flex:none;scrollbar-width:none}
+#map .fil button{border:1px solid var(--line);flex:none;padding:0 12px;border-bottom:3px solid var(--c,#dfe8e6)}#map .fil button[aria-pressed=true]{background:rgba(255,255,255,.17);font-weight:700}
+#map .box{flex:1;min-height:0;position:relative;overflow:hidden;background:#0b1013;border-block:1px solid var(--line)}#map svg{width:100%;height:100%;display:block;touch-action:none}
+#map .s{fill:#24343a;stroke:#5d7378;stroke-width:calc(.8*var(--w,1))}#map .o{fill:none;stroke:#d5e2df;stroke-width:calc(1.7*var(--w,1));stroke-linejoin:round}
+#map .mk{cursor:pointer;outline:none}#map .mk circle{stroke:#0b1013;stroke-width:1.5;stroke-dasharray:4 2.500}#map .mk text{stroke:none;fill:#0b1013;font-weight:750;text-anchor:middle;dominant-baseline:middle;pointer-events:none}#map .mk.sel circle,#map .mk:focus-visible circle{stroke:#fff;stroke-width:3;stroke-dasharray:none}
+#map .tie line{stroke:#8fa3a3;stroke-width:.8;opacity:.4}#map .site path{fill:#fff;stroke:#0b1013;stroke-width:1.2}#map .site.hot{color:#fff}#map .site.hot path{fill:#ff5d73;stroke:#fff;stroke-width:1.6}
+#map .lab text{fill:#eef4f2;font-size:11.5px;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:#0b1013;stroke-width:3px;pointer-events:none}
+#map .zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#map .foot{flex:none;max-height:31dvh;overflow-y:auto;padding:8px 14px 10px}#map .key{margin:0 0 6px;font-size:13px;color:var(--dim)}#map .dm{display:inline-block;width:8px;height:8px;background:#fff;transform:rotate(45deg);margin:0 3px 1px}
+#map h3{margin:4px 0 6px;font-size:14px}#map .tray div{display:flex;flex-wrap:wrap;gap:6px}#map .tray button,#map .to button{border:1px solid var(--line);border-left:4px solid var(--c,var(--on));font-size:13.5px;padding:0 10px}
+#map .chk{width:100%;background:rgba(255,255,255,.1);margin:10px 0 8px;font-weight:700}
+#map .mcard{flex:none;width:100%;max-height:44dvh;overflow-y:auto;background:#172227;padding:14px 16px}#map .mcard[hidden]{display:none}#map .mcard:not([hidden])+.foot{display:none}#map .off{opacity:.2}
+#map .mcard p{margin:6px 0 0;font-size:14.5px;overflow-wrap:break-word}#map .mcard b{color:var(--on)}#map .close{background:#172227;font-size:24px}
+#map .gt{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:#0b1013;border-radius:6px;padding:1px 8px}#map .cr{background:#dfe8e6}#map .apx,#map .src{color:var(--dim)}#map .mcard .src{font-size:13px}
+#map .to{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#map .ck{list-style:none;margin:8px 0 0;padding:0}#map .ck li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}#map .ck span{color:#8fe3b0;font-weight:800}#map .ck .no span{color:#ff8f7d}#map .ck button{flex:1;min-width:0;text-align:left;padding:0;white-space:normal}#map .ck small{color:var(--dim);max-width:45%;text-align:right}
+@media (max-height:460px){#map header h2{font-size:16px}#map .foot,#map .mcard{position:absolute;left:0;bottom:0;width:42vw;max-height:calc(100dvh - 104px)}#map .box{margin-left:42vw}}
+#load{position:fixed;z-index:9;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#10171b;padding:24px;text-align:center;transition:opacity .6s}
 #load h1{margin:0;font-size:26px;letter-spacing:-.02em}
 #load p{margin:0;color:var(--dim);max-width:34ch}
 #bar{width:min(260px,70vw);height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 #bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--on);transition:transform .25s}
 #load.done{opacity:0;pointer-events:none}
-@media (max-width:480px){.sep{display:none}#dock{column-gap:12px}}
+@media (max-width:480px){.sep{display:none}#dock{column-gap:4px}#dock .seg button{padding:0 9px}}
 @media (min-width:760px){#dock{flex-wrap:nowrap}#sheet{bottom:calc(76px + var(--sb))}}
-@media (max-height:460px){#note{display:none}#dock{flex-wrap:nowrap}#sheet{bottom:calc(70px + var(--sb));max-height:calc(100dvh - 86px)}}
+@media (max-height:460px){#top{max-width:250px;padding:7px 11px 8px}#top button{margin-top:5px}#doing{font-size:14px}.side{width:min(230px,31vw);bottom:calc(8px + var(--sb));max-height:calc(100dvh - 24px)}#act{max-height:calc(100dvh - var(--hud,120px) - 34px)}#dock{max-width:calc(100vw - 2*min(230px,31vw) - 34px);flex-wrap:wrap;gap:0 2px;padding:3px}#dock button{min-height:40px}#dock .sep{display:none}.walk .side{top:8px;bottom:auto;max-height:46dvh}.walk #act{top:calc(var(--hud,120px) + 16px);max-height:calc(100dvh - var(--hud,120px) - 24px)}.walk #act:not(.shut){display:none}#joy{bottom:calc(14px + var(--sb))}#dock .seg button{padding:0 8px}#dock .icon{width:44px}#sheet{bottom:calc(70px + var(--sb));max-height:calc(100dvh - 86px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="3D lab. Drag se camera ghumao."></canvas>
-<div id="top" class="panel"><div class="row"><span id="clock">08:24</span><span id="phase"></span></div><div id="doing" aria-live="polite"></div><div id="note">Routine abhi fixed hai. AI dimaag Step 2 mein.</div></div>
+<div id="top" class="panel"><div class="row"><span id="clock">08:24</span><span id="phase"></span></div><div id="doing" aria-live="polite"></div><div id="note">Abhi fixed round chal raha hai, koi AI nahi.</div><button id="run">Claude run shuru karo</button></div>
 <div id="dock" class="panel">
-<div class="seg" id="cam" role="group" aria-label="Camera"><button data-v="follow" aria-pressed="true">Peeche</button><button data-v="cinematic" aria-pressed="false">Cinema</button><button data-v="free" aria-pressed="false">Free</button></div>
+<div class="seg" id="cam" role="group" aria-label="Camera"><button data-v="follow" aria-pressed="true">Peeche</button><button data-v="cinematic" aria-pressed="false">Cinema</button><button data-v="free" aria-pressed="false">Free</button><button data-v="walk" aria-pressed="false">Chalo</button></div>
 <span class="sep" aria-hidden="true"></span>
 <div class="seg" id="speed" role="group" aria-label="Speed"><button data-v="1" aria-pressed="true">1x</button><button data-v="5" aria-pressed="false">5x</button><button data-v="20" aria-pressed="false">20x</button></div>
 <button class="icon" id="pause" aria-label="Roko" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<button class="icon" id="mapbtn" aria-label="India ka mineral map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6.5v13L9 17l6 3 6-2.500v-13L15 7zM9 4v13M15 7v13"/></svg></button>
 <button class="icon" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
 </div>
+<aside id="act" class="side panel" aria-label="Kya kar raha hai"><button aria-expanded="true" aria-controls="actl"><span>Kaam</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="list" id="actl"><p class="empty">Run shuru hone par yahan live dikhega: kya uthaya, kitna, kahan le gaya aur kya hua.</p></div></aside>
+<aside id="mind" class="side panel" aria-label="Kya soch raha hai"><button aria-expanded="true" aria-controls="mindl"><span>Soch</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="list" id="mindl"><p class="empty">Run shuru hone par yahan Claude ki asli soch aayegi: kya sochta hai, aage kya karega aur kyun.</p></div></aside>
+<div id="joy" role="application" aria-label="Chalne ka joystick"><i></i></div>
+<div id="toast" class="panel" role="status"></div>
 <section id="sheet" class="panel" hidden aria-label="Settings">
 <h2>Quality</h2><div class="seg" id="qual" role="group" aria-label="Quality"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div><p id="fps">FPS naap raha hoon</p>
 <h2><label for="tod">Din ka samay</label></h2><input type="range" id="tod" min="0" max="23.98" step="0.02">
 <h2>Chhat ki light</h2><div class="seg" id="lamp" role="group" aria-label="Chhat ki light"><button data-v="auto" aria-pressed="true">Auto</button><button data-v="on" aria-pressed="false">On</button><button data-v="off" aria-pressed="false">Off</button></div>
-<p>1x par 1 second = lab ka 1 minute. Screens ke number sirf dikhane ke liye hain, asli readings nahi.</p>
+<p>1x par 1 second = lab ka 1 minute. Run mein samay kaam ke hisaab se chalta hai, tab din ka samay yahan se nahi badlega. Screens ke number sirf dikhane ke liye hain.</p>
 <p>Mannequin aur animation: Mesh2Motion (CC0). Props aur sky: Poly Haven (CC0). Engine: three.js (MIT).</p>
 </section>
+<section id="runs" class="wide" role="dialog" aria-label="Claude run" hidden></section>
+<section id="card" class="wide" role="dialog" aria-label="Sample" hidden></section>
+<section id="map" role="dialog" aria-label="India ka mineral map" hidden></section>
 <div id="load"><h1>India Chip Lab</h1><p id="msg">Lab khul rahi hai</p><div id="bar"><i></i></div></div>
 <script type="module" src="./js/main.js"></script>
 </body>
