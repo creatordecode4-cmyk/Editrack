@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<title>India Chip Lab</title>
+<meta name="claude:search" content="Step 1 of a watch-only 3D world: one realistic materials research lab in India with a colour-block mannequin that walks between machines. Day and night light, follow, cinematic and free cameras, 1x 5x 20x speed, Low Medium High quality. Hinglish controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10171b">
+<style>
+:root{--ink:#eef4f2;--dim:#a9bab8;--panel:rgba(13,20,23,.74);--line:rgba(255,255,255,.13);--on:#9fdcc8;--on-ink:#0d1a17;--r:14px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#10171b;color:var(--ink);font:500 15px/1.4 system-ui,"Noto Sans",sans-serif;overscroll-behavior:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;background:none;cursor:pointer;border-radius:10px;padding:0 12px;min-width:44px;white-space:nowrap}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(10px)}
+#top{position:fixed;top:calc(10px + var(--st));left:calc(10px + var(--sl));max-width:min(370px,calc(100vw - 20px));padding:10px 14px 11px;pointer-events:none}
+#top .row{display:flex;gap:10px;align-items:baseline}
+#clock{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#phase{color:var(--dim)}
+#doing{margin-top:2px;font-size:16px;text-wrap:balance}
+#note{margin-top:5px;font-size:13px;color:var(--dim)}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sb));display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;width:max-content;max-width:calc(100vw - 16px)}
+.seg{display:flex;gap:2px}
+.seg button{color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--on-ink);font-weight:700}
+.sep{width:1px;background:var(--line);margin:6px 2px}
+#dock .icon{width:46px;padding:0;display:grid;place-items:center}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sheet{position:fixed;right:calc(10px + var(--sr));bottom:calc(128px + var(--sb));width:min(340px,calc(100vw - 20px));max-height:calc(100dvh - 160px);overflow:auto;padding:14px 16px 16px}
+#sheet[hidden]{display:none}
+#sheet h2{font-size:15px;margin:14px 0 4px;font-weight:700}
+#sheet h2:first-child{margin-top:0}
+#sheet .seg{background:rgba(255,255,255,.06);border-radius:10px}
+#sheet .seg button{flex:1}
+#sheet p{margin:6px 0 0;color:var(--dim);font-size:13.5px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--on)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#10171b;padding:24px;text-align:center;transition:opacity .6s}
+#load h1{margin:0;font-size:26px;letter-spacing:-.02em}
+#load p{margin:0;color:var(--dim);max-width:34ch}
+#bar{width:min(260px,70vw);height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--on);transition:transform .25s}
+#load.done{opacity:0;pointer-events:none}
+@media (max-width:480px){.sep{display:none}#dock{column-gap:12px}}
+@media (min-width:760px){#dock{flex-wrap:nowrap}#sheet{bottom:calc(76px + var(--sb))}}
+@media (max-height:460px){#note{display:none}#dock{flex-wrap:nowrap}#sheet{bottom:calc(70px + var(--sb));max-height:calc(100dvh - 86px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D lab. Drag se camera ghumao."></canvas>
+<div id="top" class="panel"><div class="row"><span id="clock">08:24</span><span id="phase"></span></div><div id="doing" aria-live="polite"></div><div id="note">Raasta abhi random hai. AI dimaag Step 2 mein.</div></div>
+<div id="dock" class="panel">
+<div class="seg" id="cam" role="group" aria-label="Camera"><button data-v="follow" aria-pressed="true">Peeche</button><button data-v="cinematic" aria-pressed="false">Cinema</button><button data-v="free" aria-pressed="false">Free</button></div>
+<span class="sep" aria-hidden="true"></span>
+<div class="seg" id="speed" role="group" aria-label="Speed"><button data-v="1" aria-pressed="true">1x</button><button data-v="5" aria-pressed="false">5x</button><button data-v="20" aria-pressed="false">20x</button></div>
+<button class="icon" id="pause" aria-label="Roko" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<button class="icon" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</div>
+<section id="sheet" class="panel" hidden aria-label="Settings">
+<h2>Quality</h2><div class="seg" id="qual" role="group" aria-label="Quality"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div><p id="fps">FPS naap raha hoon</p>
+<h2><label for="tod">Din ka samay</label></h2><input type="range" id="tod" min="0" max="23.98" step="0.02">
+<h2>Chhat ki light</h2><div class="seg" id="lamp" role="group" aria-label="Chhat ki light"><button data-v="auto" aria-pressed="true">Auto</button><button data-v="on" aria-pressed="false">On</button><button data-v="off" aria-pressed="false">Off</button></div>
+<p>1x par 1 second = lab ka 1 minute. Screens ke number sirf dikhane ke liye hain, asli readings nahi.</p>
+<p>Mannequin aur animation: Mesh2Motion (CC0). Props aur sky: Poly Haven (CC0). Engine: three.js (MIT).</p>
+</section>
+<div id="load"><h1>India Chip Lab</h1><p id="msg">Lab khul rahi hai</p><div id="bar"><i></i></div></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
