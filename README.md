@@ -2,7 +2,7 @@
 
 A watch-only 3D world where AI characters will try to build an AI chip in India. No player, no score.
 
-**Now: Step 1.** One realistic research lab, one mannequin that walks between machines. The route is random; no AI decides anything yet.
+**Now: Step 1.** One realistic research lab, one mannequin that walks between machines. He follows a fixed round of six machines; no AI decides anything yet.
 
 | Step | What | Status |
 |---|---|---|

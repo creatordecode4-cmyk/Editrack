@@ -4,14 +4,14 @@ const V = (x, y, z) => new T.Vector3(x, y, z), C = T.MathUtils.clamp;
 const SPOTS = [[-4.2, 1.75, 2.9], [5.8, 2.3, 2.6], [-4.1, 2.35, -3.1], [.4, 1.25, 2.9], [5.4, 1.5, -1.2], [-1.2, 2.5, -2.9], [2.9, 1.15, 1.9], [-3.6, 1.05, 1.1], [4.4, 2.2, -3.2], [.2, .75, -2.4], [-6.5, 2.2, .6]];
 export class Cams {
   constructor(cam, dom, calm) { this.c = cam; this.mode = 'follow'; this.yaw = .7; this.pitch = .16; this.dist = 2.9; this.fy = 0; this.fp = 0; this.fpos = V(-3.6, 1.7, 3); this.pos = V(-3, 1.8, 3); this.aim = V(0, 1, 0); this.ray = new T.Raycaster(); this.P = new Map(); this.keys = {}; this.calm = calm; this.shotT = 0; this.fresh = true; this.drag = 0; this.input(dom); }
-  set(m) { if (m === 'free') { this.fpos.copy(this.c.position); const d = this.c.getWorldDirection(V(0, 0, 0)); this.fy = Math.atan2(-d.x, -d.z); this.fp = Math.asin(C(d.y, -1, 1)); } this.mode = m; this.fresh = m === 'cinematic'; this.shotT = 0; }
+  set(m) { this.drop?.(); if (m === 'free') { this.fpos.copy(this.c.position); const d = this.c.getWorldDirection(V(0, 0, 0)); this.fy = Math.atan2(-d.x, -d.z); this.fp = Math.asin(C(d.y, -1, 1)); } this.mode = m; this.fresh = m === 'cinematic'; this.shotT = 0; }
   input(d) {
     const pts = this.P; let pd = 0, mx = 0, my = 0;
     const ref = () => { const a = [...pts.values()]; if (a.length > 1) { pd = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); mx = (a[0].x + a[1].x) / 2; my = (a[0].y + a[1].y) / 2; } };
-    d.addEventListener('pointerdown', e => { try { d.setPointerCapture(e.pointerId); } catch { } pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); ref(); });
-    const up = e => { pts.delete(e.pointerId); ref(); }; d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+    d.addEventListener('pointerdown', e => { if (e.isPrimary) pts.clear(); try { d.setPointerCapture(e.pointerId); } catch { } pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); ref(); });
+    const up = e => { pts.delete(e.pointerId); ref(); }; d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up); d.addEventListener('lostpointercapture', up); const drop = () => { pts.clear(); this.keys = {}; }; addEventListener('blur', drop); document.addEventListener('visibilitychange', drop); this.drop = drop;   // a lost finger or key must never keep turning the camera
     d.addEventListener('pointermove', e => {
-      const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; const k = 2.6 / Math.min(innerWidth, innerHeight);
+      const p = pts.get(e.pointerId); if (!p) return; if (e.pointerType === 'mouse' && !e.buttons) return up(e); const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; const k = 2.6 / Math.min(innerWidth, innerHeight);
       if (pts.size === 1) { this.drag = 1.2; if (this.mode === 'free') { this.fy += dx * k; this.fp = C(this.fp + dy * k, -1.4, 1.4); } else { this.yaw -= dx * k; this.pitch = C(this.pitch + dy * k, -.12, 1.1); } }
       else { const a = [...pts.values()], q = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), nx = (a[0].x + a[1].x) / 2, ny = (a[0].y + a[1].y) / 2; this.zoom((q - pd) * .012, -(nx - mx) * .008, (ny - my) * .008); pd = q; mx = nx; my = ny; }
     });

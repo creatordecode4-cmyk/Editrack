@@ -35,4 +35,31 @@ export class Nav {
     while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !this.clear(pts[i], pts[j])) j--; out.push(pts[j]); i = j; }
     if (out.length < 2) out.push({ x: b.x, z: b.z }); return out;
   }
+  // distance from a point to the nearest furniture edge or wall
+  gap(x, z) { const R = this.rects; let m = 9; for (const r of R) m = Math.min(m, Math.hypot(Math.max(r[0] - x, 0, x - r[1]), Math.max(r[2] - z, 0, z - r[3]))); return m; }
+  // one smooth curve from where he stands to a machine. It leaves sideways, keeps away from furniture and arrives already facing the machine.
+  route(a, b) {
+    this.grids = this.grids || [.55, .46, .38, .3].map(r => r === this.r ? this : new Nav(this.rects, [this.x0, this.x0 + this.w * this.c, this.z0, this.z0 + this.h * this.c], r, this.c));
+    const F = y => [Math.sin(y), Math.cos(y)], [fx, fz] = F(b.yaw), inn = d => ({ x: b.x - fx * d, z: b.z - fz * d }); let best = null;
+    const starts = [null]; if (a.atWork) { const [ux, uz] = F(a.yaw); for (const side of [1, -1]) for (const w of [.5, .35]) starts.push({ x: a.x + uz * side * w - ux * .3, z: a.z - ux * side * w - uz * .3, turn: 1 }); }
+    for (const g of this.grids) for (const d of [.8, .6, .45]) for (const s of starts) for (const sig of [.3, .22, .15]) {
+      const pre = inn(d), from = s || a, mid = g.path(from, pre); if (!mid) continue; const raw = [{ x: a.x, z: a.z }, ...(s ? [s] : []), ...mid.slice(1, -1), pre, { x: b.x, z: b.z }], c = curve(raw, sig); if (!c) continue;
+      const ga = this.gap(a.x, a.z), gb = this.gap(b.x, b.z); let ok = true, tight = 0; for (const p of c) { const e = Math.min(p.s, c.len - p.s), need = e > .75 ? .3 : Math.min(.3, (p.s < c.len / 2 ? ga : gb) - .02 + e * .15), q = this.gap(p.x, p.z); if (q < need) { ok = false; break; } if (e > .75) tight += Math.max(0, .42 - q); } if (!ok) continue;
+      let turn = 0, sharp = 0; for (let i = 1; i < c.length; i++) turn += Math.abs(wrap(c[i].yaw - c[i - 1].yaw)); for (const p of c) sharp = Math.max(sharp, p.k); const first = Math.abs(wrap(c.yawAt(.22) - a.yaw)), cost = c.len + turn * .45 + first * .9 + Math.max(0, sharp - 2.2) * .5 + tight * .05; if (!best || cost < best.cost) { c.cost = cost; best = c; }
+    }
+    return best;
+  }
+}
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+// polyline -> points every 4 cm, rounded with a gaussian of width sig (metres); both ends stay in place
+function curve(raw, sig) {
+  const st = .04, L = [0]; for (let i = 1; i < raw.length; i++) L.push(L[i - 1] + Math.hypot(raw[i].x - raw[i - 1].x, raw[i].z - raw[i - 1].z)); const len = L[L.length - 1]; if (len < .3) return null; const n = Math.max(8, Math.round(len / st)), P = [];
+  for (let i = 0, j = 0; i <= n; i++) { const d = len * i / n; while (j < L.length - 2 && L[j + 1] < d) j++; const u = L[j + 1] > L[j] ? (d - L[j]) / (L[j + 1] - L[j]) : 0; P.push([raw[j].x + (raw[j + 1].x - raw[j].x) * u, raw[j].z + (raw[j + 1].z - raw[j].z) * u]); }
+  const w = Math.ceil(sig * 3 / st), K = Array.from({ length: 2 * w + 1 }, (_, i) => Math.exp(-(((i - w) * st / sig) ** 2) / 2)), sum = K.reduce((a, b) => a + b), get = (i, c) => i < 0 ? 2 * P[0][c] - P[Math.min(n, -i)][c] : i > n ? 2 * P[n][c] - P[Math.max(0, 2 * n - i)][c] : P[i][c];
+  const out = P.map((_, i) => { let x = 0, z = 0; for (let k = -w; k <= w; k++) { x += get(i + k, 0) * K[k + w]; z += get(i + k, 1) * K[k + w]; } return { x: x / sum, z: z / sum, s: 0, yaw: 0, k: 0 }; });
+  for (let i = 1; i <= n; i++) out[i].s = out[i - 1].s + Math.hypot(out[i].x - out[i - 1].x, out[i].z - out[i - 1].z); for (let i = 0; i <= n; i++) { const a = out[Math.max(0, i - 1)], b = out[Math.min(n, i + 1)]; out[i].yaw = Math.atan2(b.x - a.x, b.z - a.z); }
+  for (let i = 1; i < n; i++) out[i].k = Math.abs(wrap(out[i + 1].yaw - out[i - 1].yaw)) / Math.max(out[i + 1].s - out[i - 1].s, 1e-4);
+  out.len = out[n].s; const idx = s => { let i = Math.max(0, Math.min(n - 1, Math.floor(s / out.len * n))); while (i > 0 && out[i].s > s) i--; while (i < n - 1 && out[i + 1].s < s) i++; return i; };
+  out.at = s => { s = Math.max(0, Math.min(out.len, s)); const i = idx(s), a = out[i], b = out[i + 1], u = (s - a.s) / Math.max(b.s - a.s, 1e-6); return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u }; };
+  out.yawAt = s => { s = Math.max(0, Math.min(out.len, s)); const i = idx(s), a = out[i], b = out[i + 1], u = (s - a.s) / Math.max(b.s - a.s, 1e-6); return a.yaw + wrap(b.yaw - a.yaw) * u; }; out.bend = s => out[idx(Math.min(out.len, s))].k; return out;
 }

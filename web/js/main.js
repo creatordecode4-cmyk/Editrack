@@ -1,17 +1,15 @@
 import * as T from 'three';
 import { World } from './world.js'; import { Human } from './human.js'; import { Nav } from './nav.js'; import { Cams } from './cams.js';
 const $ = id => document.getElementById(id), store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { } } };
+// The daily round, in this order, then again. x,z,yaw: where he stands. l/r: wrist targets [x, y, z, how far the fingers point down]. eye: what he looks at in turn.
 const PI = Math.PI, STATIONS = [
-  { x: -1.15, z: .74, yaw: PI, look: [-1.15, 1.25, -.2], go: 'Microscope (SEM) ki taraf ja raha hai', at: 'SEM par wafer ki photo dekh raha hai', clip: 'operate', t: [9, 16] },
-  { x: -1.55, z: -3.36, yaw: PI, look: [-1.55, 1.15, -4.1], go: 'Khidki wali bench par ja raha hai', at: 'Optical microscope check kar raha hai', clip: 'listen', t: [7, 12] },
-  { x: 5.72, z: -2.75, yaw: PI / 2, look: [6.5, 1.25, -2.75], go: 'Fume hood ki taraf ja raha hai', at: 'Fume hood ka airflow dekh raha hai', clip: 'operate', t: [7, 13] },
-  { x: 5.70, z: -.35, yaw: PI / 2, look: [6.5, 1.2, -.5], go: 'Furnace ki taraf ja raha hai', at: 'Furnace ka temperature dekh raha hai', clip: 'operate', t: [8, 14] },
-  { x: 3.75, z: 2.92, yaw: 0, look: [3.75, 1.25, 3.7], go: 'Metal coating machine par ja raha hai', at: 'Coating chamber ke andar dekh raha hai', clip: 'listen', t: [6, 11] },
-  { x: 2.05, z: .94, yaw: PI, look: [2.05, 1.05, .1], go: 'Probe station par ja raha hai', at: 'Transistor test kar raha hai', clip: 'operate', t: [9, 15] },
-  { x: .75, z: 3.55, yaw: 0, look: [.75, 1.6, 4.45], go: 'Whiteboard ki taraf ja raha hai', at: 'Whiteboard par mission padh raha hai', clip: 'idle2', t: [7, 12] },
-  { x: 3.0, z: -3.3, yaw: PI, look: [2.7, 1.8, -8], go: 'Khidki ke paas ja raha hai', at: 'Bahar dekh raha hai', clip: 'idle', t: [5, 9] },
-  { x: -6.05, z: -3.0, yaw: -PI / 2, look: [-6.8, 1.4, -3], go: 'Locker room ja raha hai', at: 'Locker ke paas khada hai', clip: 'pickup', t: [5, 8] }];
-let world, human, nav, cams, renderer, scene, cam, q, speed = 1, paused = false, station = null, wait = 1.5, last = null, clockT = 0, scr = 0, fpsN = 0, fpsT = 0, slow = 0, scale = 1, basePR = 1, gen = 0, simT = 0;
+  { x: 5.90, z: -2.75, yaw: PI / 2, l: [6.22, 1.03, -2.95, .3], r: [6.22, 1.03, -2.55, .3], eye: [[6.45, 1.0, -2.75], [6.5, 1.25, -2.9]], go: 'Fume hood ki taraf ja raha hai', at: 'Fume hood mein kaam kar raha hai' },
+  { x: 5.60, z: 1.22, yaw: PI / 2, l: [5.90, 1.04, 1.10, -.1], r: [5.91, .97, 1.36, .05], eye: [[6.1, 1.08, 1.25], [6.05, 1.03, .1]], go: 'Furnace ki taraf ja raha hai', at: 'Furnace ka temperature set kar raha hai' },
+  { x: 3.72, z: 2.92, yaw: 0, l: [3.95, 1.08, 3.22, 0], r: [3.48, 1.17, 3.24, 0], eye: [[3.75, 1.25, 3.46], [3.46, 1.17, 3.43]], go: 'Metal coating machine par ja raha hai', at: 'Coating machine chala raha hai' },
+  { x: 2.05, z: .80, yaw: PI, l: [1.85, 1.21, .43, .5], r: [2.25, 1.21, .43, .5], eye: [[2.05, 1.06, .18], [2.80, 1.0, .3]], go: 'Probe station par ja raha hai', at: 'Transistor test kar raha hai' },
+  { x: -1.02, z: .56, yaw: PI, l: [-1.22, 1.01, .20, .15], r: [-.72, 1.03, .22, .3], eye: [[-.83, 1.25, -.24], [-1.5, 1.25, -.24], [-.9, .96, .1]], go: 'Microscope (SEM) ki taraf ja raha hai', at: 'SEM par wafer ki photo dekh raha hai' },
+  { x: -1.55, z: -3.51, yaw: PI, l: [-1.68, 1.05, -3.92, .1], r: [-1.42, 1.05, -3.92, .1], eye: [[-1.55, 1.12, -4.1], [-1.55, 1.3, -4.15]], go: 'Khidki wale microscope par ja raha hai', at: 'Optical microscope check kar raha hai' }];
+let world, human, nav, cams, renderer, scene, cam, q, speed = 1, paused = false, station = null, wait = 1.5, next = 0, eyeT = 0, eyeI = 0, clockT = 0, scr = 0, fpsN = 0, fpsT = 0, slow = 0, scale = 1, basePR = 1, gen = 0, simT = 0;
 const Q = { low: { pr: 1, sh: 1024, every: 0 }, medium: { pr: 1.5, sh: 1024, every: 1 }, high: { pr: 2, sh: 2048, every: 1 } };
 const press = (g, v) => { for (const b of $(g).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === String(v)); };
 const seg = (g, f) => $(g).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { press(g, b.dataset.v); f(b.dataset.v); } });
@@ -23,17 +21,20 @@ async function boot(quality) {
   basePR = Math.min(devicePixelRatio || 1, Q[q].pr); scale = 1; size();
   const w = new World(renderer); if (old) { w.time = old.time; w.lampMode = old.lampMode; } await w.load(q === 'low', p => { bar.style.transform = `scaleX(${.05 + p * .9})`; }); if (my !== gen) return;
   w.sun.shadow.mapSize.set(Q[q].sh, Q[q].sh); scene = w.scene; const m = []; w.man.scene.traverse(o => o.isSkinnedMesh && m.push(o)); const mesh = m[0]; mesh.material = w.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .4 }), 'cube'); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(w.man.scene); w.human = w.man.scene;
-  human = new Human(w.man, mesh); nav = new Nav(w.info.colliders, w.info.room); const s = keep || { x: -2.6, z: 2.2, yaw: 1.2 }; human.place(s.x, s.z, s.yaw); station = null; wait = .8; $('doing').textContent = 'Kaam dhoondh raha hai';
+  human = new Human(w.man, mesh); nav = new Nav(w.info.colliders, w.info.room); human.rects = w.info.colliders; const s = keep || { x: -2.6, z: 2.2, yaw: 1.2 }; human.place(s.x, s.z, s.yaw); if (keep && station) next = STATIONS.indexOf(station); station = null; wait = .8; $('doing').textContent = 'Agli machine ki taraf dekh raha hai';
   human.step(.001); human.pose(.016); w.shadeHuman(human); renderer.compile(scene, cam); world = w; renderer.shadowMap.autoUpdate = !!Q[q].every; renderer.shadowMap.needsUpdate = true; $('load').classList.add('done'); $('tod').value = w.time; window.__ready = true;
 }
-function pick() { const o = STATIONS.filter(s => s !== last && Math.hypot(s.x - human.x, s.z - human.z) > .6); const s = o[Math.random() * o.length | 0], p = nav.path(human, s); if (!p) { wait = 1; return; } last = station = s; human.follow(p); human.goalYaw = null; human.look = null; s.here = false; $('doing').textContent = s.go; }
+function pick() {   // next machine on the round
+  const s = STATIONS[next], p = nav.route({ x: human.x, z: human.z, yaw: human.yaw, atWork: !!station }, s); if (!p) { wait = 1; next = (next + 1) % STATIONS.length; return; }
+  next = (next + 1) % STATIONS.length; station = s; s.here = false; human.follow(p); $('doing').textContent = s.go;
+}
 function sim(dt) {
   simT += dt; const x = -4.6, near = Math.abs(human.x - x) < 1.7 && Math.abs(human.z) < 2, cross = human.path && human.path.some((p, i) => i >= human.pi && (p.x - x) * (human.x - x) < 0); world.doorOpen = near && (cross || Math.abs(human.x - x) < .55);
   const blocked = near && cross && Math.abs(human.x - x) < .85 && world.door < .72; human.step(dt, blocked);
-  if (!human.path) {
-    if (station && !station.here) { human.goalYaw = station.yaw; if (human.v < .05 && human.yawErr < .06) { station.here = true; human.look = new T.Vector3(...station.look); human.base = station.clip; wait = station.t[0] + Math.random() * (station.t[1] - station.t[0]); $('doing').textContent = station.at; } }
-    else if ((wait -= dt) <= 0) { if (human.base !== 'idle') { human.base = 'idle'; human.look = null; wait = .7; } else pick(); }
-  } else human.base = 'idle';
+  if (human.path) return;
+  if (station && !station.here) { human.goalYaw = station.yaw; if (human.v < .02 && human.yawErr < .05 && Math.abs(human.yawV) < .1) { station.here = true; human.hands = station; wait = 10 + Math.random() * 10; eyeI = 0; eyeT = 0; $('doing').textContent = station.at; } return; }
+  if (human.hands && (eyeT -= dt) <= 0) { const e = station.eye; human.look = new T.Vector3(...e[eyeI++ % e.length]); eyeT = 2.8 + Math.random() * 2.4; }
+  if ((wait -= dt) <= 0) { if (human.hands) { human.hands = null; human.look = null; wait = .75; } else pick(); }
 }
 function hud(dt) {
   if ((clockT -= dt) > 0) return; clockT = .25; const h = world.time, m = (h % 1) * 60 | 0; $('clock').textContent = `${String(h | 0).padStart(2, '0')}:${String(m).padStart(2, '0')}`; $('phase').textContent = h < 5 ? 'Raat' : h < 6.6 ? 'Bhor' : h < 11.5 ? 'Subah' : h < 16 ? 'Dopahar' : h < 18.4 ? 'Shaam' : 'Raat'; if (document.activeElement !== $('tod')) $('tod').value = h;
