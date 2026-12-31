@@ -7,12 +7,14 @@ from zoneinfo import ZoneInfo
 
 import yaml
 from dotenv import load_dotenv
+from ruamel.yaml import YAML
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("CALLING_AGENT_DATA", ROOT / "data"))
 IST = ZoneInfo("Asia/Kolkata")
 
 load_dotenv(ROOT / ".env")
+AGENCY_FILE = Path(os.environ.get("CALLING_AGENT_CONFIG", ROOT / "config" / "agency.yaml"))
 
 
 def env(name: str, default: str = "") -> str:
@@ -82,6 +84,8 @@ class Agency:
         call = raw.get("call") or {}
         self.max_minutes = float(call.get("max_minutes", 6))
         self.recording_days = int(call.get("recording_days", 30))
+        self.call_from = call.get("from", "10:00")
+        self.call_until = call.get("until", "19:00")
         self.voices = raw.get("voices") or []
 
     @property
@@ -109,7 +113,28 @@ class Agency:
         return next((s for s in self.services if s["id"] == service_id), None)
 
 
-def load_agency(path: Path | None = None) -> Agency:
+def load_agency() -> Agency:
     """Read on every call, so edits to the file apply without a restart."""
-    text = (path or ROOT / "config" / "agency.yaml").read_text(encoding="utf-8")
-    return Agency(yaml.safe_load(text) or {})
+    return Agency(yaml.safe_load(AGENCY_FILE.read_text(encoding="utf-8")) or {})
+
+
+def save_agency(values: dict, prices: dict, call: dict):
+    """Change these values in the file and keep its comments and everything else."""
+    editor = YAML()
+    editor.width = 200
+    editor.preserve_quotes = True
+    editor.indent(mapping=2, sequence=4, offset=2)
+    editor.representer.add_representer(
+        type(None), lambda r, _: r.represent_scalar("tag:yaml.org,2002:null", "null")
+    )
+    raw = editor.load(AGENCY_FILE.read_text(encoding="utf-8"))
+    raw.update(values)
+    for service in raw["services"]:
+        if service["id"] in prices:
+            service["price_from"] = prices[service["id"]]
+    raw["call"].update(call)
+    # Written beside the file and swapped in, so a crash cannot leave half a file.
+    draft = AGENCY_FILE.with_suffix(".tmp")
+    with draft.open("w", encoding="utf-8") as out:
+        editor.dump(raw, out)
+    draft.replace(AGENCY_FILE)

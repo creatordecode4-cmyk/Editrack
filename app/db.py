@@ -87,12 +87,50 @@ def add_turn(call_id: str, speaker: str, text: str):
     insert("transcript_turns", call_id=call_id, speaker=speaker, text=text, timestamp=now())
 
 
-def block_number(phone: str, call_id: str, reason: str = "asked on call"):
+def block_number(phone: str, call_id: str | None, reason: str = "asked on call"):
     with connect() as con:
         con.execute(
             "INSERT OR IGNORE INTO do_not_call (phone, reason, call_id, created_at) VALUES (?,?,?,?)",
             [phone, reason, call_id, now()],
         )
+
+
+def blocked_since(phone: str) -> str | None:
+    found = rows("SELECT created_at FROM do_not_call WHERE phone=?", phone)
+    return found[0]["created_at"] if found else None
+
+
+def attempts_since(phone: str, since: datetime) -> int:
+    """Real phone calls to a number, whichever lead entry they were made from."""
+    return rows(
+        "SELECT COUNT(*) AS n FROM calls c JOIN leads l ON l.id = c.lead_id"
+        " WHERE l.phone=? AND c.mode IN ('test','live') AND c.started_at >= ?",
+        phone,
+        since.astimezone(UTC).isoformat(timespec="milliseconds"),
+    )[0]["n"]
+
+
+def lead(lead_id: int) -> dict | None:
+    found = rows("SELECT * FROM leads WHERE id=?", lead_id)
+    return found[0] if found else None
+
+
+def update_lead(lead_id: int, **values):
+    sets = ", ".join(f"{k}=?" for k in values)
+    with connect() as con:
+        con.execute(f"UPDATE leads SET {sets} WHERE id=?", [*values.values(), lead_id])
+
+
+def numbers() -> dict:
+    """The figures at the top of the history page."""
+    return rows(
+        "SELECT COUNT(*) AS calls,"
+        " COALESCE(SUM(EXISTS(SELECT 1 FROM transcript_turns t"
+        "   WHERE t.call_id=c.id AND t.speaker='user')), 0) AS answered,"
+        " COALESCE(SUM(EXISTS(SELECT 1 FROM meetings m"
+        "   WHERE m.call_id=c.id AND m.kind='meeting')), 0) AS meetings,"
+        " AVG(cost_estimate) AS average_cost FROM calls c WHERE outcome IS NOT NULL"
+    )[0]
 
 
 def rows(sql: str, *args) -> list[dict]:
@@ -102,8 +140,9 @@ def rows(sql: str, *args) -> list[dict]:
 
 def recent_calls(limit: int = 50) -> list[dict]:
     return rows(
-        "SELECT id, mode, role, setup, started_at, duration, outcome, summary FROM calls"
-        " ORDER BY started_at DESC LIMIT ?",
+        "SELECT c.id, c.mode, c.role, c.setup, c.started_at, c.duration, c.outcome,"
+        " l.name AS lead_name FROM calls c LEFT JOIN leads l ON l.id = c.lead_id"
+        " ORDER BY c.started_at DESC LIMIT ?",
         limit,
     )
 

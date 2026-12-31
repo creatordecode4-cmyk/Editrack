@@ -9,10 +9,14 @@
 </head>
 <body>
 <main>
-  <header>
-    <h1>Calling Agent</h1>
-    <span class="tag">Practice mode</span>
-  </header>
+  <h1>Calling Agent</h1>
+  <nav id="nav" aria-label="Pages" hidden>
+    <a href="#practice">Practice</a>
+    <a href="#listen">Live call</a>
+    <a href="#leads">Leads</a>
+    <a href="#history">History</a>
+    <a href="#settings">Settings</a>
+  </nav>
   <p id="error" class="notice bad" role="alert" hidden></p>
 
   <form id="login" class="panel" hidden>
@@ -24,65 +28,154 @@
     <p class="hint">Yeh wahi password hai jo aapne .env file mein DASHBOARD_PASSWORD mein likha hai.</p>
   </form>
 
-  <section id="home" hidden>
-    <p id="problems" class="notice bad" hidden></p>
-    <details id="missing" class="notice" hidden>
-      <summary></summary>
-      <p>Inke baare mein agent bolegi "main confirm karke bataungi". Bharne ke liye config/agency.yaml kholo.</p>
-      <ul></ul>
-    </details>
-
-    <form id="setup" class="panel">
-      <fieldset class="roles">
-        <legend>Kaun kisko bech raha hai?</legend>
-        <label><input type="radio" name="role" value="agent" checked>
-          <span><b>AI mujhe beche</b><small>Aap client bano aur agent ko test karo</small></span></label>
-        <label><input type="radio" name="role" value="client">
-          <span><b>Main AI ko bechu</b><small>AI client banega, phir aapki pitch ko score dega</small></span></label>
-      </fieldset>
-
-      <fieldset>
-        <legend>Awaaz chuno</legend>
-        <div id="voices"></div>
-      </fieldset>
-
-      <fieldset id="moodBox" hidden>
-        <legend>Client ka mood</legend>
-        <div id="moods" class="chips"></div>
-      </fieldset>
-
-      <fieldset>
-        <legend id="leadTitle"></legend>
-        <div class="grid">
-          <label>Naam <input name="name" maxlength="60" placeholder="Rahul"></label>
-          <label>Business <input name="business" maxlength="200" placeholder="Kapdon ki online dukaan"></label>
-          <label id="serviceBox">Kis service ke baare mein poocha tha? <select name="service"></select></label>
+  <section data-page="practice" hidden>
+    <div id="setupBox" hidden>
+      <p id="problems" class="notice bad" hidden></p>
+      <details id="missing" class="notice" hidden>
+        <summary></summary>
+        <p>Inke baare mein agent bolegi "main confirm karke bataungi". <a href="#settings">Settings mein bharo</a></p>
+        <ul></ul>
+      </details>
+      <form id="setup" class="panel">
+        <fieldset class="roles">
+          <legend>Kaun kisko bech raha hai?</legend>
+          <label><input type="radio" name="role" value="agent" checked>
+            <span><b>AI mujhe beche</b><small>Aap client bano aur agent ko test karo</small></span></label>
+          <label><input type="radio" name="role" value="client">
+            <span><b>Main AI ko bechu</b><small>AI client banega, phir aapki pitch ko score dega</small></span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Awaaz chuno</legend>
+          <div id="voices"></div>
+        </fieldset>
+        <fieldset id="moodBox" hidden>
+          <legend>Client ka mood</legend>
+          <div id="moods" class="chips"></div>
+        </fieldset>
+        <div id="leadChosen" class="notice chosen" hidden>
+          <b id="leadName"></b><button type="button" id="leadClear">Hatao</button>
         </div>
-      </fieldset>
-
-      <button class="primary" id="start">Practice call shuru karo</button>
-      <p class="hint">Headphone lagao. Speaker par AI apni hi awaaz sun sakta hai.</p>
-    </form>
-
-    <section class="panel">
-      <h2>Purani practice calls</h2>
-      <ul id="history"></ul>
-    </section>
-  </section>
-
-  <section id="live" class="panel" hidden>
-    <div class="bar">
-      <div><b id="state" role="status">Connect ho raha hai</b><span id="speed" class="hint"></span></div>
-      <time id="timer">0:00</time>
+        <fieldset id="leadBox">
+          <legend id="leadTitle"></legend>
+          <div class="grid">
+            <label>Naam <input name="name" maxlength="60" placeholder="Rahul"></label>
+            <label>Business <input name="business" maxlength="200" placeholder="Kapdon ki online dukaan"></label>
+            <label id="serviceBox">Kis service ke baare mein poocha tha? <select name="service"></select></label>
+          </div>
+        </fieldset>
+        <button class="primary" id="start">Practice call shuru karo</button>
+        <p class="hint">Headphone lagao. Speaker par AI apni hi awaaz sun sakta hai.</p>
+      </form>
     </div>
-    <ol id="talk" class="talk" aria-live="polite"></ol>
-    <p id="partial" class="partial"></p>
-    <button id="end" class="danger">Call kaato</button>
+    <div id="live" class="panel" hidden>
+      <div class="bar">
+        <div><b id="state" role="status"></b><span id="speed" class="hint"></span></div>
+        <time id="timer">0:00</time>
+      </div>
+      <ol id="talk" class="talk" aria-live="polite"></ol>
+      <p id="partial" class="partial"></p>
+      <button id="end" type="button" class="danger">Call kaato</button>
+    </div>
   </section>
 
-  <section id="result" class="panel" hidden>
-    <button id="back" type="button">Wapas jao</button>
-    <div id="report"></div>
+  <section data-page="listen" hidden>
+    <div id="listenIdle" class="panel">
+      <h2>Abhi koi call nahi chal rahi</h2>
+      <p class="hint">Doosre tab mein practice call shuru karo. Woh yahan apne aap dikhegi.</p>
+    </div>
+    <div id="listenBox" class="panel" hidden>
+      <div class="bar">
+        <div><b id="listenTitle"></b><span id="listenState" class="hint" role="status"></span><span id="listenSpeed" class="hint"></span></div>
+        <time id="listenTimer">0:00</time>
+      </div>
+      <button id="listen" type="button" class="primary" aria-pressed="false">Awaaz suno</button>
+      <div class="grid sliders">
+        <label>Client ki awaaz <input id="clientVolume" type="range" min="0" max="100" value="80"></label>
+        <label>Agent ki awaaz <input id="agentVolume" type="range" min="0" max="100" value="80"></label>
+      </div>
+      <ol id="listenTalk" class="talk" aria-live="polite"></ol>
+      <p id="listenPartial" class="partial"></p>
+      <div class="row">
+        <button id="transfer" type="button" disabled>Mujhe transfer karo</button>
+        <button id="listenEnd" type="button" class="danger">Call kaato</button>
+      </div>
+      <p class="hint">Aapka mic is page par band rehta hai. Transfer Phase 4 mein chalega, asli phone calls ke saath.</p>
+    </div>
+  </section>
+
+  <section data-page="leads" hidden>
+    <details id="leadAdd" class="panel">
+      <summary>Nayi lead jodo</summary>
+      <form id="leadForm">
+        <div class="grid">
+          <label>Naam <input name="name" maxlength="60" required></label>
+          <label>Mobile number <input name="phone" type="tel" maxlength="20" placeholder="98123 45678" required></label>
+          <label>Business <input name="business" maxlength="200"></label>
+          <label>Service <select name="service"><option value="">Pata nahi</option></select></label>
+        </div>
+        <label>Notes <textarea name="notes" maxlength="500" rows="2"></textarea></label>
+        <label>Kya client ne call ki sehmati di hai?
+          <select name="consent_type">
+            <option value="">Nahi, ya pata nahi</option>
+            <option value="inquiry">Client ne khud likh kar inquiry ki</option>
+            <option value="explicit">Client ne call ke liye saaf haan bola</option>
+          </select></label>
+        <div id="consentBox" hidden>
+          <div class="grid">
+            <label>Kab mili? <input name="consent_at" type="datetime-local"></label>
+            <label>Kahan se? <input name="consent_source" maxlength="120" placeholder="Instagram DM, website form"></label>
+            <label>Saboot <input name="consent_proof" maxlength="300" placeholder="Screenshot ya form ka naam"></label>
+            <label>Consent Register number <input name="consent_register_ref" maxlength="100" placeholder="Abhi nahi hai to khaali chhodo"></label>
+          </div>
+        </div>
+        <button class="primary">Lead save karo</button>
+      </form>
+    </details>
+    <ul id="leadList" class="cards"></ul>
+  </section>
+
+  <section data-page="history" hidden>
+    <dl id="numbers"></dl>
+    <div class="panel">
+      <h2>Purani calls</h2>
+      <ul id="history"></ul>
+    </div>
+  </section>
+
+  <section data-page="call" hidden>
+    <div class="panel">
+      <a href="#history">Saari calls</a>
+      <div id="report"></div>
+    </div>
+  </section>
+
+  <section data-page="settings" hidden>
+    <form id="settingsForm" class="panel">
+      <h2>Aapki agency</h2>
+      <div class="grid">
+        <label>Agency ka naam <input name="agency_name" maxlength="60"></label>
+        <label>Aapka naam <input name="owner_name" maxlength="60"></label>
+        <label>Agent ka naam <input name="agent_name" maxlength="40" required></label>
+        <label>Portfolio link <input name="portfolio_link" type="url" maxlength="300" placeholder="https://"></label>
+        <label>Meeting ke free time <input name="meeting_slots" maxlength="200" placeholder="Somvaar se Shanivaar, shaam 4 se 7 baje"></label>
+      </div>
+      <h2>Prices</h2>
+      <div id="prices" class="grid"></div>
+      <h2>Call ke niyam</h2>
+      <div class="grid">
+        <label>Call zyada se zyada kitne minute (6 tak) <input name="max_minutes" type="number" min="1" max="6" step="0.5" required></label>
+        <label>Recording kitne din baad delete ho <input name="recording_days" type="number" min="1" max="365" required></label>
+        <label>Asli calls kab se <input name="call_from" type="time" min="10:00" max="21:00" required></label>
+        <label>Asli calls kab tak <input name="call_until" type="time" min="10:00" max="21:00" required></label>
+      </div>
+      <button class="primary">Save karo</button>
+      <p id="saved" class="hint" role="status"></p>
+    </form>
+    <div class="panel">
+      <h2>API keys</h2>
+      <ul id="keys"></ul>
+      <p class="hint">Keys yahan nahi badalti. Unhe sirf .env file mein likho, phir app restart karo.</p>
+    </div>
   </section>
 </main>
 <script src="app.js" type="module"></script>

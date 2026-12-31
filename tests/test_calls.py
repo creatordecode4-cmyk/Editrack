@@ -156,8 +156,8 @@ async def test_haan_on_the_last_words_of_a_question_is_an_answer(stack):
         c.say("haan ji", 0.4)
         await c.turn("user", "haan ji", 4)
         await c.turn("ai", "customers")
-        opening, answer = [e["at"] for e in c.events if e["type"] == "turn"][:2]
-        assert opening <= answer and "दो मिनट" in c.events[0]["text"] + c.events[1]["text"]
+        said = [e["text"] for e in c.events if e["type"] == "turn" and e["speaker"] == "ai"]
+        assert "दो मिनट बात कर सकते हैं?" in said[0]
         clears = [e["at"] for e in c.events if e["type"] == "clear"]
         assert all(at > c.began + 3.9 for at in clears)  # the 4 second opening was not cut
         await c.ws.close()
@@ -279,11 +279,14 @@ async def test_time_limit_ends_the_call(stack, monkeypatch):
 
 async def test_access_control(stack):
     async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{stack}") as anon:
-        for path in ("/api/setup", "/api/calls", "/api/calls/x", "/api/calls/x/recording"):
+        for path in ("/api/setup", "/api/calls", "/api/calls/x", "/api/calls/x/recording",
+                     "/api/live", "/api/leads", "/api/settings"):  # fmt: skip
             assert (await anon.get(path)).status_code == 401
         body = {"role": "agent", "voice": VOICE}
         assert (await anon.post("/api/practice", json=body)).status_code == 401
         assert (await anon.post("/api/voice-sample", json={"voice": VOICE})).status_code == 401
+        for path in ("/api/live/x/listen", "/api/live/x/end", "/api/leads", "/api/leads/1/block", "/api/settings"):
+            assert (await anon.post(path, json={})).status_code == 401
         assert (await anon.get("/../.env")).status_code == 404
         for _ in range(10):
             assert (await anon.post("/api/login", json={"password": "no"})).status_code == 401

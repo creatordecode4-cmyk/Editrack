@@ -1,13 +1,15 @@
-// Plays 24 kHz, 16-bit mono PCM. A short jitter buffer hides uneven arrival.
+// Plays 16-bit mono PCM at the given rate. A short jitter buffer hides uneven arrival.
+// With maxLag (seconds), old sound is skipped so a live listener never falls far behind.
 class Player extends AudioWorkletProcessor {
-  constructor() {
+  constructor({ processorOptions: { rate, maxLag = 0 } }) {
     super();
+    this.maxLag = rate * maxLag;
     this.chunks = [];
     this.size = 0;
     this.pos = 0;
     this.playing = false;
-    this.step = 24000 / sampleRate;
-    this.start = 24000 * 0.08;
+    this.step = rate / sampleRate;
+    this.start = rate * 0.08;
     this.port.onmessage = ({ data }) => {
       if (data === "clear") {
         this.chunks = [];
@@ -21,6 +23,10 @@ class Player extends AudioWorkletProcessor {
         this.chunks.push(chunk);
         this.size += chunk.length;
         this.idle = 0;
+        if (this.maxLag && this.size > this.maxLag) {
+          while (this.size > this.start * 2 && this.chunks.length > 1) this.size -= this.chunks.shift().length;
+          this.pos = 0;
+        }
       }
     };
     this.idle = 0;

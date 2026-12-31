@@ -30,6 +30,8 @@ meeting_slots: null        # jaise: "Somvaar se Shanivaar, shaam 4 se 7 baje"
 call:
   max_minutes: 6
   recording_days: 30       # itne din baad recording apne aap delete
+  from: "10:00"            # asli calls ka samay. 10:00 se 21:00 ke bahar kabhi nahi
+  until: "19:00"
 
 # Voice picker mein yahi awaazein dikhengi (Sarvam bulbul:v4-flash, sab female)
 voices:

@@ -25,6 +25,7 @@ from pipecat.turns.user_turn_strategies import UserTurnStrategies
 from pipecat.workers.runner import WorkerRunner
 
 from .. import db, prompts, review
+from ..live import hub
 from ..settings import DATA, Agency, Secrets
 from .listening import HinglishTurnStart
 from .processors import BrowserSerializer, CallMeter, SafetyNet, SlowReplyFiller
@@ -46,6 +47,7 @@ class PracticeSession:
         voice: str,
         mood: str = "busy",
         lead: dict | None = None,
+        lead_id: int | None = None,
     ):
         self.id = pysecrets.token_hex(8)
         self.token = pysecrets.token_urlsafe(24)
@@ -56,7 +58,8 @@ class PracticeSession:
         self.selling = role == "agent"
         self.voice = voice
         self.mood = mood
-        self.lead = lead or {}
+        self.lead = lead or {}  # without a phone number: practice must not touch real lists
+        self.lead_id = lead_id
 
         self.lines = prompts.lines(agency, self.lead)
         self.goodbye_line = self.lines["goodbye"] if self.selling else None
@@ -70,6 +73,13 @@ class PracticeSession:
         self._worker: PipelineWorker | None = None
         self._recorder: AudioBufferProcessor | None = None
         self.meter: CallMeter | None = None
+        self.live = hub.LiveCall(
+            self.id,
+            title=prompts.clean(self.lead.get("name"), 60) or "Bina naam ki call",
+            role=role,
+            mode="practice",
+            hang_up=self.hang_up,
+        )
 
     # --- what the tools and the safety net use ---
 
@@ -82,7 +92,8 @@ class PracticeSession:
         self.outcome = outcome
 
     async def notify(self, message: dict):
-        """Send an event to the browser."""
+        """Send an event to the caller's page and to everyone listening."""
+        self.live.event(message)
         if self._worker:
             await self._worker.queue_frame(OutputTransportMessageUrgentFrame(message))
 
@@ -103,6 +114,12 @@ class PracticeSession:
             last.interruptible = False
             frames.append(last)
         await self._worker.queue_frames([*frames, EndFrame()])
+
+    async def hang_up(self):
+        """The owner pressed "Call kaato": stop at once."""
+        self.closing = True
+        if self._worker:
+            await self._worker.cancel()
 
     async def do_not_call(self):
         self.set_outcome("do_not_call")
@@ -206,6 +223,7 @@ class PracticeSession:
                     SlowReplyFiller(self.lines["filler"], self),
                     tts,
                     transport.output(),
+                    hub.ListenTap(self.live),
                     self._recorder,
                     assistant,
                 ]
@@ -272,8 +290,9 @@ class PracticeSession:
         """Run until either side hangs up. The review is done afterwards by `after_call`."""
         db.insert(
             "calls", id=self.id, mode="practice", role=self.role, voice=self.voice,
-            setup=None if self.selling else self.mood, started_at=db.now(),
+            setup=None if self.selling else self.mood, started_at=db.now(), lead_id=self.lead_id,
         )  # fmt: skip
+        hub.calls[self.id] = self.live
         started = time.monotonic()
         limit = None
         try:
@@ -287,6 +306,8 @@ class PracticeSession:
                 limit.cancel()
             self.closing = True
             self._worker = None
+            hub.calls.pop(self.id, None)
+            self.live.end()
             db.update_call(
                 self.id,
                 duration=round(time.monotonic() - started, 1),
