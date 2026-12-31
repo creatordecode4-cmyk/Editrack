@@ -1,0 +1,63 @@
+PHASE 1 GATE REPORT   generated 2026-12-31T06:21:10Z   ChEMBL release 37
+
+== 1. 10,000+ compounds loaded, each with a locally computed InChIKey
+   [ok  ] compounds table holds at least 10,000 rows  (10,000)
+   [ok  ] every compound's identity is a local_inchikey property marked as computed locally  (10,000 of 10,000)
+   [ok  ] recomputing the InChIKey now, from the stored source SMILES, gives the stored key every time  (10,000 recomputed, 0 different)
+   [ok  ] 14-character skeleton block stored and indexed for every compound
+   -> PASS
+
+== 2. Every field traceable to a source record and release version
+   [ok  ] every property row points at a staged source record, its release and its retrieval time  (100,000 property rows, 0 untraceable)
+   [ok  ] source_canonical_smiles is identical to the source file value  (0 altered)
+   [ok  ] source_standard_inchi is identical to the source file value  (0 altered)
+   [ok  ] source_standard_inchi_key is identical to the source file value  (0 altered)
+   [ok  ] every locally computed value names the tool and version that produced it
+   [ok  ] every missing value is NULL with a stated reason  (0 NULL values)
+   [ok  ] every compound is linked to at least one source record
+   -> PASS
+
+== 3. Row counts verified against source release notes at every stage
+   [ok  ] ingestion_log has an entry for the source file
+   [ok  ] chembl_37_chemreps.txt.gz: file rows = staged rows = release notes figure  (2,897,819 = 2,897,819 = 2,897,819)
+   [ok  ] chembl_37_chemreps.txt.gz: SHA-256 equals the checksum published by the source
+   [ok  ] staging table still holds exactly the verified number of rows  (2,897,819)
+   [ok  ] identity resolution: clean + conflict + failed = records examined  (9,990 + 10 + 0 = 10,000)
+   [ok  ] every record that did not fail is linked to a compound  (10,000)
+   [ok  ] property rows = resolved records x fields per record  (100,000 = 10,000 x 10)
+   -> PASS
+
+== 4. A documented, tested standardisation protocol
+   [ok  ] docs/standardisation.md exists
+   [ok  ] tests/test_step3_identity.py exists
+   [ok  ] the original structure is kept for every compound, next to the standardised one  (10,000 of 10,000)
+   -> PASS
+
+== 5. Identity conflicts recorded, not silently resolved
+   [ok  ] every local-vs-source InChIKey disagreement has a row in identity_conflicts  (10 disagreements, 10 recorded)
+   [ok  ] records marked 'conflict' and rows in identity_conflicts agree in both directions
+   [ok  ] both the source value and the local value are kept for every conflict  (20 conflict rows)
+   -> PASS
+
+== 6. ATTRIBUTION.md and docs/data_sources.md written
+   [ok  ] ATTRIBUTION.md records the CC BY-SA 3.0 licence
+   [ok  ] ATTRIBUTION.md records the required citation
+   [ok  ] ATTRIBUTION.md records the share-alike obligation on derived data
+   [ok  ] docs/data_sources.md exists
+   -> PASS
+
+== 7. Tests passing, including the live API tests
+   [ok  ] offline tests  (87 passed, 4 deselected in 12.45s)
+   [FAIL] live PubChem API tests  (4 failed, 87 deselected in 0.57s)
+   -> FAIL
+
+========================================================================
+  PASS  1. 10,000+ compounds loaded, each with a locally computed InChIKey
+  PASS  2. Every field traceable to a source record and release version
+  PASS  3. Row counts verified against source release notes at every stage
+  PASS  4. A documented, tested standardisation protocol
+  PASS  5. Identity conflicts recorded, not silently resolved
+  PASS  6. ATTRIBUTION.md and docs/data_sources.md written
+  FAIL  7. Tests passing, including the live API tests
+========================================================================
+PHASE 1 GATE: NOT PASSED - stay in Phase 1 until every criterion passes.

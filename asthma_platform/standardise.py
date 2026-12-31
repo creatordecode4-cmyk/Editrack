@@ -7,7 +7,7 @@ always applied in this order:
     2. remove explicit hydrogens
     3. keep the largest organic fragment (strips salts and solvents)
     4. neutralise charges where this is unambiguous
-    5. canonical tautomer
+    5. canonical tautomer       (configured to keep stereochemistry)
 
 The original structure is never changed. Standardisation produces a second,
 separate structure that is stored alongside it.
@@ -55,6 +55,9 @@ class StandardisedStructure:
     inchikey: str | None = None
     # Names of the steps that changed the structure, in order.
     steps_that_changed: list[str] = field(default_factory=list)
+    # True when the tautomer step left fewer defined stereocentres or stereo
+    # double bonds than it was given. See "Known limits" in docs/standardisation.md.
+    stereo_reduced_by_tautomer_step: bool = False
     failure_reason: str | None = None
 
 
@@ -63,11 +66,18 @@ def skeleton(inchikey: str) -> str:
     return inchikey[:SKELETON_LENGTH]
 
 
-def _parse(smiles: str) -> Chem.Mol | None:
-    """Step 1. Parse and sanitise. Returns None if RDKit rejects the SMILES."""
+def _parse(smiles: str, keep_explicit_hydrogens: bool = False) -> Chem.Mol | None:
+    """Step 1. Parse and sanitise. Returns None if RDKit rejects the SMILES.
+
+    RDKit's SMILES parser removes explicit hydrogens by default. The protocol
+    keeps them at this point (keep_explicit_hydrogens=True) so that removing
+    them is a separate, visible step 2.
+    """
     if smiles is None or smiles.strip() == "":
         return None
-    return Chem.MolFromSmiles(smiles)
+    parameters = Chem.SmilesParserParams()
+    parameters.removeHs = not keep_explicit_hydrogens
+    return Chem.MolFromSmiles(smiles, parameters)
 
 
 def _inchi_and_key(mol: Chem.Mol) -> tuple[str | None, str | None]:
@@ -108,7 +118,28 @@ def _tautomer_enumerator() -> rdMolStandardize.TautomerEnumerator:
     enumerator = rdMolStandardize.TautomerEnumerator()
     enumerator.SetMaxTautomers(TAUTOMER_MAX_TAUTOMERS)
     enumerator.SetMaxTransforms(TAUTOMER_MAX_TRANSFORMS)
+    # RDKit's default removes stereochemistry from every centre and double bond
+    # that could take part in tautomerism (for example any stereocentre next to
+    # a carbonyl). Measured on the 10,000-compound test set, that default removed
+    # stereo information from 1,459 compounds. Distinct stereoisomers must stay
+    # distinguishable in this project, so stereochemistry is kept.
+    enumerator.SetRemoveSp3Stereo(False)
+    enumerator.SetRemoveBondStereo(False)
     return enumerator
+
+
+_DEFINED_BOND_STEREO = (
+    Chem.BondStereo.STEREOE, Chem.BondStereo.STEREOZ,
+    Chem.BondStereo.STEREOCIS, Chem.BondStereo.STEREOTRANS,
+)
+
+
+def defined_stereo_count(smiles: str) -> int:
+    """Number of defined stereocentres plus defined stereo double bonds."""
+    mol = Chem.MolFromSmiles(smiles)
+    centres = Chem.FindMolChiralCenters(mol, includeUnassigned=False, useLegacyImplementation=False)
+    bonds = [bond for bond in mol.GetBonds() if bond.GetStereo() in _DEFINED_BOND_STEREO]
+    return len(centres) + len(bonds)
 
 
 def standardise(smiles: str | None) -> StandardisedStructure:
@@ -118,7 +149,7 @@ def standardise(smiles: str | None) -> StandardisedStructure:
 
     step = "sanitise"
     try:
-        mol = _parse(smiles)
+        mol = _parse(smiles, keep_explicit_hydrogens=True)
         if mol is None:
             return StandardisedStructure(
                 ok=False, failure_reason="step 'sanitise': RDKit could not parse or sanitise the source SMILES"
@@ -150,8 +181,10 @@ def standardise(smiles: str | None) -> StandardisedStructure:
         step = "canonical_tautomer"
         mol = _tautomer_enumerator().Canonicalize(mol)
         after = Chem.MolToSmiles(mol)
+        stereo_reduced = False
         if after != before:
             changed.append(step)
+            stereo_reduced = defined_stereo_count(after) < defined_stereo_count(before)
 
         step = "inchi_of_standardised_structure"
         inchi, inchikey = _inchi_and_key(mol)
@@ -162,4 +195,7 @@ def standardise(smiles: str | None) -> StandardisedStructure:
         return StandardisedStructure(
             ok=False, smiles=after, failure_reason="step 'inchi_of_standardised_structure': no InChI or InChIKey"
         )
-    return StandardisedStructure(ok=True, smiles=after, inchi=inchi, inchikey=inchikey, steps_that_changed=changed)
+    return StandardisedStructure(
+        ok=True, smiles=after, inchi=inchi, inchikey=inchikey, steps_that_changed=changed,
+        stereo_reduced_by_tautomer_step=stereo_reduced,
+    )

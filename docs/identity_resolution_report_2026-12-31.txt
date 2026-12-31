@@ -1,0 +1,99 @@
+
+IDENTITY RESOLUTION REPORT  (ChEMBL 37; RDKit 2026.09.3; standardisation protocol v1)
+source records examined: 10,000
+  clean       9,990  99.90%
+  conflict       10  0.10%
+  failed          0  0.00%
+compounds created: 10,000
+standardisation failed (InChIKey still computed; standardised fields NULL with reason): 0
+
+Conflicts by type:
+  inchikey_mismatch               10
+  inchi_mismatch                  10
+
+Which standardisation steps changed a structure:
+  none                                                                        8,579
+  canonical_tautomer                                                          1,000
+  largest_organic_fragment                                                      351
+  largest_organic_fragment,neutralise_charges                                    41
+  largest_organic_fragment,canonical_tautomer                                    26
+  largest_organic_fragment,neutralise_charges,canonical_tautomer                  3
+
+Standardised structure has less defined stereochemistry than the original (tautomer step; flagged per record): 149
+
+Relationship rows:
+  same_connectivity                2
+  same_standardised_parent         1
+  standardises_to                  1
+
+--- Worked examples: CLEAN (first 3) ---
+CHEMBL153534
+  source SMILES        Cc1cc(-c2csc(N=C(N)N)n2)cn1C
+  source InChIKey      MFRNFCWYPYSFQQ-UHFFFAOYSA-N
+  local InChIKey       MFRNFCWYPYSFQQ-UHFFFAOYSA-N   <- equal
+  standardised SMILES  Cc1cc(-c2csc(=NC(=N)N)[nH]2)cn1C
+  standardised key     MFRNFCWYPYSFQQ-UHFFFAOYSA-N
+  steps that changed   canonical_tautomer
+CHEMBL263879
+  source SMILES        CCN(CC)/C(=N\C#N)C1=CC(C)(C)Oc2ccc([N+](=O)[O-])cc21
+  source InChIKey      ZMLOBWHEHJLRDF-MNDPQUGUSA-N
+  local InChIKey       ZMLOBWHEHJLRDF-MNDPQUGUSA-N   <- equal
+  standardised SMILES  CCN(CC)/C(=N\C#N)C1=CC(C)(C)Oc2ccc([N+](=O)[O-])cc21
+  standardised key     ZMLOBWHEHJLRDF-MNDPQUGUSA-N
+  steps that changed   none
+CHEMBL501136
+  source SMILES        COc1ccc(-c2nc3ccc(F)cc3o2)c(OC)c1
+  source InChIKey      NXYWPSIXDZRKNY-UHFFFAOYSA-N
+  local InChIKey       NXYWPSIXDZRKNY-UHFFFAOYSA-N   <- equal
+  standardised SMILES  COc1ccc(-c2nc3ccc(F)cc3o2)c(OC)c1
+  standardised key     NXYWPSIXDZRKNY-UHFFFAOYSA-N
+  steps that changed   none
+
+--- Worked examples: CONFLICT (up to 3 per type) ---
+CHEMBL4780379  [inchikey_mismatch]
+  source SMILES  C=Cc1c(C)c2cc3nc(c(CC(=O)OC)c4[nH]c(cc5nc(cc1[nH]2)C(C)=C5CC)c(C)c4C(=O)NCCNC(=O)COCC(=O)NCCCOCCOCCOCCCNC(=O)Cc1cccc(C#Cc2cccc(Nc4ncnc5cc(OCCOC)c(OCCOC)cc45)c2)c1)[C@@H](CCC(=O)OC)[C@@H]3C
+  source value   SZSDQQBRLTZMEZ-XXIQQRIQSA-N
+  local value    SZSDQQBRLTZMEZ-PFBBBYJASA-N
+  detail         connectivity block (first 14 characters) agrees; the keys differ in the second block (stereochemistry, isotopes, protonation or InChI version flag)
+CHEMBL4795376  [inchikey_mismatch]
+  source SMILES  O=[N+]([O-])c1ccc(Cl)cc1-c1c2nc(c3ccc([nH]3)c(-c3cc(Cl)ccc3[N+](=O)[O-])c3ccc([nH]3)c(-c3cc(Cl)ccc3[N+](=O)[O-])c3ccc1[nH]3)C=C2
+  source value   ZVCMGHYSKYHFIP-VJCWWXEVSA-N
+  local value    ZVCMGHYSKYHFIP-UHFFFAOYSA-N
+  detail         connectivity block (first 14 characters) agrees; the keys differ in the second block (stereochemistry, isotopes, protonation or InChI version flag)
+CHEMBL4861433  [inchikey_mismatch]
+  source SMILES  C=C1C(=O)O[C@@H]2/C=C(\CO)CC/C=C(\C=O)[C@H](OC)[C@@H](OC(=O)/C(C)=C\C)[C@@H]12
+  source value   XAOFUSOWRJMKQF-STHWQWGOSA-N
+  local value    XAOFUSOWRJMKQF-VELNXIDQSA-N
+  detail         connectivity block (first 14 characters) agrees; the keys differ in the second block (stereochemistry, isotopes, protonation or InChI version flag)
+CHEMBL4780379  [inchi_mismatch]
+  source SMILES  C=Cc1c(C)c2cc3nc(c(CC(=O)OC)c4[nH]c(cc5nc(cc1[nH]2)C(C)=C5CC)c(C)c4C(=O)NCCNC(=O)COCC(=O)NCCCOCCOCCOCCCNC(=O)Cc1cccc(C#Cc2cccc(Nc4ncnc5cc(OCCOC)c(OCCOC)cc45)c2)c1)[C@@H](CCC(=O)OC)[C@@H]3C
+  source value   InChI=1S/C82H99N11O16/c1-11-59-51(3)64-44-66-53(5)61(23-24-76(97)102-9)79(92-66)63(43-77(98)103-10)80-78(54(6)67(93-80)46-70-60(12-2)52(4)65(91-70)45-69(59)90-64)82(99)86-28-27-85-75(96)49-107-48-74(95)84-26-16-30-105-34-36-106-35-33-104-29-15-25-83-73(94)41-57-19-13-17-55(39-57)21-22-56-18-14-20-58(40-56)89-81-62-42-71(108-37-31-100-7)72(109-38-32-101-8)47-68(62)87-50-88-81/h11,13-14,17-20,39-40,42,44-47,50,53,61,90,93H,1,12,15-16,23-38,41,43,48-49H2,2-10H3,(H,83,94)(H,84,95)(H,85,96)(H,86,99)(H,87,88,89)/b64-44-,65-45-,66-44-,67-46-,69-45-,70-46-,79-63-,80-63-/t53-,61-/m0/s1
+  local value    InChI=1S/C82H99N11O16/c1-11-59-51(3)64-44-66-53(5)61(23-24-76(97)102-9)79(92-66)63(43-77(98)103-10)80-78(54(6)67(93-80)46-70-60(12-2)52(4)65(91-70)45-69(59)90-64)82(99)86-28-27-85-75(96)49-107-48-74(95)84-26-16-30-105-34-36-106-35-33-104-29-15-25-83-73(94)41-57-19-13-17-55(39-57)21-22-56-18-14-20-58(40-56)89-81-62-42-71(108-37-31-100-7)72(109-38-32-101-8)47-68(62)87-50-88-81/h11,13-14,17-20,39-40,42,44-47,50,53,61,90,93H,1,12,15-16,23-38,41,43,48-49H2,2-10H3,(H,83,94)(H,84,95)(H,85,96)(H,86,99)(H,87,88,89)/t53-,61-/m0/s1
+  detail         InChI computed locally from the source SMILES differs from the source InChI
+CHEMBL4795376  [inchi_mismatch]
+  source SMILES  O=[N+]([O-])c1ccc(Cl)cc1-c1c2nc(c3ccc([nH]3)c(-c3cc(Cl)ccc3[N+](=O)[O-])c3ccc([nH]3)c(-c3cc(Cl)ccc3[N+](=O)[O-])c3ccc1[nH]3)C=C2
+  source value   InChI=1S/C37H20Cl3N7O6/c38-18-1-12-32(45(48)49)21(15-18)35-26-6-4-24(41-26)25-5-7-27(42-25)36(22-16-19(39)2-13-33(22)46(50)51)29-9-11-31(44-29)37(30-10-8-28(35)43-30)23-17-20(40)3-14-34(23)47(52)53/h1-17,41,43-44H/b25-24-,35-26-,35-28-,36-27-,36-29-,37-30-,37-31-
+  local value    InChI=1S/C37H20Cl3N7O6/c38-18-1-12-32(45(48)49)21(15-18)35-26-6-4-24(41-26)25-5-7-27(42-25)36(22-16-19(39)2-13-33(22)46(50)51)29-9-11-31(44-29)37(30-10-8-28(35)43-30)23-17-20(40)3-14-34(23)47(52)53/h1-17,41,43-44H
+  detail         InChI computed locally from the source SMILES differs from the source InChI
+CHEMBL4861433  [inchi_mismatch]
+  source SMILES  C=C1C(=O)O[C@@H]2/C=C(\CO)CC/C=C(\C=O)[C@H](OC)[C@@H](OC(=O)/C(C)=C\C)[C@@H]12
+  source value   InChI=1S/C21H26O7/c1-5-12(2)20(24)28-19-17-13(3)21(25)27-16(17)9-14(10-22)7-6-8-15(11-23)18(19)26-4/h5,8-9,11,16-19,22H,3,6-7,10H2,1-2,4H3/b12-5-,14-9-,15-8-/t16-,17+,18+,19+/m1/s1
+  local value    InChI=1S/C21H26O7/c1-5-12(2)20(24)28-19-17-13(3)21(25)27-16(17)9-14(10-22)7-6-8-15(11-23)18(19)26-4/h5,8-9,11,16-19,22H,3,6-7,10H2,1-2,4H3/b12-5-,14-9-,15-8+/t16-,17+,18+,19+/m1/s1
+  detail         InChI computed locally from the source SMILES differs from the source InChI
+
+--- Worked examples: FAILED (up to 3) ---
+  none in this run
+
+--- Worked examples: RELATIONSHIPS (up to 3 per type) ---
+[same_connectivity]  evidence: InChIKey skeleton DGHZMBHUUITTPP
+  A CHEMBL1447075  O=C(O)c1ccc(N2C(=O)CC(SC(=Nc3ccccc3)Nc3ccccc3)C2=O)cc1
+  B CHEMBL1651006  O=C(O)c1ccc(N2C(=O)C[C@@H](S/C(=N\c3ccccc3)Nc3ccccc3)C2=O)cc1
+[same_connectivity]  evidence: InChIKey skeleton SBUDHXPWNUHDOI
+  A CHEMBL4300298  CC[C@@H](C(=O)[C@@H](C)[C@@H](O)[C@H](C)[C@@H]1O[C@@H]([C@@H](CC)C(=O)O)CC[C@@H]1C)[C@H]1O[C@]2(C=C[C@H](NC(=O)Oc3ccccc3)[C@]3(CC[C@@](C)([C@H]4CC[C@](O)(CC)[C@H](C)O4)O3)O2)[C@H](C)C[C@@H]1C
+  B CHEMBL6199623  CC[C@@H](C(=O)[C@@H](C)[C@@H](O)[C@H](C)[C@@H]1O[C@@H]([C@@H](CC)C(=O)O)CC[C@@H]1C)[C@H]1O[C@]2(C=C[C@@H](NC(=O)Oc3ccccc3)[C@]3(CC[C@@](C)([C@H]4CC[C@](O)(CC)[C@H](C)O4)O3)O2)[C@H](C)C[C@@H]1C
+[same_standardised_parent]  evidence: standardised InChIKey SVUVHYVACKCRIO-UHFFFAOYSA-N
+  A CHEMBL1447075  O=C(O)c1ccc(N2C(=O)CC(SC(=Nc3ccccc3)Nc3ccccc3)C2=O)cc1
+  B CHEMBL1651006  O=C(O)c1ccc(N2C(=O)C[C@@H](S/C(=N\c3ccccc3)Nc3ccccc3)C2=O)cc1
+[standardises_to]  evidence: standardised InChIKey ZQIMXNZYGQXXMI-UHFFFAOYSA-N
+  A CHEMBL523576   Cl.O=C1CN(CCc2ncc[nH]2)C(=O)C2(CSC3=C2C(=O)c2ccccc2C3=O)N1
+  B CHEMBL1187837  O=C1CN(CCc2ncc[nH]2)C(=O)C2(CSC3=C2C(=O)c2ccccc2C3=O)N1
