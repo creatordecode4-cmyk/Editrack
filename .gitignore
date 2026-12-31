@@ -1,0 +1,11 @@
+# Downloaded source files, HTTP cache and the built database are reproducible
+# from the ingestion scripts and are never committed.
+data/raw/
+data/cache/
+data/*.sqlite
+data/*.sqlite-journal
+data/*.sqlite-wal
+data/*.sqlite-shm
+__pycache__/
+*.pyc
+.pytest_cache/

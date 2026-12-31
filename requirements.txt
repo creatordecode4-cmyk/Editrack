@@ -1,0 +1,5 @@
+# Phase 1 stack. Ask before adding anything not listed in the Phase 1 brief.
+# Python 3.11+ ; SQLite comes with the Python standard library.
+rdkit==2026.9.3
+httpx==0.29.0
+pytest==9.1.1
