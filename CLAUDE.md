@@ -26,7 +26,8 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - `assets/ad.mp4`: 718x1280, 30 fps, 803 frames (0-802), 26.77 s, AAC stereo 44.1 kHz
 - `assets/phone_sheet.png`, `assets/shoe_sheet.png`: 1344x756 reference sheets
 - `frames/source/`: source frames at 0.0 s (0), 3.5 s (105), 8.2 s (246)
-- `assets/`, `frames/`, `renders/` and `.venv/` are not in git: the GitHub repo is public.
+- `models/phone.blend`, `models/phone.glb`: finished phone, 71 x 147 x 8 mm body, real-world scale, upright, screen facing -Y
+- **Never push the video, images, frames, models or renders to GitHub** (user's decision, the repo is public). `assets/`, `frames/`, `models/`, `renders/` and `.venv/` are git-ignored. Only code and rules go to git.
 
 ## Tools
 - Setup: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
@@ -40,3 +41,10 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - 718x1280 is not exactly 9:16. Scale to cover and crop, do not stretch:
   `scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920`
 - Both sheets have a sparkle watermark at bottom right. Keep it out of textures.
+
+## Phone
+- Rebuild: `scripts/phone_textures.py`, then `scripts/build_phone.py`. Sheet: `scripts/render_phone_sheet.py renders/phone 1 64`, then `scripts/compose_phone_sheet.py renders/phone OUT.png`
+- Change the screen: replace the image in the node `SCREEN_IMAGE` of `MAT_Screen_Emission` (1290x2812). It is packed in the .blend.
+- Link the `PHONE` collection or move `PHONE_ROOT` to animate. Real scale is small: set camera clip start to 0.01 or less.
+- Use 64+ samples: glass and lenses speckle below about 24. View transform: Standard.
+- CPU render time at 64 samples: about 70-80 s for a 1350x1000 glass view.
