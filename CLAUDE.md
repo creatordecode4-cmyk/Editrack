@@ -55,4 +55,6 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - World: metres, origin at the table's front-right corner, X right, Y back, Z up. Scale from the 11 cm clock.
 - Frames 0-67 step unevenly (2, 1, 1, .5, .5). The camera is smoothed in that rhythm so the phone does not slide.
 - Two render layers, room light and sun. Sun amount comes from the wood's brightness each frame, because sun patches move and the table is in shade by 4.8 s.
+- Keep `use_persistent_data` off in `render_table_phone.py`: with it on, the phone reflects an older frame (a glint crept along its edge).
+- Check the phone against the clock dial and the wood, never the shiny table edge: its highlight moves with the view.
 - Render time: about 29 s at frame 0 down to 1.3 s at frame 144, about 20 min for all 148 frames.
