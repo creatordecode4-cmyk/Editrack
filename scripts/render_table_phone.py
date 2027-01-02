@@ -80,10 +80,10 @@ for i in frames:
     q = out(pj(i, BB)); pad = 18; x0, y0 = np.maximum(np.floor(q.min(0) - pad), 0).astype(int); x1, y1 = np.minimum(np.ceil(q.max(0) + pad), (1080, 1920)).astype(int)
     r = s.render; r.border_min_x, r.border_max_x = x0/1080, x1/1080; r.border_min_y, r.border_max_y = 1 - y1/1920, 1 - y0/1920
     for ps in OPT.get("passes", "env,sun").split(","):
-        bg.inputs[1].default_value = 1 if ps == "env" else 0; sun.hide_render = ps == "env"
-        bpy.data.materials["MAT_Screen_Emission"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .8 if ps == "env" else 0
-        for n, (o, *_r) in cards.items(): o.hide_render = ps == "sun" or n in OPT.get("hide", "").split(",")
-        c.samples = spp if ps == "env" else max(16, spp//2)
+        bg.inputs[1].default_value = 1 if ps == "env" else 0; sun.hide_render = ps != "sun"   # a third pass, "screen", is the phone's own light alone (--passes=screen)
+        bpy.data.materials["MAT_Screen_Emission"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .8 if ps in ("env", "screen") else 0
+        for n, (o, *_r) in cards.items(): o.hide_render = ps != "env" or n in OPT.get("hide", "").split(",")
+        c.samples = spp if ps != "sun" else max(16, spp//2)
         t0 = time.time(); r.filepath = OUT + f"{ps}_{i:04d}.exr"; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(r.filepath); im.colorspace_settings.name = "Non-Color"
         a_ = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(a_); np.save(OUT + f"{ps}_{i:04d}.npy", a_.reshape(im.size[1], im.size[0], 4)[::-1][..., [2, 1, 0, 3]].astype(np.float16)); bpy.data.images.remove(im); os.remove(r.filepath); tm[ps] = time.time() - t0
     with open(OUT + f"crop_{i:04d}.tmp", "w") as fh: json.dump([int(v) for v in (x0, y0, x1, y1)], fh)
