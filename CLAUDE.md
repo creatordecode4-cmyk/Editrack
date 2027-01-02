@@ -3,18 +3,19 @@
 Role: senior VFX artist editing a sneaker ad with Blender and code.
 
 ## Rules
-- Final video: 1080x1920, 30 fps, 1391 frames, about 46.4 s.
+- Final video: 1080x1920, 30 fps, 1433 frames, about 47.8 s.
+- **This is a Reel. Keep ALL text inside x 80-960, y 270-1250.** The app's buttons and caption cover the rest.
 - Timeline, output frames <- source seconds:
 
 | Part | Output frames | Source | Notes |
 |---|---|---|---|
-| A | 0-120 | first frame of the approved phone shot, held 4 s | Mia's messages as 3D cards |
+| A | 0-120 | first frame of the approved phone shot, held 4 s | Mia's messages as glass notifications |
 | B | 120-225 | 0.0-3.5 | normal speed, no cards, no text |
-| C | 225-333 | freeze at 3.5 | Sam's introduction |
-| D | 333-474 | 3.5-8.2 | |
-| E | 474-774 | freeze at 8.2 | 3D shoe sequence |
-| F | 774-1331 | 8.2-26.77 | |
-| G | 1331-1391 | last frame held | |
+| C | 225-375 | freeze at 3.5 | Sam's introduction, comic-book style, 5 s |
+| D | 375-516 | 3.5-8.2 | |
+| E | 516-816 | freeze at 8.2 | 3D shoe sequence |
+| F | 816-1373 | 8.2-26.77 | |
+| G | 1373-1433 | last frame held | |
 
 - No Apple, WhatsApp or other brand logos.
 - Accent colour: shoe blue, sampled from `assets/shoe_sheet.png`: **#1A5194** (lightning bolt).
@@ -36,7 +37,7 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - Checks: `scripts/check_blender.py OUT.png`, `scripts/check_tracking.py`
 
 ## Technical notes
-- Frame ranges are end-exclusive: A is frames 0-119, B starts at 120. Lengths 120+105+108+141+300+557+60 = 1391. No slow motion anywhere.
+- Frame ranges are end-exclusive: A is frames 0-119, B starts at 120. Lengths 120+105+150+141+300+557+60 = 1433. No slow motion anywhere.
 - Source 0.0-4.9 s always comes from the approved phone shot, full 1080x1920 version (`renders/table/####.png`), not the raw video and not the zoomed crop.
 - Source frame = seconds x 30. Last source frame is 802.
 - 718x1280 is not exactly 9:16. Scale to cover and crop, do not stretch:
@@ -60,12 +61,13 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - Check the phone against the clock dial and the wood, never the shiny table edge: its highlight moves with the view.
 - Render time: about 29 s at frame 0 down to 1.3 s at frame 144, about 20 min for all 148 frames.
 
-## Parts A, B, C (output frames 0-332)
-- Order: `cards.py` (textures), `render_table_phone.py 48 --passes=screen --out=frames/a/phone_screen 0`, `render_cards.py 16 --threads=2 0:120:2` and `1:120:2` side by side, `comp_part_a.py 0:120`, `cut_sam.py`, `comp_part_c.py 225:333`, `sound_part1.py`, `clip_part1.py` (-> `renders/part1_0-333.mp4`), `check_part1.py`.
-- All card timing, text, sizes and paths are in `scripts/cards.py`. The cards use the camera of source frame 0; the 1.04 -> 1.00 zoom is applied to the background only.
-- `render_cards.py` skips finished frames. After changing `cards.py`, delete `frames/a/cards/0*` first.
-- Part C look (user asked for a slightly animated introduction): letters fly in one by one, outline draws itself, sketch lines are redrawn every 3 frames, short shake when the title lands. Shoe blue only on the line under "Professionally late."
-- The clock stands in front of Sam's arm: keep it in front when he scales up.
-- `frames/c/clean.png` replaces only the pixels Sam hides. A wider patch shows as a smudged rim in the first frames.
-- Fonts: Inter (system) and Anton (OFL). Anton comes from the npm package `@fontsource/anton`, converted to `assets/fonts/Anton-Regular.ttf` with fontTools.
-- Sound is made in code; only part B uses the sound of the ad.
+## Parts A, B, C (output frames 0-374)
+- **Status: new notifications and comic introduction, 7 stills sent (20, 50, 100, 245, 270, 300, 360). Waiting for the user's approval. Do not render the video before that.**
+- Kept from before: approved phone shot, cutout of Sam (`cut_sam.py` -> `frames/c/sam.npy`, `clean.png`).
+- Part A: `notify.py` (text, timing, glass, reflection), `comp_part_a.py 0:120`, `check_notify.py`. No bounce, no spring, nothing flies out of the phone. Never more than two pills.
+- Part C: `comic_art.py` (artwork -> `frames/c/art/`), `comp_part_c.py 225:375`, `check_part_c.py LOCAL_FRAMES` (safe area, nothing over the face). Local frame = output - 225. About 1.6 s per frame.
+- Part C rules: graphics on twos, Sam and camera smooth. Sam keeps the photo look: ink outline and light dots in the shadows only. The torn paper hides the clock and the lower edge of the cutout. First and last frame must equal `renders/table/0105.png`.
+- The torn paper peels downwards at the end. Upwards it curled near his chin.
+- SVG artwork goes through `svg.py` (Chromium). Fonts: Inter (system), Anton and Bangers (OFL, npm `@fontsource/...`, converted to `assets/fonts/*.ttf` with fontTools).
+- Sound is made in code; only part B uses the sound of the ad. Leave room for the female voice.
+- Old version, to remove or rewrite after approval: `cards.py`, `render_cards.py`, `sound_part1.py`, `clip_part1.py`, `check_part1.py`. `renders/part1/` still holds old frames except the 7 stills.

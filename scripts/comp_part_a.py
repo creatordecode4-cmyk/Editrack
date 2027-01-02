@@ -1,6 +1,6 @@
-"""Part A, output frames 0-119: held first frame + live grain + phone lighting up + 3D cards -> renders/part1/####.png. Usage: comp_part_a.py FRAMES"""
-import os, sys, json, cv2, numpy as np; sys.path.insert(0, os.path.dirname(__file__))
-import cards as cd, comp_table_phone as q
+"""Part A, output frames 0-119: held first frame + live grain + phone lighting up + glass notifications and their reflection -> renders/part1/####.png. Usage: comp_part_a.py FRAMES"""
+import os, sys, cv2, numpy as np; sys.path.insert(0, os.path.dirname(__file__))
+import notify as cd, comp_table_phone as q
 W, F, C, SC, OFF = q.W2C[0], q.F, q.C, q.SC, q.OFF
 raw = cv2.imread("frames/a/0000.png"); PLATE = cv2.fastNlMeansDenoisingColored(raw, None, 1.6, 1.6, 5, 15)          # still without its frozen grain
 K = np.array([[F, 0, C[0]], [0, F, C[1]], [0, 0, 1]]); Hinv = np.linalg.inv(K @ np.c_[W[:, 0], W[:, 1], W[:, 3]])
@@ -15,12 +15,9 @@ GLOW = (g[..., None]*tex*np.array([.125, .083, .050])).astype(np.float32)       
 def noise(f, s, sig=.95): n = np.random.default_rng(1000 + f).standard_normal((1920, 1080, 1)).astype(np.float32); n = cv2.GaussianBlur(n, (0, 0), sig)[..., None]; return n*(s/n.std())
 def frame(f):
     k = cd.pulse(f); o = q.comp(0, PLATE, cd.shake(f), 4.2*k, 1.25*GLOW*k if k > 0 else None, False)
+    r = cd.reflection(f); sx, sy = cd.shake(f); o = o.astype(np.float32); o = 255 - (255 - o)*(255 - np.roll(r, (round(sy), round(sx)), (0, 1)))/255       # screen blend: reflected light
     z = cd.zoom(f); o = cv2.warpAffine(o.astype(np.float32), np.float32([[z, 0, 539.5*(1-z)], [0, z, 959.5*(1-z)]]), (1080, 1920), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE); o = np.clip(o, 0, 255)
-    b = json.load(open(f"frames/a/cards/{f:04d}.json"))
-    if b:
-        x0, y0, x1, y1 = b; a = np.zeros((1920, 1080, 4), np.float32); a[y0:y1, x0:x1] = np.nan_to_num(np.load(f"frames/a/cards/{f:04d}.npy").astype(np.float32)); a = cv2.GaussianBlur(a, (0, 0), .55)
-        sh = cv2.warpAffine(a[..., 3], np.float32([[1, 0, -16], [0, 1, 30]]), (1080, 1920)); sh = .30*cv2.GaussianBlur(sh, (0, 0), 30) + .16*cv2.GaussianBlur(sh, (0, 0), 9)
-        l = q.lin(o/255.)*(1 - sh[..., None]); pk = a[..., :3]; o = q.srgb(np.clip(l*(1 - a[..., 3:]) + pk, 0, 1))*255
+    for m in range(4): o = cd.glass(o, m, f)
     return np.uint8(np.clip(o + noise(f, 1.15) + .5, 0, 255))
 if __name__ == "__main__":
     os.makedirs("renders/part1", exist_ok=True)

@@ -1,86 +1,126 @@
-"""Part C, output frames 225-332: freeze at source 3.5 s, Sam's introduction -> renders/part1/####.png. Usage: comp_part_c.py FRAMES (output numbers)"""
+"""Part C, output frames 225-374 (local 0-149): freeze at source 3.5 s, Sam's introduction in comic-book style -> renders/part1/####.png
+Graphics move on twos, Sam and the camera move smoothly. Usage: comp_part_c.py FRAMES (output numbers). Needs cut_sam.py and comic_art.py first."""
 import os, sys, cv2, numpy as np
-from PIL import Image, ImageDraw, ImageFont
-A0, A1 = 225, 333; W, H = 1080, 1920; BLUE = np.array([0x94, 0x51, 0x1A])/255.                   # shoe blue #1A5194, BGR
-T_IN, T_STOP, L_IN = 234, 248, 260                             # title starts, title stops (low hit), line appears
+A0, N = 225, 150; W, H = 1080, 1920; D = "frames/c/art/"
+hexc = lambda s: np.array([int(s[i:i+2], 16) for i in (5, 3, 1)], np.float32)/255; BLUE, NAVY, SKY, YEL, AMB, PAPER, INK = map(hexc, ("#1A5194", "#10284D", "#8DB6DF", "#F8C63F", "#EFA52B", "#FBF4E2", "#0E1526"))
 orig = cv2.imread("renders/table/0105.png").astype(np.float32)/255; clean = cv2.imread("frames/c/clean.png").astype(np.float32)/255; sam = np.load("frames/c/sam.npy")
-sm_ = np.clip((cv2.GaussianBlur(sam[..., 3], (0, 0), 3.2) - .53)*2.6 + .5, 0, 1); k_ = np.clip((np.arange(H)[:, None] - 775)/50., 0, 1).astype(np.float32); sam[..., 3] = sam[..., 3]*(1 - k_) + sm_*k_      # below the hair: one smooth edge
-lin = lambda a: np.where(a <= .04045, a/12.92, ((np.maximum(a, 0) + .055)/1.055)**2.4).astype(np.float32); srgb = lambda a: np.where(a <= .0031308, a*12.92, 1.055*np.maximum(a, 1e-8)**(1/2.4) - .055)
-ss = lambda x: (lambda t: t*t*(3 - 2*t))(np.clip(x, 0, 1)); out5 = lambda x: 1 - (1 - np.clip(x, 0, 1))**4
-# what stands in front of Sam: the clock
-ck = np.zeros((H, W), np.uint8); cv2.fillPoly(ck, [np.int32([(200,1075),(240,1062),(275,1072),(290,1100),(300,1101),(317,1107),(325,1117),(326,1130),(322,1137),(305,1136),(315,1148),(326,1165),(334,1187),(339,1210),(339,1224),(333,1247),(322,1264),(309,1278),(322,1300),(316,1304),(300,1286),(240,1300),(160,1260),(150,1190),(170,1130)])], 255, cv2.LINE_AA); ck = cv2.GaussianBlur(ck.astype(np.float32)/255, (0, 0), 1.6)
-# dark, less colour, slightly blurred room
-b = lin(cv2.GaussianBlur(clean, (0, 0), 5.0)); g = b @ np.array([.07, .72, .21], np.float32); DARK = (g[..., None]*.68 + b*.32)*np.array([.33, .29, .27], np.float32)
-yy, xx = np.mgrid[0:H, 0:W]; DARK *= (1 - .38*np.clip(np.hypot((xx - 540)/820., (yy - 900)/1250.), 0, 1)**2)[..., None].astype(np.float32); DARK = srgb(DARK).astype(np.float32); CLEAN = clean
-# outline: a smooth, even line round the silhouette only
-hard = cv2.GaussianBlur(sam[..., 3], (0, 0), 2.0); E = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*r+1, 2*r+1)); UP = 2
-def outline(r): h = cv2.resize(hard, None, fx=UP, fy=UP, interpolation=cv2.INTER_CUBIC); d = cv2.dilate((h > .45).astype(np.uint8)*255, E(int(r*UP))); return cv2.GaussianBlur(cv2.resize(d, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32)/255, (0, 0), .8)
-LINE = outline(5); LINE[1236:, :336] = 0                          # no stray bit of line at the clock's foot
-def text(t, path, px, track=0, pad=40):
-    f = ImageFont.truetype(path, px); w = int(sum(f.getlength(c) + track for c in t)) + 2*pad; im = Image.new("L", (w, int(px*1.5)), 0); d = ImageDraw.Draw(im); x = pad
-    for c in t: d.text((x, int(px*1.18)), c, font=f, fill=255, anchor="ls"); x += f.getlength(c) + track
-    a = np.array(im); r = np.where(a.any(1))[0]; q = np.where(a.any(0))[0]; return a[r[0]:r[-1]+1, q[0]:q[-1]+1].astype(np.float32)/255
-TITLE = text("SAM", "assets/fonts/Anton-Regular.ttf", 800, 8); k_ = 940/TITLE.shape[1]; TITLE = cv2.resize(TITLE, (940, int(TITLE.shape[0]*k_)), interpolation=cv2.INTER_AREA)
-SUB = text("Professionally late.", "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf", 96, -1)
-# --- hand-drawn animation: everything sketched is redrawn every 3 frames ("boil")
-LET = []; f_ = ImageFont.truetype("assets/fonts/Anton-Regular.ttf", 800); tot = sum(f_.getlength(c) + 8 for c in "SAM"); x_ = 0
-for i, c in enumerate("SAM"):                                  # each letter on its own, in the same place as in TITLE
-    n_ = np.zeros_like(TITLE); cc = cv2.connectedComponents((TITLE > .02).astype(np.uint8))[1]; ids = sorted(range(1, cc.max() + 1), key=lambda j: np.where(cc == j)[1].mean()); assert len(ids) == 3; LET.append(TITLE*(cc == ids[i]))
-L_T = [(240, 248), (237, 246), (234, 244)]                     # S, A, M: start and landing frame; M leads because they come from the left
-yy0, xx0 = np.mgrid[0:H, 0:W].astype(np.float32); ANG = (np.degrees(np.arctan2(yy0 - 1010, xx0 - 540)) - 150) % 360          # clockwise from the clock
-def wob(im, n, amp, sig=26):
-    r = np.random.default_rng(77 + n//3); d = [cv2.resize(cv2.GaussianBlur(r.standard_normal((H//8, W//8)).astype(np.float32), (0, 0), sig/8), (W, H), interpolation=cv2.INTER_CUBIC) for _ in (0, 1)]
-    return cv2.remap(im, xx0 + d[0]/d[0].std()*amp, yy0 + d[1]/d[1].std()*amp, cv2.INTER_LINEAR)
-solid = cv2.morphologyEx((hard > .45).astype(np.uint8), cv2.MORPH_CLOSE, E(60)); d_ = cv2.distanceTransform(1 - solid, cv2.DIST_L2, 5); LOOSE = np.clip(2.2 - np.abs(d_ - 21), 0, 1).astype(np.float32)*np.clip(np.sin(np.radians(ANG*3 + 40))*6 + 2.5, 0, 1).astype(np.float32); LOOSE[1180:, :420] = 0; LOOSE = cv2.GaussianBlur(LOOSE, (0, 0), .7)*np.clip((yy0 - 900)/50, 0, 1)   # not over the title
-def ticks(n):
-    """short pencil strokes that burst out when the title lands"""
-    im = np.zeros((H, W), np.float32); r = np.random.default_rng(9 + n//3); q = out5((n - 248)/7.)
-    for (x, y), a, l in [((884, 985), -38, 74), ((906, 1040), -12, 92), ((902, 1105), 14, 70), ((262, 985), 214, 66), ((246, 1040), 190, 80)]:
-        a = np.radians(a + r.uniform(-3, 3)); s, e = 10 + 16*q, 10 + 16*q + l*q; x += r.uniform(-2, 2); y += r.uniform(-2, 2); c_, s_ = np.cos(a), np.sin(a)
-        for k in np.linspace(0, 1, 40): p = s + (e - s)*k; cv2.circle(im, (int((x + c_*p)*16), int((y + s_*p)*16)), int((1.6 + 2.6*np.sin(np.pi*min(k*.8 + .15, 1)))*16), 1., -1, cv2.LINE_AA, 4)
-    return np.clip(im, 0, 1)*min(max(q - .2, 0)*4, 1)
-CH = []                                                        # "Professionally late." letter by letter
-n_ = cv2.connectedComponentsWithStats((SUB.max(0) > .02).astype(np.uint8)[None], connectivity=4); cols = sorted((n_[2][j][0], n_[2][j][0] + n_[2][j][2]) for j in range(1, n_[0]))
-def sub(n, x, y):
-    im = np.zeros((H, W), np.float32)
-    for j, (a, b) in enumerate(cols):
-        q = np.clip((n - L_IN - j*.55)/8., 0, 1)
-        if q > 0: im = np.maximum(im, put(SUB[:, a:b], x + a, y + 46*(1 - (1 + 2.2*(q-1)**3 + 1.2*(q-1)**2)))*min(q*2.5, 1))
-    return im
-def put(shape, x, y): m = np.zeros((H, W), np.float32); return cv2.warpAffine(shape, np.float32([[1, 0, x], [0, 1, y]]), (W, H), flags=cv2.INTER_LINEAR)
-def aff(im, s, ax, ay, border=cv2.BORDER_CONSTANT): return cv2.warpAffine(im, np.float32([[s, 0, ax*(1-s)], [0, s, ay*(1-s)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=border)
-TX, TY = 70, 345
+G = lambda a, s: cv2.GaussianBlur(a, (0, 0), s); E = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*r+1, 2*r+1)); cl = lambda x: np.clip(x, 0, 1); ss = lambda x: (lambda t: t*t*(3 - 2*t))(cl(x)); eo = lambda x: 1 - (1 - cl(x))**3
+sm_ = cl((G(sam[..., 3], 3.2) - .53)*2.6 + .5); k_ = cl((np.arange(H)[:, None] - 775)/50.).astype(np.float32); sam[..., 3] = sam[..., 3]*(1 - k_) + sm_*k_      # below the hair: one smooth edge
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+# ---- print look
+def screen(h, w, cell, ang, ox=0., oy=0.):
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32); c, s = np.cos(np.radians(ang)), np.sin(np.radians(ang)); u, v = (x*c - y*s + ox)*2*np.pi/cell, (x*s + y*c + oy)*2*np.pi/cell; return (.5 + .25*(np.cos(u) + np.cos(v))).astype(np.float32)       # 0-1
+def comic(im, cell=11, lines=1., lo=.12, hi=.80, warm=.20, mid=SKY, edge=130):
+    """photo -> flat inks: navy, shoe blue, light blue, off-white, yellow where warm light falls; dots between the steps, ink contours"""
+    h, w = im.shape[:2]; s = np.uint8(cl(im)*255)
+    for _ in range(4): s = cv2.bilateralFilter(s, 11, 36, 8)
+    s = s.astype(np.float32)/255; g = s @ np.array([.11, .59, .30], np.float32); t = cl((g - lo)/(hi - lo)); sc = screen(h, w, cell, 22); aa = 5.0
+    dot = lambda cov: cl((cov - sc)*aa + .5)[..., None]; o = np.broadcast_to(NAVY, (h, w, 3)).astype(np.float32)
+    o = o + (BLUE - o)*dot((t - .10)/.16); o = o + (mid - o)*dot((t - .36)/.24); o = o + (PAPER - o)*dot((t - .66)/.20)
+    wm = G(((s[..., 2] - s[..., 0]) > warm).astype(np.float32)*(t > .42), 2.2); o = o + (YEL - o)*(cl((wm - .5)*6 + .5)*cl((t - .40)*9))[..., None]
+    e = G(g, 1.1) - .985*G(g, 2.6); ln = cl((-e - .0045)*edge)*lines; ln = G(cv2.morphologyEx(ln.astype(np.float32), cv2.MORPH_OPEN, np.ones((2, 2))), .6); return o*(1 - ln[..., None]) + INK*ln[..., None]
+rng = np.random.default_rng(2); fib = G(rng.standard_normal((H, W)).astype(np.float32), .8); fib = fib/fib.std(); fib2 = cv2.GaussianBlur(rng.standard_normal((H, W)).astype(np.float32), (0, 0), sigmaX=7, sigmaY=1.2); fib2 /= fib2.std(); cloud = cv2.resize(G(rng.standard_normal((H//20, W//20)).astype(np.float32), 3), (W, H), interpolation=cv2.INTER_CUBIC); cloud /= cloud.std()
+TEX = (1 + .020*fib + .016*fib2 + .022*cloud)[..., None]
+ROOM = comic(clean); ROOM = ROOM*.90 + NAVY*.10
+# flat rays from behind his head, so that the title sits on a bold shape
+an = np.degrees(np.arctan2(yy - 790, xx - 450)); rd = np.hypot(xx - 450, yy - 790); ray = cl((np.sin(np.radians(an*11 + 12)) + .05)*14)*ss((rd - 120)/130)*cl((1180 - rd)/620); rs = screen(H, W, 15, 40); RAY = cl((ray*.80 - rs)*6 + .5)[..., None]; ROOM = ROOM*(1 - RAY*.94) + BLUE*RAY*.94
+def misreg(a, d=1.3):
+    """cyan plate left, magenta plate right, yellow and black in the middle"""
+    o = a.copy(); o[..., 2] = cv2.warpAffine(a[..., 2], np.float32([[1, 0, -d], [0, 1, .5]]), (W, H), borderMode=cv2.BORDER_REPLICATE); o[..., 1] = cv2.warpAffine(a[..., 1], np.float32([[1, 0, d], [0, 1, -.5]]), (W, H), borderMode=cv2.BORDER_REPLICATE); return o
+def over(o, L, mis=1.1):
+    """put a premultiplied RGBA layer on the picture, with its own misprint"""
+    if L is None: return o
+    o = o.copy()
+    for c, d in ((0, 0), (1, mis), (2, -mis)): P = cv2.warpAffine(L[..., [c, 3]], np.float32([[1, 0, d], [0, 1, 0]]), (W, H), borderMode=cv2.BORDER_REPLICATE) if d else L[..., [c, 3]]; o[..., c] = o[..., c]*(1 - P[..., 1]) + P[..., 0]
+    return o
+# ---- artwork
+ART = {}
+def art(n):
+    if n not in ART: a = cv2.imread(D + n + ".png", -1).astype(np.float32)/255; a[..., :3] *= a[..., 3:]; ART[n] = a
+    return ART[n]
+def place(a, x, y, s=1., r=0., sy=1.):
+    """centre of the 2x artwork at (x, y)"""
+    if s*.5 < .72: q = .5; a = cv2.resize(a, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
+    else: q = 1.
+    k = s*.5/q; h, w = a.shape[:2]; c, n = np.cos(np.radians(r)), np.sin(np.radians(r)); M = np.float32([[k*c, -k*n*sy, 0], [k*n, k*c*sy, 0]]); M[:, 2] = np.array([x, y]) - M[:, :2] @ np.array([w/2 - .5, h/2 - .5]); return cl(cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_CUBIC))
+def fold(L, q, ang=0., curl=95):
+    """peel a printed layer off: the paper folds back along a moving line, direction `ang`"""
+    if L is None or q <= 0: return L
+    if q >= 1: return None
+    ys, xs = np.where(L[..., 3] > .02)
+    if not len(xs): return None
+    dx, dy = np.cos(np.radians(ang)), np.sin(np.radians(ang)); s = xx*dx + yy*dy; v = xs*dx + ys*dy; f = v.max() - (v.max() - v.min() + curl)*q; keep = cl(f - s + .5)[..., None]; o = L*keep; u = f - s; on = (u > 0) & (u < curl)
+    b = cv2.remap(L[..., 3], np.float32(xx + 2*u*dx), np.float32(yy + 2*u*dy), cv2.INTER_LINEAR, borderValue=0)*on; sh = cl(1 - u/(curl*1.5))*(u > 0)*.45; o[..., :3] *= (1 - sh)[..., None]; back = PAPER*(.80 + .20*np.sin(np.pi*cl(u/curl)))[..., None]; o[..., :3] = o[..., :3]*(1 - b[..., None]) + back*b[..., None]; o[..., 3] = o[..., 3]*(1 - b) + b; return o
+def inside(L):
+    """Reel safe area: push an oversized slam back inside x 84-952, y 276-1244"""
+    ys, xs = np.where(L[..., 3] > .02); dx = max(84 - xs.min(), 0) + min(952 - xs.max(), 0); dy = max(276 - ys.min(), 0) + min(1244 - ys.max(), 0); return np.roll(L, (dy, dx), (0, 1)) if dx or dy else L
+def panel(im, w, h, **k):
+    """comic panel from a piece of footage: off-white border, ink frame, hard shadow"""
+    m = comic(cv2.resize(im, (2*w, 2*h), interpolation=cv2.INTER_CUBIC), cell=13, **k); b, p = 18, 30; a = np.zeros((2*h + 2*p + 2*b, 2*w + 2*p + 2*b, 4), np.float32); HH, WW = a.shape[:2]
+    def rect(x0, y0, x1, y1, c): a[y0:y1, x0:x1, :3] = c; a[y0:y1, x0:x1, 3] = 1
+    rect(p, p, WW - 6, HH - 6, NAVY); rect(6, 6, WW - p, HH - p, INK); rect(14, 14, WW - p - 8, HH - p - 8, PAPER); rect(28, 28, WW - p - 22, HH - p - 22, INK); y, x = 36, 36; hh, ww = HH - p - 30 - y, WW - p - 30 - x; a[y:y+hh, x:x+ww, :3] = cv2.resize(m, (ww, hh), interpolation=cv2.INTER_AREA); return G(a, .6)
+t0 = cv2.imread("renders/table/0000.png").astype(np.float32)/255
+PAN = [panel(orig[733:803, 384:540], 430, 193, lo=.13, hi=.60, warm=9., mid=YEL, edge=260), panel(t0[962:1392, 262:692], 250, 250, lo=.10, hi=.66, warm=.27), panel(t0[1392:1752, 196:736], 300, 200, lo=.03, hi=.50, warm=.15)]
+#       first frame, front stop (x, y, rot), swing-out point, resting place behind him (x, y, rot, size)
+PK = [(30, (430, 1034, -3), (-60, 950), (156, 886, -8, .80)), (36, (650, 1074, 4), (1150, 960), (938, 1052, 8, .86)), (42, (440, 1050, -2), (-120, 1060), (160, 1085, 6, .84))]
+def panels(d):
+    """-> (behind, front) layers for drawing time d"""
+    b, f = [], []
+    for P, (t, c, o, r) in zip(PAN, PK):
+        u = d - t
+        if u < 0: continue
+        if u < 8: x = {0: c[0] + 560, 2: c[0] + 120, 4: c[0], 6: c[0] - 14}[u]; f.append(place(P, x, c[1], 1., c[2] + (3 if u < 2 else 0)))
+        elif u < 10: f.append(place(P, (c[0] + 2*o[0])/3, (c[1] + 2*o[1])/3, .92, c[2]*2))
+        else: b.append(place(P, o[0] + (r[0] - o[0])*{10: .55, 12: .93}.get(u, 1), r[1], r[3], r[2]))
+    return b, f
+# ---- Sam
+g = G(sam[..., :3] @ np.array([.11, .59, .30], np.float32), 2.5); fc = np.exp(-(((xx - 452)/120)**2 + ((yy - 775)/150)**2)**2); SH = cl((ss((.40 - g)/.24)*.62 - screen(H, W, 8, 45))*5 + .5)*(1 - .72*fc)*.34                    # light dots in the shadows, hardly any on the face
+SAMC = np.minimum(sam[..., :3]*1.05, 1)*(1 - SH[..., None]) + NAVY*SH[..., None]
+hard = (cv2.resize(G(sam[..., 3], 2.), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) > .45).astype(np.uint8); hard = cv2.morphologyEx(hard, cv2.MORPH_CLOSE, E(6)); dist2 = cv2.distanceTransform(1 - hard, cv2.DIST_L2, 5)
+def ink(i):
+    """ink outline, three slightly different drawings; thicker on the shadow side"""
+    r = np.random.default_rng(60 + i); n = cv2.resize(G(r.standard_normal((H//16, W//16)).astype(np.float32), 3), (2*W, 2*H), interpolation=cv2.INTER_CUBIC); n /= n.std(); th = 2*(6.2 + 1.1*n + 2.2*cl((cv2.resize(xx, (2*W, 2*H)) - 430)/300)); return G(cv2.resize(cl(th - dist2 + .5), (W, H), interpolation=cv2.INTER_AREA), .6)
+OUT = [ink(i) for i in range(3)]; dsam = cv2.distanceTransform((sam[..., 3] < .5).astype(np.uint8), cv2.DIST_L2, 5); SPREAD = screen(H, W, 26, 30)
+AX, AY = 470, 1150
+def aff(im, s, b=cv2.BORDER_CONSTANT): return im if s == 1 else cv2.warpAffine(im, np.float32([[s, 0, AX*(1-s)], [0, s, AY*(1-s)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=b)
+LET = [("S", 212, 604, -4, 10, .82), ("A", 462, 596, 2, 16, .82), ("M", 746, 602, 3, 22, .82)]
+BOX = [("b0", 286, 312, -1.5, 70), ("b1", 768, 906, 2.0, 88), ("b2", 222, 986, -2.5, 106)]; ZZZ = [("z0", 836, 800, -6, 76), ("z1", 868, 745, 4, 80), ("z2", 894, 682, 10, 84)]
+LOG = None                                                     # check_part_c.py sets a list here to collect every front and text layer
+def note(kind, L):
+    if LOG is not None and L is not None: LOG.append((kind, L[..., 3]))
+    return L
 def frame(n):
-    if n == A1 - 1 or n == A0: return np.uint8(orig*255 + .5)
-    u = (n - A0)/(A1 - 9. - A0); back = ss((n - (A1 - 9))/8.); p = ss((n - A0)/9.)*(1 - back)                     # p: how far we are from the untouched frame
-    sB, sS = 1 - .045*min(u, 1)*(1 - back), 1 + .06*min(u, 1)*(1 - back)
-    room = aff(CLEAN*(1 - p) + DARK*p, sB, 539.5, 959.5, cv2.BORDER_REFLECT_101)
-    o = room.copy(); w = (1 - back)
-    # title, behind Sam: slides in from the left with its own motion blur
-    if n >= T_IN:
-        m = np.zeros((H, W), np.float32)
-        for L_, (a, b_) in zip(LET, L_T):
-            pos = lambda f: TX - 1120*(1 - out5((f - a)/(b_ - a))) + 16*np.exp(-max(f - b_ + 1, 0)/2.2)*(f > b_ - 1)*np.sin((f - b_ + 1)*1.25); v = abs(pos(n + .25) - pos(n - .25))
-            if n > a: big = cv2.copyMakeBorder(L_, 0, 0, 200, 200, cv2.BORDER_CONSTANT); m = np.maximum(m, put(cv2.blur(big, (int(v) | 1, 1)) if v > 2 else big, pos(n) - 200, TY))
-        sh = cv2.GaussianBlur(np.roll(m, (16, 8), (0, 1)), (0, 0), 22)*.45*w; o *= 1 - sh[..., None]; m = (m*w)[..., None]; shade = (1 - .10*np.clip((yy - TY)/float(TITLE.shape[0]), 0, 1))[..., None]; o = o*(1 - m) + m*np.array([.90, .945, .965])*shade
-    # Sam, his outline and a soft shadow that lifts him off the title
-    S = aff(np.dstack([sam[..., :3]*sam[..., 3:], sam[..., 3]]), sS, 500, 1240); dr = np.clip((ss((n - A0 - 3)/14.)*400 - ANG)/18., 0, 1).astype(np.float32); d2 = np.clip((ss((n - T_IN)/16.)*400 - ANG)/18., 0, 1).astype(np.float32); L = aff(np.maximum(wob(LINE*dr, n, .9), wob(LOOSE*d2, n, 2.6)*.8), sS, 500, 1240)*w; S = np.clip(S, 0, 1)
-    sh = cv2.GaussianBlur(np.roll(S[..., 3], (10, 10), (0, 1)), (0, 0), 18)*.5*p; o *= 1 - (sh*(1 - S[..., 3]))[..., None]
-    o = o*(1 - L[..., None]) + L[..., None]*.985; o = o*(1 - S[..., 3:]) + S[..., :3]*(1 + .04*p)
-    c = aff(ck, sB, 539.5, 959.5)[..., None]; o = o*(1 - c) + room*c                                            # the clock stays in front of his arm
-    if n >= T_STOP: k = (wob(ticks(n), n, .8)*w)[..., None]; o = o*(1 - k) + k*.985
-    # line of text in front, lower third, with the single blue accent line
-    if n >= L_IN - 4:
-        q = out5((n - L_IN)/12.); al = ss((n - L_IN)/7.)*w; y = 1418 + 40*(1 - q); x = (W - SUB.shape[1])/2; gr = np.exp(-((yy - 1485)/150.)**2)*.42*al; o *= 1 - gr[..., None].astype(np.float32)
-        m = sub(n, x, 1418); o *= 1 - (cv2.GaussianBlur(np.roll(m, 5, 0), (0, 0), 9)*.6*al)[..., None]; m = (m*w)[..., None]; o = o*(1 - m) + m*.985
-        r = out5((n - L_IN - 9)/14.); bw = int(SUB.shape[1]*r)
-        if bw > 2: bar = np.zeros((H, W), np.float32); cv2.rectangle(bar, (int(x)*8, 1540*8), ((int(x) + bw)*8, 1552*8), 1., -1, cv2.LINE_AA, 3); bar = (np.clip(bar, 0, 1)*w)[..., None]; o = o*(1 - bar) + bar*BLUE
-    h = n - T_STOP                                             # the landing shakes the picture for 7 frames
-    if 0 <= h < 7: a = 7*(1 - h/7.)**1.6; z = 1.012 + .010*(1 - h/7.); z = 1 + (z - 1)*(1 - h/7.); o = cv2.warpAffine(o.astype(np.float32), np.float32([[z, 0, 539.5*(1-z) + a*.5*[1, -1][h % 2]], [0, z, 959.5*(1-z) + a*[1, -1, .6, -.6, .3, -.3, 0][h]]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)
-    mixq = min({1: .3, 2: .7}.get(n - A0, 1), {1: .5, 2: .85}.get(A1 - 1 - n, 1))         # soft hand-over from and to the untouched frame
-    if mixq < 1: o = o*mixq + orig*(1 - mixq)
-    g_ = np.random.default_rng(5000 + n).standard_normal((H, W, 1)).astype(np.float32); g_ = cv2.GaussianBlur(g_, (0, 0), .95)[..., None]; o = o*255 + g_*(1.1*p/g_.std())
-    return np.uint8(np.clip(o + .5, 0, 255))
+    l = n - A0
+    if l <= 0 or l >= N - 1: return np.uint8(orig*255 + .5)
+    d = min(l - l % 2, 130) if l < 142 else 130; boil = (d//2) % 3; end = cl((l - 141)/8.) if l > 141 else 0.                       # d: the drawing on screen (twos); l: smooth time
+    sS = float(1 + .07*ss(l/130.)*(1 - ss(end))); sB = float(1 + .025*ss(l/130.)*(1 - ss(end))); real = cl(aff(orig, sS, cv2.BORDER_REPLICATE)); pop = lambda t, q=(1.28, .94, 1.02, 1.): q[min((d - t)//2, len(q) - 1)]
+    # 1. everything behind him, as one printed sheet
+    B = ROOM
+    for i, (c, x, y, r, t, s) in enumerate(LET):
+        if d >= t + 2: u = {2: .55, 4: 1.0, 6: 1.10}.get(d - t, 1.06); B = over(B, place(art(f"splash{i}"), x + (6 - 6*i), y - 30 + 12*(i == 1), .78*u, 14*i + {2: -8}.get(d - t, 0)), 0)
+    for i, (c, x, y, r, t, s) in enumerate(LET):
+        if d >= t: p = pop(t); B = over(B, note("text", inside(place(art("L_" + c), x, y, s*p, r - (7 if d == t else 0), 1.05))), 0)
+    pb, pf = panels(d)
+    for P in pb: B = over(B, P, 0)
+    if d >= 74 and not end: B = over(B, place(art(f"act{boil}"), 540, 960), 0)
+    for z, x, y, r, t in ZZZ:
+        if d >= t: B = over(B, note("text", place(art(z), x, y, pop(t, (.5, 1.1, 1.)), r + [-2, 0, 2][boil]*(d < 130))), 0)
+    B = cl(aff(misreg(B)*TEX, sB, cv2.BORDER_REPLICATE))
+    if d <= 10: R = {0: 0, 2: 70, 4: 230, 6: 520, 8: 950, 10: 1900}[d]; m = cl(((R - aff(dsam, sS))/170. - SPREAD + .5)*5)[..., None]; o = real*(1 - m) + B*m                         # the print spreads from him in growing dots
+    elif end: L = fold(np.dstack([B, np.ones((H, W), np.float32)]), float(ss(end)), -38, 150); o = real if L is None else real*(1 - L[..., 3:]) + L[..., :3]
+    else: o = B
+    # 2. Sam: photo, ink line, a few dots
+    k = float(ss((l - 1)/7.)*(1 - ss((end - .25)/.6))); a = aff(sam[..., 3], sS)[..., None]; a = cl(a); q = (aff(OUT[boil], sS)*k)[..., None]; o = o*(1 - q) + INK*q; o = o*(1 - a) + cl(aff(sam[..., :3]*(1 - k) + SAMC*k, sS, cv2.BORDER_REPLICATE))*a
+    if k < 1: w = ss(k*1.6)*1.; o = real*(1 - w) + o*w if l < 4 or l > N - 4 else o
+    # 3. in front: torn paper over the lower edge, panels passing, tape, captions
+    e = lambda a_, b_: float(cl((end*8 - a_)/(b_ - a_))) if end else 0.
+    if d >= 4: o = over(o, note("front", fold(place(art("paper"), 540, 1244 + {4: 760, 6: 210, 8: 40, 10: -12}.get(d, 0), 1.), e(1.5, 7.2), -84, 130)))      # peels downwards, away from his face
+    for P in pf: o = over(o, note("front", P))
+    if d >= 50:
+        T = place(art("tape"), 528, 1141, .94, -3.6); wi = {50: 210, 52: 620, 54: 980}.get(d, 1400); edge = wi + 16*np.sign(np.sin(yy/5.5)); T = T*cl(edge - xx + .5)[..., None] if d < 56 else T; o = over(o, note("front", fold(T, e(.5, 5.5), -3.6, 110)))
+    for i, (b, x, y, r, t) in enumerate(BOX):
+        if d >= t: o = over(o, note("box", fold(place(art(b), x, y, pop(t, (.6, .92, 1.)), r), e(i*.5, 4 + i*.5), 0, 60)))
+    gr = np.random.default_rng(5000 + n).standard_normal((H, W, 1)).astype(np.float32); gr = G(gr, .95)[..., None]; w = float(ss(l/8.)*(1 - end)); return np.uint8(np.clip(o*255 + gr*(1.1*w/gr.std()) + .5, 0, 255))
 if __name__ == "__main__":
     os.makedirs("renders/part1", exist_ok=True)
     for n in [j for a in sys.argv[1:] for j in (range(*map(int, a.split(":"))) if ":" in a else [int(a)])]: cv2.imwrite(f"renders/part1/{n:04d}.png", frame(n))
