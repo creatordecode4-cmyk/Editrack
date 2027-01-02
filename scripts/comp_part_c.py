@@ -47,7 +47,7 @@ def fold(L, q, ang=0., curl=95):
     """peel a printed layer off: the paper folds back along a moving line, direction `ang`"""
     if L is None or q <= 0: return L
     if q >= 1: return None
-    ys, xs = np.where(L[..., 3] > .02)
+    ys, xs = np.where(L[..., 3] > .02); curl = curl*min(1., 2.4*(1 - q) + .05)                   # the curl gets smaller as the piece comes off
     if not len(xs): return None
     dx, dy = np.cos(np.radians(ang)), np.sin(np.radians(ang)); s = xx*dx + yy*dy; v = xs*dx + ys*dy; f = v.max() - (v.max() - v.min() + curl)*q; keep = cl(f - s + .5)[..., None]; o = L*keep; u = f - s; on = (u > 0) & (u < curl)
     b = cv2.remap(L[..., 3], np.float32(xx + 2*u*dx), np.float32(yy + 2*u*dy), cv2.INTER_LINEAR, borderValue=0)*on; sh = cl(1 - u/(curl*1.5))*(u > 0)*.45; o[..., :3] *= (1 - sh)[..., None]; back = PAPER*(.80 + .20*np.sin(np.pi*cl(u/curl)))[..., None]; o[..., :3] = o[..., :3]*(1 - b[..., None]) + back*b[..., None]; o[..., 3] = o[..., 3]*(1 - b) + b; return o
@@ -78,9 +78,9 @@ g = G(sam[..., :3] @ np.array([.11, .59, .30], np.float32), 2.5); fc = np.exp(-(
 SAMC = np.minimum(sam[..., :3]*1.05, 1)*(1 - SH[..., None]) + NAVY*SH[..., None]
 hard = (cv2.resize(G(sam[..., 3], 2.), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) > .45).astype(np.uint8); hard = cv2.morphologyEx(hard, cv2.MORPH_CLOSE, E(6)); dist2 = cv2.distanceTransform(1 - hard, cv2.DIST_L2, 5)
 def ink(i):
-    """ink outline, three slightly different drawings; thicker on the shadow side"""
+    """ink outline; thicker on the shadow side"""
     r = np.random.default_rng(60 + i); n = cv2.resize(G(r.standard_normal((H//16, W//16)).astype(np.float32), 3), (2*W, 2*H), interpolation=cv2.INTER_CUBIC); n /= n.std(); th = 2*(6.2 + 1.1*n + 2.2*cl((cv2.resize(xx, (2*W, 2*H)) - 430)/300)); return G(cv2.resize(cl(th - dist2 + .5), (W, H), interpolation=cv2.INTER_AREA), .6)
-OUT = [ink(i) for i in range(3)]; dsam = cv2.distanceTransform((sam[..., 3] < .5).astype(np.uint8), cv2.DIST_L2, 5); SPREAD = screen(H, W, 26, 30)
+OUT = ink(0); dsam = cv2.distanceTransform((sam[..., 3] < .5).astype(np.uint8), cv2.DIST_L2, 5); SPREAD = screen(H, W, 26, 30)
 AX, AY = 470, 1150
 def aff(im, s, b=cv2.BORDER_CONSTANT): return im if s == 1 else cv2.warpAffine(im, np.float32([[s, 0, AX*(1-s)], [0, s, AY*(1-s)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=b)
 LET = [("S", 212, 604, -4, 10, .82), ("A", 462, 596, 2, 16, .82), ("M", 746, 602, 3, 22, .82)]
@@ -92,7 +92,7 @@ def note(kind, L):
 def frame(n):
     l = n - A0
     if l <= 0 or l >= N - 1: return np.uint8(orig*255 + .5)
-    d = min(l - l % 2, 130) if l < 142 else 130; boil = (d//2) % 3; end = cl((l - 141)/8.) if l > 141 else 0.                       # d: the drawing on screen (twos); l: smooth time
+    d = min(l - l % 2, 130) if l < 142 else 130; boil = (d//4) % 3; end = cl((l - 141)/8.) if l > 141 else 0.                       # d: the drawing on screen (twos); l: smooth time
     sS = float(1 + .07*ss(l/130.)*(1 - ss(end))); sB = float(1 + .025*ss(l/130.)*(1 - ss(end))); real = cl(aff(orig, sS, cv2.BORDER_REPLICATE)); pop = lambda t, q=(1.28, .94, 1.02, 1.): q[min((d - t)//2, len(q) - 1)]
     # 1. everything behind him, as one printed sheet
     B = ROOM
@@ -110,7 +110,7 @@ def frame(n):
     elif end: L = fold(np.dstack([B, np.ones((H, W), np.float32)]), float(ss(end)), -38, 150); o = real if L is None else real*(1 - L[..., 3:]) + L[..., :3]
     else: o = B
     # 2. Sam: photo, ink line, a few dots
-    k = float(ss((l - 1)/7.)*(1 - ss((end - .25)/.6))); a = aff(sam[..., 3], sS)[..., None]; a = cl(a); q = (aff(OUT[boil], sS)*k)[..., None]; o = o*(1 - q) + INK*q; o = o*(1 - a) + cl(aff(sam[..., :3]*(1 - k) + SAMC*k, sS, cv2.BORDER_REPLICATE))*a
+    k = float(ss((l - 1)/7.)*(1 - ss((end - .25)/.6))); a = aff(sam[..., 3], sS)[..., None]; a = cl(a); q = (aff(OUT, sS)*k)[..., None]; o = o*(1 - q) + INK*q; o = o*(1 - a) + cl(aff(sam[..., :3]*(1 - k) + SAMC*k, sS, cv2.BORDER_REPLICATE))*a
     if k < 1: w = ss(k*1.6)*1.; o = real*(1 - w) + o*w if l < 4 or l > N - 4 else o
     # 3. in front: torn paper over the lower edge, panels passing, tape, captions
     e = lambda a_, b_: float(cl((end*8 - a_)/(b_ - a_))) if end else 0.
@@ -119,7 +119,7 @@ def frame(n):
     if d >= 50:
         T = place(art("tape"), 528, 1141, .94, -3.6); wi = {50: 210, 52: 620, 54: 980}.get(d, 1400); edge = wi + 16*np.sign(np.sin(yy/5.5)); T = T*cl(edge - xx + .5)[..., None] if d < 56 else T; o = over(o, note("front", fold(T, e(.5, 5.5), -3.6, 110)))
     for i, (b, x, y, r, t) in enumerate(BOX):
-        if d >= t: o = over(o, note("box", fold(place(art(b), x, y, pop(t, (.6, .92, 1.)), r), e(i*.5, 4 + i*.5), 0, 60)))
+        if d >= t: o = over(o, note("box", fold(place(art(b), x, y, pop(t, (.6, .92, 1.)), r), e(i*.5, 4 + i*.5), 180 if b == "b1" else 0, 60)))
     gr = np.random.default_rng(5000 + n).standard_normal((H, W, 1)).astype(np.float32); gr = G(gr, .95)[..., None]; w = float(ss(l/8.)*(1 - end)); return np.uint8(np.clip(o*255 + gr*(1.1*w/gr.std()) + .5, 0, 255))
 if __name__ == "__main__":
     os.makedirs("renders/part1", exist_ok=True)

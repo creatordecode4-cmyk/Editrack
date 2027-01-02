@@ -2,7 +2,7 @@
 import numpy as np, cv2, os
 MSG = [dict(f=8, text="Where are you?"), dict(f=35, text="What time will you get here?"), dict(f=62, text="How much longer??"), dict(f=88, text="You're late.")]
 W, H, XC, YC, UP = 820, 156, 520, 505, 174                     # size; centre of the safe area (x 80-960); how far an old one moves up
-IN, END = 7, 107                                               # fade-in length; the last one starts to fade here
+IN, END = 7, 109                                               # fade-in length; the last one starts to fade here
 ss = lambda x: (lambda t: t*t*(3 - 2*t))(np.clip(x, 0, 1)); eo = lambda x: 1 - (1 - np.clip(x, 0, 1))**3
 def state(k, f):
     """-> None or dict(x, y, s, a, b): centre, size, opacity, blur in px. No spring, no overshoot."""
@@ -10,8 +10,8 @@ def state(k, f):
     if t < 0: return None
     a = ss((t + 1)/IN); y = YC + 24*(1 - eo((t + 1)/(IN + 3))); b = 9*(1 - ss((t + 1)/IN)); s = 1.15 if last else 1.
     if not last:
-        g = f - MSG[k+1]["f"] + 1; u = ss(g/9.); y -= UP*u; s *= 1 - .05*u; a *= (1 - .65*u)*(1 - ss((g - 12)/11.)); b += 5*ss((g - 12)/11.)
-    else: u = ss((f - END)/11.); a *= 1 - u; b += 7*u; y -= 8*u
+        g = f - MSG[k+1]["f"] + 1; u = ss((g + 3)/9.); v = ss(g/9.); w = ss((g - 16)/10.); y -= UP*u; s *= 1 - .05*u; a *= (1 - .65*v)*(1 - w); b += 5*w      # starts to rise 3 frames early, so the two texts never cross
+    else: u = ss((f - END)/10.); a *= 1 - u; b += 7*u; y -= 8*u
     return None if a <= .002 else dict(x=XC - 26*last, y=y, s=s, a=float(a), b=float(b))
 def pulse(f): return max([0.] + [min((f - m["f"] + 1)/3., 1)*np.exp(-max(f - m["f"] - 3, 0)/7.5)*np.clip((m["f"] + 31 - f)/12., 0, 1)*(1.2 if k == 3 else 1) for k, m in enumerate(MSG) if f >= m["f"]])
 def shake(f):

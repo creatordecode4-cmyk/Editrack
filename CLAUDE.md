@@ -62,12 +62,12 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - Render time: about 29 s at frame 0 down to 1.3 s at frame 144, about 20 min for all 148 frames.
 
 ## Parts A, B, C (output frames 0-374)
-- **Status: new notifications and comic introduction, 7 stills sent (20, 50, 100, 245, 270, 300, 360). Waiting for the user's approval. Do not render the video before that.**
-- Kept from before: approved phone shot, cutout of Sam (`cut_sam.py` -> `frames/c/sam.npy`, `clean.png`).
-- Part A: `notify.py` (text, timing, glass, reflection), `comp_part_a.py 0:120`, `check_notify.py`. No bounce, no spring, nothing flies out of the phone. Never more than two pills.
-- Part C: `comic_art.py` (artwork -> `frames/c/art/`), `comp_part_c.py 225:375`, `check_part_c.py LOCAL_FRAMES` (safe area, nothing over the face). Local frame = output - 225. About 1.6 s per frame.
-- Part C rules: graphics on twos, Sam and camera smooth. Sam keeps the photo look: ink outline and light dots in the shadows only. The torn paper hides the clock and the lower edge of the cutout. First and last frame must equal `renders/table/0105.png`.
-- The torn paper peels downwards at the end. Upwards it curled near his chin.
+- **Status: stills approved, video rendered with sound and sent. Do not start the shoe (part E) until the user says so.**
+- **Locked version: `renders/approved/part_ABC_0-375_v1/`** (MP4, all 375 PNG frames, WAV, SHA256SUMS; immutable). Never change or overwrite it. Use its frames and WAV for the final film. A new version gets a new folder (`_v2`).
+- Order: `notify.py`, `comic_art.py` (artwork), `render_abc.py 4` (-> `renders/abc/####.png`, skips finished frames, so rerun it to resume; about 5 min), `sound_abc.py` (-> `renders/abc.wav`), `clip_abc.py` (-> `renders/abc_0-375.mp4`). After a change, delete the affected frames in `renders/abc/` first.
+- Checks: `check_abc.py` (rendered frames: joins, notifications, face, edge, flashing), `check_notify.py`, `check_part_c.py LOCAL_FRAMES` (safe area, nothing over the face). Then look at the frames.
+- Part A: no bounce, no spring, nothing flies out of the phone, never more than two pills. The old pill starts to rise 3 frames before the next one, so the texts never cross.
+- Part C: local frame = output - 225. Graphics on twos, Sam and camera smooth. Sam keeps the photo look: ink outline and light dots in the shadows only. The outline is one steady drawing (redrawing it makes the edge flicker). The torn paper hides the clock and the lower edge of the cutout, and peels downwards at the end. First and last frame equal `renders/table/0105.png`, which is also the first frame of part D.
+- Cutout of Sam: `cut_sam.py` -> `frames/c/sam.npy`, `clean.png`.
 - SVG artwork goes through `svg.py` (Chromium). Fonts: Inter (system), Anton and Bangers (OFL, npm `@fontsource/...`, converted to `assets/fonts/*.ttf` with fontTools).
-- Sound is made in code; only part B uses the sound of the ad. Leave room for the female voice.
-- Old version, to remove or rewrite after approval: `cards.py`, `render_cards.py`, `sound_part1.py`, `clip_part1.py`, `check_part1.py`. `renders/part1/` still holds old frames except the 7 stills.
+- Sound is made in code; only part B uses the sound of the ad. Part C stays quiet after the title for the female voice.
