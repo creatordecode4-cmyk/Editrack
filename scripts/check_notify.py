@@ -7,7 +7,7 @@ for f in range(120):
         s = N.state(k, f)
         if not s: continue
         n += s["a"] > .02; ys, xs = np.where(N.tex(k)[:, 300:, 3] > .5); H = N.homog(s, f, k)
-        P = np.array([[x/2 - N.W/2, y/2 - N.H/2, 1] for x in (xs.min() + 300, xs.max() + 300) for y in (ys.min(), ys.max())]) @ H.T; P = P[:, :2]/P[:, 2:]
+        P = np.array([[x/2 - N.MSG[k]["w"]/2, y/2 - N.MSG[k]["h"]/2, 1] for x in (xs.min() + 300, xs.max() + 300) for y in (ys.min(), ys.max())]) @ H.T; P = P[:, :2]/P[:, 2:]
         if s["a"] > .02: lo, hi = np.minimum(lo, P.min(0)), np.maximum(hi, P.max(0))
     most = max(most, n)
 ok = lo[0] >= 80 and lo[1] >= 270 and hi[0] <= 960 and hi[1] <= 1250 and most <= 2 and not any(N.state(k, 119) for k in range(4))

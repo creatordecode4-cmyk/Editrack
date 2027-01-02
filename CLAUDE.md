@@ -17,6 +17,7 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 | F | 816-1373 | 8.2-26.77 | |
 | G | 1373-1433 | last frame held | |
 
+- **No added sound effects anywhere in this ad** (user's rule): no buzz, pop, whoosh, hits, rips or paper sounds. Only the original video's own sound; voice and music come later.
 - No Apple, WhatsApp or other brand logos.
 - Accent colour: shoe blue, sampled from `assets/shoe_sheet.png`: **#1A5194** (lightning bolt).
 - Render one still first, look at it, fix it, then animate.
@@ -38,7 +39,7 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 
 ## Technical notes
 - Frame ranges are end-exclusive: A is frames 0-119, B starts at 120. Lengths 120+105+150+141+300+557+60 = 1433. No slow motion anywhere.
-- Source 0.0-4.9 s always comes from the approved phone shot, full 1080x1920 version (`renders/table/####.png`), not the raw video and not the zoomed crop.
+- Source 0.0-4.9 s always comes from the approved phone shot, full 1080x1920 version (`renders/table/####.png`), not the raw video and not the zoomed crop. Output 120-184 uses `renders/wake/` instead (same shot, even motion).
 - Source frame = seconds x 30. Last source frame is 802.
 - 718x1280 is not exactly 9:16. Scale to cover and crop, do not stretch:
   `scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920`
@@ -62,12 +63,15 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - Render time: about 29 s at frame 0 down to 1.3 s at frame 144, about 20 min for all 148 frames.
 
 ## Parts A, B, C (output frames 0-374)
-- **Status: stills approved, video rendered with sound and sent. Do not start the shoe (part E) until the user says so.**
-- **Locked version: `renders/approved/part_ABC_0-375_v1/`** (MP4, all 375 PNG frames, WAV, SHA256SUMS; immutable). Never change or overwrite it. Use its frames and WAV for the final film. A new version gets a new folder (`_v2`).
-- Order: `notify.py`, `comic_art.py` (artwork), `render_abc.py 4` (-> `renders/abc/####.png`, skips finished frames, so rerun it to resume; about 5 min), `sound_abc.py` (-> `renders/abc.wav`), `clip_abc.py` (-> `renders/abc_0-375.mp4`). After a change, delete the affected frames in `renders/abc/` first.
-- Checks: `check_abc.py` (rendered frames: joins, notifications, face, edge, flashing), `check_notify.py`, `check_part_c.py LOCAL_FRAMES` (safe area, nothing over the face). Then look at the frames.
-- Part A: no bounce, no spring, nothing flies out of the phone, never more than two pills. The old pill starts to rise 3 frames before the next one, so the texts never cross.
-- Part C: local frame = output - 225. Graphics on twos, Sam and camera smooth. Sam keeps the photo look: ink outline and light dots in the shadows only. The outline is one steady drawing (redrawing it makes the edge flicker). The torn paper hides the clock and the lower edge of the cutout, and peels downwards at the end. First and last frame equal `renders/table/0105.png`, which is also the first frame of part D.
+- **Status: v2 rendered with the user's fixes and sent, waiting for approval. Do not start the shoe (part E) until the user says so.**
+- **Locked versions: `renders/approved/part_ABC_0-375_v1/` and `_v2/`** (MP4, all 375 PNG frames, WAV, SHA256SUMS; immutable). Never change or overwrite them. Use the newest approved one for the final film. A new version gets a new folder (`_v3`).
+- Order: `smooth_wake.py` (-> `renders/wake/`), `notify.py`, `comic_art.py` (artwork), `render_abc.py 4` (-> `renders/abc_v2/####.png`, skips finished frames, so rerun it to resume; about 3 min), `sound_abc.py` (-> `renders/abc.wav`), `clip_abc.py` (-> `renders/abc_0-375_v2.mp4`). After a change, delete the affected frames first.
+- Checks: `check_abc.py 1 2 3 4 5 6` (sections can run at the same time: joins, notifications, wake-up motion, face/edge/halo, flashing, sound), `check_notify.py`, `check_part_c.py LOCAL_FRAMES` (safe area, face, boxes clear of each other, the title and the strip's words). Then look at the frames.
+- Sound: A and C are digital silence, B is the ad's own sound with a 15 ms fade at each end. Nothing else.
+- Part A: no bounce, no spring, nothing flies out of the phone, never more than two pills. The old pill starts to rise 3 frames before the next one, so the texts never cross. "You're late." starts at 84, is fully visible to 112, gone by 119; 84 px bold. Reflection: mirrored, wider than the glass, no outline, no readable text, faint.
+- Part B: the footage moves 1, 1, .5, .5, 2 in every 5 frames up to source frame 65. `smooth_wake.py` plays 4 originals and makes 1 new frame (half way between two originals). Where the flow is not sure (fast hand, behind the clock) the spot comes whole from one original, never a mix: mixing gives a ghost hand.
+- Part C: local frame = output - 225. Spread 0-16, letters 16/24/32, panels 38/44/50, strip 54-72, boxes 70/82/94, hold 106-130, page turn 130-148. Graphics on twos; Sam, camera, spread, yellow paper and page turn on ones. `cam(l)` holds all camera moves (Sam 1.30 -> 1.37; fixed point AX, AY).
+- Sam keeps the photo look: ink outline and light dots in the shadows only. Ink lines wobble (3 drawings, every 2 frames, about 1 px) only in the hold; the cutout edge itself never moves. The yellow paper hides his lower edge.
+- Page turn: ONE sheet, left to right. Where it has gone, show the real picture at the same scale and never the cutout: that is what prevents a halo. First and last frame equal `renders/table/0105.png`, which is also the first frame of part D.
 - Cutout of Sam: `cut_sam.py` -> `frames/c/sam.npy`, `clean.png`.
-- SVG artwork goes through `svg.py` (Chromium). Fonts: Inter (system), Anton and Bangers (OFL, npm `@fontsource/...`, converted to `assets/fonts/*.ttf` with fontTools).
-- Sound is made in code; only part B uses the sound of the ad. Part C stays quiet after the title for the female voice.
+- SVG artwork goes through `svg.py` (Chromium). Fonts: Inter (system), Anton and Bangers (OFL, npm `@fontsource/...`, converted to `assets/fonts/*.ttf` with fontTools). Caption boxes: Bangers 79, capitals 57 px high.

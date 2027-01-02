@@ -22,20 +22,23 @@ def splash(seed, col, n=13, w=640):
     for _ in range(15): a, q, s = r.uniform(0, 2*np.pi), r.uniform(225, 305), r.uniform(4, 15); drops += f"<ellipse cx='{w/2+q*np.cos(a):.0f}' cy='{w/2+q*np.sin(a):.0f}' rx='{s*1.5:.1f}' ry='{s:.1f}' transform='rotate({np.degrees(a):.0f} {w/2+q*np.cos(a):.0f} {w/2+q*np.sin(a):.0f})'/>"
     return w, w, f"<g fill='{col}' stroke='{INK}' stroke-width='7' stroke-linejoin='round'><path d='{path}'/>{drops}</g>"
 for i, c in enumerate((YEL, YEL, YEL)): items[D + f"splash{i}.png"] = splash(11 + 7*i, c)
-def box(txt, num, fs, fill, w, tail=None):
-    h = int(fs*1.42); m = 16; W, H = w + 2*m, h + 2*m
-    return W, H, f"<g transform='translate({m} {m})'><path d='M9 9 L{w+9} 6 L{w+7} {h+9} L7 {h+7}Z' fill='{NAVY}'/><path d='M0 3 L{w} 0 L{w-3} {h} L2 {h-2}Z' fill='{fill}' stroke='{INK}' stroke-width='5' stroke-linejoin='round'/><text x='{w/2}' y='{h*.5+fs*.355}' text-anchor='middle' font-family='Bangers' font-size='{fs}' letter-spacing='1.5' fill='{INK}' xml:space='preserve'>{txt} <tspan fill='{BLUE}'>{num}</tspan></text></g>"
-items[D + "b0.png"] = box("ALARMS IGNORED:", "7", 46, YEL, 388); items[D + "b1.png"] = box("BUSES MISSED:", "23", 46, PAPER, 352); items[D + "b2.png"] = box("EXCUSES:", "143", 46, PAPER, 262)
+def box(lines, fs, fill, w):
+    """caption box; lines = [(text, number)]. Capital letters are about .72 of fs high"""
+    lh = fs*.93; h = int(lh*(len(lines) - 1) + fs*1.16); m = 16; W, H = w + 2*m, h + 2*m; y0 = h/2 - lh*(len(lines) - 1)/2 + fs*.355
+    T = "".join(f"<text x='{w/2}' y='{y0 + i*lh:.1f}' text-anchor='middle' font-family='Bangers' font-size='{fs}' letter-spacing='1.5' fill='{INK}' xml:space='preserve'>{a}<tspan fill='{BLUE}'>{b}</tspan></text>" for i, (a, b) in enumerate(lines))
+    return W, H, f"<g transform='translate({m} {m})'><path d='M9 9 L{w+9} 6 L{w+7} {h+9} L7 {h+7}Z' fill='{NAVY}'/><path d='M0 3 L{w} 0 L{w-3} {h} L2 {h-2}Z' fill='{fill}' stroke='{INK}' stroke-width='5' stroke-linejoin='round'/>{T}</g>"
+FS = 79
+items[D + "b0.png"] = box([("ALARMS IGNORED: ", "7")], FS, YEL, 626); items[D + "b1.png"] = box([("BUSES", ""), ("MISSED: ", "23")], FS, PAPER, 340); items[D + "b2.png"] = box([("EXCUSES:", ""), ("", "143")], FS, PAPER, 282)
 def rough(x0, y0, x1, y1, n, amp, seed): r = np.random.default_rng(seed); a = r.standard_normal(n); a = a*.5 + np.convolve(a, np.ones(7)/7, "same")*1.6; return [(x0 + (x1-x0)*i/(n-1), y0 + (y1-y0)*i/(n-1) + amp*a[i]) for i in range(n)]
 J = lambda P: "L".join(f"{x:.1f} {y:.1f}" for x, y in P)
 def tape(w=1300, h=150):
     a, b = 22, 126; l = [(6 + (i % 2)*13, a + (b-a)*i/10) for i in range(11)]; r = [(w - 6 - (i % 2)*13, b - (b-a)*i/10) for i in range(11)]; path = "M" + J(l) + "L" + J(r) + "Z"
     return w, h, f"<path d='{path}' fill='{INK}' opacity='.45' transform='translate(5 12)'/><clipPath id='t'><path d='{path}'/></clipPath><path d='{path}' fill='{BLUE}'/><g clip-path='url(#t)'><rect x='0' y='{a}' width='{w}' height='9' fill='#3C78C0'/><rect x='0' y='{b-10}' width='{w}' height='10' fill='{NAVY}' opacity='.55'/><path d='{dots(0, a, w, b, lambda x, y: max(0, 1.0 + 2.6*(abs(x-w/2)-470)/180), 12)}' fill='#0F3A70'/></g><path d='{path}' fill='none' stroke='{INK}' stroke-width='5' stroke-linejoin='round'/><text x='{w/2}' y='107' text-anchor='middle' font-family='Anton' font-size='84' letter-spacing='6.500' fill='#fff'>PROFESSIONALLY LATE</text>"
 items[D + "tape.png"] = tape()
-def paper(w=1240, h=460):
-    """a strip torn on both sides: white torn rim, yellow print"""
-    e1 = rough(0, 70, w, 128, 190, 5.5, 5); e2 = [(x, y + 15 + 5*abs(np.sin(x*.021) + .6*np.sin(x*.07))) for x, y in rough(0, 70, w, 128, 190, 4.5, 8)]; e3 = rough(0, 392, w, 352, 190, 5.5, 12)[::-1]; e4 = [(x, y - 14 - 5*abs(np.sin(x*.019) + .6*np.sin(x*.06))) for x, y in rough(0, 392, w, 352, 190, 4.5, 13)][::-1]
-    o, i = f"M{J(e1)}L{J(e3)}Z", f"M{J(e2)}L{J(e4)}Z"; return w, h, f"<path d='{o}' fill='{INK}' opacity='.5' transform='translate(3 9)'/><path d='{o}' fill='{INK}' opacity='.5' transform='translate(0 -8)'/><path d='{o}' fill='#FFFDF6'/><clipPath id='p'><path d='{i}'/></clipPath><path d='{i}' fill='{YEL}'/><g clip-path='url(#p)'><path fill='{AMB}' d='{dots(0, 200, w, 420, lambda x, y: min(7.2, max(0, (y-235)/17)), 15, 15)}'/></g>"
+def paper(w=1240, h=340):
+    """a narrow strip torn on both sides, as steep as the blue tape on it: white torn rim, yellow print"""
+    sl = 39; e1 = rough(0, 70 + sl, w, 70 - sl, 190, 5., 5); e2 = [(x, y + 13 + 4*abs(np.sin(x*.021) + .6*np.sin(x*.07))) for x, y in rough(0, 70 + sl, w, 70 - sl, 190, 4., 8)]; e3 = rough(0, 274 + sl, w, 274 - sl, 190, 5., 12)[::-1]; e4 = [(x, y - 12 - 4*abs(np.sin(x*.019) + .6*np.sin(x*.06))) for x, y in rough(0, 274 + sl, w, 274 - sl, 190, 4., 13)][::-1]
+    o, i = f"M{J(e1)}L{J(e3)}Z", f"M{J(e2)}L{J(e4)}Z"; return w, h, f"<path d='{o}' fill='{INK}' opacity='.5' transform='translate(3 9)'/><path d='{o}' fill='{INK}' opacity='.5' transform='translate(0 -8)'/><path d='{o}' fill='#FFFDF6'/><clipPath id='p'><path d='{i}'/></clipPath><path d='{i}' fill='{YEL}'/><g clip-path='url(#p)'><path fill='{AMB}' d='{dots(0, 150, w, 330, lambda x, y: min(6.6, max(0, (y + (x - w/2)*.063 - 215)/9)), 14, 15)}'/></g>"
 items[D + "paper.png"] = paper()
 def strokes(seed, w=1080, h=1920):
     """action lines flying off the corners of the title; three drawings that alternate"""
