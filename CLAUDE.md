@@ -50,8 +50,8 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - CPU render time at 64 samples: about 70-80 s for a 1350x1000 glass view.
 
 ## Phone on the bedside table (source frames 0-147, the shot cuts at 148)
-- **Status: stills shown, waiting for the user's approval. Do not render the full shot before that.**
-- Order: `track_table.py`, `solve_camera.py`, `smooth_camera.py` (-> `frames/a/camera.npz`), then `render_table_phone.py 48 FRAMES`, `comp_table_phone.py FRAMES` (-> `renders/table/####.png`). Needs source frames in `frames/a/%04d.png`.
+- **Status: stills approved, full shot rendering. Next: composite, check every 10th frame, send both MP4s, then stop. Do not start the messages.**
+- Order: `track_table.py`, `solve_camera.py`, `smooth_camera.py` (-> `frames/a/camera.npz`), `refine_slide.py` (-> `offset.npy`), then `render_table_phone.py 48 FRAMES`, `comp_table_phone.py FRAMES` (-> `renders/table/####.png`), `clip_table_phone.py` (-> both MP4s in `renders/`). The render skips finished frames, so rerun it to resume. Needs source frames in `frames/a/%04d.png`.
 - World: metres, origin at the table's front-right corner, X right, Y back, Z up. Scale from the 11 cm clock.
 - Frames 0-67 step unevenly (2, 1, 1, .5, .5). The camera is smoothed in that rhythm so the phone does not slide.
 - Two render layers, room light and sun. Sun amount comes from the wood's brightness each frame, because sun patches move and the table is in shade by 4.8 s.

@@ -1,10 +1,12 @@
 """Render ONLY the phone + its shadow, cropped, transparent, as two linear layers per frame (room light, sun).
-Usage: render_table_phone.py SAMPLES frame [frame ...]   -> frames/a/phone/{env,sun}_####.npy (BGRA, premultiplied) + crop_####.json"""
+Usage: render_table_phone.py SAMPLES [--threads=N] [--force=1] FRAMES (7 or 0:148:2). Finished frames are skipped, so rerun to resume.   -> frames/a/phone/{env,sun}_####.npy (BGRA, premultiplied) + crop_####.json"""
 import bpy, cv2, sys, os, math, json, time, bmesh
 import numpy as np
 from mathutils import Matrix, Vector
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..")); OUT = ROOT + "/frames/a/phone/"; os.makedirs(OUT, exist_ok=True)
-spp, frames = int(sys.argv[1]), [int(a) for a in sys.argv[2:]]
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]; OPT = dict(a[2:].split("=") for a in sys.argv[1:] if a.startswith("--"))
+spp = int(ARGS[0]); frames = [j for a in ARGS[1:] for j in (range(*map(int, a.split(":"))) if ":" in a else [int(a)])]   # 7 or start:end:step
+if "force" not in OPT: frames = [i for i in frames if not os.path.exists(OUT + f"crop_{i:04d}.json")]                 # resume: the json is written last
 d = np.load(ROOT + "/frames/a/camera.npz"); W2C, F, C, nC = d["W2C"], float(d["F"]), d["C"], d["nC_world"]
 SC = 1080/718; OFF = (1280*SC - 1920)/2                       # source -> 1080x1920, scale to cover and crop
 POS, ANG, TILT = (-.0515, .0870, .0060), 1.0, 1.85            # on the wood, in front of the clock, slightly right
@@ -22,6 +24,7 @@ c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_prefilter =
 c.sampling_pattern = "TABULATED_SOBOL"; s.render.use_persistent_data = True; s.render.film_transparent = True
 s.render.resolution_x, s.render.resolution_y = 1080, 1920; s.render.use_border = s.render.use_crop_to_border = True
 s.render.image_settings.file_format = "OPEN_EXR"; s.render.image_settings.color_mode = "RGBA"; s.render.image_settings.color_depth = "16"; s.view_settings.view_transform = "Standard"
+if "threads" in OPT: s.render.threads_mode = "FIXED"; s.render.threads = int(OPT["threads"])
 cam = bpy.data.objects.new("CAM", bpy.data.cameras.new("CAM")); s.collection.objects.link(cam); s.camera = cam; cd = cam.data
 cd.sensor_width = 36; cd.sensor_fit = "HORIZONTAL"; cd.lens = F*SC/1080*36; cd.clip_start = .01; pp = out(C[None])[0]
 cd.shift_x = -(pp[0] - 539.5)/1080; cd.shift_y = (pp[1] - 959.5)/1080
@@ -81,4 +84,5 @@ for i in frames:
         c.samples = spp if ps == "env" else max(16, spp//2)
         t0 = time.time(); r.filepath = OUT + f"{ps}_{i:04d}.exr"; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(r.filepath); im.colorspace_settings.name = "Non-Color"
         a_ = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(a_); np.save(OUT + f"{ps}_{i:04d}.npy", a_.reshape(im.size[1], im.size[0], 4)[::-1][..., [2, 1, 0, 3]].astype(np.float16)); bpy.data.images.remove(im); os.remove(r.filepath); tm[ps] = time.time() - t0
-    json.dump([int(v) for v in (x0, y0, x1, y1)], open(OUT + f"crop_{i:04d}.json", "w")); print(f"FRAME {i} crop {x1-x0}x{y1-y0} " + " ".join(f"{k} {v:.1f}s" for k, v in tm.items()), flush=True)
+    with open(OUT + f"crop_{i:04d}.tmp", "w") as fh: json.dump([int(v) for v in (x0, y0, x1, y1)], fh)
+    os.replace(OUT + f"crop_{i:04d}.tmp", OUT + f"crop_{i:04d}.json"); print(f"FRAME {i} crop {x1-x0}x{y1-y0} " + " ".join(f"{k} {v:.1f}s" for k, v in tm.items()), flush=True)
