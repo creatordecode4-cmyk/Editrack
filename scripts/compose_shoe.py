@@ -3,7 +3,7 @@ import cv2, numpy as np, sys, os
 R, O = sys.argv[1:3]; lin = lambda x: (x/255)**2.2; fit = lambda a, h: cv2.resize(a, (round(a.shape[1]*h/a.shape[0]), h), interpolation=cv2.INTER_AREA if h < a.shape[0] else cv2.INTER_CUBIC)
 def over(v, bg, s=.75):
     a = cv2.imread(f"{R}/{v}.png", -1).astype(float); k = 255/(65535 if a.max() > 255 else 255); al = a[..., 3:]*k/255; q = f"{R}/{v}_shadow.png"; sh = 0*al; bg = np.broadcast_to(np.array(bg, float), a[..., :3].shape)
-    if os.path.exists(q): t = cv2.imread(q, -1)[..., 3:].astype(float)*k/255; sh = np.clip(t - .02, 0, 1)*s
+    if os.path.exists(q): t = cv2.imread(q, -1)[..., 3:].astype(float)*k/255; sh = np.clip(t - .11, 0, 1)*s*1.1
     return np.uint8(np.clip((lin(a[..., :3]*k)*al + np.clip(1 - al - sh, 0, 1)*lin(bg))**(1/2.2)*255 + .5, 0, 255))
 def text(im, t, x, y, s=1., c=(60, 60, 60)): cv2.putText(im, t, (x, y), cv2.FONT_HERSHEY_SIMPLEX, s, c, 2, cv2.LINE_AA)
 if __name__ == "__main__":

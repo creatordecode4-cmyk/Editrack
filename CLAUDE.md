@@ -29,6 +29,7 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - `assets/phone_sheet.png`, `assets/shoe_sheet.png`: 1344x756 reference sheets
 - `frames/source/`: source frames at 0.0 s (0), 3.5 s (105), 8.2 s (246)
 - `models/phone.blend`, `models/phone.glb`: finished phone, 71 x 147 x 8 mm body, real-world scale, upright, screen facing -Y
+- `models/shoe.blend`: the sneaker, 300 mm long, seven separate layers; final images in `renders/shoe/final/`
 - **Never push the video, images, frames, models or renders to GitHub** (user's decision, the repo is public). `assets/`, `frames/`, `models/`, `renders/` and `.venv/` are git-ignored. Only code and rules go to git.
 
 ## Tools
