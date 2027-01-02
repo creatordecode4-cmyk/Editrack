@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+# Repo is public: footage, references and renders stay local
+assets/
+frames/
+renders/
