@@ -63,7 +63,7 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - Render time: about 29 s at frame 0 down to 1.3 s at frame 144, about 20 min for all 148 frames.
 
 ## Parts A, B, C (output frames 0-374)
-- **Status: v2 rendered with the user's fixes and sent, waiting for approval. Do not start the shoe (part E) until the user says so.**
+- **Status: v2 APPROVED by the user. Locked, never change it again. The final film uses `part_ABC_0-375_v2`.**
 - **Locked versions: `renders/approved/part_ABC_0-375_v1/` and `_v2/`** (MP4, all 375 PNG frames, WAV, SHA256SUMS; immutable). Never change or overwrite them. Use the newest approved one for the final film. A new version gets a new folder (`_v3`).
 - Order: `smooth_wake.py` (-> `renders/wake/`), `notify.py`, `comic_art.py` (artwork), `render_abc.py 4` (-> `renders/abc_v2/####.png`, skips finished frames, so rerun it to resume; about 3 min), `sound_abc.py` (-> `renders/abc.wav`), `clip_abc.py` (-> `renders/abc_0-375_v2.mp4`). After a change, delete the affected frames first.
 - Checks: `check_abc.py 1 2 3 4 5 6` (sections can run at the same time: joins, notifications, wake-up motion, face/edge/halo, flashing, sound), `check_notify.py`, `check_part_c.py LOCAL_FRAMES` (safe area, face, boxes clear of each other, the title and the strip's words). Then look at the frames.
@@ -75,3 +75,15 @@ Role: senior VFX artist editing a sneaker ad with Blender and code.
 - Page turn: ONE sheet, left to right. Where it has gone, show the real picture at the same scale and never the cutout: that is what prevents a halo. First and last frame equal `renders/table/0105.png`, which is also the first frame of part D.
 - Cutout of Sam: `cut_sam.py` -> `frames/c/sam.npy`, `clean.png`.
 - SVG artwork goes through `svg.py` (Chromium). Fonts: Inter (system), Anton and Bangers (OFL, npm `@fontsource/...`, converted to `assets/fonts/*.ttf` with fontTools). Caption boxes: Bangers 79, capitals 57 px high.
+
+## Shoe (`models/shoe.blend`)
+- **Status: model built, waiting for the user's approval. Model only, no animation yet.** Do not start part E until told.
+- Order: `shoe_refs.py` (crops of the sheet -> `frames/shoe/`), `shoe_trace.py` (outlines), `build_shoe.py` (-> `models/shoe.blend`, about 35 s), `render_shoe.py BLEND OUTDIR SAMPLES SCALE THREADS VIEWS`, `compose_shoe.py RENDERDIR OUTDIR`. Checks: `shoe_pass1.py OUTDIR` (outline over the sheet), `check_shoe.py OUT.png` (layers, size, outline of the finished file).
+- Where things are: `shoe_geo.py` base surfaces (table K = shape of the upper), `shoe_fit.py` fits K to seams seen in both the side and the top view, `shoe_parts.py` every piece, `shoe_tread.py` outsole pattern, `shoe_mats.py` textures and materials, `shoe_bl.py` cameras and lights.
+- Real scale: 300 mm long. X 0 = toe, Y- = the side in the sheet's side view, Z up, ground 0. Toe-left view: camera looks along +Y.
+- Layers: collections `SHOE_laces, _tongue, _upper, _insole, _midsole, _strip, _outsole`, each with an empty `PART_...`. Move the empties to open the shoe; `SHOE_ROOT` moves all of it. Heights that read well apart (mm): laces 124, tongue 84, upper 42, insole 2, midsole -44, strip -71, outsole -98.
+- Blender's mesh check deletes faces with a doubled corner: never write a triangle as a quad.
+- phi jumps from 1 to 0 at the toe tip: average differences, never phi itself.
+- Shadow: rendered apart (shoe as holdout), so the background stays pure white.
+- The sheet draws the outsole as the other foot's. The tread follows this shoe's real outline; mirror the render to compare it with the sheet.
+- White leather on pure white needs the shadow and a darker label; keep the top light low.
